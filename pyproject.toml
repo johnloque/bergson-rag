@@ -68,6 +68,9 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/generate_xml_audit_report.py" = ["E501"]
+# Vendored engramm skill: its scripts are overwritten on upgrade, so don't
+# hand-wrap its long lines.
+".claude/skills/engramm/**" = ["E501"]
 
 # fastapi.Depends()-in-default-argument is the standard, idiomatic FastAPI
 # dependency-injection pattern (src/api/main.py) — not a mutable-default

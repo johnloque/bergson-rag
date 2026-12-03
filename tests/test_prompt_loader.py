@@ -1,5 +1,5 @@
 """Unit tests for src/prompts/loader.py (refactor/prompts-to-files,
-docs/prompts.md): hashing, template strictness, examples validation,
+docs/legacy/prompts.md): hashing, template strictness, examples validation,
 overrides, manifest. Pure logic over temporary prompt files — fast.
 """
 

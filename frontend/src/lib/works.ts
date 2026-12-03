@@ -34,7 +34,7 @@ export const WORK_YEAR_RANGE = {
 
 // The two anthology works whose individually-dated texts make "text" mode
 // (vs. the default "publication" mode) actually change results — the other
-// 6 works behave identically either way (docs/backend_api.md, Sprint 11).
+// 6 works behave identically either way (docs/legacy/backend_api.md, Sprint 11).
 export const ANTHOLOGY_WORK_IDS = ['1919_ES', '1934_PM']
 
 export interface TextOption {

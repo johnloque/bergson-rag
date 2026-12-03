@@ -1,7 +1,7 @@
 """`ChunkJudgment` — the interface contract between `judge_chunks` (its own,
-later branch, docs/ROADMAP.md — "on-demand relevance judgment ... per chunk")
+later branch, docs/legacy/ROADMAP.md — "on-demand relevance judgment ... per chunk")
 and `generate_from_chunks`' consumer side, built this sprint
-(docs/ROADMAP.md, Sprint 6).
+(docs/legacy/ROADMAP.md, Sprint 6).
 
 `judge_chunks` itself does not exist yet. This shape is committed now, ahead
 of that branch, so `generate_from_chunks` has something concrete to accept

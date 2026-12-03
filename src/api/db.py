@@ -1,5 +1,5 @@
 """SQLite engine/session for the Sprint 7b persistence layer
-(docs/ROADMAP.md, Sprint 7).
+(docs/legacy/ROADMAP.md, Sprint 7).
 
 A single local SQLite file (`data/app.db` by default), gitignored like
 every other generated data artifact in this project (`.gitignore`) —

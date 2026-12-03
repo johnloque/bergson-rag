@@ -38,7 +38,7 @@ export function Landing() {
       </p>
       {/* Goes to the Presentation screen, which lives inside the app shell
           (AppShell) alongside the sidebar — there's no separate "enter the
-          app" step past this button (docs/frontend.md). */}
+          app" step past this button (docs/legacy/frontend.md). */}
       <button
         type="button"
         onClick={() => navigate('/presentation')}

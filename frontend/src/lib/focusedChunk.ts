@@ -1,4 +1,4 @@
-// Screen 4's master-detail restructure (docs/ROADMAP.md, Sprint 12
+// Screen 4's master-detail restructure (docs/legacy/ROADMAP.md, Sprint 12
 // `feat/chunk-neighbor-expansion`): the detail panel is driven by whichever
 // chunk is currently "focused", regardless of whether that came from the
 // retrieval rail (a real, scored `ChunkResult`) or the position filmstrip

@@ -24,7 +24,7 @@ const WORKS_BY_ID = new Map(WORKS.map((w) => [w.id, w]))
 
 // Returns null when filterParams is unknown — a reloaded/hydrated turn
 // (GET /turns/{id}), whose applied filter (if any) this branch does not
-// persist server-side (docs/frontend.md). Never guessed as "unfiltered":
+// persist server-side (docs/legacy/frontend.md). Never guessed as "unfiltered":
 // the caller renders no expand affordance at all for that case rather than
 // risk showing a wrong list.
 export function computeConsideredSources(

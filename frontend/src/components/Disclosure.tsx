@@ -26,7 +26,7 @@ interface DisclosureProps {
 // Shared chevron-toggle expand/collapse interaction — extracted from
 // StepLine.tsx's original inline implementation once a third independent
 // copy of the same interaction was about to be written for
-// routes/Sources.tsx (docs/frontend.md's "answer display improvements"
+// routes/Sources.tsx (docs/legacy/frontend.md's "answer display improvements"
 // addendum already reused StepLine's own version once, for the generation
 // step's included-chunks list; ConsideredSourceEntry.tsx had grown its own
 // second, slightly-different copy for the per-work nested-texts toggle).

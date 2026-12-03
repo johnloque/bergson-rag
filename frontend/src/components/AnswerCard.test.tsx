@@ -200,7 +200,7 @@ describe('AnswerCard full-endorsement statement', () => {
   // Layer 2 (the faithfulness judge) can score an answer fully supported
   // while missing a Layer 1 title/year failure entirely — the real Q002
   // case that motivated check_title_fabrication
-  // (docs/anti_hallucination_guardrails.md). "Fully confirmed" must not be
+  // (docs/legacy/anti_hallucination_guardrails.md). "Fully confirmed" must not be
   // claimed on Layer 2's verdict alone once Layer 1 disagrees, even though
   // this scenario is normally hidden behind the collapsed/blurred state
   // (should_auto_expand already accounts for both flags) — it becomes
@@ -589,7 +589,7 @@ describe('AnswerCard citation links', () => {
 // confidence used to be a third gate, inferred here by elimination when
 // neither of the other two fired, but no longer gates should_auto_expand
 // at all (`fix/answer-verification`'s "Dropped: retrieval confidence as an
-// auto-expand gate", docs/anti_hallucination_guardrails.md) — the "neither
+// auto-expand gate", docs/legacy/anti_hallucination_guardrails.md) — the "neither
 // flag fired" case can no longer happen for a real API response, but
 // `evaluation` is still a plain prop, so the component doesn't assume that
 // invariant and simply shows no reason for a combination it can't explain

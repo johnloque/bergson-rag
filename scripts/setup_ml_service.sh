@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Sets up the native ml_service (docs/dockerization.md, feat/native-ml-service)
+# Sets up the native ml_service (docs/legacy/dockerization.md, feat/native-ml-service)
 # -- the fast, default path for dense embedding, sparse embedding, and
 # cross-encoder reranking (src/ml_service/main.py). Docker Desktop on Apple
 # Silicon has no Metal passthrough, so a containerized sentence-transformers
 # process silently falls back to CPU -- measured ~31x slower for the
-# cross-encoder reranker alone (docs/dockerization.md). This script is NOT
+# cross-encoder reranker alone (docs/legacy/dockerization.md). This script is NOT
 # Docker-based -- it runs `uvicorn` directly on the host, same convention as
 # scripts/setup_ollama.sh (fix/ollama-native-default) for the analogous
 # Ollama case. No corresponding service block exists in docker-compose.yml.

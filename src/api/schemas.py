@@ -1,4 +1,4 @@
-"""Pydantic request/response models for the Sprint 7 API (docs/ROADMAP.md).
+"""Pydantic request/response models for the Sprint 7 API (docs/legacy/ROADMAP.md).
 
 `ChunkInput` is still how a caller resends chunk content into /generate,
 /evaluate, and /judge-chunk (each call still carries its own chunk data in
@@ -17,7 +17,7 @@ retrieval signal instead of falling back to its "insufficient data" default.
 `ConfidencePreviewChunk` is the same idea, pared down further: /confidence-
 preview only needs chunk_id + score to compute a tier, not a full chunk's
 text/work_id/section_path, since it's called once per chunk-rail
-include/exclude toggle (docs/ROADMAP.md, the retrieval-confidence-split
+include/exclude toggle (docs/legacy/ROADMAP.md, the retrieval-confidence-split
 correction).
 """
 
@@ -90,7 +90,7 @@ class ChunkResult(BaseModel):
 
 class ChunkNeighborSummary(BaseModel):
     """One resolved neighbor for GET /chunks/{chunk_id}/neighbors
-    (docs/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`). Unlike
+    (docs/legacy/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`). Unlike
     `ChunkResult`, this has no `score`, since a textual neighbor was never
     retrieved/ranked — it's resolved by adjacency, not relevance."""
 
@@ -117,7 +117,7 @@ class ChunkNeighborsResponse(BaseModel):
 
 
 class DateRange(BaseModel):
-    """docs/ROADMAP.md, Sprint 11 retrieval filtering. `mode` defaults to
+    """docs/legacy/ROADMAP.md, Sprint 11 retrieval filtering. `mode` defaults to
     `"publication"` (the parent work's own publication year,
     `src.works.WORKS` — identical for all 8 works, including 1919_ES/
     1934_PM's own anthology year, not any individual text's) so an existing
@@ -146,10 +146,10 @@ class RetrieveRequest(BaseModel):
     query: str = Field(min_length=1)
     top_k: int = Field(default=DEFAULT_TOP_K, gt=0)
     # None starts a brand-new conversation (and its first turn); given, must
-    # name an existing conversation (404 if unknown) — docs/ROADMAP.md,
+    # name an existing conversation (404 if unknown) — docs/legacy/ROADMAP.md,
     # Sprint 10 turn-lifecycle fix.
     conversation_id: int | None = None
-    # docs/ROADMAP.md, Sprint 11: both filters combine as an intersection —
+    # docs/legacy/ROADMAP.md, Sprint 11: both filters combine as an intersection —
     # a chunk must match an allowed work_id (if given) *and* an allowed date
     # range (if given). Both default to None/absent, matching pre-Sprint-11
     # unfiltered behavior exactly.
@@ -158,7 +158,7 @@ class RetrieveRequest(BaseModel):
 
 
 class RetrieveResponse(BaseModel):
-    """`turn_id`/`conversation_id` (docs/ROADMAP.md, Sprint 10 turn-lifecycle
+    """`turn_id`/`conversation_id` (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle
     fix): submitting a query creates its turn — and persists the retrieved
     chunk set against it — immediately, before any generation happens.
     `/generate` (now a separate, manually-triggered call, see
@@ -173,7 +173,7 @@ class RetrieveResponse(BaseModel):
     # own omitted-parameter contract. The frontend already knows this
     # synchronously from the request it just built, so this isn't needed
     # for the live-session display; it's what GET /turns/{id} reads back
-    # for a reloaded page instead (docs/frontend.md).
+    # for a reloaded page instead (docs/legacy/frontend.md).
     work_ids: list[str] | None = None
     date_range: DateRange | None = None
 
@@ -199,7 +199,7 @@ class ConfidencePreviewResponse(BaseModel):
 
 
 class GenerateRequest(BaseModel):
-    """`turn_id` is required (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix):
+    """`turn_id` is required (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix):
     `/retrieve` always creates the turn first (`RetrieveResponse.turn_id`),
     so `/generate` — whether this is the turn's first, manually-triggered
     generation or a later regeneration — only ever attaches to an existing
@@ -216,7 +216,7 @@ class GenerateRequest(BaseModel):
     # turn's persisted chunk_judgments as the default (a plain "regenerate"
     # click works without resending every judgment already made). Any
     # explicit dict, including `{}`, is used as-is and overrides the
-    # persisted default (docs/ROADMAP.md).
+    # persisted default (docs/legacy/ROADMAP.md).
     chunk_judgments: dict[str, ChunkJudgment] | None = None
 
 
@@ -297,7 +297,7 @@ class FaithfulnessOut(BaseModel):
 
 
 class EvaluateResponse(BaseModel):
-    """No `retrieval_confidence_tier` field (docs/ROADMAP.md, the
+    """No `retrieval_confidence_tier` field (docs/legacy/ROADMAP.md, the
     retrieval-confidence-split correction): the tier is already shown to the
     user pre-generation via `/confidence-preview`, computed server-side at
     `/generate` time and persisted on the `generations` row
@@ -324,7 +324,7 @@ class JudgeChunkResponse(BaseModel):
 
 class SetChunkIdsRequest(BaseModel):
     """Shared body shape for `POST /turns/{id}/included-chunks` and
-    `POST /turns/{id}/neighbor-chunks` (docs/ROADMAP.md, chunk-neighbor-
+    `POST /turns/{id}/neighbor-chunks` (docs/legacy/ROADMAP.md, chunk-neighbor-
     persistence fix) — both replace a turn's chunk_id set wholesale, so one
     request/response pair serves both rather than two near-identical
     copies."""
@@ -342,7 +342,7 @@ class SetChunkIdsResponse(BaseModel):
 # evaluation/chunk_judgment rows never depend on Qdrant or an LLM, so a
 # reloaded page can recover a turn's final badge state (should_auto_expand,
 # faithfulness annotations) even if the live session that produced it, or
-# the retrieval/generation stack itself, is gone (docs/ROADMAP.md, Sprint 6's
+# the retrieval/generation stack itself, is gone (docs/legacy/ROADMAP.md, Sprint 6's
 # flagged risk this resolves). Chunk *content* is the one exception: like
 # `/evaluate`, `GET /turns/{id}` re-fetches it live from Qdrant by chunk_id
 # (`src/api/converters.py:fetch_chunk_input`) since `retrieved_chunks`
@@ -383,10 +383,10 @@ class TurnDetailResponse(BaseModel):
     chunk_judgments: dict[str, ChunkJudgment]
     # Same persisted filter as RetrieveResponse's, read back here so a
     # reloaded page can reconstruct it (Sprint 12 filter UI,
-    # docs/frontend.md) — None means no filter was applied.
+    # docs/legacy/frontend.md) — None means no filter was applied.
     work_ids: list[str] | None = None
     date_range: DateRange | None = None
-    # Chunk-neighbor-persistence fix (docs/ROADMAP.md): the turn's
+    # Chunk-neighbor-persistence fix (docs/legacy/ROADMAP.md): the turn's
     # currently-included subset of `retrieved_chunks` (None = never
     # customized, client applies its own top-N default) and its manually-
     # included neighbor chunks, fully resolved (like `retrieved_chunks`,
@@ -411,7 +411,7 @@ class ConversationDetailResponse(BaseModel):
 
 
 # --- Sprint 8 (frontend) additions: list / rename / delete conversations ---
-# Needed by the sidebar (docs/ROADMAP.md, Screen 2) and the landing page's
+# Needed by the sidebar (docs/legacy/ROADMAP.md, Screen 2) and the landing page's
 # "last conversation" lookup — Sprint 7 only shipped lookup-by-id.
 
 

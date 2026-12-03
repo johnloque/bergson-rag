@@ -1,10 +1,10 @@
 """Retrieval-only metrics for the gold dataset: recall@k and MRR, plus
 breakdowns by category / vocabulary_type / difficulty / query_style
-(docs/ROADMAP.md, Sprint 3 — "First retrieval-only evaluation").
+(docs/legacy/ROADMAP.md, Sprint 3 — "First retrieval-only evaluation").
 
 Ground truth handling: `ground_truth_type=multi` means "at least one of
 this item's chunk_ids is enough" (OR semantics) — never "all required"
-(AND). docs/gold_dataset_protocol.md: "a set of chunk_ids, any one of
+(AND). docs/legacy/gold_dataset_protocol.md: "a set of chunk_ids, any one of
 which counts as a correct retrieval."
 
 Breakdown groups are built unconditionally, even though the current

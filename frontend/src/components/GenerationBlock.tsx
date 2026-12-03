@@ -28,10 +28,10 @@ interface GenerationBlockProps {
 // "Génération…" step, the answer, and its own verification status. The
 // Générer/Régénérer trigger itself lives one level up (TurnCard.tsx) — a
 // single control for the whole turn, not per-generation — since it must
-// also be shown before any generation exists yet (docs/ROADMAP.md, Sprint
+// also be shown before any generation exists yet (docs/legacy/ROADMAP.md, Sprint
 // 10 manual-generation reversal). Regenerating adds another one of these
 // rather than replacing this one, so earlier answers stay reachable
-// (docs/ROADMAP.md, Sprint 12 — TurnCard.tsx shows the most recent one
+// (docs/legacy/ROADMAP.md, Sprint 12 — TurnCard.tsx shows the most recent one
 // primary and the rest behind a "versions" disclosure).
 export function GenerationBlock({
   entry,

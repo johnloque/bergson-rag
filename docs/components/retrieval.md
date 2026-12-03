@@ -1,0 +1,60 @@
+# Retrieval
+
+Status as of 2026-12-02. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
+
+## In place
+
+- **Sparse channel.** BM25 on French Snowball stems, with an IDF modifier in Qdrant (`src/indexing/`).
+- **Dense channel.** BGE-M3 embeddings (`src/indexing/embeddings.py`).
+- **Fusion.** RRF with k = 1, computed in Qdrant over 50 candidates per channel, with a deterministic
+  `chunk_id` tie-break (`src/retrieval/hybrid.py`).
+- **Filters** by work and by date (`src/retrieval/filtering.py`):
+  - publication mode: a native Qdrant filter;
+  - anthology-text mode: applied after retrieval, on an over-fetched candidate set.
+- **Reranking.** `bge-reranker-v2-m3` rescores 15 candidates (`src/retrieval/reranking.py`).
+- **Query** used as typed: no reformulation, no expansion.
+- **Models** run in a native ML service (`src/ml_service/`, MPS) or in process. Hugging Face
+  revisions are pinned in `pyproject.toml`.
+- **Measured (exploratory, n = 10).**
+  - The dense and sparse channels complement each other.
+  - Reranking lifts recall@1 from 0.40 to 0.90 and MRR from 0.61 to 0.90.
+  - Q009 is still not found.
+
+## Known limitations
+
+- **The dense channel misses "framed" queries** (Q001, Q003, Q004 are not in its top 50; BM25 ranks
+  them 1st or 2nd). Three hypotheses:
+  - dilution in long paragraphs;
+  - framing noise ("Bergson", "thèse", "image");
+  - truncation by the encoder.
+- **Long paragraphs.**
+  - 440 chunks exceed 400 words (maximum 2,279).
+  - The reranker takes 8.3 s for 15 candidates natively.
+  - No `max_length` is passed to the cross-encoder.
+- **No exact phrase search, no lemma search, no diversification by work, no abstention.**
+- **Stale docstrings.** The RRF k is labelled "standard"; the chunk count is given as "~900 chunks".
+
+## To implement
+
+- **Spikes.**
+  - S1: LadybugDB against Qdrant + SQLite graph.
+  - S2: BM25 tokenisation (stems, lemmas or raw tokens) and exact phrase search.
+  - S3: dense variants (short spans, query without framing words, Qwen3-Embedding).
+- **Phase 3.**
+  - A `Store` protocol with Qdrant as reference implementation.
+  - A side-effect-free `search` returning short citable spans (passage id, offsets, page, channels,
+    scores).
+  - `read_span` and `neighbors`.
+  - Target: p95 under 1.5 s with the reranker.
+- **Phase 5.** One change at a time, each measured:
+  1. span indexing with the parent paragraph for reading;
+  2. the BM25 variant chosen in S2, plus exact phrase search;
+  3. the embedder chosen in S3;
+  4. a reranker length cut;
+  5. diversification by work;
+  6. a calibrated abstention threshold;
+  7. filters by section type and by anthology text.
+
+## Open questions
+
+Snowball stems or spaCy lemmas for BM25 (spike S2).

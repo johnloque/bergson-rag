@@ -1,4 +1,4 @@
-"""Post-generation anti-hallucination guardrail (docs/ROADMAP.md, Sprint 6).
+"""Post-generation anti-hallucination guardrail (docs/legacy/ROADMAP.md, Sprint 6).
 
 Presentation-only, unified gating. There is no hard refusal anywhere in this
 system: `generate_from_chunks` (`src/generation/generate.py`) always runs and
@@ -9,13 +9,13 @@ generation or a manual regeneration (`chunk_judgments` populated or not) —
 no special-cased path for either. What this module decides is only whether
 the caller's UI may auto-expand the answer it already has; the actual
 collapsed-by-default rendering and persistence of the evaluation result are
-both deferred to Sprint 7 (docs/ROADMAP.md).
+both deferred to Sprint 7 (docs/legacy/ROADMAP.md).
 
 No second LLM call for the guardrail decision: `generate_evaluation` makes
 exactly one call into `check_faithfulness` (`src/generation/faithfulness.py`,
 the local 7B judge by default) per generated answer. Judge calibration
 (n=4: Q001/Q004 confirmed hallucinations, Q006/Q008 confirmed faithful,
-`docs/ROADMAP.md`) found the hosted Mistral judge rates confirmed
+`docs/legacy/ROADMAP.md`) found the hosted Mistral judge rates confirmed
 hallucinations as faithful (0.857-0.929) — a second opinion from it could
 overturn a correct local-judge signal in exactly the wrong direction, so it
 is never consulted here.
@@ -29,7 +29,7 @@ Three inputs feed `EvaluationResult`:
   hardcoded copy of the same regex — that module is what actually tells the
   model the `[chunk_id]` format to use (`CITATION_INSTRUCTION`), so it's the
   one place that format is allowed to change. As of the
-  `fix/faithfulness-citation-detection` branch (docs/ROADMAP.md, Sprint 10),
+  `fix/faithfulness-citation-detection` branch (docs/legacy/ROADMAP.md, Sprint 10),
   Layer 1 also flags prose-embedded fabricated work titles — see
   "Prose-embedded title fabrication" below.
 - Layer 2, `check_faithfulness` — the one LLM call, reused as-is from
@@ -41,7 +41,7 @@ Three inputs feed `EvaluationResult`:
   `EvidenceSignals.is_confident`, one shared definition rather than two
   independently-tuned ones (see that module's docstring for why an earlier
   CV-based version of this signal was dropped in favor of a max-score one).
-  Since the retrieval-confidence-split correction (docs/ROADMAP.md), this
+  Since the retrieval-confidence-split correction (docs/legacy/ROADMAP.md), this
   module no longer calls that function itself: `generate_evaluation` takes
   the tier as a parameter, computed once by `/generate` (persisted on the
   generation record) and shown to the user pre-generation via
@@ -81,7 +81,7 @@ had reason to weigh in on the presentation decision at all.
 this gate was built on without revisiting the gate itself: generation is
 now a manual, explicit "Générer" click, made only after the user has
 already seen the same retrieval confidence tier live, pre-generation, via
-`ConfidenceGauge`/`/confidence-preview` (`docs/backend_api.md`) —
+`ConfidenceGauge`/`/confidence-preview` (`docs/legacy/backend_api.md`) —
 recomputed on every chunk include/exclude and neighbor-chunk change, so it
 reflects the exact chunk set that will actually be sent to `/generate` by
 the time the user commits to it. Continuing to gate the *post-generation*
@@ -120,7 +120,7 @@ Layer 2 *did* catch it. But a real Q002 `end_to_end` answer fabricated
 "De l'évolution de la vie. Mécanisme et finalité" as the title of 1907_EC
 (the real title is "L'Évolution créatrice") and RAGAS scored that answer
 faithfulness=1.0 — Layer 2 missed it outright. See
-`docs/anti_hallucination_guardrails.md`'s Sprint 10 section for the full
+`docs/legacy/anti_hallucination_guardrails.md`'s Sprint 10 section for the full
 calibration this finding is drawn from.
 
 `check_structure` now also runs `check_title_fabrication`: it extracts any
@@ -129,7 +129,7 @@ fabrications above actually used) and flags it if it doesn't match, after
 accent/case/whitespace normalization, any of the corpus's 8 known work
 titles or alternate titles (`KNOWN_WORK_TITLES` below). No LLM call, no
 dependency on `chunks` — the corpus is a fixed, closed set of 8 works
-(docs/ROADMAP.md scope decision), so this list is hardcoded here rather
+(docs/legacy/ROADMAP.md scope decision), so this list is hardcoded here rather
 than read from `data/processed/works/*.json` at import time (a gitignored
 build artifact that may not exist yet in a fresh checkout or CI). Anchoring
 on the "intitulé(e)" cue specifically (rather than any quoted span) is a
@@ -171,7 +171,7 @@ design.
 The scope boundary named above — a real title attached to the wrong year
 isn't flagged — is exactly the gap `check_title_year_mismatch` closes, now
 that `src.works.WORKS` (a work_id -> {title, year} table, also this
-project's Sprint 11 date-range-filtering table, docs/ROADMAP.md) exists to
+project's Sprint 11 date-range-filtering table, docs/legacy/ROADMAP.md) exists to
 validate against. `KNOWN_WORK_TITLES` below is now derived from that same
 table instead of an independently hardcoded copy, so the two checks can't
 drift apart on what a "real" title is.
@@ -245,7 +245,7 @@ from src.generation.prompt import CITATION_PATTERN
 from src.generation.signals import GenerationChunk, RetrievalConfidenceTier
 from src.works import TEXTS, WORKS
 
-# The corpus's fixed, closed set of 8 works (docs/ROADMAP.md scope
+# The corpus's fixed, closed set of 8 works (docs/legacy/ROADMAP.md scope
 # decision) — canonical title plus any alternate/subtitle actually present
 # in the source XML. Derived from `src.works.WORKS` (`fix/title-year-grounding`)
 # rather than an independently hardcoded copy, so this and
@@ -512,7 +512,7 @@ def generate_evaluation(
 ) -> EvaluationResult:
     """Runs after any `generate_from_chunks` call (initial or manual
     regeneration) on its output — never inside `generate_from_chunks` itself,
-    which stays generation-only and fast (docs/ROADMAP.md, Sprint 5 vs. 6).
+    which stays generation-only and fast (docs/legacy/ROADMAP.md, Sprint 5 vs. 6).
 
     Applies identically regardless of caller: an initial generation and a
     manual regeneration (`chunk_judgments` populated or not) both get
@@ -521,7 +521,7 @@ def generate_evaluation(
     produced.
 
     `retrieval_confidence` is supplied by the caller rather than computed
-    here (docs/ROADMAP.md, the retrieval-confidence-split correction):
+    here (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction):
     `src.generation.signals.retrieval_confidence_tier` is the single shared
     computation, called once at generation time (`/generate`) and again,
     identically, wherever the pre-generation preview needs it
@@ -549,7 +549,7 @@ def should_auto_expand(evaluation: EvaluationResult) -> bool:
     (`unknown_citations`/`has_citation`) isn't part of this gate while
     `fabricated_titles`/`title_year_mismatches` are. The first generated
     answer is always rendered collapsed by default regardless of this result
-    (Sprint 7, docs/ROADMAP.md) — this only decides whether it may then
+    (Sprint 7, docs/legacy/ROADMAP.md) — this only decides whether it may then
     auto-expand; the user can always expand it manually either way.
 
     Does *not* gate on `evaluation.retrieval_confidence`

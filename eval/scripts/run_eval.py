@@ -40,9 +40,9 @@ GOLD_DATASET_PATH = REPO_ROOT / "eval" / "gold_dataset.csv"
 CHUNKS_DIR = REPO_ROOT / "data" / "processed" / "chunks"
 QDRANT_URL = "http://localhost:6333"
 
-# docs/gold_dataset_protocol.md targets — used only to flag an
+# docs/legacy/gold_dataset_protocol.md targets — used only to flag an
 # incomplete/stale dataset, never to block a run: the breakdown logic is
-# meant to be exercised now even on a small sample (docs/ROADMAP.md).
+# meant to be exercised now even on a small sample (docs/legacy/ROADMAP.md).
 PROTOCOL_TARGET_N = 50
 PROTOCOL_MIN_KEYWORD_STYLE = 8
 PROTOCOL_MIN_FOOTNOTE_RELATED = 3
@@ -89,7 +89,7 @@ def load_gold_dataset(path: Path, chunks_dir: Path = CHUNKS_DIR) -> list[GoldIte
 
 def check_gold_dataset(items: list[GoldItem]) -> list[str]:
     """Non-fatal completeness checks against the protocol's targets
-    (docs/gold_dataset_protocol.md). The real, fully-annotated dataset is
+    (docs/legacy/gold_dataset_protocol.md). The real, fully-annotated dataset is
     expected to live on a separate branch per the Sprint 3 task — this
     flags a dataset that looks like a stub/partial import instead of
     silently treating it as final."""
@@ -147,10 +147,10 @@ def print_gold_dataset_status(path: Path) -> list[GoldItem]:
 
     warnings = check_gold_dataset(items)
     if warnings:
-        print(f"WARNING: {path} looks incomplete relative to docs/gold_dataset_protocol.md:")
+        print(f"WARNING: {path} looks incomplete relative to docs/legacy/gold_dataset_protocol.md:")
         for warning in warnings:
             print(f"  - {warning}")
-        print("Proceeding anyway — see docs/gold_dataset_protocol.md for the full target set.\n")
+        print("Proceeding anyway — see docs/legacy/gold_dataset_protocol.md for the target set.\n")
     return items
 
 

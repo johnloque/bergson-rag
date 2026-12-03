@@ -11,7 +11,7 @@ function jsonResponse(body: unknown) {
 }
 
 // Regression test for the "nouvelle conversation" inactive-button bug
-// (docs/ROADMAP.md, Sprint 10): react-router does not remount a route's
+// (docs/legacy/ROADMAP.md, Sprint 10): react-router does not remount a route's
 // element just because navigate() was called to the path it's already
 // showing, so a second "Nouvelle conversation" click while already on /new
 // used to be a no-op — Conversation's own `drafts`/`pendingCount` state

@@ -1,5 +1,5 @@
 """Pydantic request/response models for the ml_service API
-(feat/native-ml-service, docs/dockerization.md).
+(feat/native-ml-service, docs/legacy/dockerization.md).
 
 Deliberately minimal — three endpoints, one request/response pair each — no
 persistence, no auth, no shapes shared with src/api/schemas.py: this service

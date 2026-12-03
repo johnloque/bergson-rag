@@ -1,7 +1,7 @@
 """Unit tests for src/generation/faithfulness.py — the reusable
 faithfulness-checking function both this sprint's RAGAS eval harness
 (eval/scripts/run_ragas_eval.py) and Sprint 6's future anti-hallucination
-guardrail will call (docs/ROADMAP.md).
+guardrail will call (docs/legacy/ROADMAP.md).
 
 Requires: Qdrant reachable at localhost:6333 with `bergson_chunks` populated
 (scripts/build_index.py) — to read back a real chunk's text — and a

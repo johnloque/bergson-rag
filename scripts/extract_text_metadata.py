@@ -14,7 +14,7 @@ section/div traversal — does not reimplement XML walking. The only new
 logic here is (1) matching each parsed `Section` back to the raw `<div
 xml:id=...>` it came from, by position (`div_type`-tagged sections appear
 in the same document order as `<div>` elements, verified by an assertion
-below — see docs/xml_audit_report.md: max div nesting depth is 1 for both
+below — see docs/legacy/xml_audit_report.md: max div nesting depth is 1 for both
 files, confirmed again here at nesting_divs==0 for every div, so this
 straightforward positional zip is safe) and (2) robust year extraction from
 `@xml:id`.
@@ -36,7 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_SRC_DIR = REPO_ROOT / "data" / "raw" / "corpus" / "raw" / "src"
 
 # @type values that mark an individually-dated text within these two
-# anthology works (docs/xml_audit_report.md's per-work div/@type inventory).
+# anthology works (docs/legacy/xml_audit_report.md's per-work div/@type inventory).
 QUALIFYING_DIV_TYPES = frozenset({"art", "conf", "discours", "essai", "notice"})
 
 TARGET_WORK_IDS = ("1919_ES", "1934_PM")

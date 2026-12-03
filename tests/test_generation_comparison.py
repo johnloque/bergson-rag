@@ -1,4 +1,4 @@
-"""Generation-variant comparison (docs/prompts.md, "Choosing a generation
+"""Generation-variant comparison (docs/legacy/prompts.md, "Choosing a generation
 variant"): the gate, the axes, substance, the polarity review list, the
 generation-mode harness's records, and both reports. No model call, no
 data/processed."""

@@ -1,5 +1,5 @@
 """Static metadata for the corpus's fixed, closed set of 8 Bergson works
-(docs/ROADMAP.md scope decision) — canonical title, alternate titles, and
+(docs/legacy/ROADMAP.md scope decision) — canonical title, alternate titles, and
 publication year, keyed by `work_id`.
 
 First built on `fix/title-year-grounding` for two consumers on that branch:
@@ -7,7 +7,7 @@ First built on `fix/title-year-grounding` for two consumers on that branch:
 generation prompt, so the model no longer has to recall them from its own
 background knowledge) and `src/generation/guardrail.py` (Layer 1's
 title+year pairing check, `check_title_year_mismatch`). It is also the
-"static work_id -> year table" `docs/ROADMAP.md`'s Sprint 11 entry
+"static work_id -> year table" `docs/legacy/ROADMAP.md`'s Sprint 11 entry
 anticipated for date-range retrieval filtering — this module is that table
 (extended with title, which Sprint 11 didn't need but this branch does),
 not a first draft to be superseded. **Sprint 11 should import and extend
@@ -33,7 +33,7 @@ falling inside one resolves to *its* title/year rather than just the
 enclosing work's — `resolve_paragraph_metadata` is the entry point.
 
 This depends on a load-bearing structural assumption, verified (not just
-inferred from the corpus-wide `docs/xml_audit_report.md` stat) specifically
+inferred from the corpus-wide `docs/legacy/xml_audit_report.md` stat) specifically
 for these two files' actual XML by `scripts/extract_text_metadata.py` and
 by `tests/test_works.py::test_no_chunk_straddles_two_qualifying_divs`: no
 qualifying `<div>` is nested inside another, so no chunk (which never

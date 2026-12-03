@@ -13,7 +13,7 @@ or replaced with a thin HTTP client to the native `ml_service`
 (src/ml_service/main.py) depending on `ML_SERVICE_URL` — the same
 native-by-default, containerized-opt-in split `fix/ollama-native-default`
 already applied to generation, now applied to dense/sparse embedding and
-cross-encoder reranking (docs/dockerization.md's measured ~31x
+cross-encoder reranking (docs/legacy/dockerization.md's measured ~31x
 CPU-in-container slowdown on reranking specifically). Empty/unset (the
 default for a plain `uv run uvicorn` dev process, and this module's own
 default) keeps today's behavior — models loaded directly into this

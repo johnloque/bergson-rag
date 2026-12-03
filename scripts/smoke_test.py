@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end smoke test against a running stack (docs/ROADMAP.md, Sprint 9).
+"""End-to-end smoke test against a running stack (docs/legacy/ROADMAP.md, Sprint 9).
 
 Exercises /retrieve -> /generate for gold-dataset query Q002
 (eval/gold_dataset.csv) through the api container's published port,
@@ -42,7 +42,7 @@ def _post(path: str, body: dict) -> dict:
         method="POST",
     )
     try:
-        # CPU-only reranking/generation (docs/ROADMAP.md's CPU-only Ollama
+        # CPU-only reranking/generation (docs/legacy/ROADMAP.md's CPU-only Ollama
         # note applies equally to the in-process cross-encoder reranker)
         # can genuinely take several minutes on modest hardware, especially
         # on a cold first call before models are resident in memory.

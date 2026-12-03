@@ -1,4 +1,4 @@
-// docs/ROADMAP.md, Sprint 12: the chunk rail shows the top 15
+// docs/legacy/ROADMAP.md, Sprint 12: the chunk rail shows the top 15
 // post-reranking chunks. Checked against the real backend rather than
 // assumed: `RetrieveRequest.top_k` (src/api/schemas.py) defaults to
 // `DEFAULT_TOP_K = 3` — lowered from 10 on `fix/faithfulness-citation-

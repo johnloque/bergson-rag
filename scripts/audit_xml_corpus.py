@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Audit the Bergson XML corpus against docs/xml_audit_checklist.md.
+"""Audit the Bergson XML corpus against docs/legacy/xml_audit_checklist.md.
 
 Reads the paragraph-level source (raw/src), runs every check from the
 checklist, and writes the raw results as JSON to
-docs/xml_audit_results.json. Run scripts/generate_xml_audit_report.py
+docs/legacy/xml_audit_results.json. Run scripts/generate_xml_audit_report.py
 afterwards to turn that JSON into the Markdown report.
 
 Usage: python3 scripts/audit_xml_corpus.py
@@ -23,7 +23,7 @@ from xml.etree import ElementTree as ET
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CORPUS_DIR = REPO_ROOT / "data" / "raw" / "corpus"
 RAW_DIR = CORPUS_DIR / "raw" / "src"
-RESULTS_PATH = REPO_ROOT / "docs" / "xml_audit_results.json"
+RESULTS_PATH = REPO_ROOT / "docs" / "legacy" / "xml_audit_results.json"
 
 TEI_NS = "http://www.tei-c.org/ns/1.0"
 

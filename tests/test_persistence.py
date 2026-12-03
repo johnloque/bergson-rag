@@ -1,4 +1,4 @@
-"""Persistence-specific tests for src/api/ (docs/ROADMAP.md, Sprint 7 —
+"""Persistence-specific tests for src/api/ (docs/legacy/ROADMAP.md, Sprint 7 —
 "SQLite persistence", feat/api-persistence). Endpoint plumbing/422/503
 coverage lives in tests/test_api.py; this file covers what only exists
 because requests are now persisted:
@@ -178,7 +178,7 @@ def _create_turn(
     retrieved_chunks: list[tuple[str, float]] | None = None,
 ) -> int:
     """Direct DB insertion of a turn, standing in for a prior /retrieve call
-    (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix — /generate no longer
+    (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix — /generate no longer
     creates turns itself). `retrieved_chunks` optionally seeds
     `retrieved_chunks` rows, mirroring what /retrieve now persists."""
     with Session(engine) as session:
@@ -212,7 +212,7 @@ def _insert_generation(
 ) -> int:
     """Direct DB insertion of a generation record, bypassing a live LLM
     call — used for the /evaluate tests below so they stay fast and
-    independent of model output variance (docs/ROADMAP.md's Tests section).
+    independent of model output variance (docs/legacy/ROADMAP.md's Tests section).
     `retrieval_confidence_tier` defaults to "moyenne" (a confident tier) —
     /evaluate now reads it back from this persisted field instead of
     recomputing it from chunks."""
@@ -309,7 +309,7 @@ def test_generate_explicit_chunk_judgments_overrides_persisted_default(
     """A turn with a persisted judgment for chunk A, then a /generate call
     on that turn_id with an explicit (even empty) chunk_judgments — the
     persisted judgment for A is NOT auto-applied: explicit request body
-    wins over the persisted default (docs/ROADMAP.md)."""
+    wins over the persisted default (docs/legacy/ROADMAP.md)."""
     captured: list = []
     monkeypatch.setattr(litellm, "completion", _fake_completion(captured))
 
@@ -345,7 +345,7 @@ def test_generate_persists_correct_retrieval_confidence_tier(
     """/generate computes the retrieval confidence tier server-side
     (src.generation.signals.retrieval_confidence_tier) over the chunks it
     was actually given, and persists it on the generations row — never a
-    client-submitted value (docs/ROADMAP.md, the retrieval-confidence-split
+    client-submitted value (docs/legacy/ROADMAP.md, the retrieval-confidence-split
     correction). Verified via a direct DB read, not just that the call
     succeeds. `litellm.completion` is faked (`_fake_completion`) so this
     doesn't need a reachable generation LLM — /generate's own answer
@@ -472,7 +472,7 @@ def test_save_evaluation_concurrent_duplicate_insert_returns_winner_row(engine, 
 def test_get_turn_assembles_full_state_after_generate_evaluate_judge(
     client, qdrant_client, engine, monkeypatch
 ):
-    """The "user returns later" scenario (docs/ROADMAP.md, Sprint 6's
+    """The "user returns later" scenario (docs/legacy/ROADMAP.md, Sprint 6's
     flagged risk this branch resolves): after a full retrieve (standing in
     here as `_create_turn`'s `retrieved_chunks`, Sprint 10 turn-lifecycle
     fix) -> generate -> evaluate -> judge-chunk sequence, GET /turns/{id}
@@ -516,7 +516,7 @@ def test_get_turn_assembles_full_state_after_generate_evaluate_judge(
     assert generation_out["evaluation"] is not None
     assert generation_out["evaluation"]["should_auto_expand"] == evaluate_body["should_auto_expand"]
     # retrieval_confidence_tier is no longer part of EvaluateResponse
-    # (docs/ROADMAP.md, the retrieval-confidence-split correction) — it was
+    # (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction) — it was
     # already shown to the user pre-generation via /confidence-preview.
     assert "retrieval_confidence_tier" not in evaluate_body
     assert "retrieval_confidence_tier" not in generation_out["evaluation"]
@@ -538,7 +538,7 @@ def test_regenerate_with_excluded_chunk_keeps_it_in_retrieved_chunks(
     ChunkRail.tsx) depends on the turn's persisted retrieved_chunks set never
     shrinking to just whatever the most recent generation used. Both chunks
     are seeded as `retrieved_chunks` up front, standing in for a prior
-    /retrieve call (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix — /generate
+    /retrieve call (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix — /generate
     itself never writes to that table any more)."""
     monkeypatch.setattr(litellm, "completion", _fake_completion([], chunk_id=Q001_CHUNK_ID))
 
@@ -576,7 +576,7 @@ def test_get_turn_unknown_id_returns_404(client):
 
 
 # --- POST /turns/{id}/included-chunks, POST /turns/{id}/neighbor-chunks ----
-# docs/ROADMAP.md, chunk-neighbor-persistence fix: the chunk rail's
+# docs/legacy/ROADMAP.md, chunk-neighbor-persistence fix: the chunk rail's
 # include/exclude state and manually-included neighbor chunks were
 # previously client-only (frontend/src/state/turnUi.tsx) and lost on
 # reload — these two endpoints persist them, and GET /turns/{id} reads
@@ -670,7 +670,7 @@ def test_set_neighbor_chunks_unknown_turn_id_returns_404(client):
 def test_get_conversation_lists_its_turns(client, engine):
     """Two turns in one conversation — direct DB insertion via
     `_create_turn`, standing in for two successive /retrieve calls
-    (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix: /retrieve is what
+    (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix: /retrieve is what
     creates turns/conversations now, not /generate), independent of Qdrant
     or an LLM since GET /conversations/{id} only ever reads persisted
     turn rows."""

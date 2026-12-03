@@ -1,0 +1,56 @@
+# Evaluation and monitoring
+
+Status as of 2026-12-03. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
+
+## In place
+
+- **Gold set.** 12 questions (`eval/gold_dataset.csv`), keyed on paragraph ids.
+- **Retrieval metrics without a judge.** recall@k, MRR and breakdowns by category
+  (`eval/scripts/metrics.py`, `run_eval.py`, sweeps and reranking comparison).
+- **Reports** in `eval/results/` (August–October 2026).
+- **Judge calibration set** with negation perturbations (`eval/calibration_set.json`): reusable to
+  test an independent judge, if one is kept.
+
+The RAGAS judge and the judge selection tooling built for local generation are still in the code; they
+are dropped or archived in phase 9.
+
+## Known limitations
+
+- **The gold set is small** (12 questions out of 50 targeted) and only covers definitional and factual
+  questions. Row Q011 is malformed: an unescaped `;` gives it 11 fields.
+- **A small local judge is not reliable** (lesson of the v0): blind to polarity inversions, and the
+  RAGAS context metrics were saturated (0.97–1.00).
+- **No monitoring**: no latencies, no per-stage traces, no request id.
+
+## To implement (proposed)
+
+- **Retrieval-first evaluation, without a judge.**
+  - **Question set**: 40 typed questions in YAML (exact, semantic, terminological, relational,
+    multi-work, image, unanswerable), including the 12 current ones.
+  - **Metrics**: recall@k, MRR, nDCG@10 on graded judgments over a pooled top 10, work coverage,
+    abstention, latency.
+  - **Comparison**: paired tests (ranx), each configuration identified by a `config_hash`.
+- **Judge-free citation checks**: the cited id was returned, the quote appears verbatim after
+  normalisation, the page matches, and the share of cited sentences is measured. They apply to every
+  model behind OpenCode or Claude Code, and serve to compare them (spike S8).
+- **Tracking.**
+  - `eval_runs` and `eval_items` tables in SQLite, plus a Markdown report per run.
+  - Regression gate: at most 1 item of recall@10 lost, and p95 latency up by 20 % at most.
+- **Monitoring**: `tool_calls` and `review_events` in SQLite, shown in a `/monitoring` screen or
+  Datasette.
+- **Steps.**
+  - Spike S7 (ranx; Phoenix or promptfoo tried briefly).
+  - Phase 1: fix Q011, write 18 to 28 new questions, run the 4-configuration baseline.
+  - Phase 9: archive the judge calibration tooling.
+
+## Open questions
+
+Does an independent judge still add value when an agent generates? The default hypothesis has three
+layers:
+
+1. retrieval metrics, which are the core;
+2. deterministic citation checks;
+3. an optional judge, stronger than the v0 local one and separate from the generating agent, tested on the
+   existing calibration set.
+
+Can the calibration tooling be archived?

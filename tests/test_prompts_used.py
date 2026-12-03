@@ -1,5 +1,5 @@
 """`prompts_used` traceability columns (refactor/prompts-to-files,
-docs/prompts.md): every new generations / evaluations / chunk_judgments row
+docs/legacy/prompts.md): every new generations / evaluations / chunk_judgments row
 records the prompt versions its LLM calls used; rows from before stay NULL.
 
 Drives the real endpoints with the LLMs mocked (same capture approach as

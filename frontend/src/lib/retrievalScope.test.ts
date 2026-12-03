@@ -51,7 +51,7 @@ describe('computeConsideredSources — "text" mode date_range', () => {
     expect(result![0].texts).toEqual([{ title: "L'effort intellectuel", year: 1902 }])
   })
 
-  it('distinguishes text mode from publication mode for the same range (docs/backend_api.md\'s Sprint 11 example)', () => {
+  it('distinguishes text mode from publication mode for the same range (docs/legacy/backend_api.md\'s Sprint 11 example)', () => {
     // A range covering 1919_ES's own 1919 publication year but none of its
     // individual texts' years (all 1901-1913): publication mode includes
     // the work wholesale (work-level year is in range); text mode excludes

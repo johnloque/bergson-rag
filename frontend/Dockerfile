@@ -1,6 +1,6 @@
 # Multi-stage: build the static bundle with Node, then serve it from a
 # minimal nginx image -- no Node toolchain or node_modules ships in the
-# final image (Sprint 9, docs/ROADMAP.md).
+# final image (Sprint 9, docs/legacy/ROADMAP.md).
 FROM node:24-slim AS build
 WORKDIR /app
 

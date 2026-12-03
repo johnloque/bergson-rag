@@ -29,7 +29,7 @@ const CHUNKS = ['c1', 'c2', 'c3', 'c4', 'c5'].map(chunk)
 // swap could land on the about-to-be-discarded instance and silently be
 // lost, so Générer sent every chunk instead of only the included ones.
 // Since turn/conversation creation now happens at /retrieve, not /generate
-// (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix), the redirect that
+// (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix), the redirect that
 // triggers this swap fires right after retrieval — before any generation
 // exists yet — so the exclusions below race that swap ahead of the turn's
 // very first, manually-triggered "Générer" click.
@@ -123,7 +123,7 @@ describe('Conversation — draft turn stays on one controller instance', () => {
     // would, racing the conversation-list refetch this component triggers
     // right after retrieval creates the turn.
     //
-    // Only the top 3 (c1-c3) start included (docs/ROADMAP.md, Sprint 12) —
+    // Only the top 3 (c1-c3) start included (docs/legacy/ROADMAP.md, Sprint 12) —
     // c4/c5 are already excluded by default, so only c2/c3 need an explicit
     // click to land on "only c1 included".
     const c2Card = await screen.findByTestId('chunk-card-c2')

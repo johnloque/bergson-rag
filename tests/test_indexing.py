@@ -79,7 +79,7 @@ def indexed_work(client, dense_embedder, sparse_embedder):
 
 @pytest.mark.parametrize("work_id", ALL_WORK_IDS)
 def test_point_count_matches_chunk_count_per_work(client, dense_embedder, sparse_embedder, work_id):
-    """Catches silent drops during indexing (docs/ROADMAP.md Sprint 2),
+    """Catches silent drops during indexing (docs/legacy/ROADMAP.md Sprint 2),
     checked per work rather than on a corpus-wide total so a drop in one
     work can't be masked by a gain in another."""
     chunks = load_chunks(work_id, CHUNKS_DIR)

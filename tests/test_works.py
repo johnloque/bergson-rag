@@ -111,7 +111,7 @@ def test_no_chunk_straddles_two_qualifying_divs(work_id):
 @pytest.mark.parametrize("work_id,expected_div_count", [("1919_ES", 7), ("1934_PM", 10)])
 def test_no_qualifying_div_is_nested_in_another(work_id, expected_div_count):
     """Verified directly against these two files' actual XML structure (not
-    inferred from the corpus-wide stat in docs/xml_audit_report.md):
+    inferred from the corpus-wide stat in docs/legacy/xml_audit_report.md):
     `_raw_divs` itself raises `AssertionError` the moment it finds a <div>
     with a nested <div> inside it (`nested != 0`), so completing without
     raising *is* the nesting-depth-0 proof — the count check below just

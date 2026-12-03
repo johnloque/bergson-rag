@@ -119,7 +119,7 @@ describe('TurnCard integration', () => {
     await waitFor(() => expect(screen.getByText('Vérification terminée')).toBeInTheDocument())
     expect(screen.getByTestId('answer-content')).toHaveStyle({ filter: 'none' })
     // The confidence gauge never appears in the answer card, evaluated or
-    // not (docs/ROADMAP.md, the retrieval-confidence-split correction) —
+    // not (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction) —
     // it's shown pre-generation, at the chunk-rail level, instead.
     expect(
       within(screen.getByTestId('answer-card')).queryByText('Confiance du retrieval'),
@@ -173,7 +173,7 @@ describe('TurnCard integration', () => {
 })
 
 // Regression test for the "vérifié status lost on navigation" bug
-// (docs/ROADMAP.md, Sprint 10): a full retrieve -> manual generate ->
+// (docs/legacy/ROADMAP.md, Sprint 10): a full retrieve -> manual generate ->
 // evaluate cycle, then a simulated "navigate away and back" (the component
 // unmounts and a fresh one mounts with the same turnId, exactly like
 // react-router remounting <TurnCard> from a persisted conversation's turns
@@ -613,7 +613,7 @@ describe('TurnCard — mounting an already-evaluated turn never shows the veil',
     expect(screen.queryByText('Lire quand même')).not.toBeInTheDocument()
 
     // should_auto_expand: false with a completed evaluation is the other
-    // legitimate final state (docs/anti_hallucination_guardrails.md) — the
+    // legitimate final state (docs/legacy/anti_hallucination_guardrails.md) — the
     // veil and "Lire quand même" correctly stay available (the user can
     // always read early), but the badge must read "Vérifié" immediately,
     // never "Non vérifié" or a verifying spinner.
@@ -629,7 +629,7 @@ describe('TurnCard — mounting an already-evaluated turn never shows the veil',
   })
 })
 
-// Regression test (docs/ROADMAP.md, chunk-neighbor-persistence fix): a
+// Regression test (docs/legacy/ROADMAP.md, chunk-neighbor-persistence fix): a
 // neighbor chunk manually included via Screen 4 used to be client-only
 // (state/turnUi.tsx's `neighbors` map) — a reload lost it entirely, so a
 // past generation that had included it showed "Œuvre inconnue" for that

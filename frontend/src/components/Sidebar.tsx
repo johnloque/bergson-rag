@@ -110,7 +110,7 @@ export function Sidebar() {
       style={{ width, background: 'var(--paper-2)', borderRight: '0.5px solid var(--hairline)' }}
     >
       {/* Always goes to the Presentation screen, the app's default landing
-          spot once inside (docs/frontend.md) — never back to Landing
+          spot once inside (docs/legacy/frontend.md) — never back to Landing
           itself, which is only reached via the automatic per-session show
           (routes/Landing.tsx). */}
       <button

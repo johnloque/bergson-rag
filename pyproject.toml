@@ -71,6 +71,8 @@ select = ["E", "F", "I", "UP", "B"]
 # Vendored engramm skill: its scripts are overwritten on upgrade, so don't
 # hand-wrap its long lines.
 ".claude/skills/engramm/**" = ["E501"]
+# Same scripts, copied into the memory by init_brain.py --upgrade-hooks.
+"brain/.hooks/**" = ["E501"]
 
 # fastapi.Depends()-in-default-argument is the standard, idiomatic FastAPI
 # dependency-injection pattern (src/api/main.py) — not a mutable-default
@@ -87,7 +89,7 @@ markers = [
 [tool.uv.sources]
 fr-core-news-lg = { url = "https://github.com/explosion/spacy-models/releases/download/fr_core_news_lg-3.8.0/fr_core_news_lg-3.8.0-py3-none-any.whl" }
 # CPU-only torch on Linux (the Dockerfile's target platform): this project
-# never does GPU inference (docs/ROADMAP.md's CPU-only Ollama decision
+# never does GPU inference (docs/legacy/ROADMAP.md's CPU-only Ollama decision
 # applies equally to the dense embedder / cross-encoder reranker that run
 # in-process via sentence-transformers, src/indexing/embeddings.py,
 # src/retrieval/reranking.py). Without this, PyPI's default linux/amd64

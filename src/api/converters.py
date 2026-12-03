@@ -73,7 +73,7 @@ def confidence_preview_chunk_to_generation_chunk(chunk: ConfidencePreviewChunk) 
     `chunk_id` and the rerank score. Every other field is irrelevant to that
     computation, so it's left empty rather than requiring the caller to
     resend a full chunk's text/work_id/section_path just to get a tier back
-    (docs/ROADMAP.md, the retrieval-confidence-split correction)."""
+    (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction)."""
     if chunk.score is None:
         return RetrievedChunk(
             score=0.0,

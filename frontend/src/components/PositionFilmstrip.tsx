@@ -8,14 +8,14 @@ import { DashedArrow } from './DashedConnector'
 
 interface PositionFilmstripProps {
   focusedChunk: FocusedChunk
-  // The turn's originally-retrieved chunks (docs/ROADMAP.md, Sprint 12
+  // The turn's originally-retrieved chunks (docs/legacy/ROADMAP.md, Sprint 12
   // refinement) — the anchors each cell's distance badge ("+1"/"-2"/etc.)
   // is measured from, via `lib/chunkOffset.ts`.
   anchors: OffsetAnchorChunk[]
   onSelect: (chunk: ChunkNeighborSummary) => void
 }
 
-// Screen 4's second master-detail zone (docs/ROADMAP.md, Sprint 12
+// Screen 4's second master-detail zone (docs/legacy/ROADMAP.md, Sprint 12
 // `feat/chunk-neighbor-expansion`): textual position, not retrieval rank —
 // deliberately styled to read as a different concept from the retrieval
 // rail above it (dashed border + paper-2 muted background, vs. the rail's
@@ -97,7 +97,7 @@ interface FilmstripCellProps {
 // A null neighbor (section boundary reached, or the very start/end of the
 // work) still renders its own cell — empty and disabled, not omitted — so
 // the user sees there's no further neighbor in that direction rather than
-// wondering why a cell is missing (docs/ROADMAP.md).
+// wondering why a cell is missing (docs/legacy/ROADMAP.md).
 function FilmstripCell({ role, label, emptyLabel, chunk, offset, loading, current, onSelect }: FilmstripCellProps) {
   const clickable = !current && chunk !== null && onSelect !== undefined
 

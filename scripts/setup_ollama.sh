@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Sets up native (host) Ollama -- the fast, default path on Apple Silicon
-# (docs/dockerization.md): Docker Desktop cannot pass the Mac's GPU
+# (docs/legacy/dockerization.md): Docker Desktop cannot pass the Mac's GPU
 # (Metal) through to a container, so containerized Ollama runs CPU-only,
 # measured 3-5x slower than running it natively. This script is NOT
 # Docker-based -- it installs and runs Ollama directly on the host.

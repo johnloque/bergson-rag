@@ -4,7 +4,7 @@ retrieval baseline (src/retrieval/hybrid.py, RRF fusion) vs. the same
 baseline with cross-encoder reranking on top (src/retrieval/reranking.py).
 Isolates the reranker's own contribution — same hybrid retrieval call
 either way (via eval/scripts/run_eval.py's `retrieve()`), only the
-post-processing differs (docs/ROADMAP.md, Sprint 4).
+post-processing differs (docs/legacy/ROADMAP.md, Sprint 4).
 
 Both configs are run twice over the full gold set and compared exactly
 before any table is computed; if the two runs of either config don't match,
@@ -12,7 +12,7 @@ this script fails loudly instead of reporting a comparison built on top of
 a nondeterministic path (same discipline as run_hyperparam_sweep.py).
 
 Per-item rank matrix (part B) is the primary output at the current gold
-dataset size — see docs/gold_dataset_protocol.md for the n=50 target. The
+dataset size — see docs/legacy/gold_dataset_protocol.md for the n=50 target. The
 aggregate/breakdown tables (part A) are exploratory at this n.
 
 Usage: python3 -m eval.scripts.run_reranking_comparison [--limit 10]
@@ -268,7 +268,7 @@ def render_report(
     n = len(items)
     exploratory_banner = (
         f"> **EXPLORATORY — NOT STATISTICALLY MEANINGFUL AT n={n}.** "
-        f"docs/gold_dataset_protocol.md targets n=50; this is a small-sample "
+        f"docs/legacy/gold_dataset_protocol.md targets n=50; this is a small-sample "
         "comparison only. Read the per-item rank matrix (part B) as the "
         "primary output — the aggregate/breakdown tables (part A) are "
         "included for convenience but recall/MRR deltas of one or two items "

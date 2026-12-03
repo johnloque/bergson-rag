@@ -14,14 +14,14 @@ interface ChunkRailProps {
   /** Screen 4's master-detail view (routes/ChunkDetail.tsx) passes this so
    * "Inspecter" sets the shared detail panel's focused chunk in place
    * instead of navigating — the rail is otherwise reused completely as-is
-   * (docs/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`). Screen 3
+   * (docs/legacy/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`). Screen 3
    * (components/TurnCard.tsx) leaves this unset, keeping the original
    * navigate-to-Screen-4 behavior. */
   onInspect?: (chunk: ChunkResult | ChunkNeighborSummary) => void
 }
 
 // The confidence gauge lives here, above the rail, not in the post-
-// evaluation answer card (docs/ROADMAP.md, the retrieval-confidence-split
+// evaluation answer card (docs/legacy/ROADMAP.md, the retrieval-confidence-split
 // correction): it's advisory input to the decision to generate/regenerate,
 // so it has to be visible *before* that decision, recomputed live from
 // whichever chunks are currently included. Also shared by the persistence
@@ -71,7 +71,7 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [includedKey])
 
-  // Chunk-neighbor-persistence fix (docs/ROADMAP.md): persists the rail's
+  // Chunk-neighbor-persistence fix (docs/legacy/ROADMAP.md): persists the rail's
   // current included/neighbor chunk_id sets so a reload restores this
   // exact state instead of resetting to defaults (state/turnUi.tsx's
   // `included`/`neighbors` maps were previously client-only). Same
@@ -104,7 +104,7 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
 
   if (chunks.length === 0) return null
 
-  // docs/ROADMAP.md, Sprint 12: at most MAX_INCLUDED_CHUNKS selectable at
+  // docs/legacy/ROADMAP.md, Sprint 12: at most MAX_INCLUDED_CHUNKS selectable at
   // once, rail-origin and neighbor-origin combined — the reducer
   // (state/turnUi.tsx) is what actually blocks a 6th inclusion (a true
   // no-op, shared with routes/ChunkDetail.tsx's own toggle), this is only
@@ -218,7 +218,7 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
 
       {neighborChunks.length > 0 && (
         <>
-          {/* Second rail (docs/ROADMAP.md, Sprint 12 refinement): manually-
+          {/* Second rail (docs/legacy/ROADMAP.md, Sprint 12 refinement): manually-
               added neighbor-origin chunks get their own titled row below
               the retrieved-candidates rail, rather than being appended
               after a divider in the same scroll container — a card added
@@ -238,7 +238,7 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
                   className="flex w-[130px] shrink-0 flex-col gap-1.5 rounded-lg p-2.5"
                   style={{ background: 'var(--paper)', border: '1.5px dashed var(--red)' }}
                 >
-                  {/* No distance badge here (docs/ROADMAP.md) — unlike
+                  {/* No distance badge here (docs/legacy/ROADMAP.md) — unlike
                       PositionFilmstrip's cells, which are always exactly
                       ±1 from whichever chunk is currently focused, this
                       rail has no reliable "which retrieved chunk was this

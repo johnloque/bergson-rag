@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Regression test for the VITE_API_BASE build-ARG mistake (docs/ROADMAP.md,
+# Regression test for the VITE_API_BASE build-ARG mistake (docs/legacy/ROADMAP.md,
 # Sprint 9): asserts the frontend's *served* JS bundle references a
 # host-reachable API URL (localhost:<port>), never the internal Docker
 # service name (api:8000). Getting this backwards builds and runs fine,

@@ -12,7 +12,7 @@ consulted for the encoding* (e.g. "144e édition de ... (1970), texte
 conforme obtenu sur le site de l'UQAC ..."); it never names a publisher, for
 any of the 8 works. The actual TEI field for a publisher name is
 `publicationStmt/publisher` ("Félix Alcan" for all 8, correctly -- Bergson's
-sole publisher throughout his lifetime, per `docs/xml_audit_report.md`'s own
+sole publisher throughout his lifetime, per `docs/legacy/xml_audit_report.md`'s own
 bibliographic-metadata pass). That is what this script extracts and what
 `sourceMetadata.ts` ships.
 
@@ -22,7 +22,7 @@ reimplemented) is re-run per work as a hard gate. 1888_EDIC still fails it
 as of this writing -- its `sourceDesc` still describes *L'Énergie
 spirituelle* instead of *Essai sur les données immédiates de la
 conscience*, unfixed upstream on bergson-synoptique
-(`docs/xml_audit_report.md` Sec. 5) -- so `check_source_desc` raises for it
+(`docs/legacy/xml_audit_report.md` Sec. 5) -- so `check_source_desc` raises for it
 rather than this script silently treating that field as trustworthy.
 `main()` catches that one raise to keep printing the rest of the table, but
 surfaces it loudly (`logger.error`, non-zero exit) rather than swallowing
@@ -70,7 +70,7 @@ RAW_SRC_DIR = REPO_ROOT / "data" / "raw" / "corpus" / "raw" / "src"
 
 class SourceDescMismatch(RuntimeError):
     """A work's `sourceDesc` doesn't mention its own title -- the known
-    1888_EDIC copy-paste error (`docs/xml_audit_report.md`), re-checked here
+    1888_EDIC copy-paste error (`docs/legacy/xml_audit_report.md`), re-checked here
     rather than assumed still true (or already fixed)."""
 
 
@@ -83,14 +83,14 @@ def _source_desc_text(root: ET.Element) -> str:
 def check_source_desc(work_id: str) -> None:
     """Raises `SourceDescMismatch` if `work_id`'s `sourceDesc` doesn't
     mention its own title -- reuses the exact heuristic
-    `docs/xml_audit_report.md` was generated with, not a second check."""
+    `docs/legacy/xml_audit_report.md` was generated with, not a second check."""
     root = ET.parse(RAW_SRC_DIR / f"{work_id}.xml").getroot()
     title = WORKS[work_id].title
     source_desc_text = _source_desc_text(root)
     if not source_desc_matches_title(source_desc_text, title):
         raise SourceDescMismatch(
             f"{work_id}: sourceDesc does not mention its own title ({title!r}) -- still the "
-            f"known bergson-synoptique copy-paste error (docs/xml_audit_report.md); "
+            f"known bergson-synoptique copy-paste error (docs/legacy/xml_audit_report.md); "
             f"got: {source_desc_text!r}"
         )
 

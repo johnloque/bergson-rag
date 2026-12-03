@@ -26,7 +26,7 @@ interface StepLineProps {
   expandLabel?: string
 }
 
-// A single accumulating processing-step row (docs/ROADMAP.md, Sprint 8,
+// A single accumulating processing-step row (docs/legacy/ROADMAP.md, Sprint 8,
 // Screen 3) — checkmark once done, spinner while active, red X if the step
 // itself errored out (e.g. evaluation provider down) so it never reads as a
 // green "success" next to a red "indisponible" pill elsewhere in the card.

@@ -95,7 +95,7 @@ function renderChunkDetail(initialChunkId = '1907_EC_c1') {
   )
 }
 
-// docs/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`: Screen 4's
+// docs/legacy/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`: Screen 4's
 // master-detail restructure — a single shared detail panel driven by
 // either the retrieval rail or the position filmstrip.
 describe('ChunkDetail — master-detail', () => {

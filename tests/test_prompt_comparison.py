@@ -1,4 +1,4 @@
-"""Prompt-comparison tooling (feat/prompt-comparison, docs/prompts.md
+"""Prompt-comparison tooling (feat/prompt-comparison, docs/legacy/prompts.md
 "Comparing prompt variants"). Fast: no LLM, no Qdrant — judge results are
 built by hand, `check_faithfulness`/`litellm` are never really called.
 The real-model smoke tests are in tests/test_prompt_comparison_smoke.py."""

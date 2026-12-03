@@ -5,8 +5,10 @@ as a demonstration of engineering practice (portfolio).
 
 ## Sprint → Issue → Branch → PR organization
 
-- A **sprint** = a GitHub Milestone (`Sprint 0`, `Sprint 1`, ...),
-  matching the breakdown documented in `docs/ROADMAP.md`.
+- A **sprint** = a GitHub Milestone (`Sprint 0`, `Sprint 1`, ...).
+  Since the 2026-12-02 redesign, milestones follow the phases of
+  `docs/ROADMAP.md` (`Phase 0`, `Phase 1`, ...); sprints 0–15 are in
+  `docs/legacy/ROADMAP.md` (local only, kept in git history).
 - Each sprint objective = an **Issue**, attached to the Milestone.
   A sprint contains several issues (several features/objectives).
 - Each issue is developed on its own **branch**, never directly on
@@ -62,7 +64,7 @@ for a recruiter browsing the git history.
 ## Pre-merge checklist
 
 - [ ] CI passes (`.github/workflows/ci.yml`, runs automatically on every
-      push/PR — see `docs/ci_cd.md`); if retrieval/generation code
+      push/PR — see `docs/components/architecture.md`); if retrieval/generation code
       changed, also run the slow suite locally (`uv run pytest`, no
       `-m` filter) since CI's fast job excludes `@pytest.mark.slow`
       tests
@@ -70,9 +72,10 @@ for a recruiter browsing the git history.
       the PR
 - [ ] If any file under `prompts/` changed: before/after evaluation
       numbers attached to the PR, same as for retrieval changes — and the
-      wording change sits in its own branch (`docs/prompts.md`)
+      wording change sits in its own branch
 - [ ] No secrets/API keys committed
-- [ ] `docs/ROADMAP.md` updated if sprint scope has changed
+- [ ] `brain/` (decisions, results) and `docs/ROADMAP.md` updated if a
+      phase's scope or a decision has changed
 
 ## Release tags
 

@@ -1,5 +1,5 @@
 """SQLModel table definitions for the Sprint 7b persistence layer
-(docs/ROADMAP.md, Sprint 7 — "SQLite persistence").
+(docs/legacy/ROADMAP.md, Sprint 7 — "SQLite persistence").
 
 SQLModel over raw sqlite3 or a heavier ORM: it pairs naturally with
 FastAPI's existing Pydantic models (`src/api/schemas.py`) rather than
@@ -22,7 +22,7 @@ here, not solved on this branch.
 ## Table <-> class naming
 
 Table names are explicit (`__tablename__`) to match the plural names in
-the schema design (docs/ROADMAP.md) rather than SQLModel's default
+the schema design (docs/legacy/ROADMAP.md) rather than SQLModel's default
 lowercased-singular-class-name convention.
 """
 
@@ -43,7 +43,7 @@ def _utcnow() -> datetime:
 
 def _prompts_used_field() -> Any:
     """`{prompt_id: {version, hash, custom[, library]}}` for the prompts the
-    row's LLM calls used (refactor/prompts-to-files, docs/prompts.md).
+    row's LLM calls used (refactor/prompts-to-files, docs/legacy/prompts.md).
     Nullable: rows written before that branch stay NULL — never backfilled,
     which would be a guess. Added to an existing dev DB by
     `src/api/db.py:_sync_additive_columns`."""
@@ -68,7 +68,7 @@ class Turn(SQLModel, table=True):
     conversation_id: int = Field(foreign_key="conversations.id", index=True)
     query: str
     created_at: datetime = Field(default_factory=_utcnow)
-    # docs/ROADMAP.md, Sprint 12 filter UI: the work_ids/date_range filter
+    # docs/legacy/ROADMAP.md, Sprint 12 filter UI: the work_ids/date_range filter
     # actually applied to this turn's /retrieve call, persisted at turn
     # creation (`persistence.create_turn`, before retrieval itself even
     # runs) so a reloaded page (`GET /turns/{id}`) can reconstruct and
@@ -82,7 +82,7 @@ class Turn(SQLModel, table=True):
     # `DateRange` re-validates it on the way back out.
     work_ids: list[str] | None = Field(default=None, sa_column=Column(JSON))
     date_range: dict | None = Field(default=None, sa_column=Column(JSON))
-    # Chunk-neighbor-persistence fix (docs/ROADMAP.md): which of this
+    # Chunk-neighbor-persistence fix (docs/legacy/ROADMAP.md): which of this
     # turn's retrieved chunks are currently included, as chosen in the
     # chunk rail (frontend/src/state/turnUi.tsx's `included` map) — `None`
     # means never customized, in which case the client falls back to its
@@ -121,7 +121,7 @@ class Generation(SQLModel, table=True):
     # Retrieval confidence tier (src.generation.signals.retrieval_confidence_tier),
     # computed server-side over the chunks actually passed into this
     # generation and persisted here — never trusted from the client
-    # (docs/ROADMAP.md, the retrieval-confidence-split correction). The
+    # (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction). The
     # user already saw this signal pre-generation via /confidence-preview;
     # it's persisted here purely so /evaluate can read it back to gate
     # `should_auto_expand` without recomputing it or re-trusting a
@@ -189,7 +189,7 @@ class ChunkJudgmentRow(SQLModel, table=True):
 
 
 class IncludedNeighborChunkRow(SQLModel, table=True):
-    """One row per manually-included neighbor chunk (docs/ROADMAP.md,
+    """One row per manually-included neighbor chunk (docs/legacy/ROADMAP.md,
     chunk-neighbor-persistence fix) — mirrors frontend/src/state/turnUi.tsx's
     `neighbors` map exactly: composite primary key (turn_id, chunk_id), and
     a row's mere presence *is* its inclusion state (no separate boolean,

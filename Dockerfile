@@ -1,4 +1,4 @@
-# Backend API image (Sprint 9, docs/ROADMAP.md). Single-stage: this
+# Backend API image (Sprint 9, docs/legacy/ROADMAP.md). Single-stage: this
 # project's dependency set (spaCy, sentence-transformers, ragas, ...) has
 # no meaningful build/runtime split, so a multi-stage build would only add
 # complexity here without shrinking the image.
@@ -33,7 +33,7 @@ COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-install-project --no-dev
 
 COPY src/ src/
-# Every LLM prompt (docs/prompts.md). src/prompts/loader.py resolves it
+# Every LLM prompt (docs/legacy/prompts.md). src/prompts/loader.py resolves it
 # relative to src/, so it must sit next to it: /app/prompts.
 COPY prompts/ prompts/
 RUN uv sync --frozen --no-dev

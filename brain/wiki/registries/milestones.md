@@ -1,0 +1,108 @@
+---
+type: registry
+entity_type: milestone
+entities:
+- id: ms-phase0-spikes
+  name: 'Phase 0: feasibility spikes'
+  summary: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
+  status: upcoming
+  success_criterion: Eight spike notes and a store decision record; S1 capped at 3 days.
+  effort_days: 6-9
+- id: ms-phase1-eval-baseline
+  name: 'Phase 1: evaluation baseline'
+  summary: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
+  status: upcoming
+  success_criterion: At least 30 questions; deterministic replay under 5 min with no network.
+  effort_days: 3-4
+  depends_on:
+  - ms-phase0-spikes
+  delivers:
+  - brick-retrieval-metrics
+- id: ms-phase2-stable-corpus
+  name: 'Phase 2: corpus as source of truth'
+  summary: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
+  status: upcoming
+  success_criterion: Two rebuilds give identical ids and hashes; replay delta recall@10 = 0 +/- 1 item; rebuild
+    time measured.
+  effort_days: 4-6
+  depends_on:
+  - ms-phase1-eval-baseline
+  delivers:
+  - brick-stable-passage-ids
+- id: ms-phase3-retrieval-service
+  name: 'Phase 3: retrieval service and Store'
+  summary: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
+  status: upcoming
+  success_criterion: Replay delta 0 +/- 1; UI unchanged; tests green; search p95 under 1.5 s with reranker.
+  effort_days: 4-6
+  depends_on:
+  - ms-phase2-stable-corpus
+  delivers:
+  - brick-retrieval-service
+- id: ms-phase4-mcp-server
+  name: 'Phase 4: MCP server and tracing'
+  summary: MCP tools for the agent, Claude Code first; every call traced.
+  status: upcoming
+  success_criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct ranking;
+    100% calls traced.
+  effort_days: 3-4
+  depends_on:
+  - ms-phase3-retrieval-service
+  delivers:
+  - brick-mcp-server
+  - brick-call-tracing
+- id: ms-phase5-text-retrieval
+  name: 'Phase 5: text retrieval improvements'
+  summary: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
+  status: upcoming
+  success_criterion: +2 items recall@10 or +0.05 nDCG@10 on targeted types, at most 1 item lost elsewhere, p95 in
+    target.
+  effort_days: 4-8
+  depends_on:
+  - ms-phase4-mcp-server
+- id: ms-phase6-ontology
+  name: 'Phase 6: ontology extraction and review'
+  summary: Validated schema, gazetteers, extraction (agent allowed), status rules, review queue; EC and PM first.
+  status: upcoming
+  success_criterion: Auto precision >= 0.90 (Wilson low >= 0.85); no relation without verbatim quote; review queue
+    <= 300 for 2 works.
+  effort_days: 8-12
+  depends_on:
+  - ms-phase2-stable-corpus
+  - ms-phase0-spikes
+  delivers:
+  - brick-ontology-graph
+- id: ms-phase7-graph-channel
+  name: 'Phase 7: graph channel'
+  summary: 'associate tool: PPR over auto and validated relations, returns evidence passages.'
+  status: upcoming
+  success_criterion: +2 of 12 items on work coverage@10 and recall@10 for relational and multi-work questions, no
+    loss elsewhere.
+  effort_days: 4-6
+  depends_on:
+  - ms-phase6-ontology
+  delivers:
+  - brick-graph-channel
+- id: ms-phase8-interface
+  name: 'Phase 8: interface enrichment'
+  summary: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
+  status: upcoming
+  success_criterion: A batch of 20 reviewed in 10 min or less; 200-node subgraph under 1 s; existing tests green.
+  effort_days: 5-8
+  depends_on:
+  - ms-phase4-mcp-server
+  - ms-phase7-graph-channel
+  delivers:
+  - brick-frontend
+  - brick-generation-harness
+- id: ms-phase9-local-llm-cleanup
+  name: 'Phase 9: local LLM removal and cleanup'
+  summary: Remove the in-repo local generation pipeline (decided), archive judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
+  status: upcoming
+  success_criterion: uv sync pulls no ragas, langchain or litellm; CI faster; replay unchanged.
+  effort_days: 2-3
+  depends_on:
+  - ms-phase4-mcp-server
+---
+
+Declared milestones. Add entries with `.hooks/new.py entity milestone`.

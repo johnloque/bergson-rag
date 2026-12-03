@@ -1,5 +1,5 @@
 """`generate_from_chunks` — synthesis from a caller-provided chunk
-selection (docs/ROADMAP.md, Sprint 5). Does not call retrieval itself:
+selection (docs/legacy/ROADMAP.md, Sprint 5). Does not call retrieval itself:
 chunks are always passed in explicitly, so this works standalone with a
 hand-constructed chunk list as well as with real retrieve+rerank output —
 required for the isolated prompt-branch tests in tests/test_generation.py.
@@ -19,7 +19,7 @@ this project's default configuration cost-free on Mistral's free tier.
 string; that provider's own API key is then optional/user-supplied, not
 activated by default.
 
-`chunk_judgments` (docs/ROADMAP.md, Sprint 6) carries prior relevance
+`chunk_judgments` (docs/legacy/ROADMAP.md, Sprint 6) carries prior relevance
 judgments — keyed by chunk_id, shape `src.generation.chunk_judgment.ChunkJudgment`
 — for chunks still present in `chunks`. Populated on a user-triggered manual
 regeneration after a (future, separate-branch) `judge_chunks` call; `None`
@@ -28,7 +28,7 @@ based on it — that's the caller's job, already done before this call — it
 only threads the judgment text into the prompt as extra signal
 (src/generation/prompt.py).
 
-Deliberately out of scope this sprint still (docs/ROADMAP.md, Sprint 6 vs.
+Deliberately out of scope this sprint still (docs/legacy/ROADMAP.md, Sprint 6 vs.
 7): no hard refusal anywhere in this function regardless of evidence
 strength or `chunk_judgments` content — `generate_from_chunks` always
 generates and returns an answer. Post-generation faithfulness/structural
@@ -125,7 +125,7 @@ def generate_from_chunks(
     missing `MISTRAL_API_KEY` (or whichever key the resolved fallback model
     needs) simply surfaces as that call's own error.
 
-    `chunk_judgments` (docs/ROADMAP.md, Sprint 6): optional prior relevance
+    `chunk_judgments` (docs/legacy/ROADMAP.md, Sprint 6): optional prior relevance
     judgments, keyed by chunk_id, rendered inline with the matching chunk's
     evidence text in the prompt (src/generation/prompt.py). `None` for an
     initial generation; a caller re-generating after judging some chunks
@@ -138,7 +138,7 @@ def generate_from_chunks(
     reason to force greedy decoding.
 
     `answer_prompt`: the committed `generation.answer` unless given; only
-    the prompt-comparison eval tooling passes another (docs/prompts.md).
+    the prompt-comparison eval tooling passes another (docs/legacy/prompts.md).
 
     `**extra_params` are forwarded to `litellm.completion` as-is (e.g.
     `num_ctx` for an Ollama model) — eval/scripts/run_ragas_eval.py passes

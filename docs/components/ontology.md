@@ -1,0 +1,90 @@
+# Ontology and graph
+
+Status as of 2026-12-03. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+
+## In place
+
+Nothing is built. The design below comes from the audit of 2026-11-30 (ontology proposal), a proposal
+under review.
+
+## Proposed design
+
+- **The passage is the anchor.** Every assertion points to at least one passage span with a verbatim
+  quote. *Attested* relations can serve as evidence; *suggested* ones only guide exploration.
+- **Schema v1.**
+  - 8 types: work, person, concept, term, distinction, doctrine, thesis, image.
+  - 9 relations: `definit`, `exprime`, `pole_de`, `critique`, `attribue_a`, `illustre`, `implique`,
+    `mentionne`, `reprend`.
+  - Each relation carries provenance: evidence, status, confidence, extraction run, model, prompt hash.
+- **Graduated validation.**
+  - A relation is accepted automatically only if:
+    - its quote is verbatim;
+    - its ends have valid types and resolve to a single entity;
+    - it carries an explicit cue or is attested in several passages;
+    - it comes out of at least 2 of 3 extractions;
+    - it conflicts with no validated relation.
+  - The other cases go to a review queue, in batches of 20 sorted by impact.
+  - A random sample audit with Wilson bounds checks precision.
+  - Corrections are declarative patches.
+- **Proximity and distinction layer** (decided on 2026-12-03), so that traversal does not depend on
+  a rigid terminology:
+  - equivalence: two terms expressing the same concept (`exprime`), extracted by the agent on explicit
+    cues ("c'est-à-dire", "ce que nous appelions"), with the sense decided passage by passage;
+  - `apparente_a` between concepts: attested when extracted with a cue, otherwise suggested from
+    candidates computed without an LLM (BGE-M3 contextual profiles of each term, co-occurrence), then
+    sampled for review; suggested edges only guide traversal. A term profile is the mean of its
+    occurrence vectors (BGE-M3 last-layer per-token vectors, ColBERT head or raw hidden state); a probe
+    on *durée* and *image* shows they separate Bergson's sense from everyday uses. A suggestion is
+    explained by its closest occurrence pairs and shared neighbouring words, not by attention weights;
+  - `proche_de` between terms: ordinary-language proximity, to link the user's wording to Bergson's
+    terms; low weight, never evidence, never applied to a term used in a technical sense. Seeded, as
+    suggestions, from a French lexical resource (to choose), a gloss and everyday paraphrases the agent
+    writes for each term during extraction, and query-time matching;
+  - antagonism, two typed relations traversed and labelled as contrasts, so a notion can be defined by
+    what it is opposed to: distinctions (`pole_de`, a difference of nature between two poles) and
+    `s_oppose_a` (concept to concept, contrary, attested only); Bergson against a rejected doctrine
+    stays `critique`, also traversed as a contrast. Proximity candidates exclude antagonistic pairs
+    (embeddings put opposites close together);
+  - queries are linked before traversal: BGE-M3 compares the query with each term's label, gloss and
+    paraphrases, and an MCP `lookup_terms` tool lets the agent restate the question in Bergson's
+    vocabulary.
+- **Diachrony** (decided on 2026-12-03): edges keep the dates of their evidence (text dates inside
+  the two anthologies) and traversal can be restricted to a period; term profiles are computed per
+  work or text, shrunk toward the global profile when occurrences are few; suggested proximity weights
+  follow the period at hand. Measured drift is a reading signal, never a reason to split a concept.
+- **Storage.** `knowledge/` (YAML for entities, JSONL for relations) is the versioned source of truth;
+  the graph index is derived from it.
+- **Extraction.** It may be done by the connected agent (decided on 2026-12-02) through a
+  `propose_relations` tool that writes into the review queue under the same rules. `mentionne` and
+  terms can be pre-annotated without an LLM.
+
+## To implement
+
+- **Spikes.**
+  - S4: auto-acceptance rate and precision of extraction on 40 passages, including the polarity traps
+    and the equivalence cues.
+  - S6: personalized PageRank over a minimal graph built without an LLM, with and without proximity
+    edges and distinction paths.
+- **Phase 6.**
+  - Validate the schema; build the gazetteers; run extraction, the status rules and the review queue.
+  - Start with *L'Évolution créatrice* and *La Pensée et le mouvant*.
+  - Target: auto precision ≥ 0.90 and a review queue of 300 items at most.
+- **Phase 7.** An `associate` tool: personalized PageRank over auto and validated relations, returning
+  the evidence passages, optionally fused with `search`.
+- **Prerequisites.**
+  - Stable passage ids (phase 2).
+  - The schema validated by the user.
+  - A review budget.
+
+## Risks and limitations
+
+- **Polarity.** Negations and concessions (e.g. ES p. 117) must be sent to review.
+- **Quotations not marked up.** A thesis Bergson reports can be attributed to him.
+- **Footnotes absent.** References to scholars are largely lost.
+- **Over-extraction** of trivial concepts.
+- **Interpretive anachronism.**
+
+## Open questions
+
+Validation of the schema (should *Problem* become a type?), the weekly review budget, which French lexical
+resource can seed `proche_de` (licence, coverage).

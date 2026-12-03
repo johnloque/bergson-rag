@@ -1,4 +1,4 @@
-"""The evidence-conditioned generation prompt (docs/ROADMAP.md, Sprint 5).
+"""The evidence-conditioned generation prompt (docs/legacy/ROADMAP.md, Sprint 5).
 
 One template (`prompts/generation/answer.md`, refactor/prompts-to-files),
 dynamically conditioned on `EvidenceSignals` — not branch-specific separate
@@ -8,13 +8,13 @@ exactly one work-structure instruction and one convergence instruction
 (chosen by the corresponding signal), and optionally an epistemic-caution
 instruction when reranking confidence is low. A fixed example of a
 correctly cited answer, on an unrelated question, follows the instructions
-(promoted from the `gen-citation-example-v2` variant, docs/prompts.md):
+(promoted from the `gen-citation-example-v2` variant, docs/legacy/prompts.md):
 the local model follows a shown citation format, not a described one. This is the generation
 pipeline's own conditioning reaction to weak evidence, not the
 anti-hallucination guardrail — no refusal / "no reliable answer" handling
-here, that's Sprint 6 (docs/ROADMAP.md).
+here, that's Sprint 6 (docs/legacy/ROADMAP.md).
 
-`chunk_judgments` (Sprint 6, docs/ROADMAP.md — the `ChunkJudgment` contract
+`chunk_judgments` (Sprint 6, docs/legacy/ROADMAP.md — the `ChunkJudgment` contract
 in `src/generation/chunk_judgment.py`) is optional, separate conditioning: when a
 chunk in the input selection has a prior relevance judgment (from a future
 `judge_chunks` call, on a manual regeneration), its label and justification
@@ -29,7 +29,7 @@ title and publication year (`src.works.work_label`) alongside `work_id`,
 e.g. `1907_EC — L'Évolution créatrice (1907)` instead of just `1907_EC`.
 Before this branch the model was shown only `work_id` and had to recall the
 actual title/year from its own background knowledge to name them in
-prose — the root cause `docs/anti_hallucination_guardrails.md` identifies
+prose — the root cause `docs/legacy/anti_hallucination_guardrails.md` identifies
 for both fabrication shapes found in calibration (an invented title, and a
 real title attached to the wrong year, e.g. Q004's "1934" for the real 1907
 work "L'évolution créatrice"). Giving the model the correct values directly
@@ -70,7 +70,7 @@ from src.generation.signals import EvidenceSignals, GenerationChunk
 from src.prompts.loader import Prompt, load_prompt, prompts_used
 from src.works import resolve_paragraph_metadata, work_label
 
-# Prompt wording lives in prompts/generation/ (docs/prompts.md), branching
+# Prompt wording lives in prompts/generation/ (docs/legacy/prompts.md), branching
 # included: answer.md is one Jinja2 template, so one hash identifies the
 # whole evidence-conditioned prompt. This module only shapes its input data.
 SYSTEM_PROMPT = load_prompt("generation.system")
@@ -123,7 +123,7 @@ def build_prompt(
     answer_prompt: Prompt = ANSWER_PROMPT,
 ) -> str:
     """`answer_prompt`: the committed `generation.answer` unless given; only
-    the prompt-comparison eval tooling passes another (docs/prompts.md)."""
+    the prompt-comparison eval tooling passes another (docs/legacy/prompts.md)."""
     chunk_judgments = chunk_judgments or {}
     return answer_prompt.render(
         query=query,

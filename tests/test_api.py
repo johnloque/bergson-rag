@@ -1,5 +1,5 @@
 """Unit tests for src/api/main.py — Sprint 7 FastAPI + persistence
-(docs/ROADMAP.md).
+(docs/legacy/ROADMAP.md).
 
 Same fixture discipline as tests/test_guardrail.py and
 tests/test_chunk_judge.py: real gold-dataset queries/chunks (Q001, Q002,
@@ -79,7 +79,7 @@ Q004_HALLUCINATED_ANSWER = (
 
 # Q002 (eval/gold_dataset.csv, ground_truth_type "multi") — the "known-
 # strong query" case: any one of its three gold chunk_ids suffices as
-# evidence (docs/ROADMAP.md, evaluation methodology). Same chunk used as
+# evidence (docs/legacy/ROADMAP.md, evaluation methodology). Same chunk used as
 # the "strong case" in tests/test_guardrail.py.
 Q002_QUERY = (
     "Quelle thèse Bergson explique-t-il à travers l'image de la fonte d'un morceau de "
@@ -139,7 +139,7 @@ _qdrant_skip = pytest.mark.skipif(
     "and scripts/build_index.py first",
 )
 
-# GET /chunks/{chunk_id}/neighbors (docs/ROADMAP.md, Sprint 12
+# GET /chunks/{chunk_id}/neighbors (docs/legacy/ROADMAP.md, Sprint 12
 # `feat/chunk-neighbor-expansion`) needs both the indexed Qdrant collection
 # (for chunk payloads) and the local chunks build artifact (for the
 # paragraph_id -> chunk_id lookup, src/paragraph_chunk_map.py) — same
@@ -176,7 +176,7 @@ _chunk_judge_skip = pytest.mark.skipif(
 # prompt, the local judge rarely commits to the extremes of its label scale
 # — none of Q007's gold paragraphs scores "pertinent" on its own, and most
 # off-topic chunks for Q001 score "partiellement pertinent" instead of "non
-# pertinent". Both pass with mistral-nemo (CHUNK_JUDGE_MODEL), docs/judge_chunk.md.
+# pertinent". Both pass with mistral-nemo (CHUNK_JUDGE_MODEL), docs/legacy/judge_chunk.md.
 _judge_calibration_xfail = pytest.mark.xfail(
     strict=False,
     reason="judge label calibration under 1-paragraph chunks",
@@ -259,7 +259,7 @@ def _create_turn(
     `conversation_id` given reuses that conversation (else a new one is
     created); `retrieved_chunks` optionally seeds `retrieved_chunks` rows,
     mirroring what a real /retrieve call now persists for a turn
-    (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix) — needed by tests that
+    (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix) — needed by tests that
     check /generate never touches that table."""
     with Session(engine) as session:
         if conversation_id is not None:
@@ -291,7 +291,7 @@ def _insert_generation(
     retrieval_confidence_tier: str = "moyenne",
 ) -> int:
     """Direct DB insertion of a generation record, bypassing a live
-    /generate call — this is /evaluate's new trust boundary (docs/ROADMAP.md):
+    /generate call — this is /evaluate's new trust boundary (docs/legacy/ROADMAP.md):
     it looks the generation up by ID rather than trusting a client-submitted
     triple, so exercising it doesn't require actually running generation.
     `retrieval_confidence_tier` defaults to "moyenne" (a confident tier) so
@@ -329,7 +329,7 @@ def test_retrieve_known_strong_query_returns_expected_chunk(client):
 @pytest.mark.slow
 @_qdrant_skip
 def test_retrieve_persists_turn_and_retrieved_chunks(client, engine):
-    """docs/ROADMAP.md, Sprint 10 turn-lifecycle fix: /retrieve creates the
+    """docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix: /retrieve creates the
     turn (and a new conversation) immediately, and the chunk set it returns
     is already persisted — before any /generate call happens."""
     response = client.post("/retrieve", json={"query": Q002_QUERY, "top_k": 5})
@@ -377,7 +377,7 @@ def test_retrieve_malformed_body_returns_422(client):
 
 
 def test_retrieve_malformed_date_range_returns_422(client):
-    """docs/ROADMAP.md, Sprint 11: `date_range.start > end` and an unknown
+    """docs/legacy/ROADMAP.md, Sprint 11: `date_range.start > end` and an unknown
     `mode` are both rejected at the request-validation layer — full filtering
     semantics coverage lives in tests/test_filtering.py, this is just the
     endpoint-level plumbing check."""
@@ -395,7 +395,7 @@ def test_retrieve_malformed_date_range_returns_422(client):
 @pytest.mark.slow
 @_qdrant_skip
 def test_retrieve_applies_work_ids_and_date_range_filters(client):
-    """docs/ROADMAP.md, Sprint 11: `/retrieve` threads `work_ids`/
+    """docs/legacy/ROADMAP.md, Sprint 11: `/retrieve` threads `work_ids`/
     `date_range` through to `filtered_hybrid_search` — the endpoint-level
     plumbing check for the filtering logic tests/test_filtering.py covers in
     depth. 1907_EC (1907) is Q002's other gold work; the range [1900, 1910]
@@ -418,7 +418,7 @@ def test_retrieve_applies_work_ids_and_date_range_filters(client):
 @pytest.mark.slow
 @_qdrant_skip
 def test_retrieve_echoes_and_persists_applied_filter(client):
-    """docs/ROADMAP.md, Sprint 12 filter UI: `RetrieveResponse` and a later
+    """docs/legacy/ROADMAP.md, Sprint 12 filter UI: `RetrieveResponse` and a later
     `GET /turns/{id}` both echo back exactly the work_ids/date_range that
     was applied to a turn — None for a call that set neither, matching
     `RetrieveRequest`'s own omitted-parameter contract exactly rather than
@@ -472,12 +472,12 @@ def test_retrieve_echoes_and_persists_applied_filter(client):
 )
 def test_generate_plumbing_produces_an_answer(client, qdrant_client, engine, query, chunk_id):
     """Confirms the endpoint plumbing end to end — not correctness of the
-    generated content, that's /evaluate's job (docs/ROADMAP.md scope note).
+    generated content, that's /evaluate's job (docs/legacy/ROADMAP.md scope note).
     Also confirms the generation is persisted and its id, plus the turn's
     own (already-existing, per Sprint 10) turn_id/conversation_id, are
     returned. `turn_id` is created directly here (`_create_turn`), standing
     in for a prior /retrieve call — /generate no longer creates turns
-    itself (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix)."""
+    itself (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix)."""
     chunk = _load_chunk_input(qdrant_client, chunk_id)
     turn_id = _create_turn(engine, query)
     response = client.post("/generate", json={"turn_id": turn_id, "chunks": [chunk]})
@@ -539,7 +539,7 @@ def test_confidence_preview_matches_q009_persistent_retrieval_miss(
     /confidence-preview must return the same tier from the same (chunk_id,
     score) pairs, via the one shared computation
     (src.generation.signals.retrieval_confidence_tier) this endpoint and
-    /generate both call — docs/ROADMAP.md, the retrieval-confidence-split
+    /generate both call — docs/legacy/ROADMAP.md, the retrieval-confidence-split
     correction."""
     candidates = hybrid_search(qdrant_client, Q009_QUERY, dense_embedder, sparse_embedder, limit=10)
     reranked = rerank(Q009_QUERY, candidates, reranker)[:5]
@@ -567,7 +567,7 @@ def test_confidence_preview_and_generate_persisted_tier_agree(client, qdrant_cli
     pre-generation must match what /generate independently persists for the
     same chunk set — both endpoints call the one shared function
     (src.generation.signals.retrieval_confidence_tier), so they must never
-    diverge (docs/ROADMAP.md, the retrieval-confidence-split correction)."""
+    diverge (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction)."""
     chunk = _load_chunk_input(qdrant_client, Q002_CHUNK_ID)
 
     preview_response = client.post(
@@ -609,7 +609,7 @@ def test_evaluate_flags_known_hallucination(
     fragility, tests/test_faithfulness.py), so this uses the same real
     indexed chunks tests/test_guardrail.py's Q001/Q004 cases do. The
     generation record is inserted directly (bypassing a live /generate
-    call, docs/ROADMAP.md's Tests section) — see `_insert_generation`
+    call, docs/legacy/ROADMAP.md's Tests section) — see `_insert_generation`
     above."""
     turn_id = _create_turn(engine, query)
     generation_id = _insert_generation(engine, turn_id, chunk_id, answer)
@@ -654,7 +654,7 @@ def test_evaluate_strong_case_auto_expands(client, qdrant_client, engine):
 @_qdrant_skip
 @_judge_skip
 def test_evaluate_response_omits_retrieval_confidence_tier(client, engine):
-    """docs/ROADMAP.md, the retrieval-confidence-split correction:
+    """docs/legacy/ROADMAP.md, the retrieval-confidence-split correction:
     /evaluate still uses the persisted retrieval confidence tier internally
     to gate should_auto_expand (test_evaluate_strong_case_auto_expands,
     test_evaluate_flags_known_hallucination above already exercise that),
@@ -713,7 +713,7 @@ def test_evaluate_second_call_for_same_generation_id_reuses_existing_row(client,
     row instead of rerunning the judge — this is what makes it safe for the
     frontend to re-issue `/evaluate` after a navigate-away-and-back without
     either paying for a second judge call or re-exposing this project's
-    known judge-noise variance (docs/anti_hallucination_guardrails.md,
+    known judge-noise variance (docs/legacy/anti_hallucination_guardrails.md,
     Sprint 10's judge-noise calibration) on a second, possibly different,
     verdict for the same generation. `src.api.main.generate_evaluation` is
     wrapped (not replaced — it still runs for real, same discipline as the
@@ -792,7 +792,7 @@ def test_judge_chunk_malformed_body_returns_422(client):
         client.post("/judge-chunk", json={"chunk": {"chunk_id": "x", "text": "y"}}).status_code
         == 422
     )
-    # turn_id is now required (docs/ROADMAP.md) — omitting it 422s even
+    # turn_id is now required (docs/legacy/ROADMAP.md) — omitting it 422s even
     # when query/chunk are otherwise well-formed.
     assert (
         client.post(

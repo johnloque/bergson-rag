@@ -50,8 +50,8 @@ export function TurnCard({
   const hasGenerated = turn.generations.length > 0
   // useTurnController keeps `generations` chronological (oldest first,
   // matching GET /turns/{id}'s own `order_by(Generation.id)`,
-  // docs/backend_api.md) — generate()'s append-by-index logic depends on
-  // that order, so the "most recent first" display (docs/ROADMAP.md,
+  // docs/legacy/backend_api.md) — generate()'s append-by-index logic depends on
+  // that order, so the "most recent first" display (docs/legacy/ROADMAP.md,
   // Sprint 12) is a presentation-only reversal here, not a change to that
   // state. Older generations stay reachable rather than disappearing
   // (this project never discards a generation once made, Sprint 7b) behind
@@ -74,8 +74,8 @@ export function TurnCard({
     // processing steps, chunk rail, answer) — a bordered card, not a
     // continuous chat bubble — because there is no cross-turn context: every
     // query triggers its own independent retrieve+generate cycle
-    // (docs/ROADMAP.md, Sprint 8 addendum). Generation no longer follows
-    // retrieval automatically (docs/ROADMAP.md, Sprint 10): the chunk rail
+    // (docs/legacy/ROADMAP.md, Sprint 8 addendum). Generation no longer follows
+    // retrieval automatically (docs/legacy/ROADMAP.md, Sprint 10): the chunk rail
     // renders as soon as retrieval completes, and a single "Générer"/
     // "Régénérer" trigger — its final layout, to the right of the rail,
     // landed on Sprint 12's `feat/chunk-rail-and-citations` (see the flex
@@ -106,7 +106,7 @@ export function TurnCard({
         </p>
       )}
 
-      {/* docs/ROADMAP.md, Sprint 12: a single Générer/Régénérer control
+      {/* docs/legacy/ROADMAP.md, Sprint 12: a single Générer/Régénérer control
           unifying the Sprint 10 manual-generation trigger with the
           regeneration action, positioned to the right of the chunk rail —
           same underlying api.generate() call as before

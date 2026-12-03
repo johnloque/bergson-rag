@@ -64,7 +64,7 @@ function renderRailWithNeighbor(neighbor: ChunkNeighborSummary | null, chunks: C
   )
 }
 
-// docs/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`: the Screen 3
+// docs/legacy/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`: the Screen 3
 // rail extension — a chunk included via Screen 4's neighbor exploration
 // must show up here too, distinct from the retrieved-candidate cards.
 describe('ChunkRail — neighbor-origin cards', () => {
@@ -81,7 +81,7 @@ describe('ChunkRail — neighbor-origin cards', () => {
     expect(within(card).getByTestId('chunk-citation')).toHaveTextContent(formatCitation(NEIGHBOR))
   })
 
-  // docs/ROADMAP.md: no distance badge on the second rail's cards, even
+  // docs/legacy/ROADMAP.md: no distance badge on the second rail's cards, even
   // when a same-work retrieved anchor exists to measure against — unlike
   // PositionFilmstrip's cells (always exactly ±1 from the chunk actually
   // being inspected), this rail has no reliable way to know which
@@ -137,7 +137,7 @@ describe('ChunkRail — neighbor-origin cards', () => {
   })
 })
 
-// docs/ROADMAP.md, chunk-neighbor-persistence fix: a manually-included
+// docs/legacy/ROADMAP.md, chunk-neighbor-persistence fix: a manually-included
 // neighbor chunk was previously lost on reload (state/turnUi.tsx's
 // `neighbors` map was client-only) — this debounced sync persists it via
 // POST /turns/{id}/neighbor-chunks, the same fix that resolves a past

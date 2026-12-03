@@ -7,7 +7,7 @@ at the production hybrid config). This script exists to compare retrieval
 methods/hyperparameters against each other, not to certify any one of them.
 
 At the current gold dataset size (n=10 as of writing; protocol target is 50,
-see docs/gold_dataset_protocol.md), the per-item rank matrix (part B of the
+see docs/legacy/gold_dataset_protocol.md), the per-item rank matrix (part B of the
 output) is the thing worth reading — individual items flipping ranks across
 configs is a real signal at this n. The aggregate table (part A) is included
 for convenience but is explicitly exploratory: recall/MRR deltas of one or
@@ -247,7 +247,7 @@ def render_report(
     n = len(items)
     exploratory_banner = (
         f"> **EXPLORATORY — NOT STATISTICALLY MEANINGFUL AT n={n}.** "
-        f"docs/gold_dataset_protocol.md targets n=50; this pass is a small-sample "
+        f"docs/legacy/gold_dataset_protocol.md targets n=50; this pass is a small-sample "
         "smoke comparison only. Read the per-item rank matrix (part B) as the "
         "primary output — the aggregate table (part A) is included for "
         "convenience but recall/MRR deltas of one or two items are noise at this n."

@@ -1,7 +1,7 @@
 """Unit tests for `scripts/extract_source_metadata.py` (Sprint 12, Sources
 sub-page, `feat/presentation-and-guide-content`) — the publisher extraction
 feeding `frontend/src/lib/sourceMetadata.ts`, and the `sourceDesc` guard
-covering the known 1888_EDIC copy-paste error (`docs/xml_audit_report.md`
+covering the known 1888_EDIC copy-paste error (`docs/legacy/xml_audit_report.md`
 Sec. 5).
 """
 
@@ -60,7 +60,7 @@ def test_publisher_is_non_empty_for_all_eight_works():
 @_corpus_skip
 @pytest.mark.parametrize("work_id", KNOWN_SOURCE_DESC_MISMATCHES)
 def test_known_source_desc_mismatch_still_raises(work_id):
-    """Regression pin, not a one-off observation: `docs/xml_audit_report.md`
+    """Regression pin, not a one-off observation: `docs/legacy/xml_audit_report.md`
     flagged 1888_EDIC's `sourceDesc` as describing the wrong work. If
     bergson-synoptique ever fixes this upstream, this test starts failing —
     that's the intended signal to remove the work_id from

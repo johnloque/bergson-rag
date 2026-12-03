@@ -1,10 +1,10 @@
 """Cross-encoder reranking (bge-reranker-v2-m3) over hybrid retrieval's
-RRF-fused candidates (docs/ROADMAP.md, Sprint 4 — "Scoring": cross-encoder
+RRF-fused candidates (docs/legacy/ROADMAP.md, Sprint 4 — "Scoring": cross-encoder
 reranker as the default, always-on relevance score).
 
 Deferred, not implemented: BGE-M3 multi-vector (ColBERT-style) reranking
 was considered as an alternative/comparison point and explicitly not built
-this sprint — gated on two unmet conditions, tracked in docs/ROADMAP.md:
+this sprint — gated on two unmet conditions, tracked in docs/legacy/ROADMAP.md:
 (1) a feasibility check of extracting multi-vector (colbert) representations
 in this stack, which likely requires the separate FlagEmbedding library
 rather than the FastEmbed/sentence-transformers already in use here, and
@@ -80,7 +80,7 @@ def rerank(
     Both the cross-encoder score and each chunk's original RRF-fused score
     are retained on the output — the RRF score is not discarded, since it's
     useful for debugging and for the eventual reranker-vs-reranker
-    comparison (docs/ROADMAP.md).
+    comparison (docs/legacy/ROADMAP.md).
 
     Callable independently of the hybrid retrieval pipeline: takes any
     already-retrieved list of chunks, not just hybrid_search's own output,

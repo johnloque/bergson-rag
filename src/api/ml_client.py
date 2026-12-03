@@ -1,5 +1,5 @@
 """HTTP client for the native ml_service (feat/native-ml-service,
-docs/dockerization.md), used by src/api/dependencies.py when
+docs/legacy/dockerization.md), used by src/api/dependencies.py when
 `ML_SERVICE_URL` is set.
 
 Each wrapper below implements exactly the subset of `DenseEmbedder` /
@@ -23,7 +23,7 @@ call, instead of the module-level `httpx.post()` convenience function
 single new connection through Docker Desktop's gateway/NAT took 25-40s to
 establish on its own (occasionally more under concurrent connection
 setup), dwarfing the actual native inference cost this whole branch exists
-to get back (8.3s for reranking, per docs/dockerization.md) -- three fresh
+to get back (8.3s for reranking, per docs/legacy/dockerization.md) -- three fresh
 connections per `/retrieve` call (dense, sparse, rerank) made the remote
 path slower than the in-process fallback it was meant to replace, and
 occasionally slow enough to blow past a naive timeout entirely.

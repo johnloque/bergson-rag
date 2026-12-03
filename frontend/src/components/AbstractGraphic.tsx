@@ -4,7 +4,7 @@ interface AbstractGraphicProps {
 
 // Deliberately abstract — a single curved line with two anchor dots, no
 // human figure or silhouette. This was an explicit content-safety decision
-// made during design (docs/ROADMAP.md, Sprint 8, Screen 1), not just an
+// made during design (docs/legacy/ROADMAP.md, Sprint 8, Screen 1), not just an
 // aesthetic one — do not add a face or recognizable portrait here.
 //
 // Shared between Landing (full size) and Presentation

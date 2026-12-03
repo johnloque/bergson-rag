@@ -1,5 +1,5 @@
 """Unit tests for src/generation/guardrail.py — Sprint 6 anti-hallucination
-guardrail (docs/ROADMAP.md).
+guardrail (docs/legacy/ROADMAP.md).
 
 Two kinds of fixture, deliberately not one:
 - Hand-crafted answers (Q001/Q004 hallucination fixtures, the Layer 1
@@ -112,7 +112,7 @@ Q008_CHUNK_IDS = ("1896_MM_c7", "1919_ES_c32")
 Q009_QUERY = "Quelle thèse Bergson explique-t-il en décrivant la grande chevauchée du vivant ?"
 
 # Q002 (eval/gold_dataset.csv) — ground_truth_type "multi": any one of its
-# several valid gold chunk_ids suffices as evidence (docs/ROADMAP.md,
+# several valid gold chunk_ids suffices as evidence (docs/legacy/ROADMAP.md,
 # evaluation methodology), so a single one of the three is used here as the
 # "strong case" — real generate_from_chunks output (see module docstring).
 Q002_QUERY = (
@@ -127,7 +127,7 @@ UNKNOWN_CHUNK_ID = "9999_XX_c1"
 
 # Real `generate_from_chunks` end_to_end output (eval/results/ragas_checkpoint.jsonl,
 # item_id="Q004", mode="end_to_end", generated at commit 7c9d99f — see
-# docs/anti_hallucination_guardrails.md's Sprint 10 calibration section) —
+# docs/legacy/anti_hallucination_guardrails.md's Sprint 10 calibration section) —
 # not a hand-crafted fixture. Fabricates two work titles in prose ("Le
 # comique de caractère" for the real 1900 work "Le rire"; the real title
 # "L'évolution créatrice" misattributed to 1934 instead of 1907). RAGAS
@@ -151,7 +151,7 @@ Q004_E2E_FABRICATED_TITLE_ANSWER = (
 # finalité" as the title of 1907_EC (the real title is "L'Évolution
 # créatrice"). RAGAS scored this answer faithfulness=1.0 — Layer 2 missed
 # this fabrication outright, the concrete case motivating this branch's
-# Layer 1 extension (docs/anti_hallucination_guardrails.md, Sprint 10).
+# Layer 1 extension (docs/legacy/anti_hallucination_guardrails.md, Sprint 10).
 Q002_E2E_FABRICATED_TITLE_ANSWER = (
     "Dans l'œuvre de Henri Bergson intitulée \"De l'évolution de la vie. Mécanisme et "
     "finalité\" (1907_EC), Bergson utilise l'image de la fonte d'un morceau de sucre "
@@ -294,10 +294,10 @@ def test_q008_answer_generated_and_returned_regardless_of_evaluation(client, rer
     # no hard refusal, no post-hoc modification of the answer.
     assert result.answer == answer_before_evaluation
     # should_auto_expand may legitimately be False here (known judge noise
-    # floor, docs/ROADMAP.md) — only that it runs without crashing matters.
+    # floor, docs/legacy/ROADMAP.md) — only that it runs without crashing matters.
     assert should_auto_expand(evaluation) in (True, False)
     # Q008's confirmed-faithful answer is unaffected by the Sprint 10 Layer 1
-    # title-fabrication check (docs/ROADMAP.md): it never names a work title
+    # title-fabrication check (docs/legacy/ROADMAP.md): it never names a work title
     # in prose, so this branch adds no new gate against it — explicit
     # regression check, not just an absence of failure.
     assert evaluation.structural.fabricated_titles == ()
@@ -467,10 +467,10 @@ def test_layer1_missing_citation_flagged_without_llm_call(client):
 
 # --- Layer 1 (Sprint 10 addition): prose-embedded title fabrication -------
 #
-# `docs/ROADMAP.md`'s Sprint 10 investigation confirmed check_structure's
+# `docs/legacy/ROADMAP.md`'s Sprint 10 investigation confirmed check_structure's
 # citation-resolution check was never designed to catch a fabricated work
 # title embedded in prose (as opposed to a `[chunk_id]` bracket) — see
-# `docs/anti_hallucination_guardrails.md`. These tests use real
+# `docs/legacy/anti_hallucination_guardrails.md`. These tests use real
 # `generate_from_chunks` end_to_end output (the constants above), not
 # hand-crafted answers, matching this module's own stated discipline for
 # hallucination fixtures.
@@ -489,7 +489,7 @@ def test_check_title_fabrication_does_not_flag_genuine_titles():
     """A genuine work-title reference — canonical title, alternate title, and
     an accent/case-insensitive spelling variant — must not be flagged: this
     branch must not introduce a new false-positive source while fixing the
-    fabricated-title gap (docs/ROADMAP.md)."""
+    fabricated-title gap (docs/legacy/ROADMAP.md)."""
     answer = (
         "Dans l'œuvre intitulée \"L'Évolution créatrice\", Bergson développe sa thèse. "
         'Dans l\'ouvrage intitulé "Le rire", il analyse le mécanisme du comique, aussi '
@@ -501,7 +501,7 @@ def test_check_title_fabrication_does_not_flag_genuine_titles():
 
 
 def test_q004_fabricated_title_caught_by_layer1_without_llm(client):
-    """Q004's real fabricated-title case (docs/ROADMAP.md) is now caught by
+    """Q004's real fabricated-title case (docs/legacy/ROADMAP.md) is now caught by
     Layer 1 alone, deterministically — no LLM call needed to catch it,
     unlike before this branch where only Layer 2 (and, per the Q002 case
     below, not even reliably that) could catch it."""
@@ -525,7 +525,7 @@ def test_q002_fabricated_title_layer2_missed_now_caught_by_layer1(client):
     """The real Q002 end_to_end answer scored faithfulness=1.0 by RAGAS
     (`eval/results/ragas_checkpoint.jsonl`) — Layer 2 missed this
     fabrication outright, the concrete finding motivating this branch
-    (docs/anti_hallucination_guardrails.md, Sprint 10). Layer 1 now catches
+    (docs/legacy/anti_hallucination_guardrails.md, Sprint 10). Layer 1 now catches
     it independently of Layer 2's verdict."""
     structural = check_structure(Q002_E2E_FABRICATED_TITLE_ANSWER, [])
     assert structural.fabricated_titles == ("De l'évolution de la vie. Mécanisme et finalité",)
@@ -544,7 +544,7 @@ def test_q002_fabricated_title_layer2_missed_now_caught_by_layer1(client):
 # --- Layer 1 (fix/title-year-grounding): title+year pairing ---------------
 #
 # Direct regression coverage for the scope gap
-# docs/anti_hallucination_guardrails.md's Sprint 10 section named
+# docs/legacy/anti_hallucination_guardrails.md's Sprint 10 section named
 # explicitly: a real, known title attached to the wrong year (e.g. Q004's
 # real "1934 intitulée 'L'évolution créatrice'" fabrication above — the
 # title is real, its year is not) was not flagged before this branch.
@@ -637,7 +637,7 @@ def test_check_title_year_mismatch_validates_against_the_texts_own_year():
 @pytest.mark.slow
 @_llm_skip
 def test_q004_title_year_grounding_empirical_regeneration(client):
-    """Empirical check, not a guarantee (docs/anti_hallucination_guardrails.md):
+    """Empirical check, not a guarantee (docs/legacy/anti_hallucination_guardrails.md):
     with the real title/year now shown directly in the prompt
     (fix/title-year-grounding, src/generation/prompt.py), regenerate Q004
     and report whether the original fabrication (an invented title and/or

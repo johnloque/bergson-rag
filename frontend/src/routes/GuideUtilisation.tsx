@@ -119,7 +119,7 @@ function Step3Card() {
 }
 
 // Full content and layout for the sidebar's "Guide d'utilisation" sub-page
-// (docs/frontend.md) — supersedes the earlier short-paragraph placeholder
+// (docs/legacy/frontend.md) — supersedes the earlier short-paragraph placeholder
 // from `feat/sidebar-restructure`.
 export function GuideUtilisation() {
   return (

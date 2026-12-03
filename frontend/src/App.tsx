@@ -12,7 +12,7 @@ import { Sources } from './routes/Sources'
 const queryClient = new QueryClient()
 
 export function AppRoutes() {
-  // `key={location.key}` on /new's <Conversation> (docs/ROADMAP.md, Sprint
+  // `key={location.key}` on /new's <Conversation> (docs/legacy/ROADMAP.md, Sprint
   // 10, the "nouvelle conversation" inactive-button bug): react-router does
   // not remount an element just because navigate() was called to the path
   // it's already showing — a second "Nouvelle conversation" click while

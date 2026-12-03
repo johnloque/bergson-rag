@@ -1,4 +1,4 @@
-// docs/ROADMAP.md, Sprint 12: the chunk rail/detail cards and the answer
+// docs/legacy/ROADMAP.md, Sprint 12: the chunk rail/detail cards and the answer
 // card's included-chunks bullet list must render the exact same citation
 // string for the same chunk — both call lib/citation.ts's formatCitation,
 // but this test proves it by comparing the two components' actual

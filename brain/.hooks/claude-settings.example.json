@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [{"type": "command", "command": "uv run --quiet --script \"$CLAUDE_PROJECT_DIR/brain/.hooks/claude_session_start.py\""}]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [{"type": "command", "command": "uv run --quiet --script \"$CLAUDE_PROJECT_DIR/brain/.hooks/claude_post_write.py\""}]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{"type": "command", "command": "uv run --quiet --script \"$CLAUDE_PROJECT_DIR/brain/.hooks/claude_stop_hot.py\""}]
+      }
+    ]
+  }
+}

@@ -43,3 +43,8 @@ eval/results/prompt_comparison_checkpoint*.jsonl
 
 # Docker
 *.log
+
+# Local-only documentation: the 2026-11-30 audit and the v0 docs (still in
+# git history). Current docs: docs/README.md, docs/ROADMAP.md, docs/components/.
+docs/audit/
+docs/legacy/

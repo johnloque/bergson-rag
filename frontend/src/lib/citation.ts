@@ -2,7 +2,7 @@
 // identically by the chunk rail/detail cards (components/ChunkRail.tsx,
 // routes/ChunkDetail.tsx) and the answer card's included-chunks bullet
 // list (lib/generationChunks.ts, components/GenerationBlock.tsx), per
-// docs/ROADMAP.md's Sprint 12 "Chunk card shows the real citation" item
+// docs/legacy/ROADMAP.md's Sprint 12 "Chunk card shows the real citation" item
 // (`feat/chunk-rail-and-citations`). One shared function, imported by both,
 // rather than two hand-rolled copies of the same format drifting apart.
 //

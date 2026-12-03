@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
-/* Design tokens (docs/ROADMAP.md, Sprint 8). Raw custom properties are the
+/* Design tokens (docs/legacy/ROADMAP.md, Sprint 8). Raw custom properties are the
    single source of truth — everything, including the Tailwind @theme
    mapping below, consumes these rather than hardcoded hex values, so a
    future dark-mode pass is a values-swap here, not a rewrite. Only light
    values are defined this sprint; dark mode is deliberately not designed
-   yet (see docs/ROADMAP.md's Sprint 8 scope note) — do not add a
+   yet (see docs/legacy/ROADMAP.md's Sprint 8 scope note) — do not add a
    prefers-color-scheme or [data-theme="dark"] block until that design pass
    happens. */
 :root {

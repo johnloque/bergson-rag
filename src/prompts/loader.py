@@ -1,5 +1,5 @@
 """Loads the LLM prompts versioned under `prompts/` (refactor/prompts-to-files,
-docs/prompts.md) — the single source of truth for every prompt text this
+docs/legacy/prompts.md) — the single source of truth for every prompt text this
 project sends to an LLM. No prompt wording lives in Python any more.
 
 ## File format
@@ -84,7 +84,7 @@ _ENV = jinja2.Environment(
 
 # Prompts used through RAGAS without being overridden by this project — they
 # live in the library and change with its version. Listed in the manifest
-# with that version (docs/prompts.md).
+# with that version (docs/legacy/prompts.md).
 LIBRARY_PROMPTS: dict[str, tuple[str, ...]] = {
     "ragas": (
         "PydanticPrompt.to_string framing around faithfulness.* prompts",

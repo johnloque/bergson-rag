@@ -24,7 +24,7 @@ services:
       retries: 10
       start_period: 10s
 
-  # Opt-in only (docs/dockerization.md): `docker compose up` does NOT
+  # Opt-in only (docs/legacy/dockerization.md): `docker compose up` does NOT
   # start this service. Docker Desktop on Apple Silicon has no Metal
   # passthrough, so containerized Ollama runs CPU-only -- measured 3-5x
   # slower than native host Ollama. Native (via `make setup-ollama`) is
@@ -79,11 +79,11 @@ services:
       # generate/judge call would fail to reach ollama.
       #
       # Default is native host Ollama (host.docker.internal, the fast
-      # Metal-accelerated path on Mac -- see docs/dockerization.md).
+      # Metal-accelerated path on Mac -- see docs/legacy/dockerization.md).
       # Override to http://ollama:11434 when running with the
       # `with-ollama` Compose profile instead (`make run-with-ollama`).
       OLLAMA_API_BASE: ${OLLAMA_API_BASE:-http://host.docker.internal:11434}
-      # feat/native-ml-service (docs/dockerization.md): same native-by-
+      # feat/native-ml-service (docs/legacy/dockerization.md): same native-by-
       # default, containerized-opt-in split as OLLAMA_API_BASE above, now
       # applied to dense/sparse embedding and cross-encoder reranking (the
       # ~31x CPU-in-container slowdown measured for reranking alone). No
@@ -138,7 +138,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        # CRITICAL (docs/ROADMAP.md, Sprint 9): baked into the JS bundle
+        # CRITICAL (docs/legacy/ROADMAP.md, Sprint 9): baked into the JS bundle
         # at build time (Vite/the browser has no access to a runtime
         # `environment:` entry) and must be a URL the user's BROWSER can
         # reach -- the api service's host-mapped port above, never the

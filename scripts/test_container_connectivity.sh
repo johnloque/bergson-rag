@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Container-to-container connectivity check (docs/dockerization.md):
+# Container-to-container connectivity check (docs/legacy/dockerization.md):
 # confirms the api container reaches qdrant by its internal Docker
 # service name, and reaches Ollama at whatever OLLAMA_API_BASE actually
 # resolves to for the active mode -- this is the counterpart to
@@ -9,7 +9,7 @@ set -euo pipefail
 # must NEVER use internal service names).
 #
 # Two Ollama modes, auto-detected from whether the `ollama` service
-# container is running (docs/dockerization.md):
+# container is running (docs/legacy/dockerization.md):
 #   - native (default, `make run`): the `ollama` service isn't started at
 #     all -- api reaches native host Ollama via
 #     host.docker.internal:11434.

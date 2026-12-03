@@ -5,7 +5,7 @@ once per chunk by `normalize_text()`.
   canonical dictionary form. Not used for BM25 this sprint — stored for
   other consumers (MCP exact-lemma lookup, the companion lexicon-graph
   project). Linguistically motivated, not a retrieval optimization
-  (docs/ROADMAP.md).
+  (docs/legacy/ROADMAP.md).
 - Stem (French Snowball/Savoy, via `snowballstemmer`): rule-based
   suffix stripping, more robust to 1889-1932 French than a lemmatizer
   trained on contemporary text. This is what feeds the BM25 sparse
@@ -14,7 +14,7 @@ once per chunk by `normalize_text()`.
 `Normalization.bm25_text` is the single seam between normalization
 output and the sparse embedder (see src/indexing/embeddings.py): it
 joins stems today. Swapping the BM25 index to lemmas later (the
-stems-vs-lemmas comparison planned for a later sprint, docs/ROADMAP.md)
+stems-vs-lemmas comparison planned for a later sprint, docs/legacy/ROADMAP.md)
 means changing this one property to join `lemmas` instead — the
 embedding and Qdrant-indexing code do not change.
 

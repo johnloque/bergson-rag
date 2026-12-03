@@ -1,12 +1,12 @@
 """Evidence-conditioning signals computed from an input chunk selection
-(docs/ROADMAP.md, Sprint 5 — "Evidence-conditioned prompt"). Three signals,
+(docs/legacy/ROADMAP.md, Sprint 5 — "Evidence-conditioned prompt"). Three signals,
 each a pure function of the chunks passed to `generate_from_chunks`; none
 of this touches retrieval, reranking, or the gold dataset directly.
 
 Thresholds below are generic, documented placeholders, not fit against
 `eval/gold_dataset.csv` — at n=10 the dataset is far below the volume this
 project already treats as a threshold for that kind of calibration
-(docs/ROADMAP.md, Sprint 4 gold-dataset-volume note). Revisit once a larger
+(docs/legacy/ROADMAP.md, Sprint 4 gold-dataset-volume note). Revisit once a larger
 annotated set exists.
 
 ## Retrieval confidence: one shared signal for Sprint 5 and Sprint 6

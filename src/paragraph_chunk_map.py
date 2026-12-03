@@ -5,7 +5,7 @@ Paragraph IDs are stable across re-chunking (assigned once at ingestion —
 `src/ingestion/parser.py`); chunk_ids are not (`src/ingestion/chunking.py`
 renumbers `{work_id}_c{n}` from scratch on every chunking run, and a
 different `TARGET_WORDS`/`MAX_STANDALONE_WORDS` changes chunk boundaries
-entirely). `docs/gold_dataset_protocol.md` expresses ground truth directly
+entirely). `docs/legacy/gold_dataset_protocol.md` expresses ground truth directly
 in `chunk_ids` scraped by hand from the chunk correspondence export at
 annotation time — every re-chunking event (Sprint 14's chunk-size
 experiments) invalidates all of those by-hand lookups. This module resolves

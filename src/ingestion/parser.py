@@ -1,7 +1,7 @@
 """Parse Bergson TEI XML (``raw/src``) into Work/Section/Paragraph objects.
 
 Divs are flat (max nesting depth = 1, confirmed by
-``docs/xml_audit_report.md``) — a single-level iteration over ``<div>``
+``docs/legacy/xml_audit_report.md``) — a single-level iteration over ``<div>``
 is sufficient and should stay that way unless a future audit
 contradicts this; do not add recursive nesting logic.
 
@@ -14,7 +14,7 @@ Both ``<div>``-wrapped and loose sections are handled uniformly below.
 Verse quotations (``<lg>``/``<l>``) appear as direct siblings of
 ``<p>`` inside a div, not nested inside it — the corpus has no
 ``note``/``quote``/``cit``/``q``/``bibl`` tagging to distinguish quoted
-material (see ``docs/xml_audit_report.md`` §4), so they are treated as
+material (see ``docs/legacy/xml_audit_report.md`` §4), so they are treated as
 paragraph-like atomic units like any ``<p>``, to avoid silently
 dropping text.
 """
@@ -34,7 +34,7 @@ TEI_NS = "http://www.tei-c.org/ns/1.0"
 
 REGIONS: tuple[Region, ...] = ("front", "body", "back")
 
-# @type -> French section-kind label, per docs/xml_audit_report.md's
+# @type -> French section-kind label, per docs/legacy/xml_audit_report.md's
 # inventory of div/@type values found across the corpus.
 DIV_TYPE_LABELS: dict[str, str] = {
     "chapter": "Chapitre",

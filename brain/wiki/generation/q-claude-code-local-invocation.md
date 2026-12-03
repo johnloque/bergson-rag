@@ -1,0 +1,25 @@
+---
+id: q-claude-code-local-invocation
+type: question
+title: May a distributed app invoke each user's own Claude Code?
+summary: Can the app run the user's installed, self-logged-in Claude Code (claude -p) so Pro/Max plans generate, without offering claude.ai login?
+status: open
+created: &id001 2026-12-03
+updated: *id001
+verified: unchecked
+entities:
+- stack-claude-code
+- brick-generation-harness
+sources:
+- src-anthropic-agent-sdk-plan
+- src-user-direction-2026-12-03
+about:
+- stack-claude-code
+- brick-generation-harness
+default_hypothesis: Plausible, since the genuine client is used and the app never handles credentials, but Anthropic's text does not cover it; ask Anthropic for written approval before distributing.
+decider: Anthropic (approval), then the user
+blocks:
+- dec-two-generation-backends
+---
+
+The user's preferred setup (2026-12-03). The architecture is decided (dec-two-generation-backends); this question only gates enabling the Claude Code backend in a distributed release. Until then, Claude reaches OpenCode only through an API key, GitHub Copilot or OpenCode Zen.

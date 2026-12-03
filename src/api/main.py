@@ -1,4 +1,4 @@
-"""FastAPI scaffold for Sprint 7 (docs/ROADMAP.md, Sprint 7 — "Backend API
+"""FastAPI scaffold for Sprint 7 (docs/legacy/ROADMAP.md, Sprint 7 — "Backend API
 and persistence"). Seven endpoints: `/retrieve`, `/generate`,
 `/confidence-preview`, `/evaluate`, `/judge-chunk`, `GET /turns/{id}`,
 `GET /conversations/{id}`. Each compute endpoint still thin-wraps an
@@ -12,7 +12,7 @@ orchestration rather than raw session/query code.
 
 ## Retrieval confidence: pre-generation preview, not a post-evaluation field
 
-`/confidence-preview` (docs/ROADMAP.md, the retrieval-confidence-split
+`/confidence-preview` (docs/legacy/ROADMAP.md, the retrieval-confidence-split
 correction to Sprint 6/7a-b/8's original design) is the only place the
 retrieval confidence tier is now *shown*: the frontend calls it live at the
 chunk-rail level, debounced on every include/exclude toggle, so it's
@@ -30,7 +30,7 @@ field at all, since re-showing it there would just duplicate what
 
 Sprint 7a shipped these endpoints with no persistence: every request was
 self-contained, and two risks were explicitly flagged as deferred rather
-than solved (docs/ROADMAP.md):
+than solved (docs/legacy/ROADMAP.md):
 
 1. `/evaluate` trusted a client-submitted `(query, chunks, answer)` triple
    with no server-side proof it came from a real `/generate` call. Resolved
@@ -61,7 +61,7 @@ have" (`src/api/schemas.py`'s `GenerateRequest` docstring).
 
 ## Turn lifecycle: creation moved to `/retrieve`, generation is manual (Sprint 10)
 
-`fix/turn-lifecycle-and-manual-generation` (docs/ROADMAP.md, Sprint 10):
+`fix/turn-lifecycle-and-manual-generation` (docs/legacy/ROADMAP.md, Sprint 10):
 `/retrieve` now creates the turn (and a new conversation, if
 `conversation_id` is absent) and persists the retrieved chunk set against
 it immediately — before any generation happens, not as a side effect of the
@@ -72,7 +72,7 @@ see `GenerateRequest`'s docstring. Automatic generation (Sprint 5/6's
 default: generation always followed retrieval) is removed; the frontend
 now gates every generation, first or not, behind an explicit "Générer" /
 "Régénérer" action. Full rationale, and the two bugs this also
-resolves/explains, in [`docs/turn_lifecycle.md`](../../docs/turn_lifecycle.md).
+resolves/explains, in [`docs/legacy/turn_lifecycle.md`](../../docs/legacy/turn_lifecycle.md).
 
 ## Error handling
 
@@ -85,7 +85,7 @@ its own retry budget is exhausted — reraise=True, confirmed in
 LiteLLM-raised error (timeout, connection refused, rate limit, auth
 failure, ...) is a subclass of `openai.OpenAIError` and carries
 `llm_provider`/`model` — a local Ollama server not running is the concrete,
-expected case during development (docs/ROADMAP.md's own experience getting
+expected case during development (docs/legacy/ROADMAP.md's own experience getting
 Ollama running). `llm_provider_error_handler` below turns any such error
 into a 503 naming the provider and model that failed, instead of an
 unhandled 500. Unknown `turn_id`/`generation_id`/`conversation_id` surface
@@ -164,13 +164,13 @@ from src.prompts.loader import get_prompt_manifest
 from src.retrieval.filtering import DateRangeFilter, filtered_hybrid_search
 from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, rerank
 
-# Sprint 8's frontend (a separate, later branch, docs/ROADMAP.md) is a Vite
+# Sprint 8's frontend (a separate, later branch, docs/legacy/ROADMAP.md) is a Vite
 # dev server on this default port. Always allowed, regardless of
 # CORS_ORIGINS below, so a locally-run `npm run dev` keeps working against
 # either a host-native or a dockerized api.
 FRONTEND_DEV_ORIGIN = "http://localhost:5173"
 
-# Sprint 9 (docs/ROADMAP.md): the dockerized frontend is a separate origin
+# Sprint 9 (docs/legacy/ROADMAP.md): the dockerized frontend is a separate origin
 # (nginx on its own mapped port, e.g. http://localhost:3000) the browser
 # actually loads the app from -- not a container-to-container address, and
 # not knowable at import time the way FRONTEND_DEV_ORIGIN is, since the
@@ -185,7 +185,7 @@ logger = logging.getLogger("uvicorn.error")
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Logs which prompt versions this process serves (docs/prompts.md) —
+    """Logs which prompt versions this process serves (docs/legacy/prompts.md) —
     the per-record `prompts_used` columns say which ones each answer,
     evaluation and chunk judgment actually used."""
     logger.info("Prompt manifest: %s", json.dumps(get_prompt_manifest(), sort_keys=True))
@@ -221,7 +221,7 @@ async def llm_provider_error_handler(request: Request, exc: OpenAIError) -> JSON
 def retrieve(body: RetrieveRequest, session: Session = Depends(get_session)) -> RetrieveResponse:
     """Hybrid retrieval + reranking, as-is (src/retrieval/hybrid.py,
     src/retrieval/reranking.py) — no new retrieval logic — plus turn
-    creation (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix): submitting a
+    creation (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix): submitting a
     query creates its turn immediately, with the retrieved chunk set
     persisted against it, before any generation happens. `conversation_id`
     absent also creates a new conversation; given, it must already exist
@@ -230,7 +230,7 @@ def retrieve(body: RetrieveRequest, session: Session = Depends(get_session)) -> 
     called later and only on an explicit user action, attaches to this
     `turn_id` rather than creating a new one — see its own docstring below.
 
-    `work_ids`/`date_range` (docs/ROADMAP.md, Sprint 11) are applied inside
+    `work_ids`/`date_range` (docs/legacy/ROADMAP.md, Sprint 11) are applied inside
     `filtered_hybrid_search` (src/retrieval/filtering.py), *before*
     reranking — the same candidate-selection stage a plain `hybrid_search`
     call runs at, so filtering here costs no recall relative to an
@@ -279,7 +279,7 @@ def retrieve(body: RetrieveRequest, session: Session = Depends(get_session)) -> 
 @app.post("/confidence-preview", response_model=ConfidencePreviewResponse)
 def confidence_preview(body: ConfidencePreviewRequest) -> ConfidencePreviewResponse:
     """Pre-generation retrieval-confidence tier for the chunk-rail gauge
-    (docs/ROADMAP.md, the retrieval-confidence-split correction) — the same
+    (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction) — the same
     `retrieval_confidence_tier` function `/generate` calls below, over
     whichever chunks the client currently has included in the rail. No
     persistence: this is a stateless preview, called live on every
@@ -293,7 +293,7 @@ def generate(body: GenerateRequest, session: Session = Depends(get_session)) -> 
     """Wraps `generate_from_chunks` directly — no evaluation here (that's
     the separate `/evaluate` call, see module docstring). `turn_id` must
     already exist (404 if unknown) — `/retrieve` is what creates turns now
-    (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix); this endpoint only ever
+    (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix); this endpoint only ever
     attaches a generation to an existing one, whether this is the turn's
     first, manually-triggered generation or a later regeneration. `query`
     is read back from the persisted turn rather than resent by the client
@@ -466,7 +466,7 @@ def set_included_chunks(
     turn_id: int, body: SetChunkIdsRequest, session: Session = Depends(get_session)
 ) -> SetChunkIdsResponse:
     """Persists the chunk rail's current included subset of `turn_id`'s
-    retrieved chunks (docs/ROADMAP.md, chunk-neighbor-persistence fix) —
+    retrieved chunks (docs/legacy/ROADMAP.md, chunk-neighbor-persistence fix) —
     replaces wholesale, mirroring `save_retrieved_chunks`'s own "client
     sends its full current set" contract, not an incremental toggle. 404s
     if `turn_id` is unknown. Called on every include/exclude change
@@ -482,7 +482,7 @@ def set_neighbor_chunks(
     turn_id: int, body: SetChunkIdsRequest, session: Session = Depends(get_session)
 ) -> SetChunkIdsResponse:
     """Persists `turn_id`'s currently manually-included neighbor chunks
-    (docs/ROADMAP.md, chunk-neighbor-persistence fix) — replaces wholesale,
+    (docs/legacy/ROADMAP.md, chunk-neighbor-persistence fix) — replaces wholesale,
     same contract as `set_included_chunks` above. 404s if `turn_id` is
     unknown. Without this, `state/turnUi.tsx`'s `neighbors` map was
     client-only: a reload lost which neighbor chunks were included, and any
@@ -495,7 +495,7 @@ def set_neighbor_chunks(
 
 @app.get("/chunks/{chunk_id}/neighbors", response_model=ChunkNeighborsResponse)
 def get_chunk_neighbors(chunk_id: str) -> ChunkNeighborsResponse:
-    """Textual-position neighbors for the Screen 4 filmstrip (docs/ROADMAP.md,
+    """Textual-position neighbors for the Screen 4 filmstrip (docs/legacy/ROADMAP.md,
     Sprint 12 `feat/chunk-neighbor-expansion`) — not anchored to any turn, so
     no `turn_id`/session dependency: any real `chunk_id` can be queried.
 
@@ -581,7 +581,7 @@ def get_turn(turn_id: int, session: Session = Depends(get_session)) -> TurnDetai
             )
         )
 
-    # Chunk-neighbor-persistence fix (docs/ROADMAP.md): resolved the same
+    # Chunk-neighbor-persistence fix (docs/legacy/ROADMAP.md): resolved the same
     # way retrieved_chunks are above — live from Qdrant by chunk_id, a
     # missing one simply dropped (accepted reindex-gap limitation, module
     # docstring) rather than fabricated.

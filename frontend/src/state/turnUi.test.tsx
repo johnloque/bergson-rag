@@ -22,7 +22,7 @@ function neighbor(chunkId: string, overrides: Partial<ChunkNeighborSummary> = {}
   }
 }
 
-// docs/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`: turnUi.tsx is
+// docs/legacy/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`: turnUi.tsx is
 // the single shared source of truth for inclusion state across Screen 3
 // and Screen 4, now covering neighbor-origin chunks (state/turnUi.tsx's
 // `neighbors` map) alongside the pre-existing rail-origin `included` map —
@@ -111,7 +111,7 @@ describe('turnUi — neighbor-origin inclusion', () => {
   })
 })
 
-// docs/ROADMAP.md, chunk-neighbor-persistence fix: GET /turns/{id} now
+// docs/legacy/ROADMAP.md, chunk-neighbor-persistence fix: GET /turns/{id} now
 // returns the turn's persisted included_chunk_ids/neighbor_chunks
 // (previously client-only and lost on reload) — initTurn restores them
 // instead of always falling back to the top-N default / an empty

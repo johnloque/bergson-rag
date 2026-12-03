@@ -60,7 +60,7 @@ function renderFilmstrip(
   )
 }
 
-// docs/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`, Screen 4's
+// docs/legacy/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`, Screen 4's
 // position filmstrip — fetches GET /chunks/{focused}/neighbors and renders
 // three cells. Never shows full chunk text (only a compact citation), and a
 // null neighbor still renders its own disabled cell rather than
@@ -90,7 +90,7 @@ describe('PositionFilmstrip', () => {
     expect(screen.queryByText('Texte voisin.')).not.toBeInTheDocument()
   })
 
-  // docs/ROADMAP.md, Sprint 12 refinement: each cell shows its distance,
+  // docs/legacy/ROADMAP.md, Sprint 12 refinement: each cell shows its distance,
   // in paragraphs, from the nearest originally-retrieved anchor —
   // lib/chunkOffset.ts, not tracked through navigation.
   it('labels each cell with its distance from the originally-retrieved anchor', async () => {

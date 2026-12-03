@@ -25,7 +25,7 @@ import { SegmentPopover } from './SegmentPopover'
 import { StatusPill } from './StatusPill'
 
 // Generated answers legitimately contain markdown (this project's LLM
-// generation, docs/ROADMAP.md Sprint 12) — rendered via react-markdown
+// generation, docs/legacy/ROADMAP.md Sprint 12) — rendered via react-markdown
 // (a maintained parser, not hand-rolled) rather than shown as raw text.
 // No custom classes needed for most elements; `span` and `a` are the two
 // tags this component's own rehype plugins introduce
@@ -229,7 +229,7 @@ export function AnswerCard({
   // also suppress the "fully endorsed" statement below: Layer 2 (the
   // faithfulness judge) can score an answer 1.0 while missing exactly this
   // failure mode (the real Q002 case that motivated check_title_fabrication
-  // in the first place, docs/anti_hallucination_guardrails.md), so "fully
+  // in the first place, docs/legacy/anti_hallucination_guardrails.md), so "fully
   // confirmed by the cited passages" must not be claimed on Layer 2's
   // verdict alone.
   const hasStructuralFlags =

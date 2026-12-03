@@ -39,7 +39,7 @@ def test_paragraph_numbering_is_sequential_and_unique_per_work():
 
 def test_paragraph_numbering_is_stable_across_reruns():
     """Re-running ingestion on an unchanged corpus must not renumber
-    paragraphs (Sprint 1 requirement, docs/ROADMAP.md)."""
+    paragraphs (Sprint 1 requirement, docs/legacy/ROADMAP.md)."""
     first = _load("1907_EC")
     second = _load("1907_EC")
     assert [p.paragraph_id for p in first.paragraphs] == [p.paragraph_id for p in second.paragraphs]
@@ -94,7 +94,7 @@ def test_paragraph_page_end_advances_when_a_pb_falls_inside_it():
 
 def test_div_with_missing_type_is_handled_gracefully():
     """1900_R's first body <div> (chapter 1 of Le Rire) has no @type —
-    a known corpus inconsistency (docs/ROADMAP.md open issue). Parsing
+    a known corpus inconsistency (docs/legacy/ROADMAP.md open issue). Parsing
     must not crash and must still attach its paragraphs to a section,
     falling back to the <head> text for the label."""
     work = _load("1900_R")

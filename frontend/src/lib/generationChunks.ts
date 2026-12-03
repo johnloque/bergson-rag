@@ -7,7 +7,7 @@
 //
 // The citation itself is lib/citation.ts's `formatCitation` — the same
 // shared function components/ChunkRail.tsx calls for the chunk rail's own
-// cards (docs/ROADMAP.md, Sprint 12: "Chunk card shows the real citation...
+// cards (docs/legacy/ROADMAP.md, Sprint 12: "Chunk card shows the real citation...
 // instead of the raw chunk_id"), not a second, independently-hand-rolled
 // format. This module used to render `{work title} ({year}) [{chunk_id}]`
 // as a stand-in for a real citation display, before
@@ -30,7 +30,7 @@ type CitableChunkWithId = CitableChunk & { chunk_id: string }
 // possibly have included is drawn from one of the two, since /generate
 // only ever sends chunks the client explicitly included. A chunk_id with no
 // match (e.g. a pre-migration row, or the chunk-text-snapshot limitation,
-// docs/backend_api.md) has no chunk to format a citation from, so it falls
+// docs/legacy/backend_api.md) has no chunk to format a citation from, so it falls
 // back to a plain "unknown work" label rather than crashing.
 export function computeIncludedChunks(
   chunkIds: string[],

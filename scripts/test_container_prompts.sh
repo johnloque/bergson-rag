@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Container half of the prompts/ packaging check (docs/prompts.md): builds
+# Container half of the prompts/ packaging check (docs/legacy/prompts.md): builds
 # the api image and confirms src/prompts/loader.py finds prompts/ inside it,
 # with the same hashes as on the host. The static half (Dockerfile copies
 # prompts/, .dockerignore doesn't drop it) runs in the fast suite:

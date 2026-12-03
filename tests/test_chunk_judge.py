@@ -1,4 +1,4 @@
-"""Unit tests for src/generation/chunk_judge.py — `judge_chunk` (docs/ROADMAP.md,
+"""Unit tests for src/generation/chunk_judge.py — `judge_chunk` (docs/legacy/ROADMAP.md,
 Sprint 6 `chunk_judgments` interface; implemented on this branch,
 feat/judge-chunks).
 
@@ -39,7 +39,7 @@ from tests.prompt_markers import CHUNK_JUDGMENT_INSTRUCTION
 
 QDRANT_URL = "http://localhost:6333"
 
-# Q007 (eval/gold_dataset.csv), post-correction (docs/ROADMAP.md, Sprint 4) —
+# Q007 (eval/gold_dataset.csv), post-correction (docs/legacy/ROADMAP.md, Sprint 4) —
 # real, manually verified gold chunks for a query about language's
 # spatializing effect on philosophical problems.
 Q007_QUERY = (
@@ -144,7 +144,7 @@ _judge_calibration_xfail = pytest.mark.xfail(
     reason="judge label calibration under 1-paragraph chunks",
 )
 
-# Known limit of the mistral-nemo baseline (docs/judge_chunk.md): it can
+# Known limit of the mistral-nemo baseline (docs/legacy/judge_chunk.md): it can
 # justify a correct label with one sentence restating the question, citing
 # nothing from the chunk. The local 7B judge passed this test.
 _thin_justification_xfail = pytest.mark.xfail(
@@ -240,7 +240,7 @@ def test_judge_chunk_justification_is_not_generic_boilerplate(client):
 @_llm_skip
 def test_judge_chunk_output_feeds_generate_from_chunks(client):
     """Simulates the future frontend's accumulation loop (Sprint 7,
-    docs/ROADMAP.md): two real judge_chunk calls on two of Q007's three
+    docs/legacy/ROADMAP.md): two real judge_chunk calls on two of Q007's three
     chunks, hand-assembled into a chunk_judgments dict, then passed to
     generate_from_chunks alongside all three chunks.
 

@@ -5,7 +5,7 @@ interface StatusPillProps {
 // "Non vérifié" (gray-light) while /generate has returned but /evaluate
 // hasn't been called yet; "Vérification en cours" (blue) once /evaluate is
 // in flight; "Vérifié" (green) once /evaluate has resolved — the card can
-// still stay collapsed (should_auto_expand false, docs/ROADMAP.md's
+// still stay collapsed (should_auto_expand false, docs/legacy/ROADMAP.md's
 // anti-hallucination guardrail), but the badge must not keep reading "Non
 // vérifié" once a check actually ran and is persisted. "Vérification
 // indisponible" (red) when /evaluate errored (e.g. provider down) — this

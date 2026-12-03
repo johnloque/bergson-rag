@@ -3,7 +3,7 @@
 
 Point IDs are UUID5s derived deterministically from `chunk_id`, so
 re-indexing an unchanged corpus upserts the same points instead of
-duplicating them (idempotency requirement, docs/ROADMAP.md Sprint 2).
+duplicating them (idempotency requirement, docs/legacy/ROADMAP.md Sprint 2).
 """
 
 from __future__ import annotations

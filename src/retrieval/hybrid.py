@@ -6,7 +6,7 @@ The query is used as-is, raw — no reformulation, no rewriting, no
 decomposition. This is a deliberate Sprint 3 scope decision, not a
 placeholder: query reformulation was dropped from this project's scope
 entirely and remains a documented `exp/` candidate only, deferred
-pending a larger gold dataset (docs/ROADMAP.md). Two related ideas are
+pending a larger gold dataset (docs/legacy/ROADMAP.md). Two related ideas are
 likewise considered and intentionally not built this sprint, for the
 same reason:
 - BM25-on-stems vs. BM25-on-lemmas comparison (src/indexing/normalize.py
@@ -117,7 +117,7 @@ def hybrid_search(
     Deterministic given a fixed query and an unchanged index — both
     embedders and the fusion itself are non-random.
 
-    `query_filter` (docs/ROADMAP.md, Sprint 11 retrieval filtering), when
+    `query_filter` (docs/legacy/ROADMAP.md, Sprint 11 retrieval filtering), when
     given, is applied to *both* channels' prefetch — a native, already-
     indexed Qdrant payload filter (e.g. on `work_id`) narrows the candidate
     set before dense/sparse search runs, rather than after fusion, so it's

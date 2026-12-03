@@ -23,7 +23,7 @@ jobs:
       - name: Check formatting
         run: uv run ruff format --check .
 
-      - name: Fast tests (excludes @pytest.mark.slow -- see docs/ci_cd.md)
+      - name: Fast tests (excludes @pytest.mark.slow -- see docs/legacy/ci_cd.md)
         run: uv run pytest -m "not slow"
 
   frontend:

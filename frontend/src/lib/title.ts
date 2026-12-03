@@ -1,5 +1,5 @@
 // Auto-generated sidebar titles derive from a turn's first query
-// (docs/ROADMAP.md, Sprint 8, Screen 2) — truncate at a word boundary,
+// (docs/legacy/ROADMAP.md, Sprint 8, Screen 2) — truncate at a word boundary,
 // never mid-word.
 export function deriveTitle(query: string, maxLen = 42): string {
   const trimmed = query.trim()

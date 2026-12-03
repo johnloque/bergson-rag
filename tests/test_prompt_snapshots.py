@@ -1,5 +1,5 @@
 """Golden snapshots of every prompt this project sends to an LLM
-(refactor/prompts-to-files, docs/prompts.md).
+(refactor/prompts-to-files, docs/legacy/prompts.md).
 
 Each prompt is captured at the LLM boundary — the `messages` handed to
 `litellm.completion` (generation, judge_chunk), the prompt text handed to
@@ -28,7 +28,7 @@ generation template:
   Q009 retrieval-miss level), one prior chunk judgment
 
 Snapshots change only when a prompt's wording changes — in its own branch
-(docs/prompts.md). There, regenerate them with
+(docs/legacy/prompts.md). There, regenerate them with
 `uv run python -m tests.test_prompt_snapshots` and review the diff.
 """
 

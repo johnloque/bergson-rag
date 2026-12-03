@@ -14,7 +14,7 @@ const ZENODO_URL = 'https://zenodo.org/records/5075704#.YORkTjo6-Uk'
 
 // Explicit, loud report rather than a silently-wrong value: 1888_EDIC's
 // sourceDesc still describes the wrong work as of the last extraction
-// (docs/xml_audit_report.md Sec. 5, scripts/extract_source_metadata.py).
+// (docs/legacy/xml_audit_report.md Sec. 5, scripts/extract_source_metadata.py).
 // The publisher values below are unaffected — sourced from
 // publicationStmt, not sourceDesc — but the mismatch itself is real and
 // open, and must not be silently swallowed here.
@@ -22,7 +22,7 @@ if (KNOWN_SOURCE_DESC_MISMATCHES.length > 0) {
   console.warn(
     `Sources: known sourceDesc/title mismatch still open for ${KNOWN_SOURCE_DESC_MISMATCHES.join(
       ', ',
-    )} (docs/xml_audit_report.md Sec. 5) — verify against data/raw/corpus/raw/src before ` +
+    )} (docs/legacy/xml_audit_report.md Sec. 5) — verify against data/raw/corpus/raw/src before ` +
       'trusting that field; the publisher values shown here come from publicationStmt instead.',
   )
 }
@@ -113,7 +113,7 @@ function SourceRow({ workId, isFirst }: { workId: string; isFirst: boolean }) {
 }
 
 // Full content and layout for the sidebar's "Sources" sub-page
-// (docs/frontend.md) — supersedes the earlier short-paragraph placeholder
+// (docs/legacy/frontend.md) — supersedes the earlier short-paragraph placeholder
 // from `feat/sidebar-restructure`.
 export function Sources() {
   return (

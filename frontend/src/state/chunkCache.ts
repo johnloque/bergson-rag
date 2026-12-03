@@ -10,7 +10,7 @@ import type { ChunkResult } from '../api/types'
 // it too — this cache just avoids redundant hydration work when navigating
 // between the rail and the chunk detail view within a session. It only
 // falls short of a stored snapshot for the reindex edge case
-// (docs/backend_api.md's accepted limitation): a chunk_id no longer indexed
+// (docs/legacy/backend_api.md's accepted limitation): a chunk_id no longer indexed
 // comes back with empty text from both the server and this cache, and
 // components fall back to a placeholder rather than fabricating content.
 const cache = new Map<string, ChunkResult>()

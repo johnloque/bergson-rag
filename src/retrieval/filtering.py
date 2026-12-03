@@ -1,5 +1,5 @@
 """Chunk retrieval filtering by work_id and by chronological bounds
-(docs/ROADMAP.md, Sprint 11).
+(docs/legacy/ROADMAP.md, Sprint 11).
 
 Two independent, combinable filter dimensions, both resolved via lookups
 into `src.works` at query time rather than by adding a new Qdrant payload
@@ -171,7 +171,7 @@ def filtered_hybrid_search(
     prefetch_limit: int = DEFAULT_PREFETCH_LIMIT,
 ) -> list[RetrievedChunk]:
     """`hybrid_search`, extended with `work_ids`/`date_range` filtering
-    (docs/ROADMAP.md, Sprint 11 — see this module's docstring for the
+    (docs/legacy/ROADMAP.md, Sprint 11 — see this module's docstring for the
     semantics of each). Always returns at most `limit` chunks, sorted the
     same way `hybrid_search` itself sorts (fused score desc, chunk_id asc
     tie-break) — a drop-in replacement for a plain `hybrid_search` call at

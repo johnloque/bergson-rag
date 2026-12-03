@@ -10,7 +10,7 @@ interface FilterControlProps {
   disabled?: boolean
 }
 
-// Icon-triggered popover in the chat bar (docs/frontend.md, Sprint 12
+// Icon-triggered popover in the chat bar (docs/legacy/frontend.md, Sprint 12
 // filter UI) rather than an always-open panel — the common case is no
 // filtering at all, so the control stays a single unobtrusive icon until
 // opened. The active-filter dot on the icon is what keeps a filter set on

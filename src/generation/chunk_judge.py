@@ -1,10 +1,10 @@
-"""`judge_chunk` — on-demand, per-chunk LLM relevance judgment (docs/ROADMAP.md,
+"""`judge_chunk` — on-demand, per-chunk LLM relevance judgment (docs/legacy/ROADMAP.md,
 Sprint 6 — the `chunk_judgments` interface contract; implemented on this
 branch, feat/judge-chunks).
 
 Singular, not batched: `judge_chunk(query, chunk)` judges exactly one chunk
 per call. This replaces the plural `judge_chunks(query, chunks)` signature
-named in docs/ROADMAP.md's API-decomposition section — that batched design
+named in docs/legacy/ROADMAP.md's API-decomposition section — that batched design
 was never built (no prior branch, no migration needed). One chunk in context
 per call also makes cross-chunk contamination (the judge's read of chunk B
 being colored by having seen chunk A in the same prompt) structurally
@@ -17,14 +17,14 @@ accumulating repeated `judge_chunk` calls into the
 already accepts (`src/generation/chunk_judgment.py`, committed ahead of this
 branch in Sprint 6) — this module has no dict-shaped entry point itself, and
 no persistence: durable storage of judgments across sessions remains a
-separate, still-deferred Sprint 7 concern (docs/ROADMAP.md), not built here.
+separate, still-deferred Sprint 7 concern (docs/legacy/ROADMAP.md), not built here.
 
 Its own default judge, `CHUNK_JUDGE_MODEL` (local mistral-nemo 12B via
 Ollama), not the faithfulness check's `DEFAULT_JUDGE_MODEL` (local mistral
 7B, frozen in eval/frozen_judge.json): the 7B judge answered "partiellement
 pertinent" for nearly every chunk, while nemo uses the whole label scale.
 A pragmatic baseline for future experiments, not a validated judge — see
-docs/judge_chunk.md, "Judge model choice".
+docs/legacy/judge_chunk.md, "Judge model choice".
 
 Not a RAGAS metric: `check_faithfulness` (src/generation/faithfulness.py)
 already covers claim-vs-evidence entailment via `ragas.metrics.Faithfulness`.
@@ -75,7 +75,7 @@ CHUNK_JUDGE_MODEL = "ollama_chat/mistral-nemo"
 
 _VALID_LABELS: frozenset[str] = frozenset({"pertinent", "partiellement pertinent", "non pertinent"})
 
-# Prompt wording lives in prompts/judge_chunk/ (docs/prompts.md).
+# Prompt wording lives in prompts/judge_chunk/ (docs/legacy/prompts.md).
 _SYSTEM_PROMPT = load_prompt("judge_chunk.system")
 _RELEVANCE_PROMPT = load_prompt("judge_chunk.relevance")
 _RETRY_PROMPT = load_prompt("judge_chunk.retry")

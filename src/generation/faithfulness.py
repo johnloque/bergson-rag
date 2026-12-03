@@ -1,4 +1,4 @@
-"""RAGAS-based faithfulness checking (docs/ROADMAP.md, Sprint 5 — "preliminary
+"""RAGAS-based faithfulness checking (docs/legacy/ROADMAP.md, Sprint 5 — "preliminary
 end-to-end evaluation (RAGAS)"), designed for two consumers from the start:
 
 1. `eval/scripts/run_ragas_eval.py` (Sprint 5) — calls `check_faithfulness`
@@ -25,7 +25,7 @@ call `.agenerate_prompt(...)`, a method only `LangchainLLMWrapper` exposes
 maintained standalone package — not `langchain_community`'s own `ChatLiteLLM`,
 which langchain-community's own deprecation notice points away from) is what
 actually works, and keeps model access on LiteLLM (this project's
-standing multi-provider abstraction, `docs/generation_strategy.md`) rather
+standing multi-provider abstraction, `docs/legacy/generation_strategy.md`) rather
 than a second, parallel provider-switching path — `model` is still a plain
 LiteLLM model string (e.g. `"ollama_chat/mistral"`), same convention as
 `generate_from_chunks`.
@@ -50,12 +50,12 @@ chunks (13-20k characters of context) and 6-11 claims: ~30-45s for
 extraction, ~60-120s for the NLI calls (feat/segment-claims benchmark). The
 older "~8-9s" figure was for single-chunk evidence and a short answer. Fine
 for an on-demand check, far from sub-second. Confirmed deterministic across repeated calls at
-`temperature=0` on the same input (docs/ROADMAP.md eval determinism
+`temperature=0` on the same input (docs/legacy/ROADMAP.md eval determinism
 requirement) — see `eval/scripts/run_ragas_eval.py`'s own determinism check
 for the full-pipeline verification.
 
 Deliberately out of scope here (separate, already-deferred work,
-docs/ROADMAP.md Sprint 6): no threshold/`is_faithful` boolean, no refusal
+docs/legacy/ROADMAP.md Sprint 6): no threshold/`is_faithful` boolean, no refusal
 decision, no structural citation check (that's `check_structure` in
 `src/generation/guardrail.py`, Sprint 6's own module — deliberately kept out
 of this shared eval/guardrail module since it needs no LLM call at all).
@@ -187,7 +187,7 @@ from src.prompts.loader import (
 from src.works import resolve_paragraph_metadata, work_label
 
 # Same default model as generate_from_chunks (src/generation/generate.py) —
-# local Mistral via Ollama, cost-free by default (docs/ROADMAP.md).
+# local Mistral via Ollama, cost-free by default (docs/legacy/ROADMAP.md).
 DEFAULT_JUDGE_MODEL = DEFAULT_MODEL
 
 # A judge model should be as reproducible as the thing it's grading — fixed
@@ -330,7 +330,7 @@ class SegmentedAnswerInput(BaseModel):
 
 # Output models: RAGAS sends their JSON schema to the judge, descriptions
 # included — prompt text, read from prompts/faithfulness/segment_claims.schema.yaml
-# and part of the prompt's hash (docs/prompts.md).
+# and part of the prompt's hash (docs/legacy/prompts.md).
 _OUTPUT_DESCRIPTIONS = load_field_descriptions(_SEGMENT_CLAIMS_SOURCE)
 
 
@@ -465,7 +465,7 @@ def _context_for_judge(chunks: Sequence[GenerationChunk]) -> str:
     the header the judge never sees a work's title or year, so it judged a
     title claim against its own memory of Bergson: an invented title was
     "supported" because the context was, it said, from another work it
-    named itself (Q002-gen, docs/anti_hallucination_guardrails.md,
+    named itself (Q002-gen, docs/legacy/anti_hallucination_guardrails.md,
     `feat/judge-context-metadata`)."""
     blocks = []
     for chunk in chunks:
@@ -564,7 +564,7 @@ def check_faithfulness(
     `judge_llm`, so pass the matching string when you supply one.
 
     `prompts`: the committed judge prompts unless given; only the
-    prompt-comparison eval tooling passes another set (docs/prompts.md).
+    prompt-comparison eval tooling passes another set (docs/legacy/prompts.md).
     """
     segments = segment_answer(answer)
     if not segments:

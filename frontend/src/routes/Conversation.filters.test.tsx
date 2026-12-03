@@ -7,7 +7,7 @@ import { Conversation } from './Conversation'
 import { TurnUiProvider } from '../state/turnUi'
 
 // Confirms the filter UI's request construction contract end-to-end
-// (docs/ROADMAP.md, Sprint 12 filter UI): the default state omits both
+// (docs/legacy/ROADMAP.md, Sprint 12 filter UI): the default state omits both
 // work_ids and date_range entirely rather than sending an explicit "all 8
 // works, full span" default, an unchecked work narrows work_ids, and a
 // moved slider sends date_range with whichever mode is currently selected.

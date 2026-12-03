@@ -15,7 +15,7 @@ import {
 } from '../lib/focusedChunk'
 import { MAX_INCLUDED_CHUNKS, useTurnUi } from '../state/turnUi'
 
-// Screen 4 (docs/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`):
+// Screen 4 (docs/legacy/ROADMAP.md, Sprint 12 `feat/chunk-neighbor-expansion`):
 // master-detail, not one chunk per route any more. Three stacked zones —
 // the retrieval rail (pinned), the textual-position filmstrip, and one
 // shared detail panel below both — all driven by a single `focusedChunk`
@@ -64,7 +64,7 @@ export function ChunkDetail() {
   // id has neither (that map is client-only, Sprint 8's addendum) — the
   // detail panel below falls back to a placeholder rather than fabricating
   // content, same accepted limitation as the chunk-text-snapshot case
-  // (docs/frontend.md).
+  // (docs/legacy/frontend.md).
   useEffect(() => {
     if (focusedChunk || !turnDetail) return
     const retrieved = turnDetail.retrieved_chunks.find((rc) => rc.chunk_id === initialChunkId)

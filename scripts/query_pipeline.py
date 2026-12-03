@@ -16,7 +16,7 @@ Usage:
 Requires Qdrant running with the collection already built
 (scripts/build_index.py), and a reachable LLM (Ollama running locally with
 the default model pulled, or MISTRAL_API_KEY / BERGSON_LLM_FALLBACK_MODEL
-set — see docs/generation_strategy.md).
+set — see docs/legacy/generation_strategy.md).
 """
 
 from __future__ import annotations

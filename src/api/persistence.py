@@ -1,4 +1,4 @@
-"""DB-facing helper functions for the Sprint 7b API (docs/ROADMAP.md,
+"""DB-facing helper functions for the Sprint 7b API (docs/legacy/ROADMAP.md,
 Sprint 7). `src/api/main.py` orchestrates; this module is where the actual
 SQLModel session operations live, keeping the endpoint functions thin —
 same "thin wrapper around an already-tested function" discipline Sprint 7a
@@ -39,7 +39,7 @@ def create_turn(
     work_ids: list[str] | None = None,
     date_range: dict | None = None,
 ) -> Turn:
-    """`/retrieve`'s turn-creation rule (docs/ROADMAP.md, Sprint 10
+    """`/retrieve`'s turn-creation rule (docs/legacy/ROADMAP.md, Sprint 10
     turn-lifecycle fix): a query always starts a brand-new turn immediately,
     before any generation happens — `conversation_id` absent also creates a
     new conversation; given, it must already exist (404 if unknown).
@@ -76,7 +76,7 @@ def save_retrieved_chunks(
     session: Session, turn_id: int, chunks: Sequence[ChunkInput] | Sequence[ChunkResult]
 ) -> None:
     """Replaces `turn_id`'s chunk set wholesale. `/retrieve` (src/api/main.py)
-    is the only caller (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix) — it
+    is the only caller (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix) — it
     runs exactly once per turn, right when the turn is created, so "replace
     wholesale" and "the turn's one true retrieved-chunk set" coincide.
     `/generate` never calls this: a regeneration's chunk list is the
@@ -152,7 +152,7 @@ def upsert_chunk_judgment(
     prompts_used: dict | None = None,
 ) -> ChunkJudgmentRow:
     """A chunk judged twice in the same turn overwrites, never accumulates
-    duplicate rows (docs/ROADMAP.md's `chunk_judgments` schema note)."""
+    duplicate rows (docs/legacy/ROADMAP.md's `chunk_judgments` schema note)."""
     if session.get(Turn, turn_id) is None:
         raise HTTPException(status_code=404, detail=f"turn_id {turn_id} not found")
 
@@ -191,7 +191,7 @@ def save_generation(
     retrieval_confidence_tier`) over the same chunks actually passed into
     this generation — never trusted from the client — so `/evaluate` can
     later read it back to gate `should_auto_expand` without recomputing it
-    (docs/ROADMAP.md, the retrieval-confidence-split correction)."""
+    (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction)."""
     if session.get(Turn, turn_id) is None:
         raise HTTPException(status_code=404, detail=f"turn_id {turn_id} not found")
     generation = Generation(
@@ -317,7 +317,7 @@ def get_conversation_turns(session: Session, conversation_id: int) -> list[Turn]
 
 # --- Sprint 8 (frontend) additions ------------------------------------------
 #
-# The sidebar (docs/ROADMAP.md, Sprint 8, Screen 2) needs to enumerate
+# The sidebar (docs/legacy/ROADMAP.md, Sprint 8, Screen 2) needs to enumerate
 # conversations, rename them, and delete them — none of which Sprint 7
 # exposed (it only shipped lookup-by-id). Added here rather than deferred to
 # a client-side workaround since there is no other way to reconstruct "the

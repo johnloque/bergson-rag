@@ -1,6 +1,6 @@
 // Client-owned filter state behind the chat bar's filter control
 // (components/FilterControl.tsx). Deliberately not a persisted "session
-// filter" (docs/ROADMAP.md, Sprint 12 filter UI, consistent with Sprint 8's
+// filter" (docs/legacy/ROADMAP.md, Sprint 12 filter UI, consistent with Sprint 8's
 // no-cross-turn-context design): this is plain in-memory React state,
 // snapshotted into a /retrieve request at the moment a query is submitted
 // (routes/Conversation.tsx), never threaded into the backend/conversation
@@ -48,7 +48,7 @@ export interface RetrieveFilterParams {
 // when nothing has been unchecked (never sends an explicit all-8 list) and
 // omits date_range entirely when the slider has never been touched,
 // matching /retrieve's documented "omitted = unfiltered" contract
-// (docs/backend_api.md) rather than an explicit full-corpus default.
+// (docs/legacy/backend_api.md) rather than an explicit full-corpus default.
 export function toRetrieveFilterParams(state: RetrievalFilterState): RetrieveFilterParams {
   const params: RetrieveFilterParams = {}
   if (state.checkedWorkIds.size !== ALL_WORK_IDS.length) {

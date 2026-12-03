@@ -84,7 +84,7 @@ describe('GenerationBlock — included chunks disclosure', () => {
     const toggle = screen.getByRole('button', { name: 'Afficher les passages inclus dans la génération' })
     await user.click(toggle)
 
-    // The real citation format (docs/ROADMAP.md, Sprint 12,
+    // The real citation format (docs/legacy/ROADMAP.md, Sprint 12,
     // lib/citation.ts) — no `[chunk_id]` fallback left, both default-
     // included chunks resolve to a distinct paragraph in the same work.
     const list = await screen.findByTestId('included-chunks')

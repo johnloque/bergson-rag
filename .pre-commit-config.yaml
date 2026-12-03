@@ -10,7 +10,7 @@ repos:
     rev: v4.6.0
     hooks:
       # Golden prompt snapshots are compared byte-for-byte against what the
-      # LLM receives (tests/test_prompt_snapshots.py, docs/prompts.md) —
+      # LLM receives (tests/test_prompt_snapshots.py, docs/legacy/prompts.md) —
       # e.g. RAGAS ends every prompt with a trailing "Output: " and no
       # newline. Whitespace "fixes" there would corrupt them.
       - id: trailing-whitespace
@@ -22,3 +22,23 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=1000]
       - id: check-merge-conflict
+
+  # Project memory (brain/, engramm skill): full consistency check whenever a
+  # memory file changes.
+  - repo: local
+    hooks:
+      - id: brain-check
+        name: brain memory check
+        entry: uv run --quiet --script brain/.hooks/check.py --brain brain --level full
+        language: system
+        files: ^brain/
+        pass_filenames: false
+      # docs/components/<theme>.md summarises brain/wiki/<theme>/: a commit
+      # touching a theme's notes must also stage its doc
+      # (rule-component-docs-in-sync; SKIP=component-docs to bypass).
+      - id: component-docs
+        name: component docs in sync with memory themes
+        entry: scripts/hooks/check_component_docs.py
+        language: system
+        files: ^(brain/wiki/|docs/components/)
+        pass_filenames: false

@@ -1,7 +1,7 @@
 import { InFlightRegistry } from './inFlightRegistry'
 import type { EvaluateResponse } from '../api/types'
 
-// Keyed by generation_id (docs/backend_api.md: one evaluation per
+// Keyed by generation_id (docs/legacy/backend_api.md: one evaluation per
 // generation). Mirrors state/pendingGenerations.ts, but for /evaluate
 // instead of /generate — necessary because /evaluate has been a manual,
 // user-triggered action ("Évaluer"/"Réessayer la vérification" in

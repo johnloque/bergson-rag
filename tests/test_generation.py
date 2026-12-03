@@ -1,4 +1,4 @@
-"""Unit tests for src/generation — two distinct kinds, per docs/ROADMAP.md
+"""Unit tests for src/generation — two distinct kinds, per docs/legacy/ROADMAP.md
 Sprint 5's testing-approach note (kept reusable for future generation work,
 not a one-off for this sprint):
 
@@ -69,7 +69,7 @@ QDRANT_URL = "http://localhost:6333"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GOLD_DATASET_PATH = REPO_ROOT / "eval" / "gold_dataset.csv"
 
-# Q007 (eval/gold_dataset.csv), post-correction (docs/ROADMAP.md, Sprint 4:
+# Q007 (eval/gold_dataset.csv), post-correction (docs/legacy/ROADMAP.md, Sprint 4:
 # "Fix Q007 gold annotation") — a real, manually verified multi-work
 # convergent case: two distinct works, both genuinely bearing on the same
 # specific claim about language's spatializing effect on thought.
@@ -96,7 +96,7 @@ Q001_CHUNK_ID = "1907_EC_c13"
 # src.generation.signals.CONVERGENCE_THRESHOLD=0.55) against a verified
 # convergent case (Q007's trio sits at ~0.60-0.65). Real examples of
 # contested/divergent evidence are scarce now that comparative/contested
-# questions are out of scope (docs/ROADMAP.md), hence the construction.
+# questions are out of scope (docs/legacy/ROADMAP.md), hence the construction.
 DIVERGENT_QUERY = "Que dit Bergson sur le moi et la durée ?"
 DIVERGENT_CHUNK_IDS = ("1888_EDIC_c56", "1888_EDIC_c36")
 
@@ -224,7 +224,7 @@ def test_prompt_multi_work_has_attribution_language(client, reranker):
 def test_prompt_multi_work_shows_title_and_year_per_work(client, reranker):
     """`fix/title-year-grounding`: the model must be shown the real title and
     publication year for each represented work, not just work_id — see
-    docs/generation_strategy.md's "Title/year grounding" note. Additive, not
+    docs/legacy/generation_strategy.md's "Title/year grounding" note. Additive, not
     a replacement: work_id must still be present too (Layer 1 and the
     citation format both key on it)."""
     chunks, signals = _prepared_chunks(client, reranker, Q007_QUERY, Q007_CHUNK_IDS)
@@ -308,7 +308,7 @@ def test_generate_from_chunks_divergent(client, reranker):
 def test_generate_from_chunks_model_is_a_call_parameter(client, reranker):
     """The same query/chunks must be callable with different models without
     touching any other code path — model is a per-call parameter, not a
-    global setting (docs/ROADMAP.md, Sprint 5)."""
+    global setting (docs/legacy/ROADMAP.md, Sprint 5)."""
     chunks, _ = _prepared_chunks(client, reranker, Q001_QUERY, (Q001_CHUNK_ID,))
     result = generate_from_chunks(Q001_QUERY, chunks, client, model=RESOLVED_FALLBACK_MODEL)
     assert result.model == RESOLVED_FALLBACK_MODEL

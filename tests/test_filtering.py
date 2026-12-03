@@ -1,4 +1,4 @@
-"""Unit + integration tests for src/retrieval/filtering.py (docs/ROADMAP.md,
+"""Unit + integration tests for src/retrieval/filtering.py (docs/legacy/ROADMAP.md,
 Sprint 11 — chunk retrieval filtering by work and by chronological bounds).
 
 Two tiers, same discipline as tests/test_retrieval.py and tests/test_works.py:
@@ -212,7 +212,7 @@ Q002_GOLD_CHUNK_IDS = frozenset({"1907_EC_c25", "1907_EC_c398", "1934_PM_c16"})
 def test_no_filter_matches_unfiltered_hybrid_search(client, dense_embedder, sparse_embedder):
     """`work_ids` and `date_range` both absent must be exactly equivalent to
     a plain `hybrid_search` call — the "existing/default behavior is
-    unaffected" guarantee (docs/ROADMAP.md)."""
+    unaffected" guarantee (docs/legacy/ROADMAP.md)."""
     plain = hybrid_search(client, Q002_QUERY, dense_embedder, sparse_embedder, limit=10)
     filtered = filtered_hybrid_search(client, Q002_QUERY, dense_embedder, sparse_embedder, limit=10)
     assert [c.chunk_id for c in filtered] == [c.chunk_id for c in plain]
@@ -286,7 +286,7 @@ def test_text_mode_range_covering_only_work_year_excludes_the_earlier_text(
     client, dense_embedder, sparse_embedder
 ):
     """The test that actually distinguishes "text" from "publication" mode
-    (docs/ROADMAP.md): a range covering 1919_ES's own publication year
+    (docs/legacy/ROADMAP.md): a range covering 1919_ES's own publication year
     (1919) but not "L'effort intellectuel"'s actual year (1902) must
     exclude that text's chunks under "text" mode, and correctly include
     them under "publication" mode — same query, same range, only `mode`
@@ -346,7 +346,7 @@ def test_text_mode_excludes_a_different_dated_text_in_the_same_work(
 @pytest.mark.slow
 @_qdrant_skip
 def test_text_mode_preserves_requested_top_n_via_overfetch(client, dense_embedder, sparse_embedder):
-    """Regression test for the recall-loss risk named in docs/ROADMAP.md:
+    """Regression test for the recall-loss risk named in docs/legacy/ROADMAP.md:
     filtering "text" mode candidates after Qdrant's own top-N cutoff could
     silently shrink the result set below the requested top_k. Confirmed
     live that this query's top ~50+ fused candidates over 1919_ES contain

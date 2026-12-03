@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useReducer, type ReactNode } from 'react'
 import type { ChunkJudgment, ChunkNeighborSummary } from '../api/types'
 
-// Client-side-only state (docs/ROADMAP.md, Sprint 8 "State / data flow"):
+// Client-side-only state (docs/legacy/ROADMAP.md, Sprint 8 "State / data flow"):
 // which chunks are currently included/excluded in a turn's rail, and the
 // chunk_judgments accumulated for that turn from /judge-chunk calls. Both
 // stay purely local until the next /generate or /judge-chunk call sends
@@ -10,7 +10,7 @@ import type { ChunkJudgment, ChunkNeighborSummary } from '../api/types'
 // detail) is a separate route that toggles the same turn's inclusion state
 // and adds judgments the conversation view must reflect on return.
 
-// docs/ROADMAP.md, Sprint 12: the chunk rail now shows the top 15
+// docs/legacy/ROADMAP.md, Sprint 12: the chunk rail now shows the top 15
 // post-reranking chunks (lib/retrievalConfig.ts's CHUNK_RAIL_TOP_K),
 // with only the top DEFAULT_INCLUDED_COUNT checked/included by default
 // (down from every retrieved chunk) and at most MAX_INCLUDED_CHUNKS
@@ -36,7 +36,7 @@ interface TurnUiState {
   // to render a citation for a chunk it never itself retrieved. A chunk's
   // presence here *is* its inclusion state — unlike `included` above,
   // there is no "present but excluded" entry: excluding a neighbor-origin
-  // chunk removes it from this map entirely (docs/frontend.md's asymmetric
+  // chunk removes it from this map entirely (docs/legacy/frontend.md's asymmetric
   // exclude-behavior), it never lingers as a greyed-out card.
   neighbors: Record<number, Record<string, ChunkNeighborSummary>>
 }
@@ -47,7 +47,7 @@ type Action =
       turnId: number
       chunkIds: string[]
       judgments?: Record<string, ChunkJudgment>
-      // Chunk-neighbor-persistence fix (docs/ROADMAP.md): the server's
+      // Chunk-neighbor-persistence fix (docs/legacy/ROADMAP.md): the server's
       // persisted inclusion state, from GET /turns/{id} — `includedChunkIds`
       // null means never customized (apply the DEFAULT_INCLUDED_COUNT
       // default below, same as before this fix); `neighborChunks` seeds the
@@ -62,7 +62,7 @@ type Action =
 
 // Shared by the 'toggle' and 'toggleNeighbor' cap checks below — a
 // neighbor-origin inclusion counts exactly the same toward the 5-chunk cap
-// as a rail-origin one (docs/frontend.md), so both cases have to look at
+// as a rail-origin one (docs/legacy/frontend.md), so both cases have to look at
 // the same combined count rather than each enforcing their own.
 function includedCountFor(state: TurnUiState, turnId: number): number {
   const retrievedIncluded = Object.values(state.included[turnId] ?? {}).filter(Boolean).length
@@ -147,7 +147,7 @@ function reducer(state: TurnUiState, action: Action): TurnUiState {
       const existingNeighbors = state.neighbors[action.turnId] ?? {}
       const chunkId = action.chunk.chunk_id
       if (chunkId in existingNeighbors) {
-        // Included -> exclude means REMOVE entirely (docs/frontend.md): a
+        // Included -> exclude means REMOVE entirely (docs/legacy/frontend.md): a
         // neighbor chunk was manually opted into inclusion, so opting out
         // undoes that addition — unlike a rail-origin exclusion, which
         // always leaves the card visible (it's an actual retrieved

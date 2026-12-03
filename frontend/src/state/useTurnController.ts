@@ -114,7 +114,7 @@ export function useTurnController(options: TurnControllerOptions) {
     }
   }, [])
 
-  // /retrieve alone (docs/ROADMAP.md, Sprint 10 turn-lifecycle fix):
+  // /retrieve alone (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix):
   // submitting a query creates its turn — and persists the retrieved chunk
   // set against it — immediately. Generation no longer follows
   // automatically; it only starts once the user clicks "Générer" (see
@@ -299,7 +299,7 @@ export function useTurnController(options: TurnControllerOptions) {
         // Deliberately does *not* re-issue /evaluate for a generation that
         // simply was never manually evaluated at all — /evaluate has been a
         // manual, on-demand action since before Sprint 10
-        // (docs/turn_lifecycle.md), and auto-firing it for every
+        // (docs/legacy/turn_lifecycle.md), and auto-firing it for every
         // never-verified past turn on every reload would silently override
         // that product decision, not just close this navigation gap.
         persistedEntries.forEach((persisted, i) => {
@@ -386,7 +386,7 @@ export function useTurnController(options: TurnControllerOptions) {
     [generations, runEvaluationAt],
   )
 
-  // The one manual generation trigger (docs/ROADMAP.md, Sprint 10): fires
+  // The one manual generation trigger (docs/legacy/ROADMAP.md, Sprint 10): fires
   // "Générer" for a turn's first generation exactly the same way it fires
   // "Régénérer" for every one after — same request shape, same in-flight
   // guard, same append-a-new-entry behavior. `turn_id` always already

@@ -4,7 +4,7 @@ const TIER_ORDER: RetrievalConfidenceTier[] = ['très faible', 'faible', 'moyenn
 
 // Blue reads as a positive/strong signal — reserved for the two confident
 // tiers. The two low tiers use gray-dark instead, so a weak result never
-// reads as reassuring (docs/ROADMAP.md, Sprint 8, Screen 3).
+// reads as reassuring (docs/legacy/ROADMAP.md, Sprint 8, Screen 3).
 const CONFIDENT_TIERS: RetrievalConfidenceTier[] = ['moyenne', 'élevée']
 
 export function ConfidenceGauge({ tier }: { tier: RetrievalConfidenceTier }) {

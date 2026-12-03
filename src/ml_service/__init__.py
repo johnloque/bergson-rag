@@ -1,4 +1,4 @@
-"""Standalone native ML service (feat/native-ml-service, docs/dockerization.md).
+"""Standalone native ML service (feat/native-ml-service, docs/legacy/dockerization.md).
 
 Separate from src/api/ on purpose: this process exists to run natively on
 the host (never containerized by default) so `sentence-transformers` picks

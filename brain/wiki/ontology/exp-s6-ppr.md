@@ -1,0 +1,22 @@
+---
+id: exp-s6-ppr
+type: experiment
+title: 'Spike S6: PPR on a minimal LLM-free graph'
+summary: Does propagation over a co-occurrence and mention graph help relational and multi-work questions?
+status: planned
+created: &id001 2026-12-02
+updated: *id001
+verified: partial
+verified_on: *id001
+entities:
+- concept-ppr
+- brick-graph-channel
+sources:
+- src-audit-03-refactoring-plan
+tests:
+- brick-graph-channel
+---
+
+Success: work coverage@10 +1 of 6 items without recall@10 loss; otherwise the graph channel waits for phase 6.
+
+Since 2026-12-03 also compares traversal with and without proximity edges and labelled distinction paths (dec-semantic-proximity-layer).

@@ -70,7 +70,7 @@ export const api = {
 
   getTurn: (turnId: number) => request<TurnDetailResponse>(`/turns/${turnId}`),
 
-  // Chunk-neighbor-persistence fix (docs/ROADMAP.md): replaces the turn's
+  // Chunk-neighbor-persistence fix (docs/legacy/ROADMAP.md): replaces the turn's
   // current included/neighbor chunk_id set wholesale, called by
   // components/ChunkRail.tsx's debounced sync effect on every
   // include/exclude change.

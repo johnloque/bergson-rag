@@ -1,4 +1,4 @@
-// Distance display for a neighbor chunk (docs/ROADMAP.md, Sprint 12
+// Distance display for a neighbor chunk (docs/legacy/ROADMAP.md, Sprint 12
 // `feat/chunk-neighbor-expansion` refinement): "+1"/"-2"/etc. relative to
 // whichever originally-retrieved chunk it's closest to, in the same work.
 //

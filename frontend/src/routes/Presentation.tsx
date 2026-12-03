@@ -7,7 +7,7 @@ import { AbstractGraphic } from '../components/AbstractGraphic'
 // wordmark/icon at any later point (components/Sidebar.tsx). No longer a
 // standalone pre-app screen: since it renders inside AppShell, the sidebar
 // itself (conversation list, "Nouvelle conversation") is the way into the
-// app, so there's no separate "enter" step here (docs/frontend.md).
+// app, so there's no separate "enter" step here (docs/legacy/frontend.md).
 export function Presentation() {
   const navigate = useNavigate()
 

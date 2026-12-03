@@ -21,7 +21,7 @@ const chunkA: ChunkResult = {
 }
 const chunkB: ChunkResult = { ...chunkA, chunk_id: 'W_c2', text: 'Un autre passage.', score: 0.2 }
 
-// docs/ROADMAP.md, Sprint 12: the rail shows the top 15 post-reranking
+// docs/legacy/ROADMAP.md, Sprint 12: the rail shows the top 15 post-reranking
 // chunks — same reranked order (rank 0 = highest, index 0) /retrieve
 // returns, which drives which 3 default to included.
 const FIFTEEN_CHUNKS: ChunkResult[] = Array.from({ length: 15 }, (_, i) => ({
@@ -120,7 +120,7 @@ describe('ChunkRail', () => {
   })
 })
 
-describe('ChunkRail — default selection and the 5-chunk cap (docs/ROADMAP.md, Sprint 12)', () => {
+describe('ChunkRail — default selection and the 5-chunk cap (docs/legacy/ROADMAP.md, Sprint 12)', () => {
   beforeEach(() => {
     vi.stubGlobal(
       'fetch',
@@ -226,7 +226,7 @@ describe('ChunkRail confidence gauge', () => {
     // Three rapid toggles inside the ~300ms debounce window (exclude B,
     // re-include B, exclude B again) must coalesce into a single trailing
     // request reflecting only the final included set — not one request per
-    // click (docs/ROADMAP.md, the retrieval-confidence-split correction).
+    // click (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction).
     await user.click(screen.getAllByText('Exclure')[1])
     await user.click(screen.getAllByText('Inclure')[0])
     await user.click(screen.getAllByText('Exclure')[1])
@@ -239,7 +239,7 @@ describe('ChunkRail confidence gauge', () => {
   })
 })
 
-// docs/ROADMAP.md, chunk-neighbor-persistence fix: the rail's included set
+// docs/legacy/ROADMAP.md, chunk-neighbor-persistence fix: the rail's included set
 // was previously client-only (state/turnUi.tsx) and lost on reload — this
 // debounced effect (same trigger/timing as the confidence-preview one
 // above) persists it via POST /turns/{id}/included-chunks so GET

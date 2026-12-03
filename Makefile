@@ -15,14 +15,14 @@ build-index:
 	uv run python scripts/run_ingestion.py
 	uv run python scripts/build_index.py
 
-# Native Ollama setup (docs/dockerization.md) -- the fast, default path:
+# Native Ollama setup (docs/legacy/dockerization.md) -- the fast, default path:
 # installs/starts Ollama directly on the host (Metal-accelerated on
 # Apple Silicon) and pulls mistral into it. NOT Docker-based. See
 # scripts/setup_ollama.sh.
 setup-ollama:
 	./scripts/setup_ollama.sh
 
-# Native ml_service setup (docs/dockerization.md, feat/native-ml-service) --
+# Native ml_service setup (docs/legacy/dockerization.md, feat/native-ml-service) --
 # the fast, default path for dense/sparse embedding and cross-encoder
 # reranking: installs no new software (deps already declared in
 # pyproject.toml), just starts `uvicorn` directly on the host (Metal-
@@ -46,7 +46,7 @@ setup-ml-service:
 run:
 	docker compose up -d --build
 
-# Opt-in, CPU-only fallback path (docs/dockerization.md): starts the
+# Opt-in, CPU-only fallback path (docs/legacy/dockerization.md): starts the
 # containerized `ollama` service too (Docker Desktop can't pass Metal
 # through to it, so it's measured 3-5x slower than native) and pulls
 # mistral into that container specifically -- it always starts empty, the
@@ -76,7 +76,7 @@ quickstart: fetch-data build-index setup-ollama setup-ml-service run
 	@echo "Stack is up: frontend http://localhost:3000, api http://localhost:8000"
 	@echo "Run 'make smoke-test' to verify the full retrieve -> generate chain."
 
-# Sprint 9 test targets (docs/ROADMAP.md), run against an already-running
+# Sprint 9 test targets (docs/legacy/ROADMAP.md), run against an already-running
 # stack (`make run` or `make quickstart`).
 test-connectivity:
 	./scripts/test_container_connectivity.sh
@@ -85,7 +85,7 @@ test-frontend-arg:
 	./scripts/test_frontend_arg.sh
 
 # Builds the api image itself (no running stack needed): checks the loader
-# finds prompts/ inside it (docs/prompts.md).
+# finds prompts/ inside it (docs/legacy/prompts.md).
 test-container-prompts:
 	./scripts/test_container_prompts.sh
 

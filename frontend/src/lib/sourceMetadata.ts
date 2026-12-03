@@ -13,7 +13,7 @@
 // for any of the 8 works. `publicationStmt/publisher` is the actual TEI
 // field for that, and gives the same value, "Félix Alcan", for all 8 —
 // correctly: he was Bergson's sole publisher throughout his lifetime
-// (`docs/xml_audit_report.md`'s bibliographic-metadata pass). This is a
+// (`docs/legacy/xml_audit_report.md`'s bibliographic-metadata pass). This is a
 // coincidence worth flagging (it matches this feature's own design-mockup
 // placeholder text) but is the genuinely extracted value, not a leftover
 // stand-in — see the extraction script's own docstring and
@@ -25,7 +25,7 @@
 // fails that check as of this table's last extraction — its `sourceDesc`
 // still describes *L'Énergie spirituelle* instead of *Essai sur les
 // données immédiates de la conscience*, a known copy-paste error
-// (`docs/xml_audit_report.md` Sec. 5) not yet fixed upstream on
+// (`docs/legacy/xml_audit_report.md` Sec. 5) not yet fixed upstream on
 // bergson-synoptique. Its `PUBLISHERS` entry below is unaffected (sourced
 // from `publicationStmt`, not `sourceDesc`), but the mismatch itself is
 // real and open — do not assume it's been corrected without re-running the

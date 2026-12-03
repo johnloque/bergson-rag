@@ -3,7 +3,7 @@ import type { TitleYearMismatchOut } from '../api/types'
 
 // Only rendered if Layer 1 (the structural check) flags something — nothing
 // at all when citations and titles check out, no success state
-// (docs/ROADMAP.md, Sprint 8, Screen 3).
+// (docs/legacy/ROADMAP.md, Sprint 8, Screen 3).
 export function CitationFlag({
   unknownCitations,
   fabricatedTitles = [],

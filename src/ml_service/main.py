@@ -1,4 +1,4 @@
-"""Native ML service (feat/native-ml-service, docs/dockerization.md).
+"""Native ML service (feat/native-ml-service, docs/legacy/dockerization.md).
 
 The finding this branch acts on: Docker Desktop on Apple Silicon has no
 Metal passthrough into its Linux VM, so any of this project's three
@@ -7,7 +7,7 @@ Metal passthrough into its Linux VM, so any of this project's three
 src/retrieval/reranking.py) running inside a container falls back to
 CPU-only, silently and with no error. Measured directly for the
 cross-encoder reranker alone: 8.3s native (MPS) vs 258s containerized
-(CPU) for the same 15-candidate batch, ~31x — see docs/dockerization.md's
+(CPU) for the same 15-candidate batch, ~31x — see docs/legacy/dockerization.md's
 "`/retrieve` reranking, reproduced in isolation" section. This is the same
 root cause `fix/ollama-native-default` already fixed for generation; this
 service applies the identical native-by-default, containerized-opt-in

@@ -17,7 +17,7 @@ are dropped or archived in phase 9.
 ## Known limitations
 
 - **The gold set is small** (12 questions out of 50 targeted) and only covers definitional and factual
-  questions. Row Q011 is malformed: an unescaped `;` gives it 11 fields.
+  questions.
 - **A small local judge is not reliable** (lesson of the v0): blind to polarity inversions, and the
   RAGAS context metrics were saturated (0.97–1.00).
 - **No monitoring**: no latencies, no per-stage traces, no request id.
@@ -43,7 +43,7 @@ are dropped or archived in phase 9.
   - Priorities (decided on 2026-12-04): P0 retrieval metrics with intervals (phase 1), P1 judge-free
     trace metrics (phase 4); P2 claim-level citation support and P3 per-question rubrics stay leads.
   - Spike S7: ranx with bootstrap; Phoenix and promptfoo dropped.
-  - Phase 1: fix Q011, write 18 to 28 new questions, run the 4-configuration baseline.
+  - Phase 1: write 18 to 28 new questions, run the 4-configuration baseline.
   - Phase 9: archive the judge calibration tooling.
 
 ## Open questions

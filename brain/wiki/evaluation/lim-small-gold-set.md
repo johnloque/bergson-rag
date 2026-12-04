@@ -1,11 +1,11 @@
 ---
 id: lim-small-gold-set
 type: limitation
-title: Gold set of 12 questions, one malformed
-summary: Only 12 definitional/factual questions (target 50); Q011 has 11 fields from an unescaped ';'.
+title: Gold set of 12 questions
+summary: Only 12 definitional/factual questions (target 50).
 status: open
 created: &id001 2026-12-02
-updated: *id001
+updated: 2026-12-04
 verified: partial
 verified_on: *id001
 entities:

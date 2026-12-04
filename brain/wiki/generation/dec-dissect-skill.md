@@ -1,0 +1,40 @@
+---
+id: dec-dissect-skill
+type: decision
+title: Answer method as one agent skill for every backend
+summary: A single SKILL.md (/dissect) holds the philosophy-teacher answer method; Claude Code, OpenCode
+  and the app all invoke it explicitly.
+status: active
+decided_on: 2026-12-04
+created: &id001 2026-12-04
+updated: *id001
+verified: unchecked
+entities:
+- brick-generation-harness
+- stack-opencode
+- stack-claude-code
+- brick-mcp-server
+sources:
+- src-user-direction-2026-12-04
+- src-opencode-docs-skills-agents
+- src-claude-code-docs-slash-commands
+rejected_options:
+- method duplicated as an OpenCode agent system prompt
+- method published as an MCP prompt
+---
+
+## Context
+
+The service has no LLM, so the way of reasoning lives on the agent side. OpenCode reads `.claude/skills/<id>/SKILL.md` as well as its own folders (src-opencode-docs-skills-agents).
+
+## Choice
+
+One `.claude/skills/dissect/SKILL.md` in the repo: triage the question, reformulate it in Bergson's vocabulary (lookup_terms) while keeping the user's wording, make implications explicit, assess scope, find tensions, choose retrieval channels, select evidence, structure the answer. The app invokes it explicitly (`@dissect` for OpenCode, `/dissect` for Claude Code). A dedicated OpenCode agent only restricts tools to the MCP server; Claude Code uses `--allowedTools`.
+
+## Alternatives
+
+A system prompt in an OpenCode agent duplicates the method; an MCP prompt adds nothing over the skill.
+
+## Consequences
+
+Sending `@dissect` through the OpenCode server API or SDK is unverified (spike S8). Skill steps are measured from MCP call traces; answer quality depends on q-judge-value-with-agent.

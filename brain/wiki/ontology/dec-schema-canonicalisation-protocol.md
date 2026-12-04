@@ -1,0 +1,30 @@
+---
+id: dec-schema-canonicalisation-protocol
+type: decision
+title: MATTER cycle to canonicalise the relation schema
+summary: Defined closed schema, open extraction mapped by embedding shortlist plus definitions, kappa
+  and confusion matrix, revise until stable.
+status: active
+decided_on: 2026-12-04
+created: &id001 2026-12-04
+updated: *id001
+verified: unchecked
+entities:
+- brick-ontology-graph
+- concept-attested-relation
+sources:
+- src-user-direction-2026-12-04
+- src-pustejovsky-and-stubbs-2012-matter
+- src-zhang2024edc
+- src-guarino2002ontoclean
+rejected_options:
+- open relation labels kept without canonicalisation
+---
+
+Answers the method part of q-ontology-schema-validation. MATTER cycle (src-pustejovsky-and-stubbs-2012-matter):
+
+1. Closed schema: each relation of dec-ontology-v1 gets a written definition, domain and range node types, one example and one counter-example.
+2. Open extraction with free labels, mapped to the schema by an embedding shortlist of 3 types plus a decision against the definitions (src-zhang2024edc); unmapped labels go to an `other` bucket.
+3. Two independent classifications of the same sample (about 100 relations): Cohen's kappa and confusion matrix.
+4. Revise: merge or redefine confused pairs, rewrite definitions with kappa below 0.6, promote a frequent `other` cluster to a type; repeat until stable.
+5. Concept taxonomy checked with OntoClean meta-properties (src-guarino2002ontoclean).

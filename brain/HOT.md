@@ -5,33 +5,27 @@ updated: 2026-12-04
 
 # Hot context
 
-## Done 2026-12-02
-- Memory initialised; agent-side generation (dec-agent-generation); docs rewritten at T=0 with
-  rule-component-docs-in-sync enforced by hooks.
-
-## Done 2026-12-03
-- v0 docs moved to docs/legacy/; docs/audit/ and docs/legacy/ gitignored (local only, in git history).
-  Code comments cite docs/legacy/...; eval/ judge tooling data left as is (calibration-set hash).
+## Done 2026-12-02/03
+- Memory initialised; docs rewritten at T=0; v0 docs in docs/legacy/ (gitignored).
 - dec-opencode-generation-harness: app users generate through OpenCode (local model or cloud subscription);
   supersedes dec-drop-local-generation (in-repo pipeline still dropped). Spike S8 added (q-local-model-tool-loop);
   q-ui-drives-agent resolved; stack-opencode, brick-generation-harness added.
 - Provider terms checked: dec-opencode-providers (proposed). Allowed: local, API keys, OpenCode Go/Zen,
   ChatGPT Plus/Pro, Copilot, GLM and Kimi plans. Excluded: Claude Pro/Max and Google AI Pro/Ultra logins.
   Claude models still reachable via API key, Copilot or Zen.
-- Claude Pro works with Claude Code + MCP and claude -p for personal use; a distributed app may not offer
-  claude.ai login (lim-claude-subscription-not-in-opencode).
+- lim-claude-subscription-not-in-opencode: a distributed app may not offer claude.ai login.
 - dec-two-generation-backends (validated): OpenCode and the user's own Claude Code side by side behind one
   interface; Claude Code backend enabled for distribution only after Anthropic approves (q-claude-code-local-invocation).
 - Stop hook scripts/hooks/claude_component_docs.py asks for component-doc updates at turn end.
 - Ontology: dec-semantic-proximity-layer (validated) - equivalence via exprime on explicit cues, apparente_a
-  between concepts (attested or suggested from BGE-M3 term profiles), proche_de between terms (lexical resource,
+  between concepts (attested or suggested from BGE-M3 occurrence matches), proche_de between terms (lexical resource,
   agent glosses, query-time lookup_terms), antagonism (distinctions, s_oppose_a, critique) traversed as contrast.
-- Term profiles = mean of BGE-M3 per-token vectors (exp-bge-m3-token-vectors-probe: senses separate, 6/6);
-  attention dropped. dec-diachronic-weighting: period-weighted proximity, no concept split; q-diachronic-graph resolved.
+- BGE-M3 per-token vectors separate senses (exp-bge-m3-token-vectors-probe, 6/6); dec-diachronic-weighting:
+  period-weighted proximity, no concept split.
 
 ## Done 2026-12-04
 - dec-semantic-proximity-layer amended: BGE-M3 is pretrained, so query per-token vectors find graph entry
-  points (lookup_terms: query-time, against precomputed term profiles and gloss vectors); a French lexical
+  points (lookup_terms: query-time, against stored occurrence and gloss vectors); a French lexical
   resource is a last resort (q-lexical-resource-license default: not needed).
 - bergson-synoptique #2 (1907_EC apostrophes), #5 (1888_EDIC sourceDesc: 144th edition, 1970, of the Essai),
   #6 (untyped divs in 1900_R, 1922_DS) fixed in raw and tag; TXM bin/ not rebuilt.
@@ -39,9 +33,16 @@ updated: 2026-12-04
   text missing). #1 and #4 do not affect bergson-rag (tag/src only).
 
 ## In progress
+- 64 literature source notes added (src-*: skill method, evaluation, graph RAG, KG construction, TEI RAG,
+  metaphor, semantic change).
+- dec-dissect-skill: one SKILL.md for both backends and the app; OpenCode server triggering to check in S8.
+- Validated from the literature: dec-passage-nodes-ppr, dec-neighbors-two-step, dec-schema-canonicalisation-protocol,
+  exp-gliner-term-spotting, dec-eval-priorities (task-bootstrap-intervals, task-trace-metrics).
+- Occurrence-level matching replaces mean term profiles, date-weighted, no sense clustering; extraction
+  recall by capture-recapture (dec-extraction-recall-capture-recapture).
 - Corpus pinned at bergson-synoptique 039143d (fixes #2, #5, #6); tests updated for the fixed sourceDesc
-  and typed Le Rire chapter. Re-ingested: 2,164 paragraph and chunk ids unchanged, 16 texts changed
-  (apostrophes); ingestion takes under 1 s. Re-indexing (upsert, no rebuild) running.
+  and typed Le Rire chapter. Re-ingested and re-indexed: 2,164 ids unchanged, 16 texts changed
+  (apostrophes); ingestion under 1 s, indexing 28 min 21 s (upsert, no rebuild).
 - Offered: draft the approval request to Anthropic.
 
 ## Next step

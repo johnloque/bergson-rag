@@ -170,9 +170,16 @@ entities:
   nature: library
 - id: stack-opencode
   name: OpenCode
-  summary: Open-source agent harness and provider router (local models, cloud subscriptions, API keys); headless server with SDK.
+  summary: Open-source agent harness and provider router (local models, cloud subscriptions, API keys);
+    headless server with SDK.
   status: candidate
   nature: tool
+- id: stack-gliner
+  name: GLiNER
+  summary: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; candidate
+    for LLM-free term spotting.
+  status: candidate
+  nature: model
 ---
 
 Declared stack-items. Add entries with `.hooks/new.py entity stack_item`.

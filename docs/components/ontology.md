@@ -31,10 +31,11 @@ under review.
   - equivalence: two terms expressing the same concept (`exprime`), extracted by the agent on explicit
     cues ("c'est-à-dire", "ce que nous appelions"), with the sense decided passage by passage;
   - `apparente_a` between concepts: attested when extracted with a cue, otherwise suggested from
-    candidates computed without an LLM (BGE-M3 contextual profiles of each term, co-occurrence), then
-    sampled for review; suggested edges only guide traversal. A term profile is the mean of its
-    occurrence vectors (BGE-M3 last-layer per-token vectors, ColBERT head or raw hidden state); a probe
-    on *durée* and *image* shows they separate Bergson's sense from everyday uses. A suggestion is
+    candidates computed without an LLM (occurrence-level BGE-M3 similarity, co-occurrence), then
+    sampled for review; suggested edges only guide traversal. Comparisons are made occurrence by
+    occurrence (decided on 2026-12-04), not between mean profiles, so contextual vectors handle senses
+    without a sense inventory; a probe on *durée* and *image* shows they separate Bergson's sense from
+    everyday uses. A suggestion is
     explained by its closest occurrence pairs and shared neighbouring words, not by attention weights;
   - `proche_de` between terms: ordinary-language proximity, to link the user's wording to Bergson's
     terms; low weight, never evidence, never applied to a term used in a technical sense. Seeded, as
@@ -46,13 +47,13 @@ under review.
     `s_oppose_a` (concept to concept, contrary, attested only); Bergson against a rejected doctrine
     stays `critique`, also traversed as a contrast. Proximity candidates exclude antagonistic pairs
     (embeddings put opposites close together);
-  - queries are linked before traversal: BGE-M3 compares the query with each term's label, gloss and
+  - queries are linked before traversal: `lookup_terms` matches the query's token vectors against term
+    occurrences (best matches, date-weighted for a period) and the query against label, gloss and
     paraphrases, and an MCP `lookup_terms` tool lets the agent restate the question in Bergson's
     vocabulary.
 - **Diachrony** (decided on 2026-12-03): edges keep the dates of their evidence (text dates inside
-  the two anthologies) and traversal can be restricted to a period; term profiles are computed per
-  work or text, shrunk toward the global profile when occurrences are few; suggested proximity weights
-  follow the period at hand. Measured drift is a reading signal, never a reason to split a concept.
+  the two anthologies) and traversal can be restricted to a period; occurrence matches follow the period
+  at hand: a hard filter when the question names a work, a soft date-gap weight for a vague period. Measured drift is a reading signal, never a reason to split a concept.
 - **Storage.** `knowledge/` (YAML for entities, JSONL for relations) is the versioned source of truth;
   the graph index is derived from it.
 - **Extraction.** It may be done by the connected agent (decided on 2026-12-02) through a
@@ -65,9 +66,16 @@ under review.
   - S4: auto-acceptance rate and precision of extraction on 40 passages, including the polarity traps
     and the equivalence cues.
   - S6: personalized PageRank over a minimal graph built without an LLM, with and without proximity
-    edges and distinction paths.
+    edges and distinction paths. Default graph (decided on 2026-12-04): passages are nodes linked to every
+    term they mention and seeded by their dense score, with IDF-like node weighting; compared with PPR
+    over concept relations only, and PPR itself compared with text-only and direct-neighbour baselines.
+  - GLiNER: LLM-free spotting of candidate terms in French, compared with the agent's extraction.
+  - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
+    human annotation.
 - **Phase 6.**
-  - Validate the schema; build the gazetteers; run extraction, the status rules and the review queue.
+  - Validate the schema with the MATTER cycle (decided on 2026-12-04): written definitions, open labels
+    mapped by embedding shortlist and definitions, kappa and confusion matrix, revision until stable.
+  - Build the gazetteers; run extraction, the status rules and the review queue.
   - Start with *L'Évolution créatrice* and *La Pensée et le mouvant*.
   - Target: auto precision ≥ 0.90 and a review queue of 300 items at most.
 - **Phase 7.** An `associate` tool: personalized PageRank over auto and validated relations, returning

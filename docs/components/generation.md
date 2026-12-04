@@ -75,6 +75,10 @@ Make targets and Compose service. A local model returns only through OpenCode.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: tool results bounded and ready to cite.
+- Answer method (decided on 2026-12-04): one `.claude/skills/dissect/SKILL.md`, read by Claude Code
+  and OpenCode, invoked explicitly by the app (`/dissect`, `@dissect`): triage, reformulation in
+  Bergson's vocabulary, implications, scope, tensions, retrieval channels, evidence, structured answer.
+  An OpenCode agent only restricts tools to the MCP server. S8 checks triggering through OpenCode's server.
 - Phase 8 (low priority): a backend interface with two adapters (OpenCode, Claude Code); provider
   choice, streaming, citations in the interface.
 - Ask Anthropic for written approval of the Claude Code backend before any distribution.

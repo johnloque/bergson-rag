@@ -29,7 +29,8 @@ are dropped or archived in phase 9.
     multi-work, image, unanswerable), including the 12 current ones.
   - **Metrics**: recall@k, MRR, nDCG@10 on graded judgments over a pooled top 10, work coverage,
     abstention, latency.
-  - **Comparison**: paired tests (ranx), each configuration identified by a `config_hash`.
+  - **Comparison**: paired tests (ranx) and bootstrap intervals over questions, on each metric and on
+    paired differences, each configuration identified by a `config_hash`.
 - **Judge-free citation checks**: the cited id was returned, the quote appears verbatim after
   normalisation, the page matches, and the share of cited sentences is measured. They apply to every
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).
@@ -39,7 +40,9 @@ are dropped or archived in phase 9.
 - **Monitoring**: `tool_calls` and `review_events` in SQLite, shown in a `/monitoring` screen or
   Datasette.
 - **Steps.**
-  - Spike S7 (ranx; Phoenix or promptfoo tried briefly).
+  - Priorities (decided on 2026-12-04): P0 retrieval metrics with intervals (phase 1), P1 judge-free
+    trace metrics (phase 4); P2 claim-level citation support and P3 per-question rubrics stay leads.
+  - Spike S7: ranx with bootstrap; Phoenix and promptfoo dropped.
   - Phase 1: fix Q011, write 18 to 28 new questions, run the 4-configuration baseline.
   - Phase 9: archive the judge calibration tooling.
 

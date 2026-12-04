@@ -64,15 +64,11 @@ for a recruiter browsing the git history.
 ## Pre-merge checklist
 
 - [ ] CI passes (`.github/workflows/ci.yml`, runs automatically on every
-      push/PR — see `docs/components/architecture.md`); if retrieval/generation code
+      push/PR — see `docs/components/architecture.md`); if retrieval code
       changed, also run the slow suite locally (`uv run pytest`, no
       `-m` filter) since CI's fast job excludes `@pytest.mark.slow`
       tests
-- [ ] If retrieval/generation is impacted: evaluation metrics attached to
-      the PR
-- [ ] If any file under `prompts/` changed: before/after evaluation
-      numbers attached to the PR, same as for retrieval changes — and the
-      wording change sits in its own branch
+- [ ] If retrieval is impacted: evaluation metrics attached to the PR
 - [ ] No secrets/API keys committed
 - [ ] `brain/` (decisions, results) and `docs/ROADMAP.md` updated if a
       phase's scope or a decision has changed

@@ -7,9 +7,8 @@ set -euo pipefail
 # Silicon has no Metal passthrough, so a containerized sentence-transformers
 # process silently falls back to CPU -- measured ~31x slower for the
 # cross-encoder reranker alone (docs/legacy/dockerization.md). This script is NOT
-# Docker-based -- it runs `uvicorn` directly on the host, same convention as
-# scripts/setup_ollama.sh (fix/ollama-native-default) for the analogous
-# Ollama case. No corresponding service block exists in docker-compose.yml.
+# Docker-based -- it runs `uvicorn` directly on the host. No corresponding
+# service block exists in docker-compose.yml.
 #
 # Usage: ./scripts/setup_ml_service.sh
 # Env overrides: ML_SERVICE_PORT (default 8100), ML_SERVICE_HOST (default

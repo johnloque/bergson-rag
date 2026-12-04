@@ -16,11 +16,9 @@ describe('InFlightRegistry', () => {
     expect(runCount).toBe(1)
   })
 
-  // fix/answer-verification: state/pendingEvaluations.ts reuses this class
-  // for /evaluate's manual "Réessayer la vérification" retry button — a
-  // failed call must not permanently poison the key, or every retry after
-  // the first failure would silently replay the same stale rejection
-  // instead of actually calling /evaluate again.
+  // A failed call must not permanently poison the key, or every retry
+  // after the first failure would silently replay the same stale
+  // rejection instead of actually calling again.
   it('clears the entry on failure so the next start() for the same key genuinely retries', async () => {
     let runCount = 0
     const registry = new InFlightRegistry<string>()

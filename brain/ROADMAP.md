@@ -70,4 +70,4 @@ generated: true
 - Success criterion: uv sync pulls no ragas, langchain or litellm; CI faster; replay unchanged.
 - Effort (days): 2-3
 - Depends on: ms-phase4-mcp-server
-- Tasks: todo 1 | doing 0 | done 0 | dropped 0
+- Tasks: todo 0 | doing 0 | done 1 | dropped 0

@@ -10,19 +10,19 @@ generated: true
 
 ### bricks (26)
 - `brick-call-tracing` Call tracing [planned]: tool_calls table in SQLite plus OpenTelemetry spans, latency per stage, no external export.
-- `brick-chunk-judge` Local chunk judge [retired]: On-demand LLM label and justification of a chunk's relevance (mistral-nemo). Retired with local LLMs.
+- `brick-chunk-judge` Local chunk judge [retired]: On-demand LLM label and justification of a chunk's relevance (mistral-nemo). Code removed 2026-12-04.
 - `brick-citation-guardrails` Citation guardrails [operational]: Deterministic checks of cited ids, fabricated titles and title/year mismatches.
 - `brick-citation-verification` Citation verification [planned]: Judge-free checks: cited id returned, quote verbatim after normalisation, page consistent.
 - `brick-conversation-persistence` Conversation persistence [operational]: SQLite conversations, turns, retrieved chunks, generations, evaluations and judgments.
 - `brick-dense-retrieval` Dense channel [operational]: BGE-M3 dense embeddings searched in Qdrant.
-- `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Retired with local LLMs.
-- `brick-frontend` Web interface [operational]: React UI: filters, chunk rail, chunk detail with neighbors, generation, faithfulness annotations, history.
+- `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Code removed 2026-12-04.
+- `brick-frontend` Web interface [operational]: React UI: filters, chunk rail with confidence gauge, chunk detail with neighbors, history.
 - `brick-generation-harness` Generation harness [planned]: App backends for generation, OpenCode (any allowed provider) or the user's own Claude Code; tools limited to the MCP server.
 - `brick-graph-channel` Graph channel (associate) [planned]: PPR over validated relations returning evidence passages, optionally fused with search.
-- `brick-http-api` HTTP API [operational]: FastAPI app with 13 routes for retrieval, generation, evaluation, judgments and history.
+- `brick-http-api` HTTP API [operational]: FastAPI app with 10 routes for retrieval, confidence preview, chunk neighbors, rail state and history.
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
-- `brick-judge-calibration` Judge calibration tooling [operational]: Calibration set, judge baselines, freezing and prompt-variant comparison (~3,900 lines).
-- `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code still present.
+- `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
+- `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
 - `brick-mcp-server` MCP server [planned]: MCP tools search, read_span, neighbors, list_works over the retrieval service.
 - `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
 - `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction, status rules and review queue.
@@ -289,6 +289,6 @@ generated: true
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; ranx paired tests. `p1/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
-- [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/todo`
+- [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
 - [task-write-new-questions](wiki/tasks/task-write-new-questions.md) The user writes questions per the type quotas of audit 04 (exact, semantic, terminological, relational...). `p1/todo`

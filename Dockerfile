@@ -1,5 +1,5 @@
 # Backend API image (Sprint 9, docs/legacy/ROADMAP.md). Single-stage: this
-# project's dependency set (spaCy, sentence-transformers, ragas, ...) has
+# project's dependency set (spaCy, sentence-transformers, ...) has
 # no meaningful build/runtime split, so a multi-stage build would only add
 # complexity here without shrinking the image.
 FROM python:3.12-slim
@@ -7,13 +7,8 @@ FROM python:3.12-slim
 # curl: this image's own healthcheck below, and manual container-to-
 # container debugging (docker compose exec api curl qdrant:6333/healthz).
 # libgomp1: OpenMP runtime some torch/sentence-transformers CPU ops need.
-# git: ragas imports GitPython at module load time (src/generation/
-# faithfulness.py -> ragas.dataset_schema -> ragas.experiment), which
-# raises ImportError without a git executable on PATH -- unnoticed in
-# host dev since the host always has git, but fatal here without it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
-    git \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 

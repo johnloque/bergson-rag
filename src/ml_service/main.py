@@ -8,15 +8,12 @@ src/retrieval/reranking.py) running inside a container falls back to
 CPU-only, silently and with no error. Measured directly for the
 cross-encoder reranker alone: 8.3s native (MPS) vs 258s containerized
 (CPU) for the same 15-candidate batch, ~31x — see docs/legacy/dockerization.md's
-"`/retrieve` reranking, reproduced in isolation" section. This is the same
-root cause `fix/ollama-native-default` already fixed for generation; this
-service applies the identical native-by-default, containerized-opt-in
-split to the other three models.
+"`/retrieve` reranking, reproduced in isolation" section. This service
+runs the three models natively by default, containerized as an opt-in.
 
 This app is meant to run directly on the host (`scripts/setup_ml_service.sh`
 / `make setup-ml-service`), never inside `docker-compose.yml` — there is no
-service block for it there, unlike Ollama's opt-in `with-ollama` profile:
-a fully-containerized stack is still possible, it just means not running
+service block for it there: a fully-containerized stack is still possible, it just means not running
 this script and leaving `ML_SERVICE_URL` unset (src/api/dependencies.py),
 which falls back to the pre-existing in-process model loading in `api`.
 

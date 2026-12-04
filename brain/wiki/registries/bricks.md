@@ -76,7 +76,7 @@ entities:
   - src/generation/guardrail.py
 - id: brick-http-api
   name: HTTP API
-  summary: FastAPI app with 13 routes for retrieval, generation, evaluation, judgments and history.
+  summary: FastAPI app with 10 routes for retrieval, confidence preview, chunk neighbors, rail state and history.
   status: operational
   code_paths:
   - src/api/
@@ -92,7 +92,7 @@ entities:
   - stack-sqlmodel
 - id: brick-frontend
   name: Web interface
-  summary: 'React UI: filters, chunk rail, chunk detail with neighbors, generation, faithfulness annotations, history.'
+  summary: 'React UI: filters, chunk rail with confidence gauge, chunk detail with neighbors, history.'
   status: operational
   code_paths:
   - frontend/
@@ -125,20 +125,14 @@ entities:
   - eval/gold_dataset.csv
 - id: brick-judge-calibration
   name: Judge calibration tooling
-  summary: Calibration set, judge baselines, freezing and prompt-variant comparison (~3,900 lines).
-  status: operational
-  code_paths:
-  - eval/scripts/
-  - eval/frozen_judge.json
+  summary: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
+  status: retired
   depends_on:
   - brick-faithfulness-judge
 - id: brick-local-generation
   name: Local generation
-  summary: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code still present.
+  summary: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
   status: retired
-  code_paths:
-  - src/generation/generate.py
-  - src/generation/signals.py
   implemented_by:
   - stack-ollama
   - stack-mistral-7b
@@ -146,19 +140,15 @@ entities:
   - stack-litellm
 - id: brick-chunk-judge
   name: Local chunk judge
-  summary: On-demand LLM label and justification of a chunk's relevance (mistral-nemo). Retired with local LLMs.
+  summary: On-demand LLM label and justification of a chunk's relevance (mistral-nemo). Code removed 2026-12-04.
   status: retired
-  code_paths:
-  - src/generation/chunk_judge.py
   implemented_by:
   - stack-mistral-nemo
   - stack-ollama
 - id: brick-faithfulness-judge
   name: Local faithfulness judge
-  summary: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Retired with local LLMs.
+  summary: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Code removed 2026-12-04.
   status: retired
-  code_paths:
-  - src/generation/faithfulness.py
   implemented_by:
   - stack-ragas
   - stack-langchain-community

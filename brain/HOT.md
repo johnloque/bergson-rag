@@ -7,49 +7,38 @@ updated: 2026-12-04
 
 ## Done 2026-12-02/03
 - Memory initialised; docs rewritten at T=0; v0 docs in docs/legacy/ (gitignored).
-- dec-opencode-generation-harness: app users generate through OpenCode (local model or cloud subscription);
-  supersedes dec-drop-local-generation (in-repo pipeline still dropped). Spike S8 added (q-local-model-tool-loop);
-  q-ui-drives-agent resolved; stack-opencode, brick-generation-harness added.
-- Provider terms checked: dec-opencode-providers (proposed). Allowed: local, API keys, OpenCode Go/Zen,
-  ChatGPT Plus/Pro, Copilot, GLM and Kimi plans. Excluded: Claude Pro/Max and Google AI Pro/Ultra logins.
-  Claude models still reachable via API key, Copilot or Zen.
-- lim-claude-subscription-not-in-opencode: a distributed app may not offer claude.ai login.
-- dec-two-generation-backends (validated): OpenCode and the user's own Claude Code side by side behind one
-  interface; Claude Code backend enabled for distribution only after Anthropic approves (q-claude-code-local-invocation).
-- Stop hook scripts/hooks/claude_component_docs.py asks for component-doc updates at turn end.
-- Ontology: dec-semantic-proximity-layer (validated) - equivalence via exprime on explicit cues, apparente_a
-  between concepts (attested or suggested from BGE-M3 occurrence matches), proche_de between terms (lexical resource,
-  agent glosses, query-time lookup_terms), antagonism (distinctions, s_oppose_a, critique) traversed as contrast.
-- BGE-M3 per-token vectors separate senses (exp-bge-m3-token-vectors-probe, 6/6); dec-diachronic-weighting:
-  period-weighted proximity, no concept split.
+- dec-opencode-generation-harness (app generates through OpenCode), dec-two-generation-backends (OpenCode and
+  the user's Claude Code behind one interface; Claude Code backend distributed only after Anthropic approves),
+  dec-opencode-providers (proposed), lim-claude-subscription-not-in-opencode.
+- Ontology: dec-semantic-proximity-layer, dec-diachronic-weighting, exp-bge-m3-token-vectors-probe (6/6).
 
 ## Done 2026-12-04
-- dec-semantic-proximity-layer amended: BGE-M3 is pretrained, so query per-token vectors find graph entry
-  points (lookup_terms: query-time, against stored occurrence and gloss vectors); a French lexical
-  resource is a last resort (q-lexical-resource-license default: not needed).
-- bergson-synoptique #2 (1907_EC apostrophes), #5 (1888_EDIC sourceDesc: 144th edition, 1970, of the Essai),
-  #6 (untyped divs in 1900_R, 1922_DS) fixed in raw and tag; TXM bin/ not rebuilt.
-- dec-corpus-quotations-untagged: #3 left unfixed, q-recover-footnotes resolved (quote marks also cover Bergson's own voices; footnote
-  text missing). #1 and #4 do not affect bergson-rag (tag/src only).
+- dec-semantic-proximity-layer amended (query per-token vectors find graph entry points).
+- Corpus pinned at bergson-synoptique 039143d (#2, #5, #6 fixed); re-indexed, 2,164 ids unchanged.
+- 64 literature source notes; validated from the literature: dec-passage-nodes-ppr, dec-neighbors-two-step,
+  dec-schema-canonicalisation-protocol, exp-gliner-term-spotting, dec-eval-priorities.
+- Three local branches, committed, not pushed, no PR yet:
+  - fix/hot-staleness-git: the HOT.md staleness hooks count files changed in git since HOT.md's last commit
+    (mtimes moved on every merge or branch switch). Not yet copied into .claude/skills/engramm/scripts/.
+  - fix/q011-gold-row: task-fix-q011 done (Q011 answer quoted, 12 rows of 10 fields).
+  - chore/remove-local-llm: task-remove-local-generation done, user chose the full removal: /generate,
+    /evaluate, /judge-chunk and their tables (kept unread in the dev DB), src/generation except guardrail.py,
+    prompts, judge calibration and RAGAS scripts, Ollama service, LLM dependencies, generation UI.
+    Confidence tier moved to src/retrieval/confidence.py. brick-judge-calibration retired.
 
 ## In progress
-- 64 literature source notes added (src-*: skill method, evaluation, graph RAG, KG construction, TEI RAG,
-  metaphor, semantic change).
-- dec-dissect-skill: one SKILL.md for both backends and the app; OpenCode server triggering to check in S8.
-- Validated from the literature: dec-passage-nodes-ppr, dec-neighbors-two-step, dec-schema-canonicalisation-protocol,
-  exp-gliner-term-spotting, dec-eval-priorities (task-bootstrap-intervals, task-trace-metrics).
-- Occurrence-level matching replaces mean term profiles, date-weighted, no sense clustering; extraction
-  recall by capture-recapture (dec-extraction-recall-capture-recapture).
-- Corpus pinned at bergson-synoptique 039143d (fixes #2, #5, #6); tests updated for the fixed sourceDesc
-  and typed Le Rire chapter. Re-ingested and re-indexed: 2,164 ids unchanged, 16 texts changed
-  (apostrophes); ingestion under 1 s, indexing 28 min 21 s (upsert, no rebuild).
+- chore/remove-local-llm: docs layer (README, component docs, CONTRIBUTING, Dockerfile without git) not
+  committed yet; API image build being checked.
+- One unidentified flaky frontend test (1 failure in 10 runs).
 - Offered: draft the approval request to Anthropic.
 
 ## Next step
-- Phase 0 spikes: S5 MCP (exp-s5-mcp), S7 eval tool (exp-s7-eval-tool), S8 OpenCode + local model.
-- Quick wins: task-fix-q011, task-remove-local-generation.
+- Open the three PRs; then Phase 0 spikes: S5 MCP (exp-s5-mcp), S7 eval tool (exp-s7-eval-tool), S8 OpenCode.
+- ms-phase9-local-llm-cleanup: its success criterion now looks met; its status is the user's call.
 
 ## Open questions to settle first
+- q-archive-judge-calibration and dec-archive-judge-calibration: tooling deleted rather than archived; to
+  close or supersede with the user.
 - Validate dec-opencode-providers; q-claude-code-local-invocation; q-judge-value-with-agent;
   q-ontology-schema-validation; q-review-budget; q-corpus-license; q-local-model-tool-loop.
 

@@ -1,43 +1,23 @@
 [project]
 name = "bergson-rag"
 version = "0.1.0"
-description = "Local RAG chatbot on the complete works of Henri Bergson"
+description = "Local, LLM-free retrieval engine over the complete works of Henri Bergson"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
-# ragas pinned below 0.4: ragas 0.4.x unconditionally imports
-# langchain_community.chat_models.vertexai at module load time, a path
-# langchain-community has since dropped entirely (its own churn, unrelated to
-# this project) — breaks `import ragas` for every non-VertexAI user
-# regardless of provider (github.com/explodinggradients/ragas issues #2741,
-# #2745, #2753, open as of this pin). langchain-community itself is pinned
-# for the same reason: ragas does not pin it, and the latest release also
-# lacks that module, so an unconstrained resolve reintroduces the crash even
-# with ragas<0.4. Revisit both pins once upstream ships a fix.
-# langchain-litellm: the actively maintained standalone package for
-# LiteLLM-via-langchain (src/generation/faithfulness.py) — not
-# langchain_community's own ChatLiteLLM, which langchain-community's own
-# deprecation warning points away from.
 dependencies = [
     "fastapi==0.141.1",
     "fastembed==0.8.0",
     "fr-core-news-lg==3.8.0",
-    # Already resolved transitively (litellm, qdrant-client, ...) but now
+    # Already resolved transitively (qdrant-client, ...) but now
     # imported directly by src/api/ml_client.py (feat/native-ml-service) --
     # promoted to a direct dependency for the same reason torch was, below:
     # a name only ever pulled in transitively isn't a dependency this
     # project's own pyproject.toml can rely on staying resolved.
     "httpx==0.28.1",
-    # Same reasoning: already resolved transitively (litellm, ragas), now
-    # imported directly by src/prompts/loader.py (refactor/prompts-to-files)
-    # to render prompts/ templates and parse their YAML headers/examples.
-    "jinja2==3.1.6",
-    "langchain-community==0.3.30",
-    "langchain-litellm==0.7.0",
-    "litellm==1.97.0",
+    # Used by the brain/ memory hooks run through `uv run`.
     "pyyaml==6.0.3",
     "qdrant-client==1.19.0",
-    "ragas==0.3.9",
     "sentence-transformers==5.7.0",
     "snowballstemmer==3.1.1",
     "spacy==3.8.15",
@@ -89,8 +69,7 @@ markers = [
 [tool.uv.sources]
 fr-core-news-lg = { url = "https://github.com/explosion/spacy-models/releases/download/fr_core_news_lg-3.8.0/fr_core_news_lg-3.8.0-py3-none-any.whl" }
 # CPU-only torch on Linux (the Dockerfile's target platform): this project
-# never does GPU inference (docs/legacy/ROADMAP.md's CPU-only Ollama decision
-# applies equally to the dense embedder / cross-encoder reranker that run
+# never does GPU inference (the dense embedder / cross-encoder reranker run
 # in-process via sentence-transformers, src/indexing/embeddings.py,
 # src/retrieval/reranking.py). Without this, PyPI's default linux/amd64
 # torch wheel drags in ~4GB of unused CUDA/triton libraries. Scoped to

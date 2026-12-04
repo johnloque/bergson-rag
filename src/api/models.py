@@ -3,16 +3,18 @@
 
 SQLModel over raw sqlite3 or a heavier ORM: it pairs naturally with
 FastAPI's existing Pydantic models (`src/api/schemas.py`) rather than
-hand-rolling a second validation layer — same "reuse a fit-for-purpose
-library" discipline as LiteLLM (`src/generation/generate.py`) or RAGAS
-(`src/generation/faithfulness.py`).
+hand-rolling a second validation layer.
+
+Tables `generations`, `evaluations` and `chunk_judgments` belonged to the
+removed local generation and judges; an existing dev DB keeps them
+untouched, no longer read or written.
 
 ## Known limitation: chunk text is not snapshotted
 
 `retrieved_chunks` stores only `chunk_id`, `rank`, and `score` per turn —
 never the chunk's text/work_id/section_path. If the corpus is later
 reindexed, a historical turn's chunk references could point to content
-that has since changed. `/evaluate` and `GET /turns/{id}` re-fetch chunk
+that has since changed. `GET /turns/{id}` re-fetches chunk
 content live from Qdrant by `chunk_id` when they need it
 (`src/api/converters.py:fetch_chunk_input`) rather than reading a stored
 snapshot. Accepted as a known limitation for this single-user local demo —
@@ -29,25 +31,13 @@ lowercased-singular-class-name convention.
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any
 
 from sqlalchemy import JSON, Column
 from sqlmodel import Field, SQLModel
 
-from src.generation.chunk_judgment import ChunkJudgment
-
 
 def _utcnow() -> datetime:
     return datetime.now(UTC)
-
-
-def _prompts_used_field() -> Any:
-    """`{prompt_id: {version, hash, custom[, library]}}` for the prompts the
-    row's LLM calls used (refactor/prompts-to-files, docs/legacy/prompts.md).
-    Nullable: rows written before that branch stay NULL — never backfilled,
-    which would be a guess. Added to an existing dev DB by
-    `src/api/db.py:_sync_additive_columns`."""
-    return Field(default=None, sa_column=Column(JSON, nullable=True))
 
 
 class Conversation(SQLModel, table=True):
@@ -95,12 +85,9 @@ class Turn(SQLModel, table=True):
 
 
 class RetrievedChunkRow(SQLModel, table=True):
-    """One row per chunk shown to the user for a turn — from `/retrieve` or
-    the chunks the client passed into `/generate`. Composite primary key
-    (turn_id, chunk_id): a turn's chunk set is replaced wholesale on each
-    `/generate` call against that turn (`src/api/persistence.py`), not
-    accumulated, since a regeneration may curate a different chunk
-    selection than the initial generation."""
+    """One row per chunk `/retrieve` returned for a turn. Composite primary
+    key (turn_id, chunk_id); written once, at turn creation
+    (`src/api/persistence.py:save_retrieved_chunks`)."""
 
     __tablename__ = "retrieved_chunks"
 
@@ -108,84 +95,6 @@ class RetrievedChunkRow(SQLModel, table=True):
     chunk_id: str = Field(primary_key=True)
     rank: int
     score: float
-
-
-class Generation(SQLModel, table=True):
-    __tablename__ = "generations"
-
-    id: int | None = Field(default=None, primary_key=True)
-    turn_id: int = Field(foreign_key="turns.id", index=True)
-    model: str
-    chunk_ids: list[str] = Field(sa_column=Column(JSON))
-    answer: str
-    # Retrieval confidence tier (src.generation.signals.retrieval_confidence_tier),
-    # computed server-side over the chunks actually passed into this
-    # generation and persisted here — never trusted from the client
-    # (docs/legacy/ROADMAP.md, the retrieval-confidence-split correction). The
-    # user already saw this signal pre-generation via /confidence-preview;
-    # it's persisted here purely so /evaluate can read it back to gate
-    # `should_auto_expand` without recomputing it or re-trusting a
-    # client-submitted chunk set.
-    retrieval_confidence_tier: str
-    # Snapshot of the chunk_judgments dict actually threaded into the
-    # prompt for this generation (src/generation/prompt.py) — None when
-    # none applied, distinct from an empty dict (see src/api/main.py's
-    # /generate override-vs-auto-load rule).
-    chunk_judgments_used: dict[str, ChunkJudgment] | None = Field(
-        default=None, sa_column=Column(JSON)
-    )
-    prompts_used: dict | None = _prompts_used_field()
-    created_at: datetime = Field(default_factory=_utcnow)
-
-
-class Evaluation(SQLModel, table=True):
-    __tablename__ = "evaluations"
-
-    id: int | None = Field(default=None, primary_key=True)
-    # unique=True (fix/answer-verification): one generation gets at most one
-    # evaluation row. `/evaluate` (src/api/main.py) already checked for an
-    # existing row before recomputing, and `save_evaluation`
-    # (src/api/persistence.py) already re-checked before inserting, but
-    # neither made that check-then-insert atomic — two genuinely concurrent
-    # `/evaluate` calls for the same `generation_id` (FastAPI runs sync path
-    # operations in a thread pool, so this isn't just a multi-process/
-    # multi-tab scenario) could both pass the check before either committed,
-    # leaving two rows. This constraint makes that impossible at the DB
-    # level instead of best-effort at the application layer; the loser's
-    # `IntegrityError` is caught in `save_evaluation` and turned into
-    # "return the winner's row", not a 500. An already-existing dev DB
-    # predating this column change is retrofitted by `src/api/db.py`'s
-    # `_sync_unique_indexes` (`create_all()` alone won't add a constraint to
-    # an already-created table, same limitation `_sync_additive_columns`
-    # documents for columns).
-    generation_id: int = Field(foreign_key="generations.id", index=True, unique=True)
-    structural_flags: dict = Field(sa_column=Column(JSON))
-    faithfulness_annotations: dict = Field(sa_column=Column(JSON))
-    should_auto_expand: bool
-    prompts_used: dict | None = _prompts_used_field()
-    created_at: datetime = Field(default_factory=_utcnow)
-
-
-class ChunkJudgmentRow(SQLModel, table=True):
-    """Composite primary key (turn_id, chunk_id) — upsert semantics
-    (`src/api/persistence.py:upsert_chunk_judgment`): a chunk judged twice
-    in the same turn overwrites the existing row, never accumulates
-    duplicates."""
-
-    __tablename__ = "chunk_judgments"
-
-    turn_id: int = Field(foreign_key="turns.id", primary_key=True)
-    chunk_id: str = Field(primary_key=True)
-    # ChunkJudgmentLabel (src/generation/chunk_judgment.py) is a Literal —
-    # SQLModel's column-type inference doesn't handle Literal (only Enum),
-    # so this is plain str; validity of the three label values is already
-    # enforced upstream by judge_chunk's own response parsing
-    # (src/generation/chunk_judge.py:_parse_response).
-    label: str
-    justification: str
-    model: str
-    prompts_used: dict | None = _prompts_used_field()
-    created_at: datetime = Field(default_factory=_utcnow)
 
 
 class IncludedNeighborChunkRow(SQLModel, table=True):

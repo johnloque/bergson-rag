@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """End-to-end smoke test against a running stack (docs/legacy/ROADMAP.md, Sprint 9).
 
-Exercises /retrieve -> /generate for gold-dataset query Q002
-(eval/gold_dataset.csv) through the api container's published port,
-confirming the whole chain -- corpus fetch, indexing, all four services,
-pulled model -- actually works together, not just that each piece works
+Exercises /retrieve for gold-dataset query Q002 (eval/gold_dataset.csv)
+through the api container's published port, confirming the whole chain --
+corpus fetch, indexing, the services -- actually works together, not just that each piece works
 in isolation.
 
 Usage: uv run python scripts/smoke_test.py
 Requires: `make quickstart` (or an equivalent already-running stack)
 complete -- the api reachable at BERGSON_API_BASE (default
-http://localhost:8000) with an indexed corpus and a pulled model.
+http://localhost:8000) with an indexed corpus.
 """
 
 from __future__ import annotations
@@ -30,7 +29,7 @@ Q002_QUERY = (
     "Quelle thèse Bergson explique-t-il à travers l'image de la fonte d'un "
     "morceau de sucre dans un verre d'eau ?"
 )
-Q002_GOLD_CHUNK_IDS = {"1907_EC_c9", "1907_EC_c163", "1934_PM_c6"}
+Q002_GOLD_CHUNK_IDS = {"1907_EC_c25", "1907_EC_c398", "1934_PM_c16"}
 
 
 def _post(path: str, body: dict) -> dict:
@@ -42,9 +41,8 @@ def _post(path: str, body: dict) -> dict:
         method="POST",
     )
     try:
-        # CPU-only reranking/generation (docs/legacy/ROADMAP.md's CPU-only Ollama
-        # note applies equally to the in-process cross-encoder reranker)
-        # can genuinely take several minutes on modest hardware, especially
+        # CPU-only reranking (the in-process cross-encoder reranker) can
+        # genuinely take several minutes on modest hardware, especially
         # on a cold first call before models are resident in memory.
         with urllib.request.urlopen(request, timeout=600) as response:
             return json.load(response)
@@ -58,7 +56,6 @@ def _post(path: str, body: dict) -> dict:
 def main() -> None:
     print(f"Retrieving against {API_BASE} for Q002...")
     retrieve_response = _post("/retrieve", {"query": Q002_QUERY, "top_k": 5})
-    turn_id = retrieve_response["turn_id"]
     chunks = retrieve_response["chunks"]
     if not chunks:
         sys.exit("FAIL: /retrieve returned no chunks for Q002 -- is the corpus indexed?")
@@ -73,32 +70,4 @@ def main() -> None:
         )
     print(f"  retrieved gold chunk(s): {sorted(matched_gold)}")
 
-    print("Generating an answer from the retrieved chunks...")
-    generate_body = {
-        "turn_id": turn_id,
-        "chunks": [
-            {
-                "chunk_id": c["chunk_id"],
-                "text": c["text"],
-                "work_id": c["work_id"],
-                "section_path": c["section_path"],
-                "paragraph_ids": c["paragraph_ids"],
-                "page_start": c["page_start"],
-                "page_end": c["page_end"],
-                "score": c["score"],
-            }
-            for c in chunks
-        ],
-    }
-    generate_response = _post("/generate", generate_body)
-    answer = generate_response.get("answer", "")
-    if not answer.strip():
-        sys.exit("FAIL: /generate returned an empty answer -- is Ollama up with the model pulled?")
-
-    print(f"  model used: {generate_response.get('model_used')}")
-    print(f"  answer ({len(answer)} chars): {answer[:200]}{'...' if len(answer) > 200 else ''}")
-    print("\nOK: /retrieve -> /generate smoke test passed for Q002.")
-
-
-if __name__ == "__main__":
-    main()
+    print("\nOK: /retrieve smoke test passed for Q002.")

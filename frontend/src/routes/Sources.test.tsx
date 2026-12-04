@@ -39,15 +39,15 @@ describe('Sources', () => {
     }
   })
 
-  it('reports the still-open 1888_EDIC sourceDesc mismatch loudly rather than staying silent', async () => {
+  it('warns about sourceDesc mismatches only when some remain (none since the 1888_EDIC fix)', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     // Sources.tsx warns once at module scope — re-import fresh to observe it.
     vi.resetModules()
     const { Sources: FreshSources } = await import('./Sources')
     render(<FreshSources />)
 
-    expect(KNOWN_SOURCE_DESC_MISMATCHES).toContain('1888_EDIC')
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('1888_EDIC'))
+    expect(KNOWN_SOURCE_DESC_MISMATCHES).toEqual([])
+    expect(warnSpy).not.toHaveBeenCalledWith(expect.stringContaining('sourceDesc'))
     warnSpy.mockRestore()
   })
 

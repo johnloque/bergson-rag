@@ -6,15 +6,16 @@ summary: 'Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche
   of everyday paraphrases, effort?'
 status: open
 created: &id001 2026-12-03
-updated: *id001
+updated: 2026-12-04
 verified: unchecked
 entities:
 - brick-ontology-graph
 sources:
 - src-user-direction-2026-12-03
+- src-user-direction-2026-12-04
 about:
 - brick-ontology-graph
-default_hypothesis: Pick the resource with an open licence and the best coverage of everyday paraphrases; agent glosses and query-time linking work without it.
+default_hypothesis: Not needed; pretrained BGE-M3 query token vectors, agent glosses and paraphrases link ordinary wording. Revisit only if lookup_terms measurements show gaps.
 decider: user
 ---
 

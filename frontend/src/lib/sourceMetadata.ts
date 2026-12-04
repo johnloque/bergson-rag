@@ -21,15 +21,11 @@
 //
 // `sourceDesc` is used for what it actually documents: a per-work
 // consistency check (does it mention the work's own title), reusing
-// `scripts/audit_xml_corpus.py:source_desc_matches_title`. 1888_EDIC still
-// fails that check as of this table's last extraction — its `sourceDesc`
-// still describes *L'Énergie spirituelle* instead of *Essai sur les
-// données immédiates de la conscience*, a known copy-paste error
-// (`docs/legacy/xml_audit_report.md` Sec. 5) not yet fixed upstream on
-// bergson-synoptique. Its `PUBLISHERS` entry below is unaffected (sourced
-// from `publicationStmt`, not `sourceDesc`), but the mismatch itself is
-// real and open — do not assume it's been corrected without re-running the
-// extraction script.
+// `scripts/audit_xml_corpus.py:source_desc_matches_title`. All works pass
+// it since bergson-synoptique#5 was fixed (PR #7, the pinned corpus commit):
+// 1888_EDIC's `sourceDesc` described *L'Énergie spirituelle* instead of
+// *Essai sur les données immédiates de la conscience*
+// (`docs/legacy/xml_audit_report.md` Sec. 5).
 export const PUBLISHERS: Record<string, string> = {
   '1888_EDIC': 'Félix Alcan',
   '1896_MM': 'Félix Alcan',
@@ -41,11 +37,11 @@ export const PUBLISHERS: Record<string, string> = {
   '1934_PM': 'Félix Alcan',
 }
 
-// 1888_EDIC's still-open sourceDesc/title mismatch (see above) — imported
-// by `routes/Sources.tsx` to log a loud, explicit console warning rather
-// than silently rendering as if the corpus were clean, and by
-// `routes/Sources.test.tsx` to assert that warning fires.
-export const KNOWN_SOURCE_DESC_MISMATCHES: readonly string[] = ['1888_EDIC']
+// Works whose sourceDesc doesn't mention their own title (none since the
+// 1888_EDIC fix, see above) — imported by `routes/Sources.tsx` to log a loud,
+// explicit console warning rather than silently rendering as if the corpus
+// were clean, and by `routes/Sources.test.tsx`.
+export const KNOWN_SOURCE_DESC_MISMATCHES: readonly string[] = []
 
 // Citation codes for the Sources page (`feat/sources-citation-codes`),
 // printed by `scripts/extract_source_metadata.py` and hand-transcribed here

@@ -1,11 +1,11 @@
 ---
 id: lim-unpinned-corpus-and-images
 type: limitation
-title: Corpus and Docker images unpinned
-summary: Corpus fetched from bergson-synoptique master head; Qdrant and Ollama images on latest.
+title: Docker images and torch unpinned
+summary: Qdrant and Ollama images on latest and torch unpinned; the corpus is now pinned at bergson-synoptique 039143d.
 status: open
 created: &id001 2026-12-02
-updated: *id001
+updated: 2026-12-04
 verified: partial
 verified_on: *id001
 entities:
@@ -13,6 +13,7 @@ entities:
 - stack-qdrant
 sources:
 - src-audit-01-codebase-audit
+- src-user-direction-2026-12-04
 affects:
 - brick-tei-ingestion
 - stack-qdrant
@@ -20,4 +21,4 @@ severity: medium
 origin: observed
 ---
 
-An upstream change would silently shift ids (lim-sequential-ids). Local copy is at a5e5b0f (2021-06-14). torch is unpinned too.
+Corpus pinned on 2026-12-04: scripts/fetch_corpus.sh checks out 039143d, which includes the fixes for bergson-synoptique #2, #5 and #6; bump it deliberately and re-ingest, since ids are sequential (lim-sequential-ids). Images and torch remain unpinned.

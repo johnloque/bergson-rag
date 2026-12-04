@@ -92,16 +92,16 @@ def test_paragraph_page_end_advances_when_a_pb_falls_inside_it():
 # -- Structural parsing / graceful @type handling ----------------------------
 
 
-def test_div_with_missing_type_is_handled_gracefully():
-    """1900_R's first body <div> (chapter 1 of Le Rire) has no @type —
-    a known corpus inconsistency (docs/legacy/ROADMAP.md open issue). Parsing
-    must not crash and must still attach its paragraphs to a section,
-    falling back to the <head> text for the label."""
+def test_first_chapter_of_le_rire_is_typed():
+    """1900_R's first body <div> (chapter 1 of Le Rire) had no @type until
+    bergson-synoptique#6 was fixed (PR #7, the pinned corpus commit). It is
+    now a chapter like the others and keeps its <head> text as label."""
     work = _load("1900_R")
-    untyped_body_sections = [s for s in work.sections if s.region == "body" and s.div_type is None]
-    assert len(untyped_body_sections) == 1
-    section = untyped_body_sections[0]
-    assert section.paragraph_ids, "untyped div must still get its paragraphs"
+    body_sections = [s for s in work.sections if s.region == "body"]
+    assert all(s.div_type for s in body_sections)
+    section = body_sections[0]
+    assert section.div_type == "chapter"
+    assert section.paragraph_ids
     assert section.label.startswith("Du comique en général")
 
 

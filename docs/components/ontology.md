@@ -38,8 +38,9 @@ under review.
     explained by its closest occurrence pairs and shared neighbouring words, not by attention weights;
   - `proche_de` between terms: ordinary-language proximity, to link the user's wording to Bergson's
     terms; low weight, never evidence, never applied to a term used in a technical sense. Seeded, as
-    suggestions, from a French lexical resource (to choose), a gloss and everyday paraphrases the agent
-    writes for each term during extraction, and query-time matching;
+    suggestions, from a gloss and everyday paraphrases the agent writes for each term during extraction,
+    and query-time matching (BGE-M3 is pretrained, so the query's per-token vectors find entry points
+    directly). A French lexical resource is a last resort, added only if measurements show gaps;
   - antagonism, two typed relations traversed and labelled as contrasts, so a notion can be defined by
     what it is opposed to: distinctions (`pole_de`, a difference of nature between two poles) and
     `s_oppose_a` (concept to concept, contrary, attested only); Bergson against a rejected doctrine
@@ -86,5 +87,5 @@ under review.
 
 ## Open questions
 
-Validation of the schema (should *Problem* become a type?), the weekly review budget, which French lexical
-resource can seed `proche_de` (licence, coverage).
+Validation of the schema (should *Problem* become a type?), the weekly review budget, and, only if
+measurements show gaps, which French lexical resource could seed `proche_de` (licence, coverage).

@@ -5,7 +5,7 @@ title: Proximity and distinction layer for graph traversal
 summary: Concept kinship (apparente_a), ordinary-language term proximity (proche_de) and typed antagonism paths let traversal escape rigid terminology.
 status: active
 created: &id001 2026-12-03
-updated: *id001
+updated: 2026-12-04
 verified: unchecked
 entities:
 - brick-ontology-graph
@@ -17,6 +17,7 @@ justified_by:
 - exp-bge-m3-token-vectors-probe
 sources:
 - src-user-direction-2026-12-03
+- src-user-direction-2026-12-04
 - src-audit-02-ontology-proposal
 decided_on: *id001
 rejected_options:
@@ -30,6 +31,6 @@ Amends dec-ontology-v1 (proposed); details follow its validation (q-ontology-sch
 
 - Equivalence: two terms expressing the same concept (`exprime`), extracted by the agent on explicit cues ("c'est-à-dire", "ce que nous appelions"), sense decided per passage.
 - `apparente_a` (concept to concept): attested when extracted with a cue, otherwise suggested from LLM-free candidates (BGE-M3 contextual term profiles plus co-occurrence), sampled for review; suggested edges guide traversal only. A term profile is the mean of its occurrence vectors: last-layer per-token vectors, ColBERT head or raw hidden state, averaged over sub-words (exp-bge-m3-token-vectors-probe). A suggestion is explained by its closest occurrence pairs and shared co-occurring words, shown as text; attention weights are not used.
-- `proche_de` (term to term): ordinary-language proximity, for linking the user's wording to Bergson's terms; low weight, never evidence, never applied to an occurrence used in a technical sense. Seeded from three suggested sources: a French lexical resource (q-lexical-resource-license), a gloss and everyday paraphrases written by the agent per term during extraction, and query-time matching.
+- `proche_de` (term to term): ordinary-language proximity, for linking the user's wording to Bergson's terms; low weight, never evidence, never applied to an occurrence used in a technical sense. Seeded from a gloss and everyday paraphrases written by the agent per term during extraction, and from query-time matching: BGE-M3 is pretrained on general text, so per-token vectors of the query land in the same space as term occurrences and give entry points directly. A French lexical resource is a last resort, added only if measurements show gaps; its remaining value is typed relations and a citable reason (q-lexical-resource-license).
 - Antagonism, two typed relations, both traversed and labelled as contrast, so a notion can be defined by what it is opposed to: distinctions (`pole_de`, a difference of nature between two poles) and `s_oppose_a` (concept to concept, contrary, attested only). Bergson against a rejected doctrine stays the existing `critique` relation, also traversed as contrast. Embedding candidates exclude antagonistic pairs.
 - Queries are linked before traversal: BGE-M3 compares the query with each term's label, gloss and paraphrases, and an MCP `lookup_terms` tool lets the agent restate the question in Bergson's vocabulary. Measured in spikes S4 and S6 and on terminological questions.

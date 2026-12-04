@@ -97,12 +97,10 @@ entities:
   - brick-generation-harness
 - id: ms-phase9-local-llm-cleanup
   name: 'Phase 9: local LLM removal and cleanup'
-  summary: Remove the in-repo local generation pipeline (decided), archive judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
-  status: upcoming
+  summary: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
+  status: reached
   success_criterion: uv sync pulls no ragas, langchain or litellm; CI faster; replay unchanged.
   effort_days: 2-3
-  depends_on:
-  - ms-phase4-mcp-server
 ---
 
 Declared milestones. Add entries with `.hooks/new.py entity milestone`.

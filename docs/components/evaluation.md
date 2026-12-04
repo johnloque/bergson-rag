@@ -9,8 +9,8 @@ Status as of 2026-12-04. Derived from `brain/wiki/evaluation/`; the memory is th
   (`eval/scripts/metrics.py`, `run_eval.py`, sweeps and reranking comparison).
 - **Reports** in `eval/results/` (August–October 2026).
 The RAGAS judge, the judge calibration set (with negation perturbations) and the judge and prompt
-selection tooling built for local generation were removed on 2026-12-04; they remain in git history,
-reusable to test an independent judge if one is kept.
+selection tooling built for local generation were deleted on 2026-12-04, not archived (decided that day);
+they remain in git history, reusable to test an independent judge if one is kept.
 
 ## Known limitations
 

@@ -3,9 +3,10 @@ id: dec-archive-judge-calibration
 type: decision
 title: Archive the judge calibration tooling
 summary: 'Proposed: move eval/scripts/judge_* and related tooling to archive/ with a README pointing to results.'
-status: proposed
+status: superseded
 created: &id001 2026-12-02
-updated: *id001
+updated: 2026-12-04
+decided_on: 2026-12-04
 verified: partial
 verified_on: *id001
 entities:

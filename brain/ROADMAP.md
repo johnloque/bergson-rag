@@ -66,8 +66,7 @@ generated: true
 - Depends on: ms-phase4-mcp-server, ms-phase7-graph-channel
 - Tasks: todo 0 | doing 0 | done 0 | dropped 0
 
-## ms-phase9-local-llm-cleanup: Phase 9: local LLM removal and cleanup [upcoming] target none
+## ms-phase9-local-llm-cleanup: Phase 9: local LLM removal and cleanup [reached] target none
 - Success criterion: uv sync pulls no ragas, langchain or litellm; CI faster; replay unchanged.
 - Effort (days): 2-3
-- Depends on: ms-phase4-mcp-server
 - Tasks: todo 0 | doing 0 | done 1 | dropped 0

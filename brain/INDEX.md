@@ -138,7 +138,7 @@ generated: true
 - [exp-s7-eval-tool](wiki/evaluation/exp-s7-eval-tool.md) Port metrics.py to ranx with bootstrap intervals and paired tests; Phoenix and promptfoo dropped (dec-eval-priorities). `experiment/planned`
 - [lim-fragile-ragas-stack](wiki/evaluation/lim-fragile-ragas-stack.md) ragas and langchain-community are pinned below their latest versions because of a broken upstream import. `limitation/open`
 - [lim-judge-polarity-blind](wiki/evaluation/lim-judge-polarity-blind.md) Mistral 7B accepts negated claims as supported; a prompt rule only made it literalist. `limitation/accepted`
-- [lim-small-gold-set](wiki/evaluation/lim-small-gold-set.md) Only 12 definitional/factual questions (target 50); Q011 has 11 fields from an unescaped ';'. `limitation/open`
+- [lim-small-gold-set](wiki/evaluation/lim-small-gold-set.md) Only 12 definitional/factual questions (target 50). `limitation/open`
 - [q-archive-judge-calibration](wiki/evaluation/q-archive-judge-calibration.md) Can the judge calibration machinery be archived, as recent careful work? `question/open`
 - [q-judge-value-with-agent](wiki/evaluation/q-judge-value-with-agent.md) Does an independent judge and evaluation framework still add value when an agent generates? `question/open`
 
@@ -287,7 +287,7 @@ generated: true
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; ranx paired tests. `p1/todo`
-- [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/todo`
+- [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/todo`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`

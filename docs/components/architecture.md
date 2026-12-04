@@ -50,7 +50,8 @@ FastAPI.
   - The existing API delegates to it, so the interface does not change.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
-  - Tools: `search`, `read_span`, `neighbors`, `list_works`.
+  - Tools: `search`, `read_span`, `neighbors`, `list_works`. `neighbors` works in two steps (decided on
+    2026-12-04): relation types with counts first, then quotes for the types the agent picks (`types`).
   - Stdio first; Claude Code is the primary client.
   - Bounded results (k ≤ 10, spans ≤ 80 words), each with a ready-to-use citation string.
   - Every call traced in SQLite (`tool_calls`, latency per stage), with optional OpenTelemetry spans

@@ -1,16 +1,13 @@
 ---
 type: hot
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Hot context
 
 ## Done 2026-12-02
-- Memory initialised from code, legacy docs and docs/audit/ (all audit documents = proposals).
-- Direction: generation by an agent with its own harness (dec-agent-generation); excerpts and extraction may go
-  to the hosted agent (dec-corpus-to-hosted-agent); frontend kept, low priority (dec-keep-frontend-low-priority).
-- Wiki grouped into themes; docs rewritten at T=0 (README, docs/ROADMAP.md, docs/components/<theme>.md).
-- rule-component-docs-in-sync, enforced by the component-docs pre-commit hook.
+- Memory initialised; agent-side generation (dec-agent-generation); docs rewritten at T=0 with
+  rule-component-docs-in-sync enforced by hooks.
 
 ## Done 2026-12-03
 - v0 docs moved to docs/legacy/; docs/audit/ and docs/legacy/ gitignored (local only, in git history).
@@ -32,8 +29,19 @@ updated: 2026-12-03
 - Term profiles = mean of BGE-M3 per-token vectors (exp-bge-m3-token-vectors-probe: senses separate, 6/6);
   attention dropped. dec-diachronic-weighting: period-weighted proximity, no concept split; q-diachronic-graph resolved.
 
+## Done 2026-12-04
+- dec-semantic-proximity-layer amended: BGE-M3 is pretrained, so query per-token vectors find graph entry
+  points (lookup_terms: query-time, against precomputed term profiles and gloss vectors); a French lexical
+  resource is a last resort (q-lexical-resource-license default: not needed).
+- bergson-synoptique #2 (1907_EC apostrophes), #5 (1888_EDIC sourceDesc: 144th edition, 1970, of the Essai),
+  #6 (untyped divs in 1900_R, 1922_DS) fixed in raw and tag; TXM bin/ not rebuilt.
+- dec-corpus-quotations-untagged: #3 left unfixed, q-recover-footnotes resolved (quote marks also cover Bergson's own voices; footnote
+  text missing). #1 and #4 do not affect bergson-rag (tag/src only).
+
 ## In progress
-- Nothing committed on feat/project-refactoring: the user will commit later.
+- Corpus pinned at bergson-synoptique 039143d (fixes #2, #5, #6); tests updated for the fixed sourceDesc
+  and typed Le Rire chapter. Re-ingested: 2,164 paragraph and chunk ids unchanged, 16 texts changed
+  (apostrophes); ingestion takes under 1 s. Re-indexing (upsert, no rebuild) running.
 - Offered: draft the approval request to Anthropic.
 
 ## Next step
@@ -42,7 +50,7 @@ updated: 2026-12-03
 
 ## Open questions to settle first
 - Validate dec-opencode-providers; q-claude-code-local-invocation; q-judge-value-with-agent;
-  q-ontology-schema-validation; q-lexical-resource-license; q-review-budget; q-corpus-license; q-local-model-tool-loop.
+  q-ontology-schema-validation; q-review-budget; q-corpus-license; q-local-model-tool-loop.
 
 ## Read first
 - PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-opencode-generation-harness,

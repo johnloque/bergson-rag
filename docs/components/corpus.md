@@ -19,20 +19,22 @@ Status as of 2026-12-02. Derived from `brain/wiki/corpus/`; the memory is the so
 - **Sequential ids** (`{work}_p{n}`, `{work}_c{n}`): inserting or removing one paragraph shifts every
   later id. This would invalidate the gold set, the conversation history and any future graph. It is
   the first point to fix before building an ontology.
-- **Corpus not pinned.** The corpus is fetched from the `master` head; the local copy is at `a5e5b0f`.
-  The Qdrant Docker image (`latest`) and `torch` are not pinned either.
+- **Images not pinned.** The corpus is pinned at bergson-synoptique `039143d` by
+  `scripts/fetch_corpus.sh` (bump it deliberately, then re-ingest), but the Qdrant Docker image
+  (`latest`) and `torch` are not.
 - **Text and pagination come from different editions.** Cited pages follow the facsimile edition, not
   the edition the text comes from. Not checked against the facsimiles yet.
 - **No footnotes, quotations not marked up.** Bergson's voice cannot be told apart from the authors he
-  quotes.
-- **Metadata errors.** The EDIC `sourceDesc` was copied from ES; *Le Rire* is dated 1932 against a
-  1924 edition.
+  quotes. Accepted (decided on 2026-12-04): quote marks also cover Bergson's own staged voices, so
+  the agent judges attribution in context, and footnotes are not recovered.
+- **Metadata errors.** *Le Rire* is dated 1932 against a 1924 edition. The EDIC `sourceDesc`, the
+  1907_EC apostrophes and the untyped divs of 1900_R and 1922_DS are fixed in the pinned corpus.
 - **Noise.** 39 chunks are under 20 words (headings encoded as paragraphs, e.g. "I", "II"). The spaCy
   lemmas are computed but unused.
 
 ## To implement (phase 2, proposed)
 
-1. Pin the corpus commit. Store each source file by hash, with a `sources.yaml` manifest (URL, commit,
+1. Corpus commit pinned (done). Store each source file by hash, with a `sources.yaml` manifest (URL, commit,
    license, edition, facsimile).
 2. Export to Markdown + YAML: one file per work or text, with a paragraph anchor and its page.
 3. Stable ids: a readable `passage_id`, a `content_sha`, an `id_history` table, and the old ids kept as
@@ -43,5 +45,4 @@ Status as of 2026-12-02. Derived from `brain/wiki/corpus/`; the memory is the so
 
 ## Open questions
 
-Corpus redistribution license (UQAC terms), reference edition for page citations, recovering
-footnotes, date of the *Essai* (1888 or 1889), scope of the future personal media library.
+Corpus redistribution license (UQAC terms), reference edition for page citations, date of the *Essai* (1888 or 1889), scope of the future personal media library.

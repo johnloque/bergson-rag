@@ -114,17 +114,18 @@ generated: true
 - [q-ui-generation](wiki/architecture/q-ui-generation.md) Should generation stay in the UI or give way to a search-and-read mode only? `question/resolved`
 
 ### corpus/
+- [dec-corpus-quotations-untagged](wiki/corpus/dec-corpus-quotations-untagged.md) bergson-synoptique #3 not fixed: quote marks cover Bergson's own voices too, and footnote text is missing from the source. `decision/active`
 - [dec-paragraph-chunking](wiki/corpus/dec-paragraph-chunking.md) Each chunk is one TEI paragraph, no overlap, never crossing a section boundary (2,164 chunks). `decision/active`
 - [dec-stable-passage-ids](wiki/corpus/dec-stable-passage-ids.md) Proposed: passage_id = work/section_ord/para_ord, content_sha, id_history table, legacy ids kept. `decision/proposed`
 - [lim-edition-pagination-mismatch](wiki/corpus/lim-edition-pagination-mismatch.md) Text comes from UQAC (PUF reprints 1948-1970) while page numbers follow Gallica facsimiles. `limitation/open`
 - [lim-sequential-ids](wiki/corpus/lim-sequential-ids.md) Ids _p{n}/_c{n} shift after any inserted or removed paragraph, invalidating gold set, history and graph. `limitation/open`
-- [lim-unmarked-notes-and-quotes](wiki/corpus/lim-unmarked-notes-and-quotes.md) No <note>/<quote> in the TEI: references to scholars are lost and Bergson's voice is not separable. `limitation/open`
-- [lim-unpinned-corpus-and-images](wiki/corpus/lim-unpinned-corpus-and-images.md) Corpus fetched from bergson-synoptique master head; Qdrant and Ollama images on latest. `limitation/open`
+- [lim-unmarked-notes-and-quotes](wiki/corpus/lim-unmarked-notes-and-quotes.md) No <note>/<quote> in the TEI: references to scholars are lost and Bergson's voice is not separable. `limitation/accepted`
+- [lim-unpinned-corpus-and-images](wiki/corpus/lim-unpinned-corpus-and-images.md) Qdrant and Ollama images on latest and torch unpinned; the corpus is now pinned at bergson-synoptique 039143d. `limitation/open`
 - [q-citation-pagination-edition](wiki/corpus/q-citation-pagination-edition.md) Cite Gallica facsimile pages, UQAC/PUF pages, or both? `question/open`
 - [q-corpus-license](wiki/corpus/q-corpus-license.md) Do UQAC terms and bergson-synoptique allow versioning and redistributing the derived corpus? `question/open`
 - [q-essai-date](wiki/corpus/q-essai-date.md) 1888 (current metadata) or 1889 (usual Alcan imprint)? `question/open`
 - [q-mediatheque-scope](wiki/corpus/q-mediatheque-scope.md) Which other sources (notes, PDFs, articles, other authors) are planned, and when? `question/open`
-- [q-recover-footnotes](wiki/corpus/q-recover-footnotes.md) Should footnotes be recovered (e.g. from UQAC editions) for mention and cite relations? `question/open`
+- [q-recover-footnotes](wiki/corpus/q-recover-footnotes.md) Should footnotes be recovered (e.g. from UQAC editions) for mention and cite relations? `question/resolved`
 
 ### evaluation/
 - [dec-archive-judge-calibration](wiki/evaluation/dec-archive-judge-calibration.md) Proposed: move eval/scripts/judge_* and related tooling to archive/ with a README pointing to results. `decision/proposed`
@@ -207,6 +208,7 @@ generated: true
 - [src-opencode-server-docs](wiki/sources/src-opencode-server-docs.md) opencode serve exposes an OpenAPI HTTP server (SDK generated from it), basic auth, provider listing, MCP servers added at runtime. `external/tool_doc`
 - [src-user-direction-2026-12-02](wiki/sources/src-user-direction-2026-12-02.md) Conversation of 2026-12-02: agent-based redesign, local generation dropped, document statuses, Q6/Q8 answers. `user/conversation`
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
+- [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
 - [src-zai-glm-coding-plan](wiki/sources/src-zai-glm-coding-plan.md) The GLM Coding Plan is limited to officially supported tools, OpenCode among them (coding endpoint). `external/tool_doc`
 
 ## Tasks

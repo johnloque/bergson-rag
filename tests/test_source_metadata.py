@@ -33,7 +33,9 @@ _chunks_skip = pytest.mark.skipif(
     reason="data/processed/chunks not built — run the ingestion/chunking pipeline first",
 )
 
-KNOWN_SOURCE_DESC_MISMATCHES = ("1888_EDIC",)
+# Empty since bergson-synoptique#5 was fixed (PR #7, the pinned corpus commit):
+# 1888_EDIC's sourceDesc now names the Essai.
+KNOWN_SOURCE_DESC_MISMATCHES: tuple[str, ...] = ()
 ANTHOLOGY_WORK_IDS = ("1919_ES", "1934_PM")
 
 

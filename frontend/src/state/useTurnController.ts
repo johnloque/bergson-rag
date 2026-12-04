@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
-import type { ChunkResult, EvaluateResponse } from '../api/types'
-import { neighborSummaryToChunkInput, toChunkInput } from '../lib/chunkInput'
+import type { ChunkResult } from '../api/types'
 import { CHUNK_RAIL_TOP_K } from '../lib/retrievalConfig'
 import { cacheChunks, getCachedChunk } from './chunkCache'
 import { getPendingConversation, startOrAttachPendingConversation } from './pendingConversations'
-import { pendingEvaluations } from './pendingEvaluations'
-import { pendingGenerations } from './pendingGenerations'
 import type { RetrieveFilterParams } from './retrievalFilter'
 import { useTurnUi } from './turnUi'
 
 export type StepState = 'pending' | 'active' | 'done'
-export type EvaluationStatus = 'idle' | 'pending' | 'done' | 'error'
 
 // How long the hydrate effect below will keep polling GET /turns/{id} for a
 // turn whose retrieved_chunks come back empty before giving up and showing
@@ -21,21 +17,6 @@ export type EvaluationStatus = 'idle' | 'pending' | 'done' | 'error'
 // deployment's observed worst-case /retrieve latency.
 const HYDRATE_MAX_RETRIES = 30
 const HYDRATE_RETRY_DELAY_MS = 2000
-
-// One row in the turn's generation history: the first, manually-triggered
-// /generate plus one entry per subsequent Régénérer click, each keeping its
-// own answer, evaluation and reveal state so earlier generations stay
-// visible instead of being replaced in place.
-export interface GenerationEntry {
-  generationId: number | null
-  chunkIds: string[]
-  state: 'active' | 'done'
-  answer: string
-  model: string
-  evaluation: EvaluateResponse | null
-  evaluationStatus: EvaluationStatus
-  revealed: boolean
-}
 
 export interface TurnControllerOptions {
   /** Set for a turn already persisted — hydrates from GET /turns/{id}. */
@@ -65,10 +46,6 @@ export interface TurnControllerOptions {
   onUnknownDraft?: () => void
 }
 
-function patchAt<T>(arr: T[], index: number, patch: Partial<T>): T[] {
-  return arr.map((item, i) => (i === index ? { ...item, ...patch } : item))
-}
-
 export function useTurnController(options: TurnControllerOptions) {
   const turnUi = useTurnUi()
   const queryClient = useQueryClient()
@@ -79,8 +56,6 @@ export function useTurnController(options: TurnControllerOptions) {
   const [query, setQuery] = useState(options.pendingQuery ?? '')
   const [chunks, setChunks] = useState<ChunkResult[]>([])
   const [retrieveState, setRetrieveState] = useState<StepState>('pending')
-  const [generations, setGenerations] = useState<GenerationEntry[]>([])
-  const [isGenerating, setIsGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // Undefined stays undefined for a hydrated turn (options.turnId only,
   // see the hydrate effect below) — this branch doesn't persist a turn's
@@ -91,38 +66,10 @@ export function useTurnController(options: TurnControllerOptions) {
   )
   const hasStarted = useRef(false)
 
-  const runEvaluationAt = useCallback(async (index: number, generationId: number) => {
-    setGenerations((prev) => patchAt(prev, index, { evaluationStatus: 'pending' }))
-    try {
-      // Registered under the generation id (state/pendingEvaluations.ts) so
-      // that if this component unmounts before /evaluate resolves — the
-      // user navigated away — a later remount of this same turn's card (the
-      // hydrate effect below) can find it still running and reattach,
-      // instead of the UI just looking unverified again and inviting a
-      // second "Évaluer"/"Réessayer la vérification" click that would fire
-      // a genuine duplicate /evaluate call (fix/answer-verification).
-      const result = await pendingEvaluations.start(String(generationId), () =>
-        api.evaluate({ generation_id: generationId }),
-      )
-      setGenerations((prev) => patchAt(prev, index, { evaluation: result, evaluationStatus: 'done' }))
-    } catch {
-      // Evaluation failure (e.g. provider down) shouldn't hide the answer
-      // already shown, but the badge must not claim "Vérifié" either —
-      // evaluation stays null so retrieval confidence/faithfulness data
-      // stays absent from the UI, matching the 'error' status.
-      setGenerations((prev) => patchAt(prev, index, { evaluationStatus: 'error' }))
-    }
-  }, [])
-
-  // /retrieve alone (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix):
-  // submitting a query creates its turn — and persists the retrieved chunk
-  // set against it — immediately. Generation no longer follows
-  // automatically; it only starts once the user clicks "Générer" (see
-  // `generate` below). turn_id/conversation_id are known as soon as this
-  // resolves, so `onCreated` (the /new -> /c/{id} redirect) fires here too,
-  // well before any generation/evaluation network call ever starts —
-  // removing the race that used to arise from a route change landing right
-  // as the answer/evaluation state was still resolving. This path is for a
+  // /retrieve: submitting a query creates its turn — and persists the
+  // retrieved chunk set against it — immediately. turn_id/conversation_id
+  // are known as soon as this resolves, so `onCreated` (the /new -> /c/{id}
+  // redirect) fires here too. This path is for a
   // follow-up turn in an already-existing conversation only — a brand-new
   // conversation's first turn always goes through `runDraftTurn` below.
   const runNewTurn = useCallback(
@@ -246,7 +193,7 @@ export function useTurnController(options: TurnControllerOptions) {
         // refetch-on-window-focus while the conversation's first retrieve
         // is still running) can legitimately come back with none yet.
         // Reporting that as "done" was the actual bug here: it showed a
-        // checkmark plus an empty chunk rail and a generate button as if
+        // checkmark plus an empty chunk rail as if
         // retrieval had genuinely found nothing, when it just hadn't
         // finished. Poll briefly instead — hybrid search over a real corpus
         // always returns top_k candidates once it runs, so an empty result
@@ -274,94 +221,9 @@ export function useTurnController(options: TurnControllerOptions) {
         turnUi.initTurn(
           id,
           detail.retrieved_chunks.map((rc) => rc.chunk_id),
-          detail.chunk_judgments,
           detail.included_chunk_ids,
           detail.neighbor_chunks,
         )
-        const persistedEntries: GenerationEntry[] = detail.generations.map((g) => ({
-          generationId: g.generation_id,
-          chunkIds: g.chunk_ids,
-          state: 'done',
-          answer: g.answer,
-          model: g.model,
-          evaluation: g.evaluation,
-          evaluationStatus: g.evaluation ? 'done' : 'idle',
-          revealed: false,
-        }))
-        setGenerations(persistedEntries)
-
-        // A "Évaluer"/"Réessayer la vérification" click made before this
-        // mount may still be running server-side with no persisted
-        // evaluations row to show for it yet (state/pendingEvaluations.ts)
-        // — resume its "Vérification en cours" state and attach to the same
-        // call, per generation, instead of falling back to 'idle' (which
-        // is what invited a second click; fix/answer-verification).
-        // Deliberately does *not* re-issue /evaluate for a generation that
-        // simply was never manually evaluated at all — /evaluate has been a
-        // manual, on-demand action since before Sprint 10
-        // (docs/legacy/turn_lifecycle.md), and auto-firing it for every
-        // never-verified past turn on every reload would silently override
-        // that product decision, not just close this navigation gap.
-        persistedEntries.forEach((persisted, i) => {
-          if (persisted.generationId === null || persisted.evaluation !== null) return
-          const inFlightEvaluation = pendingEvaluations.get(String(persisted.generationId))
-          if (!inFlightEvaluation) return
-          setGenerations((prev) => patchAt(prev, i, { evaluationStatus: 'pending' }))
-          inFlightEvaluation.promise.then(
-            (result) => {
-              if (cancelled) return
-              setGenerations((prev) => patchAt(prev, i, { evaluation: result, evaluationStatus: 'done' }))
-            },
-            () => {
-              if (cancelled) return
-              setGenerations((prev) => patchAt(prev, i, { evaluationStatus: 'error' }))
-            },
-          )
-        })
-
-        // A "Générer"/"Régénérer" click made before this mount (e.g. the
-        // user navigated away right after clicking, then back) may still be
-        // running server-side with no persisted row to show for it yet —
-        // resume its spinner and attach to the same call instead of leaving
-        // the UI looking idle (which is what invited a second click; see
-        // pendingGenerations.ts).
-        const inFlight = pendingGenerations.get(String(id))
-        if (inFlight) {
-          const resumeIndex = persistedEntries.length
-          setIsGenerating(true)
-          setGenerations((prev) => [
-            ...prev,
-            {
-              generationId: null,
-              chunkIds: [],
-              state: 'active',
-              answer: '',
-              model: '',
-              evaluation: null,
-              evaluationStatus: 'idle',
-              revealed: false,
-            },
-          ])
-          inFlight.promise.then(
-            (result) => {
-              if (cancelled) return
-              setGenerations((prev) =>
-                patchAt(prev, resumeIndex, {
-                  generationId: result.generationId,
-                  answer: result.answer,
-                  model: result.model,
-                  state: 'done',
-                }),
-              )
-              setIsGenerating(false)
-            },
-            () => {
-              if (cancelled) return
-              setGenerations((prev) => prev.slice(0, resumeIndex))
-              setIsGenerating(false)
-            },
-          )
-        }
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e))
       }
@@ -373,88 +235,6 @@ export function useTurnController(options: TurnControllerOptions) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [options.turnId])
 
-  const reveal = useCallback((index: number) => {
-    setGenerations((prev) => patchAt(prev, index, { revealed: true }))
-  }, [])
-
-  const evaluate = useCallback(
-    (index: number) => {
-      const entry = generations[index]
-      if (!entry || entry.generationId === null) return
-      void runEvaluationAt(index, entry.generationId)
-    },
-    [generations, runEvaluationAt],
-  )
-
-  // The one manual generation trigger (docs/legacy/ROADMAP.md, Sprint 10): fires
-  // "Générer" for a turn's first generation exactly the same way it fires
-  // "Régénérer" for every one after — same request shape, same in-flight
-  // guard, same append-a-new-entry behavior. `turn_id` always already
-  // exists by the time this can be called (retrieval creates it), so this
-  // never creates a turn itself.
-  const generate = useCallback(async () => {
-    if (turnId === null) return
-    const lastEntry = generations.at(-1)
-    if (lastEntry && lastEntry.state !== 'done') return
-    const newIndex = generations.length
-    setIsGenerating(true)
-    setError(null)
-    try {
-      const includedChunks = chunks.filter((c) => turnUi.getIncluded(turnId, c.chunk_id))
-      // Sprint 12 `feat/chunk-neighbor-expansion`: the rail's included set
-      // is no longer just the retrieved 15 — a chunk included via Screen
-      // 4's neighbor exploration counts toward generation exactly the same
-      // way (state/turnUi.tsx's `neighbors` map is, by construction, always
-      // fully included — see that module's docstring).
-      const neighborChunks = turnUi.getNeighborChunks(turnId)
-      const judgments = turnUi.getJudgments(turnId)
-      const chunkIds = [...includedChunks.map((c) => c.chunk_id), ...neighborChunks.map((c) => c.chunk_id)]
-      setGenerations((prev) => [
-        ...prev,
-        {
-          generationId: null,
-          chunkIds,
-          state: 'active',
-          answer: '',
-          model: '',
-          evaluation: null,
-          evaluationStatus: 'idle',
-          revealed: false,
-        },
-      ])
-      // Registered under the turn id (pendingGenerations.ts) so that if this
-      // component unmounts before /generate resolves — the user navigated
-      // away — a later remount of this same turn's card (the hydrate effect
-      // above) can find it still running and reattach, instead of the UI
-      // just looking idle again and inviting a second "Générer" click.
-      const result = await pendingGenerations.start(String(turnId), () =>
-        api.generate({
-          turn_id: turnId,
-          chunks: [
-            ...includedChunks.map(toChunkInput),
-            ...neighborChunks.map(neighborSummaryToChunkInput),
-          ],
-          chunk_judgments: judgments,
-        }).then((r) => ({ generationId: r.generation_id, answer: r.answer, model: r.model_used })),
-      )
-      setGenerations((prev) =>
-        patchAt(prev, newIndex, {
-          generationId: result.generationId,
-          answer: result.answer,
-          model: result.model,
-          state: 'done',
-        }),
-      )
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-      setGenerations((prev) => prev.slice(0, newIndex))
-    } finally {
-      setIsGenerating(false)
-    }
-  }, [chunks, generations, turnId, turnUi])
-
-  const lastGeneration = generations.at(-1)
-
   return {
     turnId,
     conversationId,
@@ -462,15 +242,6 @@ export function useTurnController(options: TurnControllerOptions) {
     chunks,
     filterParams,
     retrieveState,
-    generations,
-    reveal,
-    evaluate,
-    isGenerating,
-    generate,
-    // Available once chunks are in and no generation is currently running —
-    // covers both the turn's first "Générer" (generations is empty) and
-    // every later "Régénérer" (the last generation must have finished).
-    canGenerate: retrieveState === 'done' && (!lastGeneration || lastGeneration.state === 'done'),
     error,
   }
 }

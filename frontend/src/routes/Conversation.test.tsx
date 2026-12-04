@@ -27,50 +27,28 @@ const CHUNKS = ['c1', 'c2', 'c3', 'c4', 'c5'].map(chunk)
 // the conversation's turns list caught up (see the comment above
 // `draftTurnIds` in Conversation.tsx) — a chunk excluded right around that
 // swap could land on the about-to-be-discarded instance and silently be
-// lost, so Générer sent every chunk instead of only the included ones.
-// Since turn/conversation creation now happens at /retrieve, not /generate
-// (docs/legacy/ROADMAP.md, Sprint 10 turn-lifecycle fix), the redirect that
-// triggers this swap fires right after retrieval — before any generation
-// exists yet — so the exclusions below race that swap ahead of the turn's
-// very first, manually-triggered "Générer" click.
+// lost. The redirect that triggers this swap fires right after retrieval,
+// so the exclusions below race it; the persisted included set
+// (POST /turns/{id}/included-chunks) must still end up with only c1.
 describe('Conversation — draft turn stays on one controller instance', () => {
-  let generateBodies: Array<{ chunks: { chunk_id: string }[] }> = []
+  let includedBodies: Array<{ chunk_ids: string[] }> = []
 
   beforeEach(() => {
-    generateBodies = []
+    includedBodies = []
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
         const ok = (body: unknown) => Promise.resolve({ ok: true, status: 200, json: async () => body })
         if (url.endsWith('/retrieve')) return ok({ turn_id: 1, conversation_id: 1, chunks: CHUNKS })
-        if (url.endsWith('/generate')) {
-          const body = JSON.parse(init!.body as string)
-          generateBodies.push(body)
-          return ok({
-            answer: `Réponse ${generateBodies.length}`,
-            model_used: 'test-model',
-            generation_id: generateBodies.length,
-            turn_id: 1,
-            conversation_id: 1,
-          })
-        }
-        if (url.endsWith('/evaluate')) {
-          return ok({
-            structural: {
-              citations: [],
-              unknown_citations: [],
-              has_citation: true,
-              fabricated_titles: [],
-              title_year_mismatches: [],
-              passed: true,
-            },
-            faithfulness: { score: 1, model: 'judge', claims: [], segments: [] },
-            should_auto_expand: false,
-          })
-        }
         if (url.endsWith('/confidence-preview')) {
           return ok({ retrieval_confidence_tier: 'moyenne' })
         }
+        if (url.endsWith('/included-chunks')) {
+          const body = JSON.parse(init!.body as string)
+          includedBodies.push(body)
+          return ok(body)
+        }
+        if (url.endsWith('/neighbor-chunks')) return ok({ chunk_ids: [] })
         if (url.includes('/conversations/1') && !url.includes('/turns')) {
           return ok({ conversation_id: 1, turns: [{ turn_id: 1, query: 'Q', created_at: 'now' }] })
         }
@@ -81,16 +59,6 @@ describe('Conversation — draft turn stays on one controller instance', () => {
             query: 'Q',
             created_at: 'now',
             retrieved_chunks: CHUNKS.map((c, i) => ({ ...c, rank: i })),
-            generations: generateBodies.map((b, i) => ({
-              generation_id: i + 1,
-              model: 'test-model',
-              chunk_ids: b.chunks.map((c) => c.chunk_id),
-              answer: `Réponse ${i + 1}`,
-              chunk_judgments_used: null,
-              created_at: 'now',
-              evaluation: null,
-            })),
-            chunk_judgments: {},
           })
         }
         throw new Error(`Unhandled fetch: ${url}`)
@@ -118,7 +86,6 @@ describe('Conversation — draft turn stays on one controller instance', () => {
     const input = await screen.findByPlaceholderText(/./)
     await user.type(input, 'Ma question{Enter}')
 
-    await screen.findByText('Générer')
     // No settle wait: exclude immediately, the way an impatient real user
     // would, racing the conversation-list refetch this component triggers
     // right after retrieval creates the turn.
@@ -131,9 +98,7 @@ describe('Conversation — draft turn stays on one controller instance', () => {
     await user.click(within(c2Card).getByText('Exclure'))
     await user.click(within(c3Card).getByText('Exclure'))
 
-    await user.click(screen.getByText('Générer'))
-    await waitFor(() => expect(generateBodies).toHaveLength(1))
-    expect(generateBodies[0].chunks.map((c) => c.chunk_id)).toEqual(['c1'])
+    await waitFor(() => expect(includedBodies.at(-1)?.chunk_ids).toEqual(['c1']))
   })
 })
 
@@ -158,8 +123,6 @@ describe('Conversation — no-cross-turn-context transparency note', () => {
             query: 'Q',
             created_at: 'now',
             retrieved_chunks: [],
-            generations: [],
-            chunk_judgments: {},
           })
         }
         throw new Error(`Unhandled fetch: ${url}`)

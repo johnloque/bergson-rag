@@ -58,11 +58,11 @@ export function Presentation() {
         >
           <IconSparkles size={20} style={{ color: 'var(--red)' }} />
           <p className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
-            La génération
+            La synthèse
           </p>
           <p className="text-xs" style={{ color: 'var(--ink-2)' }}>
-            Une synthèse en français des passages que vous avez retenus à l'étape
-            précédente.
+            Rédigée par un agent (Claude Code, OpenCode) qui interroge ce moteur et cite les
+            passages retrouvés — elle n'est pas encore intégrée à cette interface.
           </p>
         </div>
       </div>

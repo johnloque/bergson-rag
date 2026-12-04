@@ -9,16 +9,16 @@ library.
 
 ## Status
 
-🚧 **Redesign starting (T = 0, 2026-12-02).** The code is still the v0 local chatbot:
+🚧 **Redesign starting (T = 0, 2026-12-02).** The code is the v0 retrieval stack, without its local
+LLM pipeline (removed on 2026-12-04):
 
 - hybrid retrieval and reranking;
-- generation by a local Mistral model through Ollama;
-- a React interface.
+- a React interface to search and curate passages.
 
 The new direction is set:
 
 - generation and interpretation move to the agent (Claude Code, or OpenCode for app users);
-- the in-repo local LLM pipeline is dropped; local models remain an option through OpenCode;
+- the repository holds no LLM code; local models remain an option through OpenCode;
 - the service becomes retrieval-only and gets an MCP server;
 - a passage-anchored ontology adds a graph channel.
 
@@ -34,9 +34,9 @@ yet.
 - **Page-accurate passages.** One passage per paragraph, with page references (including unnumbered
   pages) resolved from the TEI encoding.
 - **Interface.** A React UI to search, inspect, curate passages and read their neighbors, with
-  conversation history.
-- **Local generation** (Ollama + Mistral) and its LLM judges. **Being removed**: the code automatically
-  falls back to the hosted Mistral API when the local call fails, which breaks the local-only goal.
+  conversation history. It does not generate answers.
+- **Citation checks.** Deterministic checks of cited ids, fabricated titles and title/year mismatches
+  (`src/generation/guardrail.py`), kept to check an agent's answers.
 
 ## Known limitations
 
@@ -59,10 +59,8 @@ Requires Docker, `uv` and `git`. `make quickstart` does the following:
 
 1. fetches the corpus;
 2. builds the index;
-3. sets up native Ollama and the native ML service;
+3. sets up the native ML service;
 4. starts the stack: frontend at `http://localhost:3000`, API at `http://localhost:8000`.
-
-The Ollama steps will disappear with the in-repo generation.
 
 ## Stack
 
@@ -71,8 +69,8 @@ The Ollama steps will disappear with the in-repo generation.
 | Store | Qdrant (dense + sparse) | Qdrant behind a `Store` interface (LadybugDB evaluated in a spike) |
 | Embeddings, reranking | BGE-M3, bge-reranker-v2-m3 (sentence-transformers), FastEmbed BM25, Snowball | Same, revisited by measured spikes |
 | Service | FastAPI + SQLite (SQLModel) | Retrieval package, `/v1` HTTP API, MCP server, SQLite traces |
-| Generation | Ollama + Mistral (LiteLLM), RAGAS judge | The connected agent: Claude Code via MCP, or the UI driving OpenCode (local or cloud) or the user's Claude Code |
-| Evaluation | recall@k / MRR on 12 questions, RAGAS | 40 typed questions, nDCG, citation checks without a judge, ranx |
+| Generation | None in the repository | The connected agent: Claude Code via MCP, or the UI driving OpenCode (local or cloud) or the user's Claude Code |
+| Evaluation | recall@k / MRR on 12 questions | 40 typed questions, nDCG, citation checks without a judge, ranx |
 | Interface | React 19, Vite, Tailwind 4, TanStack Query | Same, plus OpenCode generation, graph, review and monitoring screens (low priority) |
 
 ## Documentation

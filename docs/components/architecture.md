@@ -26,8 +26,9 @@ Two kinds of client:
 - **CI**: ruff, fast pytest, oxlint, vitest, build.
 - **No MCP code yet.**
 
-The routes, tables, screens and services tied to local generation and LLM judges are still in the
-code; they go in phase 9 (see `generation.md`).
+The routes, tables, screens and services tied to local generation and LLM judges were removed on
+2026-12-04 (see `generation.md`). Tables `generations`, `evaluations` and `chunk_judgments` stay in an
+existing dev database, unread.
 
 ## Known limitations
 
@@ -67,4 +68,4 @@ FastAPI.
 ## Open questions
 
 Is ChatGPT a client worth supporting (it likely needs an HTTPS tunnel)? Which hardware is available for the local
-embedders, reranker and optional local generation? Should the SQLite history be migrated to the new ids or reset?
+embedders and reranker, and for a local model behind OpenCode? Should the SQLite history be migrated to the new ids or reset?

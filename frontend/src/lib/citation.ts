@@ -1,10 +1,8 @@
 // The single citation display format for a retrieved chunk — used
-// identically by the chunk rail/detail cards (components/ChunkRail.tsx,
-// routes/ChunkDetail.tsx) and the answer card's included-chunks bullet
-// list (lib/generationChunks.ts, components/GenerationBlock.tsx), per
-// docs/legacy/ROADMAP.md's Sprint 12 "Chunk card shows the real citation" item
-// (`feat/chunk-rail-and-citations`). One shared function, imported by both,
-// rather than two hand-rolled copies of the same format drifting apart.
+// identically by the chunk rail, the position filmstrip and the detail
+// card (components/ChunkRail.tsx, components/PositionFilmstrip.tsx,
+// routes/ChunkDetail.tsx). One shared function rather than hand-rolled
+// copies of the same format drifting apart.
 //
 // Mirrors src.works.resolve_paragraph_metadata (src/works.py) at display
 // granularity — same manual-mirror convention lib/works.ts already uses
@@ -23,9 +21,7 @@
 // min-max range over every element: src/ingestion/chunking.py's chunking
 // scheme makes one chunk = one paragraph, so `paragraph_ids` always has
 // exactly one element in the real corpus (verified by reading that
-// module, not assumed) — same "index 0 is representative of the whole
-// chunk" convention src/generation/prompt.py already relies on for this
-// exact field. No paragraph-range formatting ("paragraphes {n}-{m}") is
+// module, not assumed). No paragraph-range formatting ("paragraphes {n}-{m}") is
 // implemented, since no chunk in this project can ever span more than one
 // paragraph to need it.
 

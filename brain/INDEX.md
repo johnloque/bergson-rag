@@ -10,19 +10,19 @@ generated: true
 
 ### bricks (26)
 - `brick-call-tracing` Call tracing [planned]: tool_calls table in SQLite plus OpenTelemetry spans, latency per stage, no external export.
-- `brick-chunk-judge` Local chunk judge [retired]: On-demand LLM label and justification of a chunk's relevance (mistral-nemo). Retired with local LLMs.
+- `brick-chunk-judge` Local chunk judge [retired]: On-demand LLM label and justification of a chunk's relevance (mistral-nemo). Code removed 2026-12-04.
 - `brick-citation-guardrails` Citation guardrails [operational]: Deterministic checks of cited ids, fabricated titles and title/year mismatches.
 - `brick-citation-verification` Citation verification [planned]: Judge-free checks: cited id returned, quote verbatim after normalisation, page consistent.
 - `brick-conversation-persistence` Conversation persistence [operational]: SQLite conversations, turns, retrieved chunks, generations, evaluations and judgments.
 - `brick-dense-retrieval` Dense channel [operational]: BGE-M3 dense embeddings searched in Qdrant.
-- `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Retired with local LLMs.
-- `brick-frontend` Web interface [operational]: React UI: filters, chunk rail, chunk detail with neighbors, generation, faithfulness annotations, history.
+- `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Code removed 2026-12-04.
+- `brick-frontend` Web interface [operational]: React UI: filters, chunk rail with confidence gauge, chunk detail with neighbors, history.
 - `brick-generation-harness` Generation harness [planned]: App backends for generation, OpenCode (any allowed provider) or the user's own Claude Code; tools limited to the MCP server.
 - `brick-graph-channel` Graph channel (associate) [planned]: PPR over validated relations returning evidence passages, optionally fused with search.
-- `brick-http-api` HTTP API [operational]: FastAPI app with 13 routes for retrieval, generation, evaluation, judgments and history.
+- `brick-http-api` HTTP API [operational]: FastAPI app with 10 routes for retrieval, confidence preview, chunk neighbors, rail state and history.
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
-- `brick-judge-calibration` Judge calibration tooling [operational]: Calibration set, judge baselines, freezing and prompt-variant comparison (~3,900 lines).
-- `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code still present.
+- `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
+- `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
 - `brick-mcp-server` MCP server [planned]: MCP tools search, read_span, neighbors, list_works over the retrieval service.
 - `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
 - `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction, status rules and review queue.
@@ -87,7 +87,7 @@ generated: true
 - `ms-phase6-ontology` Phase 6: ontology extraction and review [upcoming]: Validated schema, gazetteers, extraction (agent allowed), status rules, review queue; EC and PM first.
 - `ms-phase7-graph-channel` Phase 7: graph channel [upcoming]: associate tool: PPR over auto and validated relations, returns evidence passages.
 - `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
-- `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [upcoming]: Remove the in-repo local generation pipeline (decided), archive judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
+- `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
 
 ## Notes
 
@@ -130,7 +130,8 @@ generated: true
 - [q-recover-footnotes](wiki/corpus/q-recover-footnotes.md) Should footnotes be recovered (e.g. from UQAC editions) for mention and cite relations? `question/resolved`
 
 ### evaluation/
-- [dec-archive-judge-calibration](wiki/evaluation/dec-archive-judge-calibration.md) Proposed: move eval/scripts/judge_* and related tooling to archive/ with a README pointing to results. `decision/proposed`
+- [dec-archive-judge-calibration](wiki/evaluation/dec-archive-judge-calibration.md) Proposed: move eval/scripts/judge_* and related tooling to archive/ with a README pointing to results. `decision/superseded`
+- [dec-delete-judge-calibration](wiki/evaluation/dec-delete-judge-calibration.md) Judge calibration, prompt variants and RAGAS scripts deleted on 2026-12-04, not archived; git history keeps them for a future judge. `decision/active`
 - [dec-eval-priorities](wiki/evaluation/dec-eval-priorities.md) Roadmap: P0 retrieval metrics with bootstrap intervals on about 40 questions, P1 judge-free trace metrics. Leads: P2 citation support, P3 rubrics. `decision/active`
 - [dec-retrieval-first-eval](wiki/evaluation/dec-retrieval-first-eval.md) Proposed: 40-question typed YAML set, recall@k, nDCG@10, work coverage, abstention, latency; LLM judges optional. `decision/proposed`
 - [exp-judge-baseline-v3](wiki/evaluation/exp-judge-baseline-v3.md) Mistral judge on a 28-item calibration set: gate 15/16, negation Q008-p1 missed; frozen with that accepted miss. `experiment/done`
@@ -139,7 +140,7 @@ generated: true
 - [lim-fragile-ragas-stack](wiki/evaluation/lim-fragile-ragas-stack.md) ragas and langchain-community are pinned below their latest versions because of a broken upstream import. `limitation/open`
 - [lim-judge-polarity-blind](wiki/evaluation/lim-judge-polarity-blind.md) Mistral 7B accepts negated claims as supported; a prompt rule only made it literalist. `limitation/accepted`
 - [lim-small-gold-set](wiki/evaluation/lim-small-gold-set.md) Only 12 definitional/factual questions (target 50). `limitation/open`
-- [q-archive-judge-calibration](wiki/evaluation/q-archive-judge-calibration.md) Can the judge calibration machinery be archived, as recent careful work? `question/open`
+- [q-archive-judge-calibration](wiki/evaluation/q-archive-judge-calibration.md) Can the judge calibration machinery be archived, as recent careful work? `question/resolved`
 - [q-judge-value-with-agent](wiki/evaluation/q-judge-value-with-agent.md) Does an independent judge and evaluation framework still add value when an agent generates? `question/open`
 
 ### generation/
@@ -289,6 +290,6 @@ generated: true
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; ranx paired tests. `p1/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
-- [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/todo`
+- [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
 - [task-write-new-questions](wiki/tasks/task-write-new-questions.md) The user writes questions per the type quotas of audit 04 (exact, semantic, terminological, relational...). `p1/todo`

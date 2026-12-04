@@ -7,7 +7,7 @@
   - [`corpus.md`](components/corpus.md): TEI source, editions, ingestion, identifiers.
   - [`retrieval.md`](components/retrieval.md): channels, fusion, reranking, store.
   - [`architecture.md`](components/architecture.md): service, MCP, API, interface.
-  - [`generation.md`](components/generation.md): generation by the agent, removal of local LLMs.
+  - [`generation.md`](components/generation.md): generation by the agent; local LLMs removed.
   - [`evaluation.md`](components/evaluation.md): question set, metrics, judges, monitoring.
   - [`ontology.md`](components/ontology.md): schema, extraction, validation, graph channel.
 

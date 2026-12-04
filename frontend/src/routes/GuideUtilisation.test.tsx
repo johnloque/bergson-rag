@@ -12,7 +12,7 @@ describe('GuideUtilisation', () => {
 
     expect(screen.getByText('1 · Poser une question')).toBeInTheDocument()
     expect(screen.getByText('2 · Filtrer les sources (optionnel)')).toBeInTheDocument()
-    expect(screen.getByText('4 · Générer la réponse')).toBeInTheDocument()
+    expect(screen.getByText('4 · Rédiger la réponse')).toBeInTheDocument()
   })
 
   it('renders step 3 as a full-width card, breaking the alternating rhythm, with its four bullet points', () => {
@@ -25,7 +25,7 @@ describe('GuideUtilisation', () => {
     const bullets = step3.querySelectorAll('li')
     expect(bullets).toHaveLength(4)
     expect(step3).toHaveTextContent('indicateur de confiance du retrieval')
-    expect(step3).toHaveTextContent('générez une explication automatique de sa pertinence')
+    expect(step3).toHaveTextContent("sa position dans l'œuvre")
     expect(step3).toHaveTextContent('paragraphes voisins dans le corpus')
     expect(step3).toHaveTextContent('jusqu\'à 5 paragraphes')
   })
@@ -35,7 +35,7 @@ describe('GuideUtilisation', () => {
 
     const closeout = screen.getByTestId('guide-closeout')
     expect(closeout).toHaveTextContent('pas de mémoire des échanges précédents')
-    expect(closeout).toHaveTextContent("ne sera sans doute jamais rédigée deux fois")
+    expect(closeout).toHaveTextContent('vérifiez-les dans leur contexte')
     expect(closeout).toHaveTextContent('La performance varie selon les questions')
   })
 })

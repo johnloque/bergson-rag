@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-03. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-04. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -23,7 +23,10 @@ Conditions:
 
 ## In place
 
-Nothing of the agent-side generation is built: it needs the MCP server (phase 4).
+Nothing of the agent-side generation is built: it needs the MCP server (phase 4). The v0 in-repo
+pipeline was removed on 2026-12-04: generation through Ollama via LiteLLM with its hosted-API fallback,
+the chunk judge, the faithfulness judge, the prompts, the matching API routes, interface screens, Make
+targets and Compose service. A local model returns only through OpenCode.
 
 Kept from the v0 code:
 
@@ -64,12 +67,6 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - **Small local models handle the tool loop poorly**: the v0 7B model followed formats it was shown,
   not told, and never cited sentence by sentence. Which local model is good enough is unmeasured.
 
-## To remove (phase 9)
-
-The v0 in-repo pipeline: generation through Ollama via LiteLLM with its hosted-API fallback, the chunk
-judge, the prompts and signals calibrated for a 7B model, the matching API routes, interface calls,
-Make targets and Compose service. A local model returns only through OpenCode.
-
 ## To implement
 
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
@@ -82,7 +79,6 @@ Make targets and Compose service. A local model returns only through OpenCode.
 - Phase 8 (low priority): a backend interface with two adapters (OpenCode, Claude Code); provider
   choice, streaming, citations in the interface.
 - Ask Anthropic for written approval of the Claude Code backend before any distribution.
-- Phase 9: the removal above.
 
 ## Open questions
 

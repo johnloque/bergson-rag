@@ -1,6 +1,6 @@
 # Evaluation and monitoring
 
-Status as of 2026-12-03. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
+Status as of 2026-12-04. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
 
 ## In place
 
@@ -8,17 +8,16 @@ Status as of 2026-12-03. Derived from `brain/wiki/evaluation/`; the memory is th
 - **Retrieval metrics without a judge.** recall@k, MRR and breakdowns by category
   (`eval/scripts/metrics.py`, `run_eval.py`, sweeps and reranking comparison).
 - **Reports** in `eval/results/` (August–October 2026).
-- **Judge calibration set** with negation perturbations (`eval/calibration_set.json`): reusable to
-  test an independent judge, if one is kept.
 
-The RAGAS judge and the judge selection tooling built for local generation are still in the code; they
-are dropped or archived in phase 9.
+The RAGAS judge, the judge calibration set (with negation perturbations) and the judge and prompt
+selection tooling built for local generation were deleted on 2026-12-04, not archived (decided that day);
+they remain in git history, reusable to test an independent judge if one is kept.
 
 ## Known limitations
 
 - **The gold set is small** (12 questions out of 50 targeted) and only covers definitional and factual
   questions.
-- **A small local judge is not reliable** (lesson of the v0): blind to polarity inversions, and the
+- **A small local judge was not reliable** (lesson of the v0): blind to polarity inversions, and the
   RAGAS context metrics were saturated (0.97–1.00).
 - **No monitoring**: no latencies, no per-stage traces, no request id.
 
@@ -44,7 +43,6 @@ are dropped or archived in phase 9.
     trace metrics (phase 4); P2 claim-level citation support and P3 per-question rubrics stay leads.
   - Spike S7: ranx with bootstrap; Phoenix and promptfoo dropped.
   - Phase 1: write 18 to 28 new questions, run the 4-configuration baseline.
-  - Phase 9: archive the judge calibration tooling.
 
 ## Open questions
 
@@ -54,6 +52,4 @@ layers:
 1. retrieval metrics, which are the core;
 2. deterministic citation checks;
 3. an optional judge, stronger than the v0 local one and separate from the generating agent, tested on the
-   existing calibration set.
-
-Can the calibration tooling be archived?
+   calibration set kept in git history.

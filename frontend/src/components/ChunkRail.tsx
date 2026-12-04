@@ -20,10 +20,7 @@ interface ChunkRailProps {
   onInspect?: (chunk: ChunkResult | ChunkNeighborSummary) => void
 }
 
-// The confidence gauge lives here, above the rail, not in the post-
-// evaluation answer card (docs/legacy/ROADMAP.md, the retrieval-confidence-split
-// correction): it's advisory input to the decision to generate/regenerate,
-// so it has to be visible *before* that decision, recomputed live from
+// The confidence gauge lives here, above the rail, recomputed live from
 // whichever chunks are currently included. Also shared by the persistence
 // sync below (chunk-neighbor-persistence fix) — both react to the exact
 // same trigger, so one debounce timer serves both. Debounced so a burst of
@@ -36,7 +33,7 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
   const [confidenceTier, setConfidenceTier] = useState<RetrievalConfidenceTier | null>(null)
 
   // Sprint 12 `feat/chunk-neighbor-expansion`: the rail represents the FULL
-  // set of chunks that will be sent to generation, not just the 15
+  // set of selected chunks, not just the 15
   // retrieved candidates — a chunk included via Screen 4's neighbor
   // exploration is appended after them (state/turnUi.tsx's `neighbors` map,
   // the single shared source of truth Screen 3 and Screen 4 both read).

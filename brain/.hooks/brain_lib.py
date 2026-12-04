@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import subprocess
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -104,21 +105,67 @@ def load_schema(root: Path) -> dict:
     return yaml.safe_load(m.group(1))
 
 
+def _is_memory_file(root: Path, p: Path) -> bool:
+    rel = p.relative_to(root)
+    return p.suffix == ".md" and not (
+        rel.parts[0] in (".hooks", "deliverables")
+        or (len(rel.parts) == 1 and (rel.name in GENERATED or rel.name == "HOT.md"))
+    )
+
+
+def _git(root: Path, *args: str) -> str | None:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(root), *args], capture_output=True, text=True, check=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out.stdout
+
+
+def _changed_since_hot_git(root: Path, hot: Path) -> list[Path] | None:
+    """Memory files changed since HOT.md was written, from git history; None outside a git work tree.
+
+    HOT.md uncommitted: it was written in the working tree, so only uncommitted files edited after it count.
+    HOT.md committed: files changed by commits after its last commit, plus uncommitted files.
+    Checkouts, merges and pulls rewrite mtimes without changing content, so they are not counted.
+    """
+    top = _git(root, "rev-parse", "--show-toplevel")
+    status = _git(root, "status", "--porcelain", "--untracked-files=all", "--", ".")
+    if top is None or status is None:
+        return None
+    top_path = Path(top.strip())
+    dirty = {top_path / line[3:].split(" -> ")[-1].strip('"') for line in status.splitlines()}
+    dirty = {p for p in dirty if p.exists()}
+    if hot.resolve() in {p.resolve() for p in dirty}:
+        mtime = hot.stat().st_mtime
+        paths = {p for p in dirty if p.stat().st_mtime > mtime}
+    else:
+        last = _git(root, "log", "-1", "--format=%H", "--", str(hot))
+        if not last or not last.strip():
+            return None
+        names = _git(root, "log", "--name-only", "--format=", f"{last.strip()}..HEAD", "--", ".")
+        if names is None:
+            return None
+        paths = dirty | {top_path / n for n in names.splitlines() if n}
+    return [p for p in paths if p.exists() and _is_memory_file(root, p.resolve())]
+
+
 def changed_since_hot(root: Path) -> list[Path]:
-    """Memory files modified after HOT.md (generated files, hooks and deliverables excluded), oldest first."""
+    """Memory files changed since HOT.md was written (generated files, hooks and deliverables excluded), oldest first.
+
+    Uses git history when the brain is in a git work tree, file mtimes otherwise.
+    """
     hot = root / "HOT.md"
     if not hot.exists():
         return []
-    mtime = hot.stat().st_mtime
-    changed = []
-    for p in root.rglob("*.md"):
-        rel = p.relative_to(root)
-        if rel.parts[0] in (".hooks", "deliverables") or (
-            len(rel.parts) == 1 and (rel.name in GENERATED or rel.name == "HOT.md")
-        ):
-            continue
-        if p.stat().st_mtime > mtime:
-            changed.append(p)
+    root = root.resolve()
+    changed = _changed_since_hot_git(root, hot.resolve())
+    if changed is None:
+        mtime = hot.stat().st_mtime
+        changed = [
+            p for p in root.rglob("*.md") if _is_memory_file(root, p) and p.stat().st_mtime > mtime
+        ]
     return sorted(changed, key=lambda p: p.stat().st_mtime)
 
 

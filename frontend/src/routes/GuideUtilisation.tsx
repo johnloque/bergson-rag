@@ -41,8 +41,8 @@ const STEP_4: StepData = {
   n: 4,
   side: 'left',
   icon: <IconSparkles size={15} style={{ color: 'var(--red)' }} />,
-  title: '4 · Générer la réponse',
-  body: "La réponse opère la synthèse des paragraphes inclus à l'étape 3 en fonction de votre question. Elle reste voilée (mais lisible) jusqu'à ce que vous génériez son évaluation (une fonctionnalité dédiée repère les risques d'hallucination). Régénérez d'autres réponses à volonté, en sélectionnant d'autres paragraphes ou en gardant les mêmes.",
+  title: '4 · Rédiger la réponse',
+  body: "Cette interface ne génère pas de réponse : un agent (Claude Code, OpenCode) interroge le même moteur de recherche et rédige une synthèse qui cite les paragraphes retrouvés. Son intégration à l'interface est prévue.",
 }
 
 function StepMarker({ icon }: { icon: ReactNode }) {
@@ -88,7 +88,7 @@ function StepRow({ step }: { step: StepData }) {
 
 // Step 3 breaks the alternating rhythm on purpose — a full-width card, not
 // constrained to a left/right column, since it covers more ground
-// (inspecting, explaining, navigating neighbors, including/excluding) than
+// (inspecting, navigating neighbors, including/excluding) than
 // the single-sentence steps around it.
 function Step3Card() {
   return (
@@ -108,10 +108,10 @@ function Step3Card() {
           Les paragraphes pertinents sont ordonnés par score de similarité, avec un indicateur de
           confiance du retrieval.
         </li>
-        <li>Inspectez le contenu de chaque paragraphe ; optionnellement, générez une explication automatique de sa pertinence par rapport à votre question.</li>
+        <li>Inspectez le contenu de chaque paragraphe et sa position dans l'œuvre.</li>
         <li>Depuis un paragraphe pertinent, naviguez vers les paragraphes voisins dans le corpus, inspectables de la même façon.</li>
         <li>
-          Incluez/excluez manuellement jusqu'à 5 paragraphes à prendre en compte dans la génération (étape 4).
+          Incluez/excluez manuellement jusqu'à 5 paragraphes à retenir ; la sélection est conservée avec la conversation.
         </li>
       </ul>
     </div>
@@ -158,9 +158,8 @@ export function GuideUtilisation() {
           <div className="flex flex-col items-center gap-2 text-center">
             <IconDice5 size={16} style={{ color: 'var(--ink-3)' }} />
             <p className="text-[11.5px]" style={{ color: 'var(--ink-2)' }}>
-              Une réponse n'est jamais parfaite, même sans hallucination détectée, et ne sera sans
-              doute jamais rédigée deux fois de la même manière, y compris avec la même sélection de
-              paragraphes.
+              Les paragraphes retrouvés sont des pistes de lecture : vérifiez-les dans leur contexte
+              avant de les citer.
             </p>
           </div>
           <div className="flex flex-col items-center gap-2 text-center">

@@ -26,13 +26,9 @@ interface DisclosureProps {
 // Shared chevron-toggle expand/collapse interaction — extracted from
 // StepLine.tsx's original inline implementation once a third independent
 // copy of the same interaction was about to be written for
-// routes/Sources.tsx (docs/legacy/frontend.md's "answer display improvements"
-// addendum already reused StepLine's own version once, for the generation
-// step's included-chunks list; ConsideredSourceEntry.tsx had grown its own
-// second, slightly-different copy for the per-work nested-texts toggle).
-// Both are refactored onto this component below; TurnCard.tsx's "N versions
-// précédentes" toggle is a materially different affordance (the entire
-// label is the button, not an icon next to static text) and is left as is.
+// routes/Sources.tsx (ConsideredSourceEntry.tsx had grown its own second,
+// slightly-different copy for the per-work nested-texts toggle). Both are
+// refactored onto this component below.
 export function Disclosure({
   trigger,
   expandLabel,

@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { ChunkNeighborSummary, ChunkResult } from '../api/types'
 import { ChunkRail } from '../components/ChunkRail'
 import { PositionFilmstrip } from '../components/PositionFilmstrip'
-import { RelevancePill } from '../components/RelevancePill'
 import { formatCitation } from '../lib/citation'
 import {
   focusedChunkFromNeighbor,
@@ -50,7 +49,6 @@ export function ChunkDetail() {
     turnUi.initTurn(
       turnId,
       turnDetail.retrieved_chunks.map((rc) => rc.chunk_id),
-      turnDetail.chunk_judgments,
       turnDetail.included_chunk_ids,
       turnDetail.neighbor_chunks,
     )
@@ -104,29 +102,6 @@ export function ChunkDetail() {
       text: focusedChunk.text,
     })
   }
-
-  const judgment = focusedChunk ? turnUi.getJudgment(turnId, focusedChunk.chunk_id) : undefined
-
-  const judgeMutation = useMutation({
-    mutationFn: () => {
-      if (!focusedChunk || !turnDetail) throw new Error('chunk or turn not loaded')
-      return api.judgeChunk({
-        query: turnDetail.query,
-        chunk: {
-          chunk_id: focusedChunk.chunk_id,
-          text: focusedChunk.text,
-          work_id: focusedChunk.work_id,
-          section_path: focusedChunk.section_path,
-          paragraph_ids: focusedChunk.paragraph_ids,
-          page_start: focusedChunk.page_start,
-          page_end: focusedChunk.page_end,
-          score: focusedChunk.score,
-        },
-        turn_id: turnId,
-      })
-    },
-    onSuccess: (result) => focusedChunk && turnUi.setJudgment(turnId, focusedChunk.chunk_id, result),
-  })
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 p-8">
@@ -205,15 +180,6 @@ export function ChunkDetail() {
             <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => judgeMutation.mutate()}
-                disabled={judgeMutation.isPending}
-                className="flex-1 rounded-lg py-1.5 text-sm font-medium text-white disabled:opacity-50"
-                style={{ background: 'var(--red)' }}
-              >
-                {judgeMutation.isPending ? 'Analyse…' : 'Expliquer'}
-              </button>
-              <button
-                type="button"
                 onClick={handleToggleInclude}
                 disabled={includeDisabled}
                 title={includeDisabled ? `Maximum ${MAX_INCLUDED_CHUNKS} passages sélectionnés` : undefined}
@@ -223,15 +189,6 @@ export function ChunkDetail() {
                 {included ? 'Exclure' : 'Inclure'}
               </button>
             </div>
-
-            {judgment && (
-              <div className="flex flex-col gap-2">
-                <RelevancePill label={judgment.label} />
-                <p className="text-[13px]" style={{ color: 'var(--ink-2)' }}>
-                  {judgment.justification}
-                </p>
-              </div>
-            )}
           </div>
         </div>
       ) : (

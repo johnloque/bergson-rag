@@ -49,8 +49,6 @@ const TURN_DETAIL = {
   query: 'Une question',
   created_at: new Date().toISOString(),
   retrieved_chunks: [RETRIEVED_C1, RETRIEVED_C2],
-  generations: [],
-  chunk_judgments: {},
   work_ids: null,
   date_range: null,
 }

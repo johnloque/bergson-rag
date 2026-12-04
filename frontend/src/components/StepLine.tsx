@@ -17,19 +17,17 @@ interface StepLineProps {
   children?: ReactNode
   /** Noun phrase describing what `children` discloses, used in the
    * chevron's aria-label ("Afficher <phrase>" / "Masquer <phrase>") — this
-   * component is reused for more than one kind of detail (the retrieval
-   * step's considered sources, components/TurnCard.tsx; the generation
-   * step's included chunks, components/GenerationBlock.tsx), so the label
-   * must describe the one actually behind it rather than a generic/wrong
-   * default. Defaults to the original retrieval-step wording for
+   * component can be reused for more than one kind of detail (today the
+   * retrieval step's considered sources, components/TurnCard.tsx), so the
+   * label must describe the one actually behind it rather than a
+   * generic/wrong default. Defaults to the original retrieval-step wording for
    * backward compatibility. */
   expandLabel?: string
 }
 
 // A single accumulating processing-step row (docs/legacy/ROADMAP.md, Sprint 8,
 // Screen 3) — checkmark once done, spinner while active, red X if the step
-// itself errored out (e.g. evaluation provider down) so it never reads as a
-// green "success" next to a red "indisponible" pill elsewhere in the card.
+// itself errored out, so it never reads as a green "success".
 // Callers place it at the point in the flow where that step actually
 // happens, rather than bundling all steps into one block.
 export function StepLine({

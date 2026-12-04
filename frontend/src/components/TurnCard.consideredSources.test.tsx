@@ -43,8 +43,6 @@ function stubRetrieveAndTurn(hydrated: HydratedFilter = { work_ids: null, date_r
           query: 'Q',
           created_at: 'now',
           retrieved_chunks: [{ ...CHUNK_A, rank: 0 }],
-          generations: [],
-          chunk_judgments: {},
           ...hydrated,
         })
       }

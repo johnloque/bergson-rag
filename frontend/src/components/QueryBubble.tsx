@@ -1,5 +1,5 @@
 // Deliberately not styled as a chat bubble (no bubble background, no
-// right-alignment): each turn is an independent retrieve+generate cycle,
+// right-alignment): each turn is an independent retrieval,
 // not a message in a remembered dialogue (docs/legacy/ROADMAP.md, Sprint 8
 // addendum — no cross-turn context). A plain labeled heading avoids
 // implying otherwise.

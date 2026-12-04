@@ -19,7 +19,7 @@ interface Draft {
    * its own filter state independent of whatever the control shows later
    * (state/retrievalFilter.ts). */
   filterParams: RetrieveFilterParams
-  /** Set once /generate resolves — lets us skip this turn in the persisted
+  /** Set once /retrieve resolves — lets us skip this turn in the persisted
    * list below once it catches up, instead of rendering the same turn
    * twice. */
   turnId?: number
@@ -60,8 +60,7 @@ export function Conversation() {
   // would hand the turn to a second, freshly-hydrated controller instance
   // with its own copy of client-only state (chunk include/exclude
   // selection, turnUi.tsx) — any toggle made right around that swap could
-  // land on the about-to-be-discarded instance and silently vanish, which
-  // is exactly what broke chunk exclusion surviving into Régénérer. So the
+  // land on the about-to-be-discarded instance and silently vanish. So the
   // persisted list instead skips any turn a draft already covers.
   function handleSubmit(query: string) {
     // Snapshotted once, here, at submit time — this turn keeps this filter

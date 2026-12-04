@@ -7,7 +7,7 @@ export interface InFlightEntry<T> {
 }
 
 // A request that survives the component that started it. Plain useState
-// (retrieveState, isGenerating, ...) resets to its initial value whenever
+// (retrieveState, ...) resets to its initial value whenever
 // its owning component unmounts — which happens on ordinary in-app
 // navigation (leaving a conversation, clicking "Nouvelle conversation"),
 // not just a page reload. Returning to that same request afterwards then

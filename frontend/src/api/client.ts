@@ -5,12 +5,6 @@ import type {
   ConversationDetailResponse,
   ConversationListResponse,
   ConversationSummaryOut,
-  EvaluateRequest,
-  EvaluateResponse,
-  GenerateRequest,
-  GenerateResponse,
-  JudgeChunkRequest,
-  JudgeChunkResponse,
   RetrieveRequest,
   RetrieveResponse,
   SetChunkIdsRequest,
@@ -53,20 +47,11 @@ export const api = {
   retrieve: (body: RetrieveRequest) =>
     request<RetrieveResponse>('/retrieve', { method: 'POST', body: JSON.stringify(body) }),
 
-  generate: (body: GenerateRequest) =>
-    request<GenerateResponse>('/generate', { method: 'POST', body: JSON.stringify(body) }),
-
   confidencePreview: (body: ConfidencePreviewRequest) =>
     request<ConfidencePreviewResponse>('/confidence-preview', {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-
-  evaluate: (body: EvaluateRequest) =>
-    request<EvaluateResponse>('/evaluate', { method: 'POST', body: JSON.stringify(body) }),
-
-  judgeChunk: (body: JudgeChunkRequest) =>
-    request<JudgeChunkResponse>('/judge-chunk', { method: 'POST', body: JSON.stringify(body) }),
 
   getTurn: (turnId: number) => request<TurnDetailResponse>(`/turns/${turnId}`),
 

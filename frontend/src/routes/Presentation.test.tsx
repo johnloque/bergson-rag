@@ -24,7 +24,7 @@ describe('Presentation', () => {
     expect(screen.getByText('Bienvenue sur Bergson-RAG !')).toBeInTheDocument()
     expect(screen.getByText(/ne remplace pas une lecture rapprochée/)).toBeInTheDocument()
     expect(screen.getByText('Le retrieval')).toBeInTheDocument()
-    expect(screen.getByText('La génération')).toBeInTheDocument()
+    expect(screen.getByText('La synthèse')).toBeInTheDocument()
   })
 
   it('"Guide d\'utilisation" navigates to the sidebar\'s guide sub-page', async () => {

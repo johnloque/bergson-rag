@@ -1,14 +1,13 @@
 import { createContext, useCallback, useContext, useReducer, type ReactNode } from 'react'
-import type { ChunkJudgment, ChunkNeighborSummary } from '../api/types'
+import type { ChunkNeighborSummary } from '../api/types'
 
-// Client-side-only state (docs/legacy/ROADMAP.md, Sprint 8 "State / data flow"):
-// which chunks are currently included/excluded in a turn's rail, and the
-// chunk_judgments accumulated for that turn from /judge-chunk calls. Both
-// stay purely local until the next /generate or /judge-chunk call sends
-// them — there is no separate persistence endpoint for chunk inclusion.
-// Lives in a context (not per-component state) because Screen 4 (chunk
-// detail) is a separate route that toggles the same turn's inclusion state
-// and adds judgments the conversation view must reflect on return.
+// Which chunks are currently included/excluded in a turn's rail, and which
+// neighbor chunks were added from Screen 4. Persisted through
+// POST /turns/{id}/included-chunks and /neighbor-chunks
+// (components/ChunkRail.tsx's debounced sync). Lives in a context (not
+// per-component state) because Screen 4 (chunk detail) is a separate route
+// that toggles the same turn's inclusion state the conversation view must
+// reflect on return.
 
 // docs/legacy/ROADMAP.md, Sprint 12: the chunk rail now shows the top 15
 // post-reranking chunks (lib/retrievalConfig.ts's CHUNK_RAIL_TOP_K),
@@ -24,7 +23,6 @@ export const MAX_INCLUDED_CHUNKS = 5
 
 interface TurnUiState {
   included: Record<number, Record<string, boolean>>
-  judgments: Record<number, Record<string, ChunkJudgment>>
   // Sprint 12 `feat/chunk-neighbor-expansion` additions below. A turn's
   // originally-retrieved chunk_ids (set once, at 'init') — the only way to
   // tell a rail-origin chunk from a neighbor-origin one later, since a
@@ -46,7 +44,6 @@ type Action =
       type: 'init'
       turnId: number
       chunkIds: string[]
-      judgments?: Record<string, ChunkJudgment>
       // Chunk-neighbor-persistence fix (docs/legacy/ROADMAP.md): the server's
       // persisted inclusion state, from GET /turns/{id} — `includedChunkIds`
       // null means never customized (apply the DEFAULT_INCLUDED_COUNT
@@ -58,7 +55,6 @@ type Action =
     }
   | { type: 'toggle'; turnId: number; chunkId: string }
   | { type: 'toggleNeighbor'; turnId: number; chunk: ChunkNeighborSummary }
-  | { type: 'judge'; turnId: number; chunkId: string; judgment: ChunkJudgment }
 
 // Shared by the 'toggle' and 'toggleNeighbor' cap checks below — a
 // neighbor-origin inclusion counts exactly the same toward the 5-chunk cap
@@ -94,13 +90,9 @@ function reducer(state: TurnUiState, action: Action): TurnUiState {
         if (id in nextIncluded) return
         nextIncluded[id] = includedFromServer ? includedFromServer.has(id) : index < DEFAULT_INCLUDED_COUNT
       })
-      const nextJudgments = action.judgments
-        ? { ...action.judgments, ...state.judgments[action.turnId] }
-        : state.judgments[action.turnId]
       return {
         ...state,
         included: { ...state.included, [action.turnId]: nextIncluded },
-        judgments: { ...state.judgments, [action.turnId]: nextJudgments ?? {} },
         // Set once per turnId (a turn is only ever initTurn'd once per
         // session in practice) — this is what lets getIncluded/isRetrieved
         // tell a rail-origin chunk_id from a neighbor-origin one.
@@ -167,16 +159,6 @@ function reducer(state: TurnUiState, action: Action): TurnUiState {
         },
       }
     }
-    case 'judge': {
-      const existing = state.judgments[action.turnId] ?? {}
-      return {
-        ...state,
-        judgments: {
-          ...state.judgments,
-          [action.turnId]: { ...existing, [action.chunkId]: action.judgment },
-        },
-      }
-    }
     default:
       return state
   }
@@ -191,13 +173,9 @@ interface TurnUiContextValue {
    * guard on 'toggle'/'toggleNeighbor' above (belt-and-braces: the reducer
    * is what actually enforces the cap). */
   getIncludedCount: (turnId: number) => number
-  getJudgment: (turnId: number, chunkId: string) => ChunkJudgment | undefined
-  getJudgments: (turnId: number) => Record<string, ChunkJudgment>
   /** Every currently-included neighbor-origin chunk for a turn (Sprint 12
    * `feat/chunk-neighbor-expansion`) — what components/ChunkRail.tsx
-   * appends after the retrieved-candidates divider, and what
-   * state/useTurnController.ts's generate() folds into the /generate
-   * request alongside the rail-origin included chunks. */
+   * appends after the retrieved-candidates divider. */
   getNeighborChunks: (turnId: number) => ChunkNeighborSummary[]
   /** Whether chunkId is one of the turn's originally-retrieved candidates
    * (set at initTurn) — what tells a rail-origin chunk from a
@@ -210,13 +188,11 @@ interface TurnUiContextValue {
   initTurn: (
     turnId: number,
     chunkIds: string[],
-    judgments?: Record<string, ChunkJudgment>,
     includedChunkIds?: string[] | null,
     neighborChunks?: ChunkNeighborSummary[],
   ) => void
   toggleChunk: (turnId: number, chunkId: string) => void
   toggleNeighborChunk: (turnId: number, chunk: ChunkNeighborSummary) => void
-  setJudgment: (turnId: number, chunkId: string, judgment: ChunkJudgment) => void
 }
 
 const TurnUiContext = createContext<TurnUiContextValue | null>(null)
@@ -224,7 +200,6 @@ const TurnUiContext = createContext<TurnUiContextValue | null>(null)
 export function TurnUiProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, {
     included: {},
-    judgments: {},
     retrievedIds: {},
     neighbors: {},
   })
@@ -248,14 +223,6 @@ export function TurnUiProvider({ children }: { children: ReactNode }) {
     (turnId: number) => includedCountFor(state, turnId),
     [state],
   )
-  const getJudgment = useCallback(
-    (turnId: number, chunkId: string) => state.judgments[turnId]?.[chunkId],
-    [state.judgments],
-  )
-  const getJudgments = useCallback(
-    (turnId: number) => state.judgments[turnId] ?? {},
-    [state.judgments],
-  )
   const getNeighborChunks = useCallback(
     (turnId: number) => Object.values(state.neighbors[turnId] ?? {}),
     [state.neighbors],
@@ -268,10 +235,9 @@ export function TurnUiProvider({ children }: { children: ReactNode }) {
     (
       turnId: number,
       chunkIds: string[],
-      judgments?: Record<string, ChunkJudgment>,
       includedChunkIds?: string[] | null,
       neighborChunks?: ChunkNeighborSummary[],
-    ) => dispatch({ type: 'init', turnId, chunkIds, judgments, includedChunkIds, neighborChunks }),
+    ) => dispatch({ type: 'init', turnId, chunkIds, includedChunkIds, neighborChunks }),
     [],
   )
   const toggleChunk = useCallback(
@@ -283,25 +249,16 @@ export function TurnUiProvider({ children }: { children: ReactNode }) {
       dispatch({ type: 'toggleNeighbor', turnId, chunk }),
     [],
   )
-  const setJudgment = useCallback(
-    (turnId: number, chunkId: string, judgment: ChunkJudgment) =>
-      dispatch({ type: 'judge', turnId, chunkId, judgment }),
-    [],
-  )
-
   return (
     <TurnUiContext.Provider
       value={{
         getIncluded,
         getIncludedCount,
-        getJudgment,
-        getJudgments,
         getNeighborChunks,
         isRetrieved,
         initTurn,
         toggleChunk,
         toggleNeighborChunk,
-        setJudgment,
       }}
     >
       {children}

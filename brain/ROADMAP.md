@@ -16,7 +16,7 @@ generated: true
 - Effort (days): 3-4
 - Delivers: brick-retrieval-metrics
 - Depends on: ms-phase0-spikes
-- Tasks: todo 2 | doing 0 | done 1 | dropped 0
+- Tasks: todo 1 | doing 0 | done 2 | dropped 0
 
 ## ms-phase2-stable-corpus: Phase 2: corpus as source of truth [upcoming] target none
 - Success criterion: Two rebuilds give identical ids and hashes; replay delta recall@10 = 0 +/- 1 item; rebuild time measured.

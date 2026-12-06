@@ -3,11 +3,12 @@ id: task-bootstrap-intervals
 type: task
 title: Bootstrap intervals and paired tests in the retrieval replay
 summary: Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between
-  configurations; ranx paired tests.
-status: todo
+  configurations; paired permutation tests.
+status: done
 priority: p1
 created: &id001 2026-12-04
-updated: *id001
+updated: 2026-12-06
+done_on: 2026-12-06
 entities:
 - brick-retrieval-metrics
 - stack-ranx

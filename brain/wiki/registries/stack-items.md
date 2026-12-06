@@ -155,9 +155,11 @@ entities:
   nature: tool
 - id: stack-ranx
   name: ranx
-  summary: IR metrics and paired significance tests for the replay (spike S7).
-  status: candidate
+  summary: IR metrics of the retrieval replay; its significance test is not used.
+  status: selected
   nature: library
+  version: 0.3.21
+  license: MIT
 - id: stack-qwen3-embedding
   name: Qwen3-Embedding-0.6B
   summary: Alternative dense embedder to compare with BGE-M3 (spike S3); license unchecked.

@@ -8,6 +8,5 @@ generated: true
 
 | Task | Priority | Status | Milestone | Summary |
 | --- | --- | --- | --- | --- |
-| task-bootstrap-intervals | p1 | todo | ms-phase1-eval-baseline | Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; ranx paired tests. |
 | task-write-new-questions | p1 | todo | ms-phase1-eval-baseline | The user writes questions per the type quotas of audit 04 (exact, semantic, terminological, relational...). |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |

@@ -1,6 +1,6 @@
 # Retrieval
 
-Status as of 2026-12-02. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
+Status as of 2026-12-06. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
 
 ## In place
 
@@ -11,7 +11,8 @@ Status as of 2026-12-02. Derived from `brain/wiki/retrieval/`; the memory is the
 - **Filters** by work and by date (`src/retrieval/filtering.py`):
   - publication mode: a native Qdrant filter;
   - anthology-text mode: applied after retrieval, on an over-fetched candidate set.
-- **Reranking.** `bge-reranker-v2-m3` rescores 15 candidates (`src/retrieval/reranking.py`).
+- **Reranking.** `bge-reranker-v2-m3` rescores 15 candidates (`src/retrieval/reranking.py`), one pair at a
+  time by default; `RERANK_BATCH_SIZE` changes the batch size.
 - **Query** used as typed: no reformulation, no expansion.
 - **Models** run in a native ML service (`src/ml_service/`, MPS) or in process. Hugging Face
   revisions are pinned in `pyproject.toml`.
@@ -29,7 +30,8 @@ Status as of 2026-12-02. Derived from `brain/wiki/retrieval/`; the memory is the
   - truncation by the encoder.
 - **Long paragraphs.**
   - 440 chunks exceed 400 words (maximum 2,279).
-  - The reranker takes 8.3 s for 15 candidates natively.
+  - Hybrid search with reranking takes 2.5 s (p50) to 3.1 s (p95) natively, down from 6–8 s (p50) with
+    batches of 32.
   - No `max_length` is passed to the cross-encoder.
 - **No exact phrase search, no lemma search, no diversification by work, no abstention.**
 - **Stale docstrings.** The RRF k is labelled "standard"; the chunk count is given as "~900 chunks".

@@ -118,10 +118,13 @@ entities:
   - prompts/
 - id: brick-retrieval-metrics
   name: Retrieval metrics
-  summary: recall@k, MRR and breakdowns over the gold dataset, no LLM judge.
+  summary: Offline replay of the gold set with recall@k, nDCG@10, MRR, intervals and paired tests; no LLM judge.
   status: operational
   code_paths:
   - eval/scripts/metrics.py
+  - eval/scripts/run_replay.py
+  - eval/scripts/stats.py
+  - eval/scripts/replay_store.py
   - eval/gold_dataset.csv
 - id: brick-judge-calibration
   name: Judge calibration tooling

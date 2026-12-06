@@ -23,8 +23,8 @@ Status as of 2026-12-06. Derived from `brain/wiki/retrieval/`; the memory is the
 
 ## Known limitations
 
-- **The dense channel misses "framed" queries** (Q001, Q003, Q004 are not in its top 50; BM25 ranks
-  them 1st or 2nd). Three hypotheses:
+- **The dense channel misses some "framed" queries**: Q003 is not in its top 50 (BM25 ranks it 1st) and
+  Q009 is 39th. Q001 and Q004, missed in August, are now 3rd and 1st. Three hypotheses:
   - dilution in long paragraphs;
   - framing noise ("Bergson", "thèse", "image");
   - truncation by the encoder.

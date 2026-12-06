@@ -189,7 +189,7 @@ generated: true
 - [exp-s1-store](wiki/retrieval/exp-s1-store.md) Does LadybugDB cover French FTS, exact filtered vectors and PPR stably enough to replace Qdrant? `experiment/planned`
 - [exp-s2-bm25-french](wiki/retrieval/exp-s2-bm25-french.md) Snowball stems, spaCy lemmas or raw tokens; effect of stopwords after stemming; exact phrase search. `experiment/planned`
 - [exp-s3-dense](wiki/retrieval/exp-s3-dense.md) Test short spans, de-framed queries and Qwen3-Embedding against BGE-M3. `experiment/planned`
-- [lim-dense-misses-framed-queries](wiki/retrieval/lim-dense-misses-framed-queries.md) BGE-M3 alone misses Q001, Q003, Q004 in its top 50 where BM25 ranks them 1st or 2nd. `limitation/open`
+- [lim-dense-misses-framed-queries](wiki/retrieval/lim-dense-misses-framed-queries.md) BGE-M3 alone misses Q003 in its top 50 (BM25 ranks it 1st) and ranks Q009 39th; Q001 and Q004, missed in August, are found. `limitation/open`
 - [lim-hand-set-thresholds](wiki/retrieval/lim-hand-set-thresholds.md) Retrieval-confidence tiers in signals.py were set by hand from 3-4 items. `limitation/open`
 - [lim-long-paragraphs](wiki/retrieval/lim-long-paragraphs.md) 440 chunks exceed 400 words (max 2,279): dense dilution, BM25 length penalty, slow reranker. `limitation/open`
 - [q-bm25-stems-vs-lemmas](wiki/retrieval/q-bm25-stems-vs-lemmas.md) Which tokenisation gives the best lexical recall on this period French corpus? `question/open`

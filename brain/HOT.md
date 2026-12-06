@@ -30,8 +30,8 @@ updated: 2026-12-06
 - User: write the new evaluation questions (task-write-new-questions); n=12 cannot separate configurations.
 
 ## To check
-- lim-dense-misses-framed-queries may be outdated: in the 2026-12-06 replay the dense channel ranks Q001 3rd
-  and Q004 1st; Q003 and Q009 are outside its top 10. Review it before exp-s3-dense.
+- exp-s3-dense: its success criterion (8 of 12 in the dense top 10) is already met, dense finds 10; raise it
+  before running the spike (lim-dense-misses-framed-queries, corrected).
 - Search p95 with reranker is 3.1 s; phase 3 targets 1.5 s.
 
 ## Open questions to settle first

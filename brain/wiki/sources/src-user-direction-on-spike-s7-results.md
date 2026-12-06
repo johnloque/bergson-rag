@@ -16,3 +16,4 @@ entities:
 - Validated recording the S7 outcome: ranx for metrics only, scipy for intervals and tests.
 - Decided to make the reranker batch size configurable, with 1 as default (dec-rerank-batch-size).
 - Measured in the session (M1 Pro, 16 GB): the ranx p-values of lim-ranx-fisher-not-reproducible and the batch-size benchmark of dec-rerank-batch-size.
+- Asked to correct lim-dense-misses-framed-queries; dense ranks re-measured at depth 50 on the 12 questions.

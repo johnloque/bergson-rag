@@ -29,7 +29,7 @@ generated: true
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
 - `brick-reranking` Cross-encoder reranking [operational]: bge-reranker-v2-m3 rescoring of 15 candidates after fusion.
 - `brick-retrieval-filters` Retrieval filters [operational]: Filters by work and by date (publication mode native in Qdrant, text mode post-filtered).
-- `brick-retrieval-metrics` Retrieval metrics [operational]: recall@k, MRR and breakdowns over the gold dataset, no LLM judge.
+- `brick-retrieval-metrics` Retrieval metrics [operational]: Offline replay of the gold set with recall@k, nDCG@10, MRR, intervals and paired tests; no LLM judge.
 - `brick-retrieval-service` Retrieval service [planned]: Store protocol and side-effect-free search, read_span, neighbors, works; no FastAPI or conversation SQLite.
 - `brick-sparse-bm25` Sparse BM25 channel [operational]: BM25 sparse vectors on French Snowball stems, IDF modifier in Qdrant.
 - `brick-stable-passage-ids` Stable passage ids [planned]: Readable passage id plus content hash and id history, resisting corpus corrections.
@@ -57,7 +57,7 @@ generated: true
 - `stack-qdrant-client` qdrant-client [selected]: Python client for Qdrant.
 - `stack-qwen3-embedding` Qwen3-Embedding-0.6B [candidate]: Alternative dense embedder to compare with BGE-M3 (spike S3); license unchecked.
 - `stack-ragas` RAGAS [retired]: Faithfulness and context metrics; pinned below 0.4 for an upstream import bug; retired.
-- `stack-ranx` ranx [candidate]: IR metrics and paired significance tests for the replay (spike S7).
+- `stack-ranx` ranx [selected]: IR metrics of the retrieval replay; its significance test is not used.
 - `stack-react` React [selected]: Frontend UI library.
 - `stack-sentence-transformers` sentence-transformers [selected]: Runs BGE-M3 and the cross-encoder reranker.
 - `stack-snowballstemmer` snowballstemmer [selected]: French Snowball stemming for BM25.
@@ -136,9 +136,10 @@ generated: true
 - [dec-retrieval-first-eval](wiki/evaluation/dec-retrieval-first-eval.md) Proposed: 40-question typed YAML set, recall@k, nDCG@10, work coverage, abstention, latency; LLM judges optional. `decision/proposed`
 - [exp-judge-baseline-v3](wiki/evaluation/exp-judge-baseline-v3.md) Mistral judge on a 28-item calibration set: gate 15/16, negation Q008-p1 missed; frozen with that accepted miss. `experiment/done`
 - [exp-judge-negation-opt](wiki/evaluation/exp-judge-negation-opt.md) A polarity rule plus few-shot example left the gate unchanged and collapsed the faithful mean 0.671 to 0.175. `experiment/done`
-- [exp-s7-eval-tool](wiki/evaluation/exp-s7-eval-tool.md) Port metrics.py to ranx with bootstrap intervals and paired tests; Phoenix and promptfoo dropped (dec-eval-priorities). `experiment/planned`
+- [exp-s7-eval-tool](wiki/evaluation/exp-s7-eval-tool.md) Passed: deterministic offline replay of 4 configurations in 85 s; ranx for metrics, scipy for intervals and tests. `experiment/done`
 - [lim-fragile-ragas-stack](wiki/evaluation/lim-fragile-ragas-stack.md) ragas and langchain-community are pinned below their latest versions because of a broken upstream import. `limitation/open`
 - [lim-judge-polarity-blind](wiki/evaluation/lim-judge-polarity-blind.md) Mistral 7B accepts negated claims as supported; a prompt rule only made it literalist. `limitation/accepted`
+- [lim-ranx-fisher-not-reproducible](wiki/evaluation/lim-ranx-fisher-not-reproducible.md) ranx 0.3.21's Fisher randomization test gives a different p-value on each call with the same seed. `limitation/treated`
 - [lim-small-gold-set](wiki/evaluation/lim-small-gold-set.md) Only 12 definitional/factual questions (target 50). `limitation/open`
 - [q-archive-judge-calibration](wiki/evaluation/q-archive-judge-calibration.md) Can the judge calibration machinery be archived, as recent careful work? `question/resolved`
 - [q-judge-value-with-agent](wiki/evaluation/q-judge-value-with-agent.md) Does an independent judge and evaluation framework still add value when an agent generates? `question/open`
@@ -181,13 +182,14 @@ generated: true
 - [dec-citable-spans](wiki/retrieval/dec-citable-spans.md) Proposed: hits return a passage id plus a short span with offsets; children spans indexed, parent read. `decision/proposed`
 - [dec-hybrid-retrieval](wiki/retrieval/dec-hybrid-retrieval.md) Retrieval fuses BM25 on French Snowball stems and BGE-M3 dense vectors with RRF (k=1) in Qdrant. `decision/active`
 - [dec-raw-query](wiki/retrieval/dec-raw-query.md) Queries are searched as typed: no LLM rewrite, synonym expansion or decomposition. `decision/active`
+- [dec-rerank-batch-size](wiki/retrieval/dec-rerank-batch-size.md) RERANK_BATCH_SIZE sets how many pairs the cross-encoder scores at once; 1 by default instead of 32. `decision/active`
 - [dec-store-interface](wiki/retrieval/dec-store-interface.md) Proposed: a Store protocol with Qdrant as reference implementation; LadybugDB only if spike S1 passes. `decision/proposed`
 - [exp-hyperparam-sweep-n10](wiki/retrieval/exp-hyperparam-sweep-n10.md) Dense and sparse are complementary; RRF k=1 chosen. Exploratory, n=10. `experiment/done`
 - [exp-reranking-n10](wiki/retrieval/exp-reranking-n10.md) Cross-encoder lifts recall@1 0.40 to 0.90 and MRR 0.61 to 0.90; Q009 still not found. `experiment/done`
 - [exp-s1-store](wiki/retrieval/exp-s1-store.md) Does LadybugDB cover French FTS, exact filtered vectors and PPR stably enough to replace Qdrant? `experiment/planned`
 - [exp-s2-bm25-french](wiki/retrieval/exp-s2-bm25-french.md) Snowball stems, spaCy lemmas or raw tokens; effect of stopwords after stemming; exact phrase search. `experiment/planned`
 - [exp-s3-dense](wiki/retrieval/exp-s3-dense.md) Test short spans, de-framed queries and Qwen3-Embedding against BGE-M3. `experiment/planned`
-- [lim-dense-misses-framed-queries](wiki/retrieval/lim-dense-misses-framed-queries.md) BGE-M3 alone misses Q001, Q003, Q004 in its top 50 where BM25 ranks them 1st or 2nd. `limitation/open`
+- [lim-dense-misses-framed-queries](wiki/retrieval/lim-dense-misses-framed-queries.md) BGE-M3 alone misses Q003 in its top 50 (BM25 ranks it 1st) and ranks Q009 39th; Q001 and Q004, missed in August, are found. `limitation/open`
 - [lim-hand-set-thresholds](wiki/retrieval/lim-hand-set-thresholds.md) Retrieval-confidence tiers in signals.py were set by hand from 3-4 items. `limitation/open`
 - [lim-long-paragraphs](wiki/retrieval/lim-long-paragraphs.md) 440 chunks exceed 400 words (max 2,279): dense dilution, BM25 length penalty, slow reranker. `limitation/open`
 - [q-bm25-stems-vs-lemmas](wiki/retrieval/q-bm25-stems-vs-lemmas.md) Which tokenisation gives the best lexical recall on this period French corpus? `question/open`
@@ -262,6 +264,7 @@ generated: true
 - [src-pustejovsky-and-stubbs-2012-matter](wiki/sources/src-pustejovsky-and-stubbs-2012-matter.md) Annotation methodology book introducing the MATTER cycle: model, annotate, train, test, evaluate, revise. `external/document`
 - [src-rashkin-2023-ais](wiki/sources/src-rashkin-2023-ais.md) AIS framework: is each statement of a generated text supported by the cited source? `external/article`
 - [src-researchqa-2025](wiki/sources/src-researchqa-2025.md) Survey-mined questions and rubrics; no system covers more than 70% of rubric items. `external/article`
+- [src-retrieval-replay-report-n-12-spike-s7](wiki/sources/src-retrieval-replay-report-n-12-spike-s7.md) Four configurations on 12 questions: means with intervals, paired tests, ranks and latencies. `internal/report`
 - [src-schlechtweg2020semeval](wiki/sources/src-schlechtweg2020semeval.md) Shared task and datasets for unsupervised lexical semantic change detection. `external/article`
 - [src-shutova2015metaphor](wiki/sources/src-shutova2015metaphor.md) Survey of the design and evaluation of metaphor processing systems. `external/article`
 - [src-steen2010mipvu](wiki/sources/src-steen2010mipvu.md) Procedure for identifying linguistic metaphor word by word (MIP to MIPVU). `external/document`
@@ -274,6 +277,7 @@ generated: true
 - [src-user-direction-2026-12-02](wiki/sources/src-user-direction-2026-12-02.md) Conversation of 2026-12-02: agent-based redesign, local generation dropped, document statuses, Q6/Q8 answers. `user/conversation`
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
 - [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
+- [src-user-direction-on-spike-s7-results](wiki/sources/src-user-direction-on-spike-s7-results.md) Conversation of 2026-12-06: S7 outcome recorded, reranker batch size configurable with default 1. `user/conversation`
 - [src-wachowiak2023metaphors](wiki/sources/src-wachowiak2023metaphors.md) Tests whether generative LMs identify source and target domains of metaphors. `external/article`
 - [src-wachsmuth-2017-argument-quality](wiki/sources/src-wachsmuth-2017-argument-quality.md) Taxonomy of argument quality: logical (cogency), rhetorical (effectiveness), dialectical (reasonableness). `external/article`
 - [src-worms-annales-bergsoniennes](wiki/sources/src-worms-annales-bergsoniennes.md) PUF series of Bergson scholarship and unpublished material, from 2002. `external/document`
@@ -287,7 +291,7 @@ generated: true
 
 ## Tasks
 
-- [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; ranx paired tests. `p1/todo`
+- [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`

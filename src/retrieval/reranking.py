@@ -19,6 +19,7 @@ reranker) for the eventual reranker comparison noted above.
 
 from __future__ import annotations
 
+import os
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,12 +35,28 @@ RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"
 # can be tuned later without code changes.
 DEFAULT_RERANK_CANDIDATES = 15
 
+# Query-passage pairs scored at once, overridable with the environment
+# variable below. 1 avoids padding every pair to the longest paragraph of the
+# batch: 3x faster than 32 on an M1 Pro, same order on the 12 gold questions
+# (scores within 6e-8). A larger value may pay off on a big GPU.
+RERANK_BATCH_SIZE_ENV_VAR = "RERANK_BATCH_SIZE"
+DEFAULT_RERANK_BATCH_SIZE = 1
+
 _PYPROJECT = Path(__file__).resolve().parent.parent.parent / "pyproject.toml"
 
 
 def _pinned_reranker_revision() -> str:
     config = tomllib.loads(_PYPROJECT.read_text(encoding="utf-8"))
     return config["tool"]["bergson"]["model-versions"]["bge_reranker_v2_m3_revision"]
+
+
+def rerank_batch_size() -> int:
+    raw = os.environ.get(RERANK_BATCH_SIZE_ENV_VAR, "").strip()
+    if not raw:
+        return DEFAULT_RERANK_BATCH_SIZE
+    if not raw.isdecimal() or int(raw) < 1:
+        raise ValueError(f"{RERANK_BATCH_SIZE_ENV_VAR} must be a positive integer, got {raw!r}")
+    return int(raw)
 
 
 @dataclass(frozen=True)
@@ -63,10 +80,12 @@ class CrossEncoderReranker:
     fixed model revision and input."""
 
     def __init__(self) -> None:
+        self._batch_size = rerank_batch_size()
         self._model = CrossEncoder(RERANKER_MODEL, revision=_pinned_reranker_revision())
 
     def score(self, query: str, texts: list[str]) -> list[float]:
-        return [float(s) for s in self._model.predict([(query, text) for text in texts])]
+        pairs = [(query, text) for text in texts]
+        return [float(s) for s in self._model.predict(pairs, batch_size=self._batch_size)]
 
 
 def rerank(

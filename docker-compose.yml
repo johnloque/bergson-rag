@@ -49,6 +49,9 @@ services:
       # back to src/api/dependencies.py's pre-existing in-process model
       # loading.
       ML_SERVICE_URL: ${ML_SERVICE_URL:-http://host.docker.internal:8100}
+      # Only used when the reranker runs in this container (empty
+      # ML_SERVICE_URL); the native ml_service reads its own environment.
+      RERANK_BATCH_SIZE: ${RERANK_BATCH_SIZE:-1}
       # Additive to FRONTEND_DEV_ORIGIN (src/api/main.py), which stays
       # hardcoded for the non-Docker `npm run dev` workflow. Must match
       # the frontend service's host-mapped port below.

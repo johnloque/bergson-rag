@@ -1,39 +1,38 @@
 ---
 type: hot
-updated: 2026-12-04
+updated: 2026-12-06
 ---
 
 # Hot context
 
-## Done 2026-12-02/03
-- Memory initialised; docs rewritten at T=0; v0 docs in docs/legacy/ (gitignored).
-- dec-opencode-generation-harness (app generates through OpenCode), dec-two-generation-backends (OpenCode and
-  the user's Claude Code behind one interface; Claude Code backend distributed only after Anthropic approves),
-  dec-opencode-providers (proposed), lim-claude-subscription-not-in-opencode.
-- Ontology: dec-semantic-proximity-layer, dec-diachronic-weighting, exp-bge-m3-token-vectors-probe (6/6).
+## Done 2026-12-02/04
+- Memory initialised, docs rewritten at T=0; corpus pinned at bergson-synoptique 039143d (2,164 chunks).
+- Generation goes through OpenCode or the user's Claude Code (dec-opencode-generation-harness,
+  dec-two-generation-backends); local LLM code removed (ms-phase9-local-llm-cleanup reached).
+- Ontology and evaluation decisions validated from the literature (dec-semantic-proximity-layer,
+  dec-passage-nodes-ppr, dec-diachronic-weighting, dec-eval-priorities).
+- HOT.md staleness hooks count git changes; not yet copied into .claude/skills/engramm/scripts/.
 
-## Done 2026-12-04
-- dec-semantic-proximity-layer amended (query per-token vectors find graph entry points).
-- Corpus pinned at bergson-synoptique 039143d (#2, #5, #6 fixed); re-indexed, 2,164 ids unchanged.
-- 64 literature source notes; validated from the literature: dec-passage-nodes-ppr, dec-neighbors-two-step,
-  dec-schema-canonicalisation-protocol, exp-gliner-term-spotting, dec-eval-priorities.
-- Three branches, merged through squash PRs:
-  - fix/hot-staleness-git: the HOT.md staleness hooks count files changed in git since HOT.md's last commit
-    (mtimes moved on every merge or branch switch). Not yet copied into .claude/skills/engramm/scripts/.
-  - fix/q011-gold-row: task-fix-q011 done (Q011 answer quoted, 12 rows of 10 fields).
-  - chore/remove-local-llm: task-remove-local-generation done, user chose the full removal: /generate,
-    /evaluate, /judge-chunk and their tables (kept unread in the dev DB), src/generation except guardrail.py,
-    prompts, judge calibration and RAGAS scripts, Ollama service, LLM dependencies, generation UI.
-    Confidence tier moved to src/retrieval/confidence.py. brick-judge-calibration retired.
-- User validated: dec-delete-judge-calibration (supersedes dec-archive-judge-calibration, resolves
-  q-archive-judge-calibration); ms-phase9-local-llm-cleanup reached (its dependency on phase 4 dropped).
+## Done 2026-12-06
+- Spike S7 passed (exp-s7-eval-tool): `uv run --group eval python -m eval.scripts.run_replay`, 85 s for 12
+  questions, offline, deterministic, Markdown report plus data/eval.db. Needs Qdrant running.
+- ranx for metrics only, scipy for intervals and tests (lim-ranx-fisher-not-reproducible).
+- Reranker batch size: RERANK_BATCH_SIZE, default 1 instead of 32, same rankings (dec-rerank-batch-size).
+- Baseline at n=12, recall@10 / nDCG@10: hybrid 0.917 / 0.767, hybrid + rerank 0.917 / 0.853; no difference
+  significant. task-bootstrap-intervals done.
 
 ## In progress
 - One unidentified flaky frontend test (1 failure in 10 runs).
 - Offered: draft the approval request to Anthropic.
 
 ## Next step
-- Phase 0 spikes: S5 MCP (exp-s5-mcp), S7 eval tool (exp-s7-eval-tool), S8 OpenCode.
+- Phase 0 spikes: S5 MCP (exp-s5-mcp), then S8 OpenCode (no experiment note yet).
+- User: write the new evaluation questions (task-write-new-questions); n=12 cannot separate configurations.
+
+## To check
+- exp-s3-dense: its success criterion (8 of 12 in the dense top 10) is already met, dense finds 10; raise it
+  before running the spike (lim-dense-misses-framed-queries, corrected).
+- Search p95 with reranker is 3.1 s; phase 3 targets 1.5 s.
 
 ## Open questions to settle first
 - Validate dec-opencode-providers; q-claude-code-local-invocation; q-judge-value-with-agent;

@@ -26,6 +26,8 @@ data/app.db
 data/app.db-journal
 data/app.db-wal
 data/app.db-shm
+# Retrieval replay history (eval/scripts/run_replay.py); reports are versioned
+data/eval.db*
 
 # Notebooks
 .ipynb_checkpoints/

@@ -13,7 +13,8 @@ set -euo pipefail
 # Usage: ./scripts/setup_ml_service.sh
 # Env overrides: ML_SERVICE_PORT (default 8100), ML_SERVICE_HOST (default
 # http://localhost:<port>, used for the readiness poll and the endpoint
-# verification below).
+# verification below), RERANK_BATCH_SIZE (default 1, query-passage pairs the
+# reranker scores at once; restart the service to change it).
 
 PORT="${ML_SERVICE_PORT:-8100}"
 HOST_URL="${ML_SERVICE_HOST:-http://localhost:${PORT}}"

@@ -201,7 +201,7 @@ Q002_QUERY = (
     "sucre dans un verre d'eau ?"
 )
 # Confirmed live against the current (paragraph-per-chunk) index — see
-# eval/gold_dataset.csv's Q002 row (paragraph_ids 1907_EC_p25, 1907_EC_p398,
+# eval/questions.yaml's Q002 row (paragraph_ids 1907_EC_p25, 1907_EC_p398,
 # 1934_PM_p16), which these chunk_ids are the direct paragraph-chunked
 # equivalent of.
 Q002_GOLD_CHUNK_IDS = frozenset({"1907_EC_c25", "1907_EC_c398", "1934_PM_c16"})

@@ -13,7 +13,7 @@ from src.retrieval.reranking import CrossEncoderReranker, RerankedChunk, rerank
 
 QDRANT_URL = "http://localhost:6333"
 
-# Q009 (eval/gold_dataset.csv): hybrid_search + rerank never surfaces the
+# Q009 (eval/questions.yaml): hybrid_search + rerank never surfaces the
 # gold chunk (1907_EC_c316) among its top candidates, a genuine retrieval miss.
 Q009_QUERY = "Quelle thèse Bergson explique-t-il en décrivant la grande chevauchée du vivant ?"
 

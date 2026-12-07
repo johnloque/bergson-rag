@@ -2,7 +2,7 @@
 /conversations/{id} assembled from persisted rows, the chunk-rail state
 endpoints, the conversation delete cascade, and 404s on id-keyed lookups.
 Endpoint plumbing/422 coverage lives in tests/test_api.py. Real corpus
-chunk_ids (Q001, Q007 in eval/gold_dataset.csv); each test gets its own
+chunk_ids (Q001, Q007 in eval/questions.yaml); each test gets its own
 isolated in-memory SQLite DB (the `engine`/`client` fixtures below).
 """
 
@@ -26,13 +26,13 @@ from src.indexing.qdrant_index import COLLECTION_NAME, point_id_for
 
 QDRANT_URL = "http://localhost:6333"
 
-# Q001 (eval/gold_dataset.csv) — real gold chunk.
+# Q001 (eval/questions.yaml) — real gold chunk.
 Q001_QUERY = (
     "Quel usage Bergson fait-il de l'image de la boule de neige pour "
     "illustrer la perception du changement ?"
 )
 Q001_CHUNK_ID = "1907_EC_c13"
-# Q007 (eval/gold_dataset.csv) — a second real chunk.
+# Q007 (eval/questions.yaml) — a second real chunk.
 Q007_QUERY = (
     "Selon Bergson, en quoi la structure du langage est-elle source de problèmes en philosophie ?"
 )

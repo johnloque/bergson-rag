@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Hot context
@@ -18,8 +18,13 @@ updated: 2026-12-06
   questions, offline, deterministic, Markdown report plus data/eval.db. Needs Qdrant running.
 - ranx for metrics only, scipy for intervals and tests (lim-ranx-fisher-not-reproducible).
 - Reranker batch size: RERANK_BATCH_SIZE, default 1 instead of 32, same rankings (dec-rerank-batch-size).
-- Baseline at n=12, recall@10 / nDCG@10: hybrid 0.917 / 0.767, hybrid + rerank 0.917 / 0.853; no difference
-  significant. task-bootstrap-intervals done.
+
+## Done 2026-12-07
+- 40 typed questions in eval/questions.yaml, the only reference; gold_dataset.csv, run_eval.py and
+  run_reranking_comparison.py removed (task-write-new-questions done).
+- Replay reports work coverage and abstention. recall@10 / nDCG@10 on 36 answerable questions: hybrid
+  0.972 / 0.695, hybrid + rerank 0.972 / 0.752 (p = 0.054). Read with rule-read-replay-statistics.
+- Two slow tests had stale examples (RRF k changed in August; passage now 6th): re-derived, passing.
 
 ## In progress
 - One unidentified flaky frontend test (1 failure in 10 runs).
@@ -27,12 +32,14 @@ updated: 2026-12-06
 
 ## Next step
 - Phase 0 spikes: S5 MCP (exp-s5-mcp), then S8 OpenCode (no experiment note yet).
-- User: write the new evaluation questions (task-write-new-questions); n=12 cannot separate configurations.
+- Phase 1: triage the unjudged pooled passages (task-judge-the-unjudged-pooled-passages).
 
 ## To check
 - exp-s3-dense: its success criterion (8 of 12 in the dense top 10) is already met, dense finds 10; raise it
   before running the spike (lim-dense-misses-framed-queries, corrected).
-- Search p95 with reranker is 3.1 s; phase 3 targets 1.5 s.
+- Search p95 with reranker is 4.1 s on 40 questions; phase 3 targets 1.5 s.
+- dec-retrieval-first-eval is still proposed although the question set and metrics are in place: validate it?
+- tests/test_indexing.py writes to the real Qdrant collection; a separate test collection would be safer.
 
 ## Open questions to settle first
 - Validate dec-opencode-providers; q-claude-code-local-invocation; q-judge-value-with-agent;

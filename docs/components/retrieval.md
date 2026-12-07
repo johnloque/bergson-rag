@@ -1,6 +1,6 @@
 # Retrieval
 
-Status as of 2026-12-06. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
+Status as of 2026-12-07. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
 
 ## In place
 
@@ -30,9 +30,11 @@ Status as of 2026-12-06. Derived from `brain/wiki/retrieval/`; the memory is the
   - truncation by the encoder.
 - **Long paragraphs.**
   - 440 chunks exceed 400 words (maximum 2,279).
-  - Hybrid search with reranking takes 2.5 s (p50) to 3.1 s (p95) natively, down from 6–8 s (p50) with
-    batches of 32.
+  - Hybrid search with reranking takes 2.6 s (p50) to 4.1 s (p95) natively on 40
+    questions, down from 6–8 s (p50) with batches of 32.
   - No `max_length` is passed to the cross-encoder.
+- **Hand-set confidence thresholds.** Read as abstention, the lowest tier (best rerank score under 0.28)
+  flags the 4 unanswerable questions but also 5 of 36 answerable ones.
 - **No exact phrase search, no lemma search, no diversification by work, no abstention.**
 - **Stale docstrings.** The RRF k is labelled "standard"; the chunk count is given as "~900 chunks".
 

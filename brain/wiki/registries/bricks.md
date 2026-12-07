@@ -118,14 +118,15 @@ entities:
   - prompts/
 - id: brick-retrieval-metrics
   name: Retrieval metrics
-  summary: Offline replay of the gold set with recall@k, nDCG@10, MRR, intervals and paired tests; no LLM judge.
+  summary: 'Offline replay of 40 typed questions: recall@k, graded nDCG@10, MRR, work coverage, abstention, paired tests; no LLM judge.'
   status: operational
   code_paths:
   - eval/scripts/metrics.py
   - eval/scripts/run_replay.py
   - eval/scripts/stats.py
   - eval/scripts/replay_store.py
-  - eval/gold_dataset.csv
+  - eval/scripts/question_set.py
+  - eval/questions.yaml
 - id: brick-judge-calibration
   name: Judge calibration tooling
   summary: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.

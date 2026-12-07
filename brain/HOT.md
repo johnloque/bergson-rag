@@ -24,6 +24,8 @@ updated: 2026-12-07
   run_reranking_comparison.py removed (task-write-new-questions done).
 - Replay reports work coverage and abstention. recall@10 / nDCG@10 on 36 answerable questions: hybrid
   0.972 / 0.695, hybrid + rerank 0.972 / 0.752 (p = 0.054). Read with rule-read-replay-statistics.
+- dec-retrieval-first-eval active; its regression gate is checked by hand. The RRF sweep uses the engine's 50
+  candidates per channel.
 - Two slow tests had stale examples (RRF k changed in August; passage now 6th): re-derived, passing.
 
 ## In progress
@@ -38,7 +40,6 @@ updated: 2026-12-07
 - exp-s3-dense: its success criterion (8 of 12 in the dense top 10) is already met, dense finds 10; raise it
   before running the spike (lim-dense-misses-framed-queries, corrected).
 - Search p95 with reranker is 4.1 s on 40 questions; phase 3 targets 1.5 s.
-- dec-retrieval-first-eval is still proposed although the question set and metrics are in place: validate it?
 - tests/test_indexing.py writes to the real Qdrant collection; a separate test collection would be safer.
 
 ## Open questions to settle first

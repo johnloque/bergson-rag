@@ -15,4 +15,5 @@ entities:
 
 - Kept 28 of 50 candidate questions, reworded some, and corrected one inverted answer.
 - Validated removing eval/gold_dataset.csv, its loader and the reranking comparison script: eval/questions.yaml is the only reference.
+- Validated dec-retrieval-first-eval (2026-12-07), and asked to align the sweep's candidates with the engine's.
 - Asked to record how to read the intervals and p-values (rule-read-replay-statistics).

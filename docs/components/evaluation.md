@@ -36,8 +36,8 @@ Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is th
     p = 0.054. None passes the strictest correction.
   - Abstention: all 4 unanswerable questions flagged, and 5 of 36 answerable ones wrongly flagged.
   - Q009 is found by no configuration.
-- **RRF sweep** (`eval/scripts/run_hyperparam_sweep.py`): explores the fusion constant k, without
-  significance tests.
+- **RRF sweep** (`eval/scripts/run_hyperparam_sweep.py`): explores the fusion constant k with
+  the engine's 50 candidates per channel (`--prefetch` to change it), without significance tests.
 - **Reports** in `eval/results/` (since August 2026).
 
 The RAGAS judge, the judge calibration set (with negation perturbations) and the judge and prompt
@@ -66,13 +66,14 @@ Details: `rule-read-replay-statistics` in `brain/`.
   RAGAS context metrics were saturated (0.97–1.00).
 - **No monitoring**: no latencies, no per-stage traces, no request id.
 
-## To implement (proposed)
+## To implement
 
 - **Pooled judgments**: triage the unjudged passages, then grade the plausible ones.
 - **Judge-free citation checks**: the cited id was returned, the quote appears verbatim after
   normalisation, the page matches, and the share of cited sentences is measured. They apply to every
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).
-- **Regression gate**: at most 1 item of recall@10 lost, and p95 latency up by 20 % at most.
+- **Regression gate** (decided on 2026-12-07, checked by hand for now): at most 1 item of recall@10 lost,
+  and p95 latency up by 20 % at most. To automate.
 - **Monitoring**: `tool_calls` and `review_events` in SQLite, shown in a `/monitoring` screen or
   Datasette.
 - **Steps.**

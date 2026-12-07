@@ -133,7 +133,7 @@ generated: true
 - [dec-archive-judge-calibration](wiki/evaluation/dec-archive-judge-calibration.md) Proposed: move eval/scripts/judge_* and related tooling to archive/ with a README pointing to results. `decision/superseded`
 - [dec-delete-judge-calibration](wiki/evaluation/dec-delete-judge-calibration.md) Judge calibration, prompt variants and RAGAS scripts deleted on 2026-12-04, not archived; git history keeps them for a future judge. `decision/active`
 - [dec-eval-priorities](wiki/evaluation/dec-eval-priorities.md) Roadmap: P0 retrieval metrics with bootstrap intervals on about 40 questions, P1 judge-free trace metrics. Leads: P2 citation support, P3 rubrics. `decision/active`
-- [dec-retrieval-first-eval](wiki/evaluation/dec-retrieval-first-eval.md) Proposed: 40-question typed YAML set, recall@k, nDCG@10, work coverage, abstention, latency; LLM judges optional. `decision/proposed`
+- [dec-retrieval-first-eval](wiki/evaluation/dec-retrieval-first-eval.md) 40-question typed YAML set, recall@k, nDCG@10, work coverage, abstention, latency; LLM judges optional. `decision/active`
 - [exp-judge-baseline-v3](wiki/evaluation/exp-judge-baseline-v3.md) Mistral judge on a 28-item calibration set: gate 15/16, negation Q008-p1 missed; frozen with that accepted miss. `experiment/done`
 - [exp-judge-negation-opt](wiki/evaluation/exp-judge-negation-opt.md) A polarity rule plus few-shot example left the gate unchanged and collapsed the faithful mean 0.671 to 0.175. `experiment/done`
 - [exp-s7-eval-tool](wiki/evaluation/exp-s7-eval-tool.md) Passed: deterministic offline replay of 4 configurations in 85 s; ranx for metrics, scipy for intervals and tests. `experiment/done`

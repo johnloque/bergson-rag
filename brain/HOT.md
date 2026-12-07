@@ -24,17 +24,25 @@ updated: 2026-12-07
   run_reranking_comparison.py removed (task-write-new-questions done).
 - Replay reports work coverage and abstention. recall@10 / nDCG@10 on 36 answerable questions: hybrid
   0.972 / 0.695, hybrid + rerank 0.972 / 0.752 (p = 0.054). Read with rule-read-replay-statistics.
+- Pooled judgments, batch 1 graded by the user (5 questions, 65 passages); grade 0 recorded under `irrelevant`.
+- recall, MRR and work coverage count grade 2 passages only (dec-central-passages-count-as-found).
 - dec-retrieval-first-eval active; its regression gate is checked by hand. The RRF sweep uses the engine's 50
   candidates per channel.
 - Two slow tests had stale examples (RRF k changed in August; passage now 6th): re-derived, passing.
 
 ## In progress
+- Branch feat/pooled-judgments, uncommitted; PR #84 (feat/gold-questions) open. After its merge, delete
+  eval/questions_candidates.yaml (approved).
+- Replay under the new rule (src-retrieval-replay-report-after-the-first-judged-bat): hybrid 0.718,
+  hybrid + rerank 0.777 nDCG@10 (p = 0.005), provisional.
+- dec-sampled-blind-review: the agent has graded all 461 passages (eval/judgments_batch2.yaml, batch3.yaml), not
+  yet in questions.yaml. Waiting for the user's 40 blind grades (eval/judgments_blind1.md); do not show them ours.
 - One unidentified flaky frontend test (1 failure in 10 runs).
 - Offered: draft the approval request to Anthropic.
 
 ## Next step
 - Phase 0 spikes: S5 MCP (exp-s5-mcp), then S8 OpenCode (no experiment note yet).
-- Phase 1: triage the unjudged pooled passages (task-judge-the-unjudged-pooled-passages).
+- Phase 1: acceptance test on the blind grades, then finish task-judge-the-unjudged-pooled-passages.
 
 ## To check
 - exp-s3-dense: its success criterion (8 of 12 in the dense top 10) is already met, dense finds 10; raise it

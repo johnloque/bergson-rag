@@ -7,15 +7,16 @@ Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is th
 - **Question set.** 40 typed questions in `eval/questions.yaml`, the only reference, keyed on paragraph
   ids.
   - Types: semantic 9, relational 7, image 6, terminological 6, multi-work 5, unanswerable 4, exact 3.
-  - Expected passages are graded 2 (central) or 1 (useful). An unanswerable question has type
+  - Passages are graded 2 (central: answers the question), 1 (useful) or 0 (judged irrelevant, listed
+    under `irrelevant`). A passage in neither list was never judged. An unanswerable question has type
     `sans_reponse`, `ground_truth: none` and no passage.
   - Loading (`eval/scripts/question_set.py`) fails if a quote is missing from its paragraph or if a name
     declared absent occurs in the corpus.
 - **Offline replay** (`uv run --group eval python -m eval.scripts.run_replay`; add `--download-models`
   once on a new machine). Validated by spike S7.
-  - Compares dense, sparse, hybrid and hybrid + rerank: recall@k (at least one expected
-    passage), graded nDCG@10, MRR@10, latency.
-  - Work coverage@10 for multi-work questions: share of the expected works with an expected passage.
+  - Compares dense, sparse, hybrid and hybrid + rerank: recall@k, MRR@10, graded
+    nDCG@10, latency.
+  - Work coverage@10 for multi-work questions: share of the expected works with a central passage.
   - Abstention: a question is flagged when its best rerank score is in the lowest confidence tier.
   - Metrics come from ranx; bootstrap intervals and paired permutation tests come from scipy, because
     ranx's Fisher test is not reproducible.
@@ -23,17 +24,17 @@ Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is th
   - About 4 min for 40 questions.
   - Output: a Markdown report, and `eval_runs` and `eval_items` tables in `data/eval.db` (not versioned),
     each configuration identified by a `config_hash`.
-- **Measured** (40 questions, 36 answerable).
+- **Measured** (40 questions, 36 answerable; pooled passages judged for 5 of them, so provisional).
 
-  | Configuration | recall@10 | nDCG@10 |
-  |---|---|---|
-  | dense | 0.917 | 0.601 |
-  | sparse | 0.889 | 0.618 |
-  | hybrid | 0.972 | 0.695 |
-  | hybrid + rerank | 0.972 | 0.752 |
+  | Configuration | recall@1 | recall@10 | MRR@10 | nDCG@10 |
+  |---|---|---|---|---|
+  | dense | 0.611 | 0.917 | 0.711 | 0.622 |
+  | sparse | 0.556 | 0.861 | 0.672 | 0.640 |
+  | hybrid | 0.639 | 0.972 | 0.764 | 0.718 |
+  | hybrid + rerank | 0.778 | 0.972 | 0.849 | 0.777 |
 
-  - nDCG@10, uncorrected: dense to hybrid p = 0.015, sparse to hybrid p = 0.049, hybrid to rerank
-    p = 0.054. None passes the strictest correction.
+  - nDCG@10, uncorrected: dense to hybrid p = 0.013, sparse to hybrid p = 0.043, hybrid to rerank
+    p = 0.005. Only the last passes the strictest correction, and the remaining judgments can change it.
   - Abstention: all 4 unanswerable questions flagged, and 5 of 36 answerable ones wrongly flagged.
   - Q009 is found by no configuration.
 - **RRF sweep** (`eval/scripts/run_hyperparam_sweep.py`): explores the fusion constant k with
@@ -43,6 +44,32 @@ Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is th
 The RAGAS judge, the judge calibration set (with negation perturbations) and the judge and prompt
 selection tooling built for local generation were deleted on 2026-12-04, not archived (decided that day);
 they remain in git history, reusable to test an independent judge if one is kept.
+
+### What counts as found
+
+Decided on 2026-12-07 (`dec-central-passages-count-as-found` in `brain/`).
+
+| Metric | Grade 2 | Grade 1 | Grade 0 or never judged |
+|---|---|---|---|
+| recall@k, MRR@10, work coverage@10 | found | ignored | ignored |
+| nDCG@10 | weight 2 | weight 1 | weight 0 |
+
+- A useful passage alone does not make a question "found". Otherwise recall would rise with every batch
+  of judgments while the engine stays the same.
+- Every answerable question needs at least one central passage; loading checks it.
+- The report gives the number of never judged passages in each configuration's top 10.
+- recall and MRR of earlier reports counted grade 1 passages, so they are not directly comparable.
+
+### How passages are judged
+
+Decided on 2026-12-07 (`dec-sampled-blind-review` in `brain/`).
+
+1. The agent grades every passage found in the top 10 of a configuration, without seeing which one. The
+   origin of each grade is recorded.
+2. The user grades about 40 of them at random, without seeing the agent's grade. At most 1 may differ by
+   two steps (0 against 2); otherwise the guideline is revised and a new sample is drawn.
+3. Unreviewed grades are redrawn about 1,000 times from the measured errors. A conclusion is robust if it
+   holds in at least 95% of the draws; the user reviews more only where it does not.
 
 ### Reading the statistics
 
@@ -60,15 +87,16 @@ Details: `rule-read-replay-statistics` in `brain/`.
 
 ## Known limitations
 
-- **The question set is still small and partly judged**: 3 to 9 questions per type, and 526 passages of
-  the pooled top 10 are unjudged and count as irrelevant, so nDCG@10 is provisional.
+- **The question set is still small and partly judged**: 3 to 9 questions per type, and 461 of the 526
+  pooled top 10 passages are unjudged and count as irrelevant, so nDCG@10 is provisional.
 - **A small local judge was not reliable** (lesson of the v0): blind to polarity inversions, and the
   RAGAS context metrics were saturated (0.97–1.00).
 - **No monitoring**: no latencies, no per-stage traces, no request id.
 
 ## To implement
 
-- **Pooled judgments**: triage the unjudged passages, then grade the plausible ones.
+- **Pooled judgments** (in progress): 5 of 36 questions are fully judged. The agent has graded the 461
+  remaining passages; they enter `questions.yaml` once the blind review of 40 of them is accepted.
 - **Judge-free citation checks**: the cited id was returned, the quote appears verbatim after
   normalisation, the page matches, and the share of cited sentences is measured. They apply to every
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).

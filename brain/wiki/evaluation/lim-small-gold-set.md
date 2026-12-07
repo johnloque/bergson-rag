@@ -15,6 +15,7 @@ sources:
 - src-audit-04-evaluation-monitoring
 - src-retrieval-replay-report-n-40
 - src-user-direction-on-the-question-set-extension
+- src-retrieval-replay-report-after-the-first-judged-bat
 affects:
 - brick-retrieval-metrics
 severity: medium
@@ -23,5 +24,5 @@ origin: observed
 
 12 questions until 2026-12-07. Remaining weaknesses:
 - Per-type figures are only indicative; 4 unanswerable questions cannot calibrate an abstention threshold.
-- 526 passages of the pooled top 10 are unjudged, so nDCG@10 is provisional (task-judge-the-unjudged-pooled-passages).
+- 461 of the 526 pooled top 10 passages are still unjudged (5 of 36 questions done), so nDCG@10 is provisional (task-judge-the-unjudged-pooled-passages).
 - Q001-Q012 have no supporting quote and every passage graded 2.

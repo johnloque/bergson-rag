@@ -1,0 +1,36 @@
+---
+id: dec-sampled-blind-review
+type: decision
+title: Sampled blind review of pooled judgments
+summary: The agent grades the pooled passages; the user grades about 40 random ones blind; the measured
+  error rate is simulated to test each conclusion.
+status: active
+decided_on: 2026-12-07
+created: &id001 2026-12-07
+updated: *id001
+verified: unchecked
+entities:
+- brick-retrieval-metrics
+- concept-question-set
+sources:
+- src-user-direction-on-the-question-set-extension
+rejected_options:
+- the user reviews every pooled passage (461 left, no time)
+- agent grades used without a human check
+---
+
+Steps, fixed before grading the last 23 questions:
+1. The agent grades every pooled passage without seeing configuration or rank, marks its doubts, and the origin of each grade (user or agent) is recorded.
+2. The user grades about 40 passages drawn at random among the agent's 0, 1 and 2, without seeing its grade.
+3. Acceptance: at most 1 of the 40 differs by two steps (0 against 2). Otherwise revise the guideline, regrade, draw a new sample.
+4. Unreviewed grades are redrawn about 1,000 times from the measured errors. A conclusion is robust if it holds in at least 95% of the draws.
+5. The user reviews more only where an important conclusion is fragile, starting with the passages that weigh most on it.
+
+Guideline, from the user's corrections of batch 1:
+- 2: answers the question, even in one sentence of a passage about something else, or clearly gives the role of the notion to define.
+- 1: another true answer than the expected one, the notion used or approached, the thesis without the image asked for.
+- 0: shares only the theme or the vocabulary.
+
+Evidence (batch 1, 36 grades seen by the user, a good part graded without looking at the agent's): 21 of 23 sure grades kept, 6 of 13 doubtful ones; every correction was upward.
+
+Limits: 40 passages give the error rate within about 10 points. The pool holds only what a configuration found, so it compares configurations and does not measure what all of them miss. A new configuration brings new passages to grade.

@@ -29,7 +29,7 @@ generated: true
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
 - `brick-reranking` Cross-encoder reranking [operational]: bge-reranker-v2-m3 rescoring of 15 candidates after fusion.
 - `brick-retrieval-filters` Retrieval filters [operational]: Filters by work and by date (publication mode native in Qdrant, text mode post-filtered).
-- `brick-retrieval-metrics` Retrieval metrics [operational]: Offline replay of 40 typed questions: recall@k, graded nDCG@10, MRR, work coverage, abstention, paired tests; no LLM judge.
+- `brick-retrieval-metrics` Retrieval metrics [operational]: Offline replay of 40 typed questions: recall@k and MRR on central passages, graded nDCG@10, work coverage, abstention, paired tests; no LLM judge.
 - `brick-retrieval-service` Retrieval service [planned]: Store protocol and side-effect-free search, read_span, neighbors, works; no FastAPI or conversation SQLite.
 - `brick-sparse-bm25` Sparse BM25 channel [operational]: BM25 sparse vectors on French Snowball stems, IDF modifier in Qdrant.
 - `brick-stable-passage-ids` Stable passage ids [planned]: Readable passage id plus content hash and id history, resisting corpus corrections.
@@ -131,9 +131,11 @@ generated: true
 
 ### evaluation/
 - [dec-archive-judge-calibration](wiki/evaluation/dec-archive-judge-calibration.md) Proposed: move eval/scripts/judge_* and related tooling to archive/ with a README pointing to results. `decision/superseded`
+- [dec-central-passages-count-as-found](wiki/evaluation/dec-central-passages-count-as-found.md) recall@k, MRR@10 and work coverage count grade 2 passages only; grade 1 passages count in nDCG@10 only. `decision/active`
 - [dec-delete-judge-calibration](wiki/evaluation/dec-delete-judge-calibration.md) Judge calibration, prompt variants and RAGAS scripts deleted on 2026-12-04, not archived; git history keeps them for a future judge. `decision/active`
 - [dec-eval-priorities](wiki/evaluation/dec-eval-priorities.md) Roadmap: P0 retrieval metrics with bootstrap intervals on about 40 questions, P1 judge-free trace metrics. Leads: P2 citation support, P3 rubrics. `decision/active`
 - [dec-retrieval-first-eval](wiki/evaluation/dec-retrieval-first-eval.md) 40-question typed YAML set, recall@k, nDCG@10, work coverage, abstention, latency; LLM judges optional. `decision/active`
+- [dec-sampled-blind-review](wiki/evaluation/dec-sampled-blind-review.md) The agent grades the pooled passages; the user grades about 40 random ones blind; the measured error rate is simulated to test each conclusion. `decision/active`
 - [exp-judge-baseline-v3](wiki/evaluation/exp-judge-baseline-v3.md) Mistral judge on a 28-item calibration set: gate 15/16, negation Q008-p1 missed; frozen with that accepted miss. `experiment/done`
 - [exp-judge-negation-opt](wiki/evaluation/exp-judge-negation-opt.md) A polarity rule plus few-shot example left the gate unchanged and collapsed the faithful mean 0.671 to 0.175. `experiment/done`
 - [exp-s7-eval-tool](wiki/evaluation/exp-s7-eval-tool.md) Passed: deterministic offline replay of 4 configurations in 85 s; ranx for metrics, scipy for intervals and tests. `experiment/done`
@@ -265,6 +267,7 @@ generated: true
 - [src-pustejovsky-and-stubbs-2012-matter](wiki/sources/src-pustejovsky-and-stubbs-2012-matter.md) Annotation methodology book introducing the MATTER cycle: model, annotate, train, test, evaluate, revise. `external/document`
 - [src-rashkin-2023-ais](wiki/sources/src-rashkin-2023-ais.md) AIS framework: is each statement of a generated text supported by the cited source? `external/article`
 - [src-researchqa-2025](wiki/sources/src-researchqa-2025.md) Survey-mined questions and rubrics; no system covers more than 70% of rubric items. `external/article`
+- [src-retrieval-replay-report-after-the-first-judged-bat](wiki/sources/src-retrieval-replay-report-after-the-first-judged-bat.md) Same rankings as the first n=40 replay, rescored: 5 questions fully judged, recall and MRR on grade 2 passages only. `internal/report`
 - [src-retrieval-replay-report-n-12-spike-s7](wiki/sources/src-retrieval-replay-report-n-12-spike-s7.md) Four configurations on 12 questions: means with intervals, paired tests, ranks and latencies. `internal/report`
 - [src-retrieval-replay-report-n-40](wiki/sources/src-retrieval-replay-report-n-40.md) Four configurations on 40 typed questions (36 answerable): metrics with intervals, types, work coverage, abstention, latency. `internal/report`
 - [src-schlechtweg2020semeval](wiki/sources/src-schlechtweg2020semeval.md) Shared task and datasets for unsupervised lexical semantic change detection. `external/article`
@@ -296,7 +299,7 @@ generated: true
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
-- [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
+- [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/doing`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`

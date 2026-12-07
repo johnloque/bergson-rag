@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end smoke test against a running stack (docs/legacy/ROADMAP.md, Sprint 9).
 
-Exercises /retrieve for gold-dataset query Q002 (eval/gold_dataset.csv)
+Exercises /retrieve for gold-dataset query Q002 (eval/questions.yaml)
 through the api container's published port, confirming the whole chain --
 corpus fetch, indexing, the services -- actually works together, not just that each piece works
 in isolation.
@@ -23,7 +23,7 @@ import urllib.request
 API_BASE = os.environ.get("BERGSON_API_BASE", "http://localhost:8000")
 
 # Same query/gold chunk_ids as tests/test_api.py's Q002 fixture
-# (eval/gold_dataset.csv, ground_truth_type "multi" -- any one of the
+# (eval/questions.yaml, ground_truth "any" -- any one of the
 # three chunk_ids suffices as evidence).
 Q002_QUERY = (
     "Quelle thèse Bergson explique-t-il à travers l'image de la fonte d'un "

@@ -17,7 +17,7 @@ produced by ingestion.
 A reusable function, not a one-off script: intended to be called
 repeatedly, for many paragraph_ids at a time, whenever the gold dataset
 needs remapping after a re-chunking event — see `resolve_chunk_ids` below.
-`parse_paragraph_id` splits the `"{work_id}_p{number}"` strings gold_dataset.csv
+`parse_paragraph_id` splits the `"{work_id}_p{number}"` strings eval/questions.yaml
 stores (`fix/gold-dataset-paragraph-refs`) into the `(work_id, paragraph_id)`
 pair `resolve_chunk_id(s)` expects.
 """
@@ -42,7 +42,7 @@ def parse_paragraph_id(paragraph_id: str) -> tuple[str, int]:
     """ "{work_id}_p{number}" -> (work_id, paragraph_number), e.g.
     "1934_PM_p1" -> ("1934_PM", 1). Raises ValueError rather than guessing
     when `paragraph_id` doesn't match — callers reading gold paragraph_ids
-    (eval/scripts/run_eval.py) should flag a malformed value, not silently
+    (eval/scripts/question_set.py) should flag a malformed value, not silently
     skip or misparse it."""
     match = _PARAGRAPH_ID_PATTERN.match(paragraph_id)
     if match is None:

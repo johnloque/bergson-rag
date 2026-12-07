@@ -28,7 +28,7 @@ from src.retrieval.reranking import CrossEncoderReranker, rerank
 
 QDRANT_URL = "http://localhost:6333"
 
-# Q002 (eval/gold_dataset.csv, ground_truth_type "multi") — the "known-
+# Q002 (eval/questions.yaml, ground_truth "any") — the "known-
 # strong query" case: any one of its three gold chunk_ids suffices as
 # evidence (docs/legacy/ROADMAP.md, evaluation methodology). Same chunk used as
 # the "strong case" in tests/test_guardrail.py.
@@ -39,7 +39,7 @@ Q002_QUERY = (
 Q002_GOLD_CHUNK_IDS = frozenset({"1907_EC_c25", "1907_EC_c398", "1934_PM_c16"})
 Q002_CHUNK_ID = "1907_EC_c25"
 
-# Q009 (eval/gold_dataset.csv) — same confirmed, persistent retrieval miss
+# Q009 (eval/questions.yaml) — same confirmed, persistent retrieval miss
 # as tests/test_confidence.py's own Q009 case: the real hybrid_search +
 # rerank pipeline never surfaces the correct gold chunk among its top
 # candidates for this query, tops out at a "très faible" tier.
@@ -273,7 +273,7 @@ def test_retrieve_echoes_and_persists_applied_filter(client):
 def test_confidence_preview_matches_q009_persistent_retrieval_miss(
     client, qdrant_client, dense_embedder, sparse_embedder, reranker
 ):
-    """Q009 (eval/gold_dataset.csv) — the same real hybrid_search + rerank
+    """Q009 (eval/questions.yaml) — the same real hybrid_search + rerank
     pipeline, and the same confirmed persistent retrieval miss, as
     tests/test_confidence.py's own Q009 case: /confidence-preview must
     return "très faible" from the same (chunk_id, score) pairs."""

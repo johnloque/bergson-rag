@@ -1,22 +1,27 @@
 ---
 id: lim-small-gold-set
 type: limitation
-title: Gold set of 12 questions
-summary: Only 12 definitional/factual questions (target 50).
+title: Small, partly judged question set
+summary: 40 typed questions, 3 to 9 per type; most pooled passages are unjudged and count as irrelevant.
 status: open
 created: &id001 2026-12-02
-updated: 2026-12-04
-verified: partial
-verified_on: *id001
+updated: 2026-12-07
+verified: checked
+verified_on: 2026-12-07
 entities:
 - brick-retrieval-metrics
 - concept-question-set
 sources:
 - src-audit-04-evaluation-monitoring
+- src-retrieval-replay-report-n-40
+- src-user-direction-on-the-question-set-extension
 affects:
 - brick-retrieval-metrics
-severity: high
+severity: medium
 origin: observed
 ---
 
-No relational, multi-work, terminological or unanswerable question; every n=10 figure is exploratory.
+12 questions until 2026-12-07. Remaining weaknesses:
+- Per-type figures are only indicative; 4 unanswerable questions cannot calibrate an abstention threshold.
+- 526 passages of the pooled top 10 are unjudged, so nDCG@10 is provisional (task-judge-the-unjudged-pooled-passages).
+- Q001-Q012 have no supporting quote and every passage graded 2.

@@ -64,10 +64,8 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 ### Phase details
 
 - **1. Evaluation baseline.**
-  - Fix Q011 and convert the gold set to `eval/questions.yaml`.
-  - Write 18 to 28 new questions.
-  - Pool the top 10 of `bm25`, `dense`, `rrf` and `rrf+rerank`, then grade it.
-  - Replay script and baseline.
+  - Done: `eval/questions.yaml` with 40 typed questions, replay script and baseline.
+  - Remaining: pool the top 10 of `bm25`, `dense`, `rrf` and `rrf+rerank`, then grade it.
 - **2. Corpus as source of truth.**
   - Pinned corpus and content-addressed sources.
   - Markdown/YAML export.

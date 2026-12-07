@@ -9,14 +9,21 @@ import sqlite3
 
 import pytest
 
-from eval.scripts.metrics import GoldItem, aggregate, score_item
+from eval.scripts.metrics import hit_rank
+from eval.scripts.question_set import Question
 from eval.scripts.replay_store import save_replay
-from eval.scripts.run_replay import block_network, config_hash, score_rankings
+from eval.scripts.run_replay import (
+    block_network,
+    config_hash,
+    per_question_metrics,
+    score_rankings,
+    work_coverage,
+)
 from eval.scripts.stats import bootstrap_mean, compare_paired
 
 
-def _item(question_id: str, *chunk_ids: str) -> GoldItem:
-    return GoldItem(question_id, "", "q", "", "", chunk_ids, "", "", "", "")
+def _item(question_id: str, *chunk_ids: str) -> Question:
+    return Question(question_id, "semantique", "q", grades={c: 2 for c in chunk_ids})
 
 
 def test_ranx_scores_match_the_project_metrics():
@@ -26,13 +33,45 @@ def test_ranx_scores_match_the_project_metrics():
     ranking = {"Q3": ["x", "y", "a"], "Q1": ["c", "x", "b"], "Q2": ["x", "y"]}
     scores = score_rankings(items, {"cfg": ranking})["cfg"]
 
-    expected = aggregate([score_item(item, ranking[item.id]) for item in items])
+    first_hits = [hit_rank(ranking[item.id], tuple(item.grades)) for item in items]
     for k in (1, 5, 10):
-        assert sum(scores[f"recall@{k}"]) / 3 == pytest.approx(expected[f"recall@{k}"])
-    assert sum(scores["MRR@10"]) / 3 == pytest.approx(expected["mrr"])
+        assert scores[f"recall@{k}"] == [
+            float(rank is not None and rank <= k) for rank in first_hits
+        ]
     assert scores["MRR@10"] == pytest.approx([1 / 3, 1, 0])
     # Q1: gold at ranks 1 and 3 -> (1 + 1/2) / (1 + 1/log2(3))
     assert scores["nDCG@10"] == pytest.approx([0.5, 0.919721, 0], abs=1e-6)
+
+
+def test_ndcg_prefers_the_central_passage_first():
+    pytest.importorskip("ranx", reason="uv sync --group eval")
+    item = Question("Q1", "semantique", "q", grades={"central": 2, "useful": 1})
+    rankings = {"good": {"Q1": ["central", "useful"]}, "bad": {"Q1": ["useful", "central"]}}
+    scores = score_rankings([item], rankings)
+    assert scores["good"]["nDCG@10"] == pytest.approx([1])
+    assert scores["bad"]["nDCG@10"][0] < 1
+    assert scores["bad"]["recall@1"] == [1]
+
+
+def test_work_coverage_needs_an_expected_passage_of_each_work():
+    by_work = {"EC": frozenset({"EC_c1", "EC_c2"}), "PM": frozenset({"PM_c1"})}
+    item = Question("Q1", "multi_oeuvres", "q", chunks_by_work=by_work)
+    assert work_coverage(item, ["EC_c2", "EC_c1", "PM_c9"]) == 0.5
+    assert work_coverage(item, ["PM_c1", "EC_c1"]) == 1
+
+
+def test_unanswerable_questions_only_get_a_top_score():
+    items = [Question("Q1", "sans_reponse", "q"), _item("Q2", "a")]
+    metrics = per_question_metrics(
+        items,
+        {"hybrid_rerank": {"Q1": ["x"], "Q2": ["a"]}},
+        {"hybrid_rerank": {"recall@10": [1.0]}},
+        {"Q1": 0.1, "Q2": 0.6},
+    )
+    assert metrics["hybrid_rerank"] == {
+        "Q1": {"top rerank score": 0.1},
+        "Q2": {"recall@10": 1.0, "top rerank score": 0.6},
+    }
 
 
 def test_bootstrap_is_reproducible_and_contains_the_mean():
@@ -87,8 +126,7 @@ def test_save_replay_appends_runs(tmp_path):
             provenance={"gold_hash": "g", "chunks_hash": "c", "git_commit": "x", "git_dirty": 0},
             configs={"dense": {"depth": 10}},
             config_hashes={"dense": "h"},
-            question_ids=["Q1", "Q2"],
-            scores={"dense": {"recall@10": [1.0, 0.0]}},
+            metrics={"dense": {"Q1": {"recall@10": 1.0}, "Q2": {"recall@10": 0.0}}},
             latencies_ms={"dense": {"Q1": 5.0, "Q2": 6.0}},
             rankings={"dense": {"Q1": ["a"], "Q2": ["b"]}},
         )

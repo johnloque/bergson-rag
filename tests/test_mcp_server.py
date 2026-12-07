@@ -12,9 +12,9 @@ pytest.importorskip("mcp")
 
 from mcp import Client  # noqa: E402
 
-from src.mcp_server import main, spans  # noqa: E402
+from src.mcp_server import main  # noqa: E402
 
-TEXT = " ".join(f"mot{i}" for i in range(500)) + "  la durée\nréelle du sucre."
+TEXT = " ".join(f"mot{i}" for i in range(1000)) + "  la durée\nréelle du sucre."
 PAGE = {"number": 10, "display": "10"}
 PAYLOAD = {
     "work_id": "1907_EC",
@@ -59,13 +59,12 @@ def test_lists_two_read_only_tools():
     assert all(tool.annotations.read_only_hint for tool in tools)
 
 
-def test_search_cuts_a_long_passage_to_a_verbatim_part_with_citation():
+def test_search_cuts_a_long_passage_to_its_beginning_with_citation():
     results = call("search", query="la durée du sucre", k=3).structured_content["results"]
     assert len(results) == 3
     first = results[0]
-    assert "durée\nréelle du sucre" in first["text"]
-    assert first["text"] in TEXT
-    assert first["end_word"] - first["start_word"] == main.MAX_WORDS
+    assert TEXT.startswith(first["text"])
+    assert (first["start_word"], first["end_word"]) == (0, main.MAX_WORDS)
     assert first["truncated"]
     assert first["citation"] == "Bergson, L'Évolution créatrice (1907), p. 10-11 [1907_EC_p25]"
 
@@ -93,11 +92,6 @@ def test_bad_arguments_return_an_error_the_agent_can_read(tool, arguments, messa
     result = call(tool, **arguments)
     assert result.is_error
     assert message in result.content[0].text
-
-
-def test_excerpt_of_a_short_passage_is_the_passage():
-    span = spans.excerpt("Le temps est invention.", "rien de commun", 80)
-    assert (span.text, span.start_word, span.end_word) == ("Le temps est invention.", 0, 4)
 
 
 def test_search_returns_a_short_passage_whole(monkeypatch):

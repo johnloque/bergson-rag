@@ -25,18 +25,19 @@ from src.api.dependencies import (
     get_reranker,
     get_sparse_embedder,
 )
-from src.mcp_server.spans import Span, cut, excerpt
+from src.mcp_server.spans import Span, cut
 from src.retrieval.filtering import filtered_hybrid_search
 from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, rerank
 from src.works import WORKS, resolve_paragraph_metadata
 
 MAX_RESULTS = 10
-# 80% of the passages are shorter and come back whole.
-MAX_WORDS = 400
+# 97% of the passages are shorter and come back whole. Picking the window closest
+# to the question kept the key sentence no more often than the beginning.
+MAX_WORDS = 800
 
 INSTRUCTIONS = (
     "Passages from the works of Henri Bergson, in French. search returns whole passages, except "
-    "the long ones, cut to 400 words: read the rest with read_span when you rely on them. Quote "
+    "the long ones, cut after 800 words: read the rest with read_span when you rely on them. Quote "
     "only text returned by these tools, word for word, and give the passage_id of every quote in "
     "square brackets, e.g. [1907_EC_p25]. If the passages do not answer the question, say so."
 )
@@ -82,8 +83,8 @@ def search(
         list[str] | None, Field(description=f"Limit to these works: {', '.join(WORKS)}")
     ] = None,
 ) -> SearchOut:
-    """Find the passages of Bergson most relevant to a question. A passage over 400 words is cut to
-    the part closest to the question (truncated is true); read_span gives the rest."""
+    """Find the passages of Bergson most relevant to a question. A passage over 800 words is cut to
+    its beginning (truncated is true); read_span gives the rest."""
     unknown = sorted(set(work_ids or ()) - set(WORKS))
     if unknown:
         raise ToolError(f"Unknown work_ids {unknown}. Known: {list(WORKS)}")
@@ -102,7 +103,7 @@ def search(
             SpanOut(
                 passage_id=c.paragraph_ids[0],
                 citation=citation(c.work_id, c.paragraph_ids[0], c.page_start, c.page_end),
-                **span_fields(excerpt(c.text, query, MAX_WORDS)),
+                **span_fields(cut(c.text, 0, MAX_WORDS)),
             )
             for c in ranked
         ]
@@ -114,7 +115,7 @@ def read_span(
     passage_id: Annotated[str, Field(description="As returned by search, e.g. 1907_EC_p25")],
     start_word: Annotated[int, Field(ge=0, description="First word to read")] = 0,
 ) -> SpanOut:
-    """Read a passage, at most 400 words at a time. If end_word is below total_words, call again
+    """Read a passage, at most 800 words at a time. If end_word is below total_words, call again
     with start_word set to end_word."""
     points, _ = get_qdrant_client().scroll(
         COLLECTION_NAME,

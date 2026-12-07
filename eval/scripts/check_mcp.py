@@ -63,7 +63,7 @@ async def mcp_rankings(target) -> list[list[str]]:
             results = result.structured_content["results"]
             rankings.append([r["passage_id"] for r in results])
             for r in results:
-                assert r["end_word"] - r["start_word"] <= 400
+                assert r["end_word"] - r["start_word"] <= 800
         top = rankings[0][0]
         before = time.perf_counter()
         span = await client.call_tool("read_span", {"passage_id": top})

@@ -22,7 +22,7 @@ RetrievalConfidenceTier = Literal["très faible", "faible", "moyenne", "élevée
 
 # Cut points on the best rerank score in a chunk selection
 # (bge-reranker-v2-m3's own score scale, not a normalized probability),
-# checked against real gold_dataset.csv items, not fit as a formal sweep:
+# checked against real eval/questions.yaml items, not fit as a formal sweep:
 #   - Genuinely correct, gold-verified chunk sets (Q002, Q007, Q008) score
 #     max ~= 0.35-0.68.
 #   - A verified persistent retrieval miss (Q009's real hybrid_search+rerank

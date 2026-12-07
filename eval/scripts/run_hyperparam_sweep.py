@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
-"""Exploratory hyperparameter sweep against eval/gold_dataset.csv: dense-only
-vs. sparse-only vs. hybrid at RRF k in {1, 5, 10, 20, 40, 60}.
+"""Exploratory hyperparameter sweep over the answerable questions of
+eval/questions.yaml: dense-only vs. sparse-only vs. hybrid at RRF k in
+{1, 5, 10, 20, 40, 60}.
 
-This is NOT the Sprint 3 evaluation (that's eval/scripts/run_eval.py, fixed
-at the production hybrid config). This script exists to compare retrieval
-methods/hyperparameters against each other, not to certify any one of them.
-
-At the current gold dataset size (n=10 as of writing; protocol target is 50,
-see docs/legacy/gold_dataset_protocol.md), the per-item rank matrix (part B of the
-output) is the thing worth reading — individual items flipping ranks across
-configs is a real signal at this n. The aggregate table (part A) is included
-for convenience but is explicitly exploratory: recall/MRR deltas of one or
-two items are within noise at n=10 and must not be read as "config X beats
-config Y."
+The baseline with intervals and paired tests is eval/scripts/run_replay.py.
+This script compares hyperparameters without any significance test: read the
+per-question rank matrix (part B) first, and the aggregate table (part A)
+only as a lead to confirm.
 
 Before any of that: the same retrieval config is run twice over the full
-gold set and compared exactly (chunk_ids and scores). If the two runs don't
+question set and compared exactly (chunk_ids). If the two runs don't
 match, this script fails loudly instead of reporting a sweep built on top of
 a nondeterministic retrieval path (relevant given the recent RRF tie-break
 fix, commit ea548d0 on this branch's ancestry).
@@ -27,7 +21,6 @@ Requires Qdrant running with the built index (scripts/build_index.py).
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -35,11 +28,13 @@ from pathlib import Path
 
 from qdrant_client import QdrantClient
 
-from eval.scripts.metrics import RECALL_KS, GoldItem, ItemResult, aggregate, score_item
-from eval.scripts.run_eval import print_gold_dataset_status
+from eval.scripts.metrics import RECALL_KS, aggregate, hit_rank
+from eval.scripts.provenance import git_info
+from eval.scripts.question_set import Question, load_questions
 from src.indexing.embeddings import DenseEmbedder, SparseEmbedder
 from src.retrieval.hybrid import (
     DEFAULT_PREFETCH_LIMIT,
+    RRF_K,
     RetrievedChunk,
     dense_search,
     hybrid_search,
@@ -47,7 +42,6 @@ from src.retrieval.hybrid import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-GOLD_DATASET_PATH = REPO_ROOT / "eval" / "gold_dataset.csv"
 RESULTS_DIR = REPO_ROOT / "eval" / "results"
 QDRANT_URL = "http://localhost:6333"
 
@@ -58,28 +52,11 @@ CONFIG_NAMES = ["dense", "sparse"] + [f"hybrid_k{k}" for k in RRF_K_VALUES]
 # is unaffected by searching deeper than 10 (a rank <=10 is the same rank
 # regardless of how far past it we also looked), but MRR here counts hits
 # found between rank 11 and this limit too — so MRR figures below can differ
-# slightly from eval/scripts/run_eval.py, which truncates hybrid retrieval
-# at top-10. This is called out again next to the aggregate table.
+# slightly from eval/scripts/run_replay.py, which truncates retrieval at
+# top-10. This is called out again next to the aggregate table.
 DEFAULT_MATRIX_LIMIT = 50
 
 QUERY_PREVIEW_LEN = 60
-
-
-def git_info() -> dict[str, str]:
-    def run(*args: str) -> str:
-        try:
-            return subprocess.run(
-                ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True
-            ).stdout.strip()
-        except Exception:
-            return "unknown"
-
-    dirty = bool(run("status", "--porcelain"))
-    return {
-        "commit": run("rev-parse", "HEAD"),
-        "branch": run("rev-parse", "--abbrev-ref", "HEAD"),
-        "dirty": "yes (uncommitted changes present)" if dirty else "no",
-    }
 
 
 def run_config(
@@ -116,7 +93,7 @@ def run_config(
 
 def run_all_configs(
     client: QdrantClient,
-    items: list[GoldItem],
+    items: list[Question],
     dense_embedder: DenseEmbedder,
     sparse_embedder: SparseEmbedder,
     limit: int,
@@ -138,7 +115,7 @@ def run_all_configs(
 
 def check_determinism(
     client: QdrantClient,
-    items: list[GoldItem],
+    items: list[Question],
     dense_embedder: DenseEmbedder,
     sparse_embedder: SparseEmbedder,
     limit: int,
@@ -184,14 +161,14 @@ class MatrixRow:
 
 
 def build_rank_matrix(
-    items: list[GoldItem], results: dict[str, dict[str, list[str]]]
+    items: list[Question], results: dict[str, dict[str, list[str]]]
 ) -> list[MatrixRow]:
     return [
         MatrixRow(
             id=item.id,
             query=item.query,
             ranks={
-                config_name: score_item(item, results[config_name][item.id]).rank
+                config_name: hit_rank(results[config_name][item.id], item.grades)
                 for config_name in CONFIG_NAMES
             },
         )
@@ -219,26 +196,24 @@ def render_matrix_table(matrix: list[MatrixRow], limit: int) -> str:
     return "\n".join(lines)
 
 
-def render_aggregate_table(items: list[GoldItem], results: dict[str, dict[str, list[str]]]) -> str:
+def render_aggregate_table(items: list[Question], results: dict[str, dict[str, list[str]]]) -> str:
     headers = ["config"] + [f"recall@{k}" for k in RECALL_KS] + ["mrr", "n"]
     lines = [
         "| " + " | ".join(headers) + " |",
         "|" + "|".join(["---"] * len(headers)) + "|",
     ]
     for config_name in CONFIG_NAMES:
-        item_results = [
-            ItemResult(item=item, rank=score_item(item, results[config_name][item.id]).rank)
-            for item in items
-        ]
-        metrics = aggregate(item_results)
+        metrics = aggregate(
+            [hit_rank(results[config_name][item.id], item.grades) for item in items]
+        )
         cells = [config_name] + [f"{metrics[f'recall@{k}']:.3f}" for k in RECALL_KS]
-        cells += [f"{metrics['mrr']:.3f}", str(metrics["n"])]
+        cells += [f"{metrics['mrr']:.3f}", str(len(items))]
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
 def render_report(
-    items: list[GoldItem],
+    items: list[Question],
     results: dict[str, dict[str, list[str]]],
     matrix_limit: int,
     timestamp: str,
@@ -246,35 +221,28 @@ def render_report(
 ) -> str:
     n = len(items)
     exploratory_banner = (
-        f"> **EXPLORATORY — NOT STATISTICALLY MEANINGFUL AT n={n}.** "
-        f"docs/legacy/gold_dataset_protocol.md targets n=50; this pass is a small-sample "
-        "smoke comparison only. Read the per-item rank matrix (part B) as the "
-        "primary output — the aggregate table (part A) is included for "
-        "convenience but recall/MRR deltas of one or two items are noise at this n."
+        "> **EXPLORATORY: no significance test.** Read the per-question rank matrix "
+        "(part B) first: differences of one or two questions in the aggregate table "
+        "(part A) are noise."
     )
     return f"""# Retrieval hyperparameter sweep — exploratory
 
 - **Generated**: {timestamp}
 - **Git commit**: `{git['commit']}` (branch `{git['branch']}`)
 - **Working tree had uncommitted changes at run time**: {git['dirty']}
-- **Gold dataset**: `eval/gold_dataset.csv`, n={n}
+- **Question set**: `eval/questions.yaml`, n={n} answerable questions
 - **Matrix search depth**: top-{matrix_limit} per config (see note under part A)
-
-This file's name and the metadata above identify this as a small-n pass —
-compare the `n=` value here against any later re-run before treating results
-as comparable; a re-run at n=25+ is a materially different, more trustworthy
-sample, not just "more of the same data."
 
 {exploratory_banner}
 
 ## Determinism check
 
-Every config below was run twice over the full gold set before any table was
-computed; ranked chunk_ids and scores matched exactly across both runs (see
+Every config below was run twice over the full question set before any table
+was computed; ranked chunk_ids matched exactly across both runs (see
 script stdout for the full log). The sweep tables reuse that verified first
 run rather than a third, unverified pass.
 
-## Part B — per-item rank matrix (primary output at this n)
+## Part B — per-item rank matrix (primary output)
 
 Rank of the first gold `chunk_id` for each item, per config. `>{matrix_limit}`
 means the gold chunk did not appear in the top {matrix_limit} retrieved for
@@ -283,15 +251,14 @@ searched here.
 
 {render_matrix_table(build_rank_matrix(items, results), matrix_limit)}
 
-## Part A — aggregate table (exploratory / not statistically meaningful at n={n})
+## Part A — aggregate table (exploratory)
 
-recall@k and MRR per configuration, aggregated over all {n} gold items.
+recall@k and MRR per configuration, aggregated over all {n} questions.
 **Do not read small deltas between configs here as a real ranking of
-methods at this sample size** — use part B to see which specific items
+methods** — use part B to see which specific items
 drive any difference. MRR is computed over the same top-{matrix_limit}
 retrieval depth as the rank matrix, so it may differ slightly from
-`eval/scripts/run_eval.py`'s production config, which truncates hybrid
-retrieval at top-10.
+`eval/scripts/run_replay.py`, which truncates retrieval at top-10.
 
 {render_aggregate_table(items, results)}
 
@@ -300,10 +267,7 @@ retrieval at top-10.
 - `dense`: BGE-M3 dense-only, no fusion.
 - `sparse`: BM25-on-stems sparse-only, no fusion.
 - `hybrid_k{{1,5,10,20,40,60}}`: dense + sparse, Qdrant-native RRF fusion at
-  the given `k` (`src/retrieval/hybrid.py`). Project default is k=60
-  (Cormack et al. 2009 standard value, see `RRF_K` in that module) —
-  the rest of this sweep is what motivates whether that default should
-  ever be revisited, not a claim that it should.
+  the given `k` (`src/retrieval/hybrid.py`). Project default: k={RRF_K}.
 """
 
 
@@ -324,7 +288,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    items = print_gold_dataset_status(GOLD_DATASET_PATH)
+    items = [question for question in load_questions() if question.answerable]
 
     client = QdrantClient(url=args.qdrant_url)
     dense_embedder = DenseEmbedder()

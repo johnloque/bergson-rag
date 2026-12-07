@@ -1,0 +1,400 @@
+# Evaluation question set, replayed by eval/scripts/run_replay.py and checked by eval/scripts/question_set.py.
+# type: exacte | semantique | terminologique | relationnelle | multi_oeuvres | image | sans_reponse
+# ground_truth: any = one passage is enough; all = every work of expected_works; none = nothing in the corpus
+# grade: 2 = central passage, 1 = useful passage; quote: verbatim extract of the paragraph
+# absent: strings that must not occur anywhere in the corpus
+# Q001-Q012 predate this format: no quotes, and every passage graded 2.
+version: 1
+corpus_snapshot: bergson-synoptique@039143d
+questions:
+  - id: Q001
+    type: image
+    style: framed
+    question: "Quel usage Bergson fait-il de l'image de la boule de neige pour illustrer la perception du changement ?"
+    ground_truth: any
+    passages:
+      - {id: 1907_EC_p13, grade: 2}
+    answer: "Dans l'Évolution Créatrice (1907), Bergson emploie l'image de la boule de neige pour souligner le caractère ininterrompu du changement, indépendamment de l'attention qu'on y accorde. Comme une boule de neige dévalant une pente, tout état d'âme se modifie sans cesse et s'épaissit lui-même, sans que l'on puisse situer dans le temps le passage d'un état au suivant."
+  - id: Q002
+    type: image
+    style: framed
+    question: "Quelle thèse Bergson explique-t-il à travers l'image de la fonte d'un morceau de sucre dans un verre d'eau ?"
+    ground_truth: any
+    passages:
+      - {id: 1907_EC_p25, grade: 2}
+      - {id: 1907_EC_p398, grade: 2}
+      - {id: 1934_PM_p16, grade: 2}
+    answer: "À travers cette image, Bergson établit une distinction entre le temps des physiciens et la durée vécue. Les physiciens considèrent la fonte du morceau de sucre comme un système isolé, reposant sur des abstractions relatives (verre d'eau, sucre, processus de dissolution, unités de temps...). Un tel système fonctionne comme la bande d'un cinématographe, sur laquelle les événements se succèdent dans un déterminisme total : tous ses états, passés, présents et futurs sont déterminés d'un seul coup, comme juxtaposés dans l'espace. Au contraire, du point de vue de ma conscience, la fonte du morceau de sucre occupe une portion absolue de ma durée, qui coïncide avec mon attente, avec mon impatience : le temps appraît alors plutôt comme une création imprévisible de nouveauté."
+  - id: Q003
+    type: terminologique
+    style: framed
+    question: "Comment Bergson définit-il le phénomène de dépersonnalisation ?"
+    ground_truth: any
+    passages:
+      - {id: 1919_ES_p101, grade: 2}
+    answer: "Dans l'Énergie Spirituelle (1919), Bergson définit la dépersonnalisation comme le sentiment d'étrangeté de l'individu qui croit assister à ses propres paroles et actes en tant que simple spectateur. Il associe ce trouble à la \"fausse reconnaissance\", ou sentiment de déjà vu."
+  - id: Q004
+    type: relationnelle
+    style: framed
+    question: "Quel rapport Bergson établit-il entre l'imagination poétique et la réalité ?"
+    ground_truth: any
+    passages:
+      - {id: 1900_R_p170, grade: 2}
+    answer: "Dans Le Rire (1900), Bergson écrit que l'imagination poétique est une vision plus complète de la réalité : loin de composer des personnages avec des morceaux épars de réalité, les personnages imaginés sont le poète lui-même dans la mesure où ils approfondissent toutes les directions possibles que le poète aurait pu suivre dans sa vie, quoiqu'il n'en ait effectivement suivi qu'une seule."
+  - id: Q005
+    type: semantique
+    style: framed
+    question: "Pourquoi Bergson décrit-il la perception d'un tremblement de terrre ?"
+    ground_truth: any
+    passages:
+      - {id: 1932_2S_p103, grade: 2}
+      - {id: 1932_2S_p104, grade: 2}
+      - {id: 1932_2S_p105, grade: 2}
+      - {id: 1932_2S_p107, grade: 2}
+      - {id: 1932_2S_p110, grade: 2}
+      - {id: 1932_2S_p111, grade: 2}
+      - {id: 1932_2S_p112, grade: 2}
+      - {id: 1932_2S_p113, grade: 2}
+      - {id: 1932_2S_p114, grade: 2}
+      - {id: 1932_2S_p115, grade: 2}
+    answer: "Dans Les Deux Sources (1932), Bergson retranscrit l'expérience vécue par William James lors du tremblement de terre de 1906 à San Francisco. Face à un tel péril, la conscience humaine met en place un mécanisme de défense : en personnifiant cette catastrophe naturelle comme une \"entité permanente et individuelle\", \"l'intelligence, sous la poussée de l'instinct\", donne au dangereux événement une figure rassurante qui nous permet de ne pas être paralysés par la crainte."
+  - id: Q006
+    type: image
+    style: framed
+    question: "De quel philosophe Bergson reconstitue-t-il la pensée à la manière d'une recette de cuisine ?"
+    ground_truth: any
+    passages:
+      - {id: 1934_PM_p96, grade: 2}
+    answer: "Dans La Pensée et le Mouvant (1934), Bergson reconstitue la pensée du philosophe Berkeley (à l'exception de sa théorie de la vision) à la manière d'une salade : pour obtenir la doctrine de l'évêque philosophe, il suffirait de mélanger différents penseurs anciens et modernes (Duns Scot, Descartes, Malebranche, Locke, néo-platoniciens)."
+  - id: Q007
+    type: semantique
+    style: framed
+    question: "Selon Bergson, en quoi la structure du langage est-elle source de problèmes en philosophie ?"
+    ground_truth: any
+    passages:
+      - {id: 1888_EDIC_p1, grade: 2}
+      - {id: 1934_PM_p45, grade: 2}
+      - {id: 1934_PM_p60, grade: 2}
+      - {id: 1934_PM_p68, grade: 2}
+    answer: "Dans l'avant-propos de l'Essai sur les données immédiates de la conscience (1888), Bergson expose la nature spatiale du langage : les mots que nous utilisons sont discontinus et juxtaposés les uns aux autres. Cette donnée fondamentale nous pousse à penser dans l'espace et à distinguer nos idées comme nous distinguons les mots ou les objets matériels. Cette assimilation est utile à la vie pratique et à la plupart des sciences, mais elle peut être source de difficultés insurmontables en philosophie lorsque les phénomènes que nous étudions n'occupent aucun espace (objets qualitatifs, inétendus)."
+  - id: Q008
+    type: image
+    style: framed
+    question: "Quelle thèse Bergson explique-t-il à travers l'image du manteau accroché à un clou ?"
+    ground_truth: any
+    passages:
+      - {id: 1896_MM_p7, grade: 2}
+      - {id: 1919_ES_p32, grade: 2}
+    answer: "Dans Matière et Mémoire (1896) et l'Énergie spirituelle (1919), Bergson utilise l'image d'un vêtement accroché à un clou pour illustrer le rapport entre l'âme et le corps. En effet, si on arrache le clou, le vêtement tombe, mais on ne peut pas en conclure que la forme du clou dessine celle du vêtement, ou que chaque détail du clou corresponde à un détail du vêtement. De manière analogue, le cérébral et le mental sont solidaires, sans pour autant qu'on puisse établir d'équivalence entre eux."
+  - id: Q009
+    type: image
+    style: framed
+    question: "Quelle thèse Bergson explique-t-il en décrivant la grande chevauchée du vivant ?"
+    ground_truth: any
+    passages:
+      - {id: 1907_EC_p316, grade: 2}
+    answer: "À la fin du troisième chapitre de l'Évolution créatrice (1907), Bergson décrit l'humanité comme une grande armée qui galope, illustrant ainsi sa thèse de la solidarité de l'univers entier. Dans ce mouvement, la conscience n'apparaît plus isolée du reste de l'humanité, pas plus que l'humanité n'est isolée de la nature. De même que l'animal s'appuie sur la plante, l'humanité s'appuie sur l'animal et, traversant la matérialité et la nécessité, perpétue la même poussée vitale, agissante et créatrice."
+  - id: Q010
+    type: image
+    style: framed
+    question: "Quelle métaphore géologique Bergson utilise-t-il pour comprendre le développement de la philosophie grecque ?"
+    ground_truth: any
+    passages:
+      - {id: 1932_2S_p170, grade: 2}
+    answer: "Dans Les Deux Sources (1932), Bergson emploie la métaphore géologique de la sédimentation pour comprendre le développement de la pensée grecque, dont il récuse la transformation graduelle interne (de dialectique en mystique). Selon Bergson, le développement de la pensée grecque est l'oeuvre de la seule raison, et la mystique est un processus parallèle. Néanmoins, de même que ce les poussées éruptives conditionnent invisiblement l'activité sédimentaire (seul phénomène observable), ce sont de rares individus, portés par la vision d'une réalité transcendante, qui ont successivement communiqué leur progrès mystique à la dialectique grecque."
+  - id: Q011
+    type: exacte
+    style: keyword
+    question: "oscillations histoire progrès"
+    ground_truth: any
+    passages:
+      - {id: 1932_2S_p223, grade: 2}
+      - {id: 1932_2S_p224, grade: 2}
+      - {id: 1932_2S_p225, grade: 2}
+    answer: "Dans Les Deux Sources (1932), à travers les images du pendule et du balancier, décrit le mouvement oscillatoire par lequel le progrès se réalise selon lui à travers la vie psychologique et l'histoire humaine : des tendances antagonistes, originellement indistinctes, se différencient (qu'il s'agisse de principes politiques ou d'inclinations individuelles) ; la même société, le même individu, alterne entre l'une et l'autre, revenant successivement chercher ce qui a été laissé en arrière pour poursuivre son développement. Il ne s'agit cependant pas d'un retour à l'état initial : entre deux passages du balancier à son point de départ, un progrès a été réalisé."
+  - id: Q012
+    type: exacte
+    style: keyword
+    question: "croissance en gerbe"
+    ground_truth: any
+    passages:
+      - {id: 1907_EC_p120, grade: 2}
+      - {id: 1907_EC_p139, grade: 2}
+      - {id: 1932_2S_p225, grade: 2}
+    answer: "Dans l'Évolution Créatrice (1907) et Les Deux Sources (1932), à travers la métaphore de la gerbe, Bergson décrit la croissance de la vie (sur le plan de l'évolution biologique, mais aussi psychologique ou politique) l'élan vital se partage entre plusieurs tendances divergentes, originellement confondues dans une multiplicité indistinctes. Sur le plan de l'évolution biologique, ce processus se traduit par la différenciation de plusieurs espèces, tandis que sur le plan psychologique, il se traduit nécessairement par un sacrifice : l'individu choisit une route et abandonne toutes celles qu'il aurait pu suivre."
+  - id: Q013
+    type: exacte
+    style: framed
+    question: "Où Bergson écrit-il que la matière est « lestée de géométrie » ?"
+    ground_truth: any
+    passages:
+      - {id: 1907_EC_p270, grade: 2, quote: "parce qu'elle est lestée de géométrie"}
+      - {id: 1907_EC_p436, grade: 2, quote: "la matière, avons-nous dit, est lestée de géométrie"}
+    answer: "Dans L'Évolution créatrice : comme une poupée aux pieds de plomb se remet debout, la matière retombe toujours dans nos cadres mathématiques."
+  - id: Q014
+    type: semantique
+    style: framed
+    question: "Peut-on considérer qu'une œuvre est réalisable avant qu'elle ne soit créée ?"
+    ground_truth: any
+    passages:
+      - {id: 1934_PM_p82, grade: 2, quote: "la voilà réelle et par là même elle devient rétrospectivement ou rétroactivement possible"}
+    answer: "Non : l'œuvre ne devient possible qu'une fois réelle, rétroactivement. Le possible est le mirage du présent dans le passé."
+  - id: Q015
+    type: terminologique
+    style: framed
+    question: "Que désigne l'expression « souvenir du présent » dans L'Énergie spirituelle ?"
+    ground_truth: any
+    passages:
+      - {id: 1919_ES_p133, grade: 2, quote: "C'est du passé quant à la forme et du présent quant à la matière"}
+    answer: "Le souvenir qui se forme en même temps que la perception et la double : il porte la marque du passé, mais représente ce qui est en train d'être vécu."
+  - id: Q016
+    type: terminologique
+    style: keyword
+    question: "fonction fabulatrice définition"
+    ground_truth: any
+    passages:
+      - {id: 1932_2S_p72, grade: 2, quote: "appelons \" fabulation \" ou \" fiction \" l'acte qui les fait surgir"}
+      - {id: 1932_2S_p80, grade: 2, quote: "Ainsi s'expliquerait la fonction fabulatrice"}
+      - {id: 1932_2S_p73, grade: 1, quote: "Disons provisoirement que c'est de l'instinct virtuel"}
+    answer: "La faculté de susciter des représentations fantasmatiques ; résidu d'instinct autour de l'intelligence, elle fait contrepoids à ce que celle-ci a de dissolvant pour la société."
+  - id: Q017
+    type: relationnelle
+    style: framed
+    question: "Que reproche Bergson à la méthode de Spencer pour expliquer l'évolution ?"
+    ground_truth: any
+    passages:
+      - {id: 1907_EC_p430, grade: 2, quote: "reconstituer l'évolution avec des fragments de l'évolué"}
+      - {id: 1907_EC_p431, grade: 2, quote: "Ayant imité le Tout par un travail de mosaïque"}
+      - {id: 1907_EC_p8, grade: 1, quote: "découper la réalité actuelle, déjà évoluée, en petits morceaux non moins évolués"}
+    answer: "Il recompose l'évolution avec des fragments déjà évolués, comme un enfant assemble un jeu de patience : il imite le résultat sans en retracer la genèse."
+  - id: Q018
+    type: relationnelle
+    style: framed
+    question: "Qu'est-ce que l'associationnisme échoue à expliquer dans la liaison des souvenirs, selon Matière et mémoire ?"
+    ground_truth: any
+    passages:
+      - {id: 1896_MM_p191, grade: 2, quote: "La tendance générale à s'associer demeure aussi obscure, dans cette doctrine, que les formes particulières de l'association"}
+    answer: "Pourquoi des images indépendantes s'attireraient. Pour Bergson, la dissociation est première : on perçoit la ressemblance et le tout avant les individus et les parties."
+  - id: Q019
+    type: multi_oeuvres
+    style: framed
+    question: "Que signifie l'expression « Homo faber » pour Bergson ?"
+    ground_truth: all
+    expected_works: [1907_EC, 1934_PM]
+    passages:
+      - {id: 1907_EC_p170, grade: 2, quote: "nous ne dirions peut-être pas Homo sapiens, mais Homo faber"}
+      - {id: 1934_PM_p69, grade: 2, quote: "Homo faber, telle est la définition que nous proposons"}
+      - {id: 1932_2S_p121, grade: 1, quote: "homo faber ne se sent plus aucune prise"}
+    answer: "EC définit l'intelligence par la fabrication d'outils ; PM reprend la définition, y ajoute la fabrication de soi et oppose à ces deux figures l'Homo loquax."
+  - id: Q020
+    type: multi_oeuvres
+    style: framed
+    question: "Pourquoi se demander « pourquoi y a-t-il quelque chose plutôt que rien ? » est-il un faux problème ?"
+    ground_truth: all
+    expected_works: [1907_EC, 1932_2S, 1934_PM]
+    passages:
+      - {id: 1932_2S_p195, grade: 2, quote: "l'idée de néant absolu a tout juste autant de signification que celle d'un carré rond"}
+      - {id: 1907_EC_p324, grade: 2, quote: "est une pseudo-idée, les problèmes qu'elle soulève autour d'elle deviendraient des pseudo-problèmes"}
+      - {id: 1907_EC_p321, grade: 1, quote: "comment, pourquoi ce principe existe-t-il, plutôt que rien ?"}
+      - {id: 1907_EC_p331, grade: 2, quote: "l'idée d'une « abolition de tout » est aussi absurde que celle d'un cercle carré"}
+      - {id: 1907_EC_p347, grade: 2, quote: "un pseudo-problème soulevé autour d'une pseudo-idée"}
+      - {id: 1934_PM_p78, grade: 2, quote: "Il ne se pose que si l'on se figure un néant qui précéderait l'être"}
+      - {id: 1934_PM_p54, grade: 2, quote: "nous croyons nous figurer, que l'être est venu combler un vide"}
+    answer: "La question suppose un néant que l'être viendrait remplir ; or supprimer une chose, c'est toujours lui en substituer une autre, et l'idée d'une abolition de tout se détruit elle-même."
+  - id: Q021
+    type: multi_oeuvres
+    style: framed
+    question: "En quel sens le corps trie-t-il ce que nous percevons au lieu de le produire ?"
+    ground_truth: all
+    expected_works: [1896_MM, 1919_ES]
+    passages:
+      - {id: 1896_MM_p263, grade: 2, quote: "La perception n'est alors qu'une sélection"}
+      - {id: 1919_ES_p64, grade: 2, quote: "des instruments de sélection chargés de choisir"}
+      - {id: 1896_MM_p205, grade: 2, quote: "Il est par rapport aux représentations un instrument de sélection, et de sélection seulement"}
+      - {id: 1896_MM_p40, grade: 1, quote: "Percevoir consciemment signifie choisir"}
+      - {id: 1896_MM_p32, grade: 1, quote: "elle résulte de l'élimination de ce qui n'intéresse pas nos besoins"}
+    answer: "Le cerveau ne crée pas la représentation : il écarte, de l'ensemble des images, tout ce qui n'intéresse pas notre action."
+  - id: Q022
+    type: sans_reponse
+    style: framed
+    question: "Que pense Bergson de la phénoménologie de Husserl ?"
+    ground_truth: none
+    absent: ["Husserl"]
+    passages: []
+  - id: Q023
+    type: sans_reponse
+    style: framed
+    question: "Comment Bergson s'appuie-t-il sur la notion de mémoire involontaire chez Proust ?"
+    ground_truth: none
+    absent: ["Proust"]
+    passages: []
+  - id: Q024
+    type: semantique
+    style: framed
+    question: "Sommes-nous encore libres si nos décisions découlent de notre caractère ?"
+    ground_truth: any
+    passages:
+      - {id: 1888_EDIC_p109, grade: 2, quote: "Notre caractère, c'est encore nous"}
+      - {id: 1888_EDIC_p105, grade: 1, quote: "c'est donc reconnaître qu'elle se détermine elle-même"}
+    answer: "Oui : le caractère n'est pas une force étrangère qui pèse sur nous. Est libre l'acte qui émane de la personnalité entière."
+  - id: Q025
+    type: semantique
+    style: framed
+    question: "Pourquoi Bergson affirme-t-il la liberté humaine tout en jugeant les actes libres rares ?"
+    ground_truth: any
+    passages:
+      - {id: 1888_EDIC_p165, grade: 2, quote: "c'est pourquoi nous sommes rarement libres"}
+      - {id: 1888_EDIC_p106, grade: 2, quote: "les actes libres sont rares"}
+      - {id: 1888_EDIC_p150, grade: 2, quote: "La liberté est donc un fait"}
+      - {id: 1888_EDIC_p109, grade: 1, quote: "nous sommes libres quand nos actes émanent de notre personnalité entière"}
+    answer: "La liberté est un fait : est libre l'acte qui émane de la personnalité entière. Mais nous vivons le plus souvent à la surface de nous-mêmes, selon des habitudes et des idées figées par le langage et la vie sociale ; agir librement, c'est se replacer dans la durée."
+  - id: Q026
+    type: semantique
+    style: framed
+    question: "Une émotion peut-elle être à l'origine d'une pensée ?"
+    ground_truth: any
+    passages:
+      - {id: 1932_2S_p39, grade: 2, quote: "Il y a des émotions qui sont génératrices de pensée"}
+      - {id: 1932_2S_p196, grade: 2, quote: "l'autre supra-intellectuelle, qui précède l'idée et qui est plus qu'idée"}
+      - {id: 1932_2S_p38, grade: 1, quote: "Rousseau a créé, à propos d'elle, une émotion neuve et originale"}
+    answer: "Oui : à côté de l'émotion qui suit une représentation, il en est une qui la précède et peut engendrer des idées."
+  - id: Q027
+    type: semantique
+    style: framed
+    question: "Le progrès moral suit-il une direction tracée d'avance ?"
+    ground_truth: any
+    passages:
+      - {id: 1932_2S_p206, grade: 2, quote: "les rénovations morales seraient prévisibles"}
+      - {id: 1932_2S_p56, grade: 2, quote: "lequel aurait alors virtuellement préexisté"}
+    answer: "Non : chaque rénovation morale est une création imprévisible. La direction commune n'apparaît qu'après coup, par une illusion rétrospective."
+  - id: Q028
+    type: semantique
+    style: framed
+    question: "Pourquoi exprimer la durée par des images plutôt que par des concepts ?"
+    ground_truth: any
+    passages:
+      - {id: 1934_PM_p168, grade: 2, quote: "l'image a du moins cet avantage qu'elle nous maintient dans le concret"}
+      - {id: 1934_PM_p102, grade: 1, quote: "Nous n'avons que deux moyens d'expression, le concept et l'image"}
+    answer: "Aucune image ne remplace l'intuition, mais des images disparates peuvent y conduire par leur convergence ; le concept se substitue à l'objet et n'exige aucun effort."
+  - id: Q029
+    type: semantique
+    style: framed
+    question: "Le rire possède-t-il une fonction sociale ?"
+    ground_truth: any
+    passages:
+      - {id: 1900_R_p18, grade: 2, quote: "Cette raideur est le comique, et le rire en est le châtiment"}
+      - {id: 1900_R_p88, grade: 2, quote: "Le rire est un certain geste social"}
+      - {id: 1900_R_p9, grade: 1, quote: "Le rire doit avoir une signification sociale"}
+      - {id: 1900_R_p147, grade: 2, quote: "le rire est véritablement une espèce de brimade sociale"}
+      - {id: 1900_R_p206, grade: 2, quote: "La société se venge par lui des libertés qu'on a prises avec elle"}
+      - {id: 1900_R_p146, grade: 1, quote: "le rire a une signification et une portée sociales"}
+      - {id: 1900_R_p148, grade: 1, quote: "Il y entre l'intention inavouée d'humilier"}
+    answer: "Oui : il corrige, par la crainte qu'il inspire, la raideur des personnes qui s'isolent ou s'endorment dans l'automatisme."
+  - id: Q030
+    type: terminologique
+    style: framed
+    question: "Qu'est-ce qu'une « multiplicité qualitative » ?"
+    ground_truth: any
+    passages:
+      - {id: 1888_EDIC_p69, grade: 2, quote: "une multiplicité indistincte ou qualitative, sans aucune ressemblance avec le nombre"}
+      - {id: 1888_EDIC_p80, grade: 1, quote: "distinguer deux formes de la multiplicité, deux formes de la durée"}
+      - {id: 1888_EDIC_p78, grade: 2, quote: "il faudrait admettre deux espèces de multiplicité"}
+      - {id: 1888_EDIC_p157, grade: 2, quote: "Une multiplicité qualitative, sans ressemblance avec le nombre"}
+      - {id: 1888_EDIC_p60, grade: 1, quote: "il y a deux espèces bien différentes de multiplicité"}
+    answer: "Des états qui se pénètrent et s'organisent comme les notes d'une mélodie, sans se juxtaposer ni se compter."
+  - id: Q031
+    type: terminologique
+    style: keyword
+    question: "mysticisme complet définition"
+    ground_truth: any
+    passages:
+      - {id: 1932_2S_p176, grade: 2, quote: "Celui-ci serait action, création, amour"}
+      - {id: 1932_2S_p178, grade: 2, quote: "Le mysticisme complet est en effet celui des grands mystiques chrétiens"}
+      - {id: 1932_2S_p171, grade: 2, quote: "l'aboutissement du mysticisme est une prise de contact"}
+    answer: "Une coïncidence partielle avec l'effort créateur de la vie, qui ne s'arrête pas à l'extase et se prolonge en action."
+  - id: Q032
+    type: terminologique
+    style: framed
+    question: "Qu'est-ce qu'un temps fictif selon Bergson ?"
+    ground_truth: any
+    passages:
+      - {id: 1922_DS_p91, grade: 2, quote: "il y a un seul Temps réel, et les autres sont fictifs"}
+      - {id: 1922_DS_p93, grade: 2, quote: "fictif ce qui est représenté dans la pensée du physicien réel comme mesuré par des physiciens fictifs"}
+      - {id: 1922_DS_p68, grade: 2, quote: "savoir si nous avons affaire à un temps réel ou à un temps fictif"}
+    answer: "Un temps que personne ne vit ni ne pourrait vivre, seulement attribué par un observateur à un autre système."
+  - id: Q033
+    type: relationnelle
+    style: framed
+    question: "En quoi Bergson s'oppose-t-il à la conception kantienne du temps ?"
+    ground_truth: any
+    passages:
+      - {id: 1888_EDIC_p166, grade: 2, quote: "L'erreur de Kant a été de prendre le temps pour un milieu homogène"}
+      - {id: 1888_EDIC_p168, grade: 1, quote: "C'est de quoi les Kantiens et même leurs adversaires ne paraissent pas s'être aperçus"}
+    answer: "Pour Bergson, Kant fait du temps un milieu homogène et le confond ainsi avec l'espace ; la liberté devient alors incompréhensible et doit être reléguée hors de la durée."
+  - id: Q034
+    type: relationnelle
+    style: framed
+    question: "Pourquoi Kant a-t-il jugé la métaphysique impossible, d'après La Pensée et le mouvant ?"
+    ground_truth: any
+    passages:
+      - {id: 1934_PM_p124, grade: 2, quote: "ayant prouvé que l'intuition serait seule capable de nous donner une métaphysique, il ajouta : cette intuition est impossible"}
+      - {id: 1934_PM_p128, grade: 2, quote: "il jugea la métaphysique impossible sans une vision tout autre que celle des sens et de la conscience"}
+    answer: "Il a vu qu'elle exigeait une intuition, mais l'a refusée à l'homme, croyant que nos sens et notre conscience saisissent déjà le temps véritable."
+  - id: Q035
+    type: relationnelle
+    style: framed
+    question: "En quoi la justice ouverte diffère-t-elle de la justice close ?"
+    ground_truth: any
+    passages:
+      - {id: 1932_2S_p57, grade: 2, quote: "une différence radicale de nature, entre les deux idées de justice que nous avons distinguées, l'une close, l'autre ouverte"}
+      - {id: 1932_2S_p56, grade: 2, quote: "la transition de la justice relative à la justice absolue"}
+    answer: "La justice close traduit l'équilibre automatique d'une société sortant des mains de la nature ; la justice ouverte procède de créations successives, issues du génie de l'homme. La différence est de nature, non de degré."
+  - id: Q036
+    type: relationnelle
+    style: framed
+    question: "Comment Matière et mémoire surmonte-t-il les difficultés du dualisme de l'âme et du corps ?"
+    ground_truth: any
+    passages:
+      - {id: 1896_MM_p256, grade: 2, quote: "la distinction du corps et de l'esprit ne doit pas s'établir en fonction de l'espace, mais du temps"}
+      - {id: 1896_MM_p257, grade: 2, quote: "Le tort du dualisme vulgaire est de se placer au point de vue de l'espace"}
+      - {id: 1896_MM_p259, grade: 2, quote: "la distinction subsiste, mais l'union devient possible"}
+      - {id: 1896_MM_p260, grade: 1, quote: "nous indiquions le seul moyen possible de les rapprocher et de les unir"}
+    answer: "En distinguant l'esprit et la matière selon le temps et non selon l'espace : des degrés relient l'inétendu à l'étendu, et l'esprit touche la matière dans la perception pure."
+  - id: Q037
+    type: multi_oeuvres
+    style: framed
+    question: "Pourquoi l'artiste perçoit-il ce que les autres hommes ne voient pas ?"
+    ground_truth: all
+    expected_works: [1900_R, 1934_PM]
+    passages:
+      - {id: 1900_R_p161, grade: 2, quote: "voile léger, presque transparent, pour l'artiste et le poète"}
+      - {id: 1900_R_p162, grade: 2, quote: "la nature suscite des âmes plus détachées de la vie"}
+      - {id: 1934_PM_p121, grade: 2, quote: "c'est parce que l'artiste songe moins à utiliser sa perception qu'il perçoit un plus grand nombre de choses"}
+      - {id: 1934_PM_p119, grade: 1, quote: "voir et de nous faire voir ce que nous n'apercevons pas naturellement"}
+    answer: "Notre perception est rétrécie par les besoins de l'action ; l'artiste naît détaché, par un sens ou par la conscience, et perçoit pour percevoir."
+  - id: Q038
+    type: multi_oeuvres
+    style: keyword
+    question: "moi superficiel vs moi profond"
+    ground_truth: all
+    expected_works: [1888_EDIC, 1932_2S]
+    passages:
+      - {id: 1888_EDIC_p165, grade: 2, quote: "Il y aurait donc enfin deux moi différents"}
+      - {id: 1888_EDIC_p79, grade: 2, quote: "notre moi touche au monde extérieur par sa surface"}
+      - {id: 1932_2S_p9, grade: 2, quote: "par la surface de nous-mêmes nous sommes en continuité avec les autres personnes"}
+      - {id: 1888_EDIC_p80, grade: 1, quote: "Pour retrouver ce moi fondamental"}
+    answer: "Le premier est la projection spatiale et sociale du second, dont les états se pénètrent dans la durée. Les Deux Sources reprennent l'image de la surface pour situer l'obligation."
+  - id: Q039
+    type: sans_reponse
+    style: framed
+    question: "Que pense Bergson du socialisme de Jaurès ?"
+    ground_truth: none
+    absent: ["Jaurès"]
+    passages: []
+  - id: Q040
+    type: sans_reponse
+    style: framed
+    question: "Comment Bergson répond-il à la critique de sa conception du temps par Heidegger ?"
+    ground_truth: none
+    absent: ["Heidegger"]
+    passages: []

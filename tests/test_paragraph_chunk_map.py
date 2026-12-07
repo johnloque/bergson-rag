@@ -17,7 +17,7 @@ pytestmark = pytest.mark.skipif(
     reason="data/processed/chunks not built — run the ingestion/chunking pipeline first",
 )
 
-# Known, already-verified gold_dataset.csv mappings (eval/gold_dataset.csv,
+# Known, already-verified question set mappings (now eval/questions.yaml,
 # commit 5da96d6 "paragraph ids instead of chunk ids"), cross-checked by
 # hand against the current data/processed/chunks/*.json at the time this
 # test was written — Q001 (mono, single-chunk match), Q004 (mono), and Q007

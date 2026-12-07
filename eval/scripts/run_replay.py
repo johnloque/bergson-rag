@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic retrieval replay (spike S7): dense, sparse, hybrid and
-hybrid + rerank over eval/gold_dataset.csv, scored with ranx, with bootstrap
+hybrid + rerank over eval/questions.yaml, scored with ranx, with bootstrap
 intervals and paired tests (eval/scripts/stats.py). Writes a Markdown report
 and appends to a SQLite history (eval/scripts/replay_store.py).
 
@@ -25,7 +25,9 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from eval.scripts.metrics import GoldItem, hit_rank
+from eval.scripts.metrics import hit_rank
+from eval.scripts.provenance import git_info
+from eval.scripts.question_set import CHUNKS_DIR, QUESTIONS_PATH, Question, load_questions
 from eval.scripts.replay_store import save_replay
 from eval.scripts.stats import N_RESAMPLES, SEED, bootstrap_mean, compare_paired
 
@@ -46,6 +48,8 @@ METRICS = {
     "nDCG@10": "ndcg@10",
     "MRR@10": "mrr@10",
 }
+COVERAGE = "work coverage@10"
+TOP_SCORE = "top rerank score"
 COMPARED_METRICS = ("recall@10", "nDCG@10", "MRR@10")
 COMPARISONS = (("dense", "hybrid"), ("sparse", "hybrid"), ("hybrid", "hybrid_rerank"))
 
@@ -79,12 +83,13 @@ def hash_files(paths: list[Path]) -> str:
     return short_hash(b"".join(p.name.encode() + p.read_bytes() for p in sorted(paths)))
 
 
-def score_rankings(items: list[GoldItem], rankings: Rankings) -> Scores:
-    """Per-question scores. ranx sorts by score, so each ranking is passed as
-    strictly decreasing scores to keep its order, ties included."""
+def score_rankings(items: list[Question], rankings: Rankings) -> Scores:
+    """Scores of the answerable `items`, in their order. ranx sorts by score,
+    so each ranking is passed as strictly decreasing scores to keep its order,
+    ties included."""
     from ranx import Qrels, Run, evaluate
 
-    qrels = Qrels({item.id: {chunk_id: 1 for chunk_id in item.chunk_ids} for item in items})
+    qrels = Qrels({item.id: dict(item.grades) for item in items})
     scores: Scores = {}
     for name, ranking in rankings.items():
         run = Run(
@@ -105,8 +110,33 @@ def score_rankings(items: list[GoldItem], rankings: Rankings) -> Scores:
     return scores
 
 
+def work_coverage(item: Question, ranking: list[str]) -> float:
+    """Share of the expected works with at least one expected passage in
+    `ranking`. Another passage of the right work does not count."""
+    found = [not chunks.isdisjoint(ranking) for chunks in item.chunks_by_work.values()]
+    return sum(found) / len(found)
+
+
+def per_question_metrics(
+    items: list[Question], rankings: Rankings, scores: Scores, top_scores: dict[str, float]
+) -> dict[str, dict[str, dict[str, float]]]:
+    """config -> question id -> the metrics defined for that question."""
+    answerable = [item for item in items if item.answerable]
+    metrics: dict[str, dict[str, dict[str, float]]] = {}
+    for name, ranking in rankings.items():
+        metrics[name] = {item.id: {} for item in items}
+        for position, item in enumerate(answerable):
+            row = metrics[name][item.id]
+            row.update({metric: values[position] for metric, values in scores[name].items()})
+            if item.chunks_by_work:
+                row[COVERAGE] = work_coverage(item, ranking[item.id])
+    for question_id, score in top_scores.items():
+        metrics["hybrid_rerank"][question_id][TOP_SCORE] = score
+    return metrics
+
+
 def run_configs(
-    items: list[GoldItem], searches: dict[str, Callable[[str], list[str]]]
+    items: list[Question], searches: dict[str, Callable[[str], list[str]]]
 ) -> tuple[Rankings, dict[str, dict[str, float]]]:
     rankings: Rankings = {}
     latencies: dict[str, dict[str, float]] = {}
@@ -120,7 +150,7 @@ def run_configs(
 
 
 def render_report(
-    items: list[GoldItem],
+    items: list[Question],
     rankings: Rankings,
     scores: Scores,
     latencies: dict[str, dict[str, float]],
@@ -128,6 +158,8 @@ def render_report(
     provenance: dict[str, str | int],
     replay_id: str,
     offline: bool,
+    top_scores: dict[str, float],
+    abstained: set[str],
 ) -> str:
     import numpy as np
 
@@ -159,19 +191,58 @@ def render_report(
                 ]
             )
 
+    answerable = [item for item in items if item.answerable]
+    unanswerable = [item for item in items if not item.answerable]
+    multi = [item for item in items if item.chunks_by_work]
+
+    by_type = []
+    for question_type in dict.fromkeys(item.type for item in answerable):
+        positions = [i for i, item in enumerate(answerable) if item.type == question_type]
+        by_type.append(
+            [question_type, str(len(positions))]
+            + [
+                " / ".join(
+                    f"{np.mean([scores[name][metric][i] for i in positions]):.3f}"
+                    for metric in ("recall@10", "nDCG@10")
+                )
+                for name in rankings
+            ]
+        )
+
+    coverage = [
+        [item.id] + [f"{work_coverage(item, rankings[name][item.id]):.2f}" for name in rankings]
+        for item in multi
+    ]
+    if multi:
+        coverage.append(
+            ["mean"]
+            + [
+                f"{np.mean([work_coverage(item, rankings[name][item.id]) for item in multi]):.2f}"
+                for name in rankings
+            ]
+        )
+
+    false_positives = [item for item in unanswerable if item.id not in abstained]
+    false_negatives = [item for item in answerable if item.id in abstained]
+    abstention = [
+        [item.id, item.query.replace("|", "\\|"), f"{top_scores[item.id]:.3f}"]
+        for item in (*unanswerable, *false_negatives)
+    ]
+
     ranks = [
-        [item.id, item.query.replace("|", "\\|")]
+        [item.id, item.type, item.query.replace("|", "\\|")]
         + [
-            str(hit_rank(rankings[name][item.id], item.chunk_ids) or f">{DEPTH}")
+            str(hit_rank(rankings[name][item.id], tuple(item.grades)) or f">{DEPTH}")
             for name in rankings
         ]
-        for item in items
+        for item in answerable
     ]
     network = "non-loopback connections blocked" if offline else "network access allowed"
     dirty = " with uncommitted changes" if provenance["git_dirty"] else ""
     return f"""# Retrieval replay {replay_id}
 
-- Questions: {len(items)} (gold `{provenance['gold_hash']}`, chunks `{provenance['chunks_hash']}`)
+- Questions: {len(items)}, {len(answerable)} of them answerable
+- Question set `{provenance['gold_hash']}`, chunks `{provenance['chunks_hash']}`
 - Commit: `{provenance['git_commit']}`{dirty}
 - Each configuration ran twice with identical rankings; {network}.
 
@@ -179,8 +250,9 @@ def render_report(
 
 {table(["config", "hash", *METRICS, "p50 ms", "p95 ms"], means)}
 
-recall@k: at least one gold passage in the top k. nDCG@10 uses binary judgments and expects every
-gold passage, so it can be below 1 when recall@1 is 1. Percentile bootstrap over questions
+Answerable questions only. recall@k: at least one expected passage in the top k. nDCG@10 uses graded
+judgments (2 central, 1 useful) and expects every passage, so it can be below 1 when recall@1 is 1.
+Passages that were never judged count as irrelevant. Percentile bootstrap over questions
 ({N_RESAMPLES} resamples, seed {SEED}). A zero-width interval means every question scored the same,
 not certainty.
 
@@ -190,9 +262,29 @@ not certainty.
 
 Two-sided paired permutation test, not corrected for the {len(paired)} comparisons.
 
-## Rank of the first gold passage
+## By question type (recall@10 / nDCG@10)
 
-{table(["id", "query", *rankings], ranks)}
+{table(["type", "n", *rankings], by_type)}
+
+## Work coverage in the top 10 (multi_oeuvres)
+
+{table(["id", *rankings], coverage)}
+
+Share of the expected works with at least one expected passage in the top 10.
+
+## Abstention (hybrid_rerank)
+
+- False positives: {len(false_positives)} of {len(unanswerable)} unanswerable questions not flagged.
+- False negatives: {len(false_negatives)} of {len(answerable)} answerable questions flagged.
+
+A question is flagged when its best rerank score falls in the lowest tier of
+src/retrieval/confidence.py. Best scores of the unanswerable questions, then of the false negatives:
+
+{table(["id", "query", "best score"], abstention)}
+
+## Rank of the first expected passage
+
+{table(["id", "type", "query", *rankings], ranks)}
 """
 
 
@@ -217,22 +309,25 @@ def main() -> None:
 
     from qdrant_client import QdrantClient
 
-    from eval.scripts.run_eval import CHUNKS_DIR, GOLD_DATASET_PATH, print_gold_dataset_status
-    from eval.scripts.run_reranking_comparison import git_info
     from src.indexing import embeddings
-    from src.retrieval import hybrid, reranking
+    from src.retrieval import confidence, hybrid, reranking
 
-    items = print_gold_dataset_status(GOLD_DATASET_PATH)
+    items = list(load_questions())
+    answerable = [item for item in items if item.answerable]
     client = QdrantClient(url=args.qdrant_url)
     dense = embeddings.DenseEmbedder()
     sparse = embeddings.SparseEmbedder()
     reranker = reranking.CrossEncoderReranker()
 
+    best: dict[str, tuple[float, str]] = {}  # query -> best rerank score and its tier
+
     def hybrid_rerank(query: str) -> list[str]:
         candidates = hybrid.hybrid_search(
             client, query, dense, sparse, limit=reranking.DEFAULT_RERANK_CANDIDATES
         )
-        return [c.chunk_id for c in reranking.rerank(query, candidates, reranker)[:DEPTH]]
+        top = reranking.rerank(query, candidates, reranker)[:DEPTH]
+        best[query] = (top[0].rerank_score, confidence.retrieval_confidence_tier(top))
+        return [c.chunk_id for c in top]
 
     searches: dict[str, Callable[[str], list[str]]] = {
         "dense": lambda q: [c.chunk_id for c in hybrid.dense_search(client, q, dense, DEPTH)],
@@ -279,11 +374,13 @@ def main() -> None:
         ]
         sys.exit(f"non-deterministic retrieval, no report written: {', '.join(changed)}")
 
-    scores = score_rankings(items, rankings)
+    scores = score_rankings(answerable, rankings)
+    top_scores = {item.id: best[item.query][0] for item in items}
+    abstained = {item.id for item in items if best[item.query][1] == "très faible"}
     hashes = {name: config_hash(config) for name, config in configs.items()}
     git = git_info()
     provenance: dict[str, str | int] = {
-        "gold_hash": hash_files([GOLD_DATASET_PATH]),
+        "gold_hash": hash_files([QUESTIONS_PATH]),
         "chunks_hash": hash_files(list(CHUNKS_DIR.glob("*.json"))),
         "git_commit": git["commit"],
         "git_dirty": int(git["dirty"] != "no"),
@@ -298,6 +395,8 @@ def main() -> None:
         provenance,
         replay_id,
         offline=not args.download_models,
+        top_scores=top_scores,
+        abstained=abstained,
     )
     output = args.output or RESULTS_DIR / f"replay_n{len(items)}_{replay_id}.md"
     output.write_text(report, encoding="utf-8")
@@ -307,8 +406,7 @@ def main() -> None:
         provenance=provenance,
         configs=configs,
         config_hashes=hashes,
-        question_ids=[item.id for item in items],
-        scores=scores,
+        metrics=per_question_metrics(items, rankings, scores, top_scores),
         latencies_ms=latencies,
         rankings=rankings,
     )

@@ -38,13 +38,13 @@ def save_replay(
     provenance: dict[str, str | int],
     configs: dict[str, dict],
     config_hashes: dict[str, str],
-    question_ids: list[str],
-    scores: dict[str, dict[str, list[float]]],
+    metrics: dict[str, dict[str, dict[str, float]]],
     latencies_ms: dict[str, dict[str, float]],
     rankings: dict[str, dict[str, list[str]]],
 ) -> None:
-    """Write a whole replay in one transaction. `scores` is config -> metric
-    -> values in `question_ids` order."""
+    """Write a whole replay in one transaction. `metrics` is config ->
+    question id -> metric -> value; a question only has the metrics defined
+    for its type."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(db_path)
     try:
@@ -71,11 +71,11 @@ def save_replay(
                         (
                             run_id,
                             question_id,
-                            json.dumps({m: v[i] for m, v in scores[name].items()}),
+                            json.dumps(values),
                             latencies_ms[name][question_id],
                             json.dumps(rankings[name][question_id]),
                         )
-                        for i, question_id in enumerate(question_ids)
+                        for question_id, values in metrics[name].items()
                     ],
                 )
     finally:

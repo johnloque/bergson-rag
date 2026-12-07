@@ -14,7 +14,7 @@ match, this script fails loudly instead of reporting a sweep built on top of
 a nondeterministic retrieval path (relevant given the recent RRF tie-break
 fix, commit ea548d0 on this branch's ancestry).
 
-Usage: python3 -m eval.scripts.run_hyperparam_sweep [--matrix-limit 50]
+Usage: python3 -m eval.scripts.run_hyperparam_sweep [--matrix-limit 20] [--prefetch 50]
 Requires Qdrant running with the built index (scripts/build_index.py).
 """
 
@@ -54,7 +54,10 @@ CONFIG_NAMES = ["dense", "sparse"] + [f"hybrid_k{k}" for k in RRF_K_VALUES]
 # found between rank 11 and this limit too — so MRR figures below can differ
 # slightly from eval/scripts/run_replay.py, which truncates retrieval at
 # top-10. This is called out again next to the aggregate table.
-DEFAULT_MATRIX_LIMIT = 50
+# It must stay well below the prefetch: hybrid_search breaks ties client-side
+# among the `prefetch` fused results Qdrant returns, so only ties at that
+# deeper cutoff remain nondeterministic.
+DEFAULT_MATRIX_LIMIT = 20
 
 QUERY_PREVIEW_LEN = 60
 
@@ -66,27 +69,20 @@ def run_config(
     dense_embedder: DenseEmbedder,
     sparse_embedder: SparseEmbedder,
     limit: int,
+    prefetch: int,
 ) -> list[RetrievedChunk]:
     if config_name == "dense":
         return dense_search(client, query, dense_embedder, limit=limit)
     if config_name == "sparse":
         return sparse_search(client, query, sparse_embedder, limit=limit)
     rrf_k = int(config_name.removeprefix("hybrid_k"))
-    # hybrid_search's client-side tie-break (score desc, chunk_id asc) only
-    # protects the final truncation to `limit` if Qdrant's own fused-result
-    # request (internally sized to `prefetch_limit`) is asked for strictly
-    # more than `limit` — otherwise the *server-side* window is the one
-    # hitting the tie-at-cutoff nondeterminism the tie-break was built to
-    # avoid (confirmed here: calling with prefetch_limit==limit==50 failed
-    # the determinism check below on several hybrid_k configs). Request
-    # generous headroom so the client-side sort is the one that decides.
     return hybrid_search(
         client,
         query,
         dense_embedder,
         sparse_embedder,
         limit=limit,
-        prefetch_limit=max(DEFAULT_PREFETCH_LIMIT, limit * 4),
+        prefetch_limit=prefetch,
         rrf_k=rrf_k,
     )
 
@@ -97,6 +93,7 @@ def run_all_configs(
     dense_embedder: DenseEmbedder,
     sparse_embedder: SparseEmbedder,
     limit: int,
+    prefetch: int,
 ) -> dict[str, dict[str, list[str]]]:
     """config_name -> item.id -> ranked chunk_ids (length <= limit)."""
     return {
@@ -104,7 +101,13 @@ def run_all_configs(
             item.id: [
                 c.chunk_id
                 for c in run_config(
-                    client, config_name, item.query, dense_embedder, sparse_embedder, limit
+                    client,
+                    config_name,
+                    item.query,
+                    dense_embedder,
+                    sparse_embedder,
+                    limit,
+                    prefetch,
                 )
             ]
             for item in items
@@ -119,14 +122,15 @@ def check_determinism(
     dense_embedder: DenseEmbedder,
     sparse_embedder: SparseEmbedder,
     limit: int,
+    prefetch: int,
 ) -> dict[str, dict[str, list[str]]]:
     """Runs every config twice over the full gold set and asserts the
     ranked chunk_id lists match exactly. Returns the first run's results
     for reuse by the sweep proper (no third pass), since equality with the
     second run is asserted before returning."""
     print("=== Determinism check (each config run twice, compared exactly) ===")
-    first = run_all_configs(client, items, dense_embedder, sparse_embedder, limit)
-    second = run_all_configs(client, items, dense_embedder, sparse_embedder, limit)
+    first = run_all_configs(client, items, dense_embedder, sparse_embedder, limit, prefetch)
+    second = run_all_configs(client, items, dense_embedder, sparse_embedder, limit, prefetch)
 
     failures = []
     for config_name in CONFIG_NAMES:
@@ -216,6 +220,7 @@ def render_report(
     items: list[Question],
     results: dict[str, dict[str, list[str]]],
     matrix_limit: int,
+    prefetch: int,
     timestamp: str,
     git: dict[str, str],
 ) -> str:
@@ -232,6 +237,7 @@ def render_report(
 - **Working tree had uncommitted changes at run time**: {git['dirty']}
 - **Question set**: `eval/questions.yaml`, n={n} answerable questions
 - **Matrix search depth**: top-{matrix_limit} per config (see note under part A)
+- **Candidates per channel before fusion**: {prefetch} (engine: {DEFAULT_PREFETCH_LIMIT})
 
 {exploratory_banner}
 
@@ -279,6 +285,12 @@ def main() -> None:
         default=DEFAULT_MATRIX_LIMIT,
         help=f"Search depth per config for the rank matrix (default: {DEFAULT_MATRIX_LIMIT}).",
     )
+    parser.add_argument(
+        "--prefetch",
+        type=int,
+        default=DEFAULT_PREFETCH_LIMIT,
+        help="Candidates per channel before fusion (default: the engine's, %(default)s).",
+    )
     parser.add_argument("--qdrant-url", default=QDRANT_URL)
     parser.add_argument(
         "--output",
@@ -287,6 +299,8 @@ def main() -> None:
         help="Output .md path (default: eval/results/eval_hyperparam_sweep_n<N>_<timestamp>.md).",
     )
     args = parser.parse_args()
+    if args.matrix_limit >= args.prefetch:
+        parser.error("--matrix-limit must be lower than --prefetch")
 
     items = [question for question in load_questions() if question.answerable]
 
@@ -294,13 +308,15 @@ def main() -> None:
     dense_embedder = DenseEmbedder()
     sparse_embedder = SparseEmbedder()
 
-    results = check_determinism(client, items, dense_embedder, sparse_embedder, args.matrix_limit)
+    results = check_determinism(
+        client, items, dense_embedder, sparse_embedder, args.matrix_limit, args.prefetch
+    )
 
     now = datetime.now(UTC)
     timestamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     git = git_info()
 
-    report = render_report(items, results, args.matrix_limit, timestamp, git)
+    report = render_report(items, results, args.matrix_limit, args.prefetch, timestamp, git)
 
     output_path = args.output
     if output_path is None:

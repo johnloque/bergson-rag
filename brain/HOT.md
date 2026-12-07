@@ -27,13 +27,16 @@ updated: 2026-12-07
 - dec-retrieval-first-eval active; its regression gate is checked by hand. The RRF sweep uses the engine's 50
   candidates per channel.
 - Two slow tests had stale examples (RRF k changed in August; passage now 6th): re-derived, passing.
+- Spike S5 passed with Claude Code (exp-s5-mcp): trial MCP server in src/mcp_server/, tools search and read_span,
+  same rankings as the engine. Whole passages up to 800 words, not 80-word excerpts (dec-whole-passages).
+- OpenCode is checked in S8 with a local model, once the user has a Mac mini with 48 GB (q-hardware).
 
 ## In progress
 - One unidentified flaky frontend test (1 failure in 10 runs).
 - Offered: draft the approval request to Anthropic.
 
 ## Next step
-- Phase 0 spikes: S5 MCP (exp-s5-mcp), then S8 OpenCode (no experiment note yet).
+- Phase 0 spikes: S1 store (exp-s1-store) can start; S8 OpenCode waits for hardware (no experiment note yet).
 - Phase 1: triage the unjudged pooled passages (task-judge-the-unjudged-pooled-passages).
 
 ## To check

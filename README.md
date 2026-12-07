@@ -22,8 +22,8 @@ The new direction is set:
 - the service becomes retrieval-only and gets an MCP server;
 - a passage-anchored ontology adds a graph channel.
 
-The phases are in [`docs/ROADMAP.md`](docs/ROADMAP.md). Nothing of the new architecture is implemented
-yet.
+The phases are in [`docs/ROADMAP.md`](docs/ROADMAP.md). A trial MCP server is
+the first piece of the new architecture.
 
 ## What works today
 
@@ -38,14 +38,17 @@ yet.
 - **Citation checks.** Deterministic checks of cited ids, fabricated titles and title/year mismatches
   (`src/generation/guardrail.py`), kept to check an agent's answers.
 
+- **Trial MCP server.** Claude Code can search the works, read passages and cite them; see
+  [`docs/components/architecture.md`](docs/components/architecture.md#mcp-trial-server).
+
 ## Known limitations
 
 - **Unstable ids.** Paragraph and chunk ids are sequential, so any corpus correction shifts them.
   Stable ids come first in the plan.
 - **Small question set.** 40 typed questions, not all retrieved passages judged yet: the differences
   measured between configurations remain provisional.
-- **No standalone search.** Retrieval is coupled to conversation persistence; there is no MCP server
-  yet.
+- **No standalone HTTP search.** The API creates a conversation turn for every search; only the MCP trial
+  server searches without storing anything.
 - **Editions.** The text comes from UQAC reprints while page numbers follow Gallica facsimiles; not yet
   checked against the facsimiles.
 - **Unsupported questions.** Questions that span several works or concern relations between concepts
@@ -68,7 +71,7 @@ Requires Docker, `uv` and `git`. `make quickstart` does the following:
 |---|---|---|
 | Store | Qdrant (dense + sparse) | Qdrant behind a `Store` interface (LadybugDB evaluated in a spike) |
 | Embeddings, reranking | BGE-M3, bge-reranker-v2-m3 (sentence-transformers), FastEmbed BM25, Snowball | Same, revisited by measured spikes |
-| Service | FastAPI + SQLite (SQLModel) | Retrieval package, `/v1` HTTP API, MCP server, SQLite traces |
+| Service | FastAPI + SQLite (SQLModel), trial MCP server | Retrieval package, `/v1` HTTP API, MCP server, SQLite traces |
 | Generation | None in the repository | The connected agent: Claude Code via MCP, or the UI driving OpenCode (local or cloud) or the user's Claude Code |
 | Evaluation | 40 typed questions, recall@k, nDCG, MRR with intervals (ranx, scipy) | Pooled judgments, citation checks without a judge |
 | Interface | React 19, Vite, Tailwind 4, TanStack Query | Same, plus OpenCode generation, graph, review and monitoring screens (low priority) |

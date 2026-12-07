@@ -56,10 +56,10 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 | S2 | BM25 for French: Snowball stems, spaCy lemmas or raw tokens; exact phrase search |
 | S3 | Why does BGE-M3 miss framed queries? Short spans, query without framing words, Qwen3-Embedding |
 | S4 | Relation extraction by the agent: valid JSON, auto-acceptance rate, precision, polarity traps |
-| S5 | MCP Python SDK over stdio with Claude Code and a second client |
+| S5 | MCP Python SDK over stdio with Claude Code and a second client. **Passed with Claude Code** (2026-12-07); OpenCode moved to S8 |
 | S6 | Personalized PageRank over a minimal graph built without an LLM |
 | S7 | Evaluation tooling: ranx against an in-house script; Phoenix or promptfoo tried briefly |
-| S8 | OpenCode headless and `claude -p` with the MCP server: one local model and one cloud provider; correct tool calls, cited ids, latency, permissions limited to the MCP tools |
+| S8 | OpenCode headless and `claude -p` with the MCP server: one local model and one cloud provider; correct tool calls, cited ids, latency, permissions limited to the MCP tools. The local model waits for hardware |
 
 ### Phase details
 
@@ -74,10 +74,10 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
   - `make index` builds everything from these files.
 - **3. Retrieval service.**
   - A `Store` protocol (Qdrant first).
-  - A side-effect-free `search` returning short citable spans; `read_span`, `neighbors`.
+  - A side-effect-free `search` returning whole passages up to 800 words; `read_span`, `neighbors`.
   - `/v1` HTTP API; the existing API delegates to the service.
   - Configuration centralised in one file.
-- **4. MCP server.** Tools `search`, `read_span`, `neighbors`, `list_works`, plus `tool_calls` tracing
+- **4. MCP server.** From the S5 trial server: tools `search`, `read_span`, `neighbors`, `list_works`, plus `tool_calls` tracing
   and an evaluation replay through the MCP client.
 - **5. Text retrieval improvements.**
   - Span indexing, the chosen BM25 variant plus exact phrase search, the chosen embedder.

@@ -110,19 +110,13 @@ def test_hybrid_search_is_deterministic(client, dense_embedder, sparse_embedder)
     assert [c.score for c in first] == [c.score for c in second]
 
 
-# Q003 in eval/gold_dataset.csv ("Comment Bergson définit-il le phénomène de
-# dépersonnalisation ?"): 1919_ES_c49 (the gold chunk) and 1896_MM_c83 tie
-# exactly at RRF score 0.016666668 for rank 10 on this corpus/collection.
-# Before the client-side (score desc, chunk_id asc) tie-break was added to
-# hybrid_search, Qdrant's own merge nondeterministically dropped one or the
-# other from a limit=10 response on repeated, identical calls — confirmed
-# empirically (~50/50 across dozens of calls against an unchanged,
-# single-segment collection). This is a real fixture query hitting a real
-# tie, not a synthetic one: the earlier version of this test passed only
-# because QUERY above ("juxtaposer dans l'espace") never lands on a tie, so
-# it couldn't have caught a regression here.
-TIE_QUERY = "Comment Bergson définit-il le phénomène de dépersonnalisation ?"
-TIE_CHUNK_IDS = frozenset({"1919_ES_c49", "1896_MM_c83"})
+# Q027 in eval/questions.yaml: 1907_EC_c428 and 1932_2S_c207 tie exactly at
+# RRF score 0.2 for rank 10 (RRF_K = 1). Asked for limit=10 directly, Qdrant
+# returns one or the other at random (26 and 34 times out of 60 identical
+# calls), so this query fails without hybrid_search's client-side tie-break.
+# The tie depends on RRF_K and on the corpus: re-derive it if either changes.
+TIE_QUERY = "Le progrès moral suit-il une direction tracée d'avance ?"
+TIE_CHUNK_IDS = frozenset({"1907_EC_c428", "1932_2S_c207"})
 
 
 def test_hybrid_search_tie_break_is_deterministic(client, dense_embedder, sparse_embedder):

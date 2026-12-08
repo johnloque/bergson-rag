@@ -175,6 +175,7 @@ generated: true
 - [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/planned`
 - [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/planned`
 - [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/planned`
+- [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) On research subjects, does an agent writing graph queries bring better passages and links than search alone? `experiment/planned`
 - [q-diachronic-graph](wiki/ontology/q-diachronic-graph.md) How should traversal take into account that Bergson's terms shift meaning between 1888 and 1934 (intuition before/after 1903, image, durée)? `question/resolved`
 - [q-lexical-resource-license](wiki/ontology/q-lexical-resource-license.md) Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche_de seeds: licence, coverage of everyday paraphrases, effort? `question/open`
 - [q-ontology-schema-validation](wiki/ontology/q-ontology-schema-validation.md) Accept, amend or reject the types and relations of audit 02; promote Problem to a type? `question/open`
@@ -186,7 +187,7 @@ generated: true
 - [dec-hybrid-retrieval](wiki/retrieval/dec-hybrid-retrieval.md) Retrieval fuses BM25 on French Snowball stems and BGE-M3 dense vectors with RRF (k=1) in Qdrant. `decision/active`
 - [dec-raw-query](wiki/retrieval/dec-raw-query.md) Queries are searched as typed: no LLM rewrite, synonym expansion or decomposition. `decision/active`
 - [dec-rerank-batch-size](wiki/retrieval/dec-rerank-batch-size.md) RERANK_BATCH_SIZE sets how many pairs the cross-encoder scores at once; 1 by default instead of 32. `decision/active`
-- [dec-store-interface](wiki/retrieval/dec-store-interface.md) Qdrant stays the store, isolated behind a Store protocol in phase 3; LadybugDB reconsidered with the graph. `decision/active`
+- [dec-store-interface](wiki/retrieval/dec-store-interface.md) Qdrant stays the text store, isolated behind a Store protocol in phase 3; LadybugDB only a candidate for the graph. `decision/active`
 - [exp-hyperparam-sweep-n10](wiki/retrieval/exp-hyperparam-sweep-n10.md) Dense and sparse are complementary; RRF k=1 chosen. Exploratory, n=10. `experiment/done`
 - [exp-reranking-n10](wiki/retrieval/exp-reranking-n10.md) Cross-encoder lifts recall@1 0.40 to 0.90 and MRR 0.61 to 0.90; Q009 still not found. `experiment/done`
 - [exp-s1-store](wiki/retrieval/exp-s1-store.md) LadybugDB ranks as well as Qdrant, but its word index silently misses rows after a crash and its PPR does not load on macOS arm64. `experiment/done`
@@ -284,6 +285,7 @@ generated: true
 - [src-user-direction-2026-12-02](wiki/sources/src-user-direction-2026-12-02.md) Conversation of 2026-12-02: agent-based redesign, local generation dropped, document statuses, Q6/Q8 answers. `user/conversation`
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
 - [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
+- [src-user-direction-on-graph-queries](wiki/sources/src-user-direction-on-graph-queries.md) Conversation of 2026-12-08: the graph must answer complex structured queries; three research subjects given as tests. `user/conversation`
 - [src-user-direction-on-spike-s1-and-the-store](wiki/sources/src-user-direction-on-spike-s1-and-the-store.md) Conversation of 2026-12-08: Qdrant stays the store, isolated behind a Store interface in phase 3. `user/conversation`
 - [src-user-direction-on-spike-s5-and-the-mcp-tools](wiki/sources/src-user-direction-on-spike-s5-and-the-mcp-tools.md) Conversation of 2026-12-07: MCP trial built with Claude Code first, whole passages up to 800 words, OpenCode later on a Mac mini. `user/conversation`
 - [src-user-direction-on-spike-s7-results](wiki/sources/src-user-direction-on-spike-s7-results.md) Conversation of 2026-12-06: S7 outcome recorded, reranker batch size configurable with default 1. `user/conversation`
@@ -305,6 +307,7 @@ generated: true
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
+- [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/todo`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
 - [task-write-new-questions](wiki/tasks/task-write-new-questions.md) The user writes questions per the type quotas of audit 04 (exact, semantic, terminological, relational...). `p1/done`

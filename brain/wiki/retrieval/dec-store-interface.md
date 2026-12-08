@@ -2,7 +2,7 @@
 id: dec-store-interface
 type: decision
 title: Qdrant behind a Store interface
-summary: Qdrant stays the store, isolated behind a Store protocol in phase 3; LadybugDB reconsidered with the graph.
+summary: Qdrant stays the text store, isolated behind a Store protocol in phase 3; LadybugDB only a candidate for the graph.
 status: active
 decided_on: 2026-12-08
 created: 2026-12-02
@@ -25,6 +25,6 @@ justified_by:
 - exp-s1-store
 ---
 
-LadybugDB ranks as well as Qdrant, but its word index silently misses rows after a crash and the project is young (exp-s1-store). Look again in phases 6 and 7, when passages and graph in one file would help. Keep the protocol to the operations the engine needs.
+LadybugDB ranks as well as Qdrant, but its word index silently misses rows after a crash and the project is young (exp-s1-store). It stays a candidate for structured graph queries, next to Qdrant (exp-s9-graph-queries). Keep the protocol to the operations the engine needs.
 
 PPR fits in memory at ~2,200 passages (about 8 ms), so native graph algorithms in the store are not required.

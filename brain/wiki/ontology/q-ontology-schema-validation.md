@@ -5,7 +5,7 @@ title: Validate the ontology schema
 summary: Accept, amend or reject the types and relations of audit 02; promote Problem to a type?
 status: open
 created: &id001 2026-12-02
-updated: *id001
+updated: 2026-12-08
 verified: partial
 verified_on: *id001
 entities:
@@ -24,3 +24,5 @@ blocks:
 ---
 
 Decider: the user. Default hypothesis: Schema as proposed, Problem as a concept attribute.
+
+On 2026-12-08 the user agreed to receive a schema proposal with Problem as a type (task-propose-the-ontology-schema-with-a-problem-type).

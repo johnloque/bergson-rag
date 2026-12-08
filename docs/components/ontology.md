@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-03. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-08. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -69,6 +69,9 @@ under review.
     edges and distinction paths. Default graph (decided on 2026-12-04): passages are nodes linked to every
     term they mention and seeded by their dense score, with IDF-like node weighting; compared with PPR
     over concept relations only, and PPR itself compared with text-only and direct-neighbour baselines.
+  - S9, after S4: structured graph queries written by the agent (conditions on relations, works and counts), which
+    complement the association by PageRank. Three research subjects, search alone against search plus graph, judged
+    blind by the user. LadybugDB is the candidate tool, read-only, next to Qdrant.
   - GLiNER: LLM-free spotting of candidate terms in French, compared with the agent's extraction.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.
@@ -95,5 +98,5 @@ under review.
 
 ## Open questions
 
-Validation of the schema (should *Problem* become a type?), the weekly review budget, and, only if
+Validation of the schema (a version with *Problem* as a type will be submitted before S4), the weekly review budget, and, only if
 measurements show gaps, which French lexical resource could seed `proche_de` (licence, coverage).

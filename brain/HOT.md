@@ -34,6 +34,7 @@ updated: 2026-12-08
 ## Done 2026-12-08
 - Spike S1 done (exp-s1-store): LadybugDB ranks like Qdrant, but its word index misses rows after a
   crash and its PPR does not load on macOS arm64. Qdrant stays, behind Store (dec-store-interface).
+- Graph: association (scipy) plus structured queries, tested in S9 after S4 (exp-s9-graph-queries).
 
 ## In progress
 - One unidentified flaky frontend test (1 failure in 10 runs).
@@ -42,6 +43,7 @@ updated: 2026-12-08
 ## Next step
 - Phase 0 spikes: S1, S5 and S7 done; S8 OpenCode waits for hardware (no experiment note yet).
 - Phase 1: triage the unjudged pooled passages (task-judge-the-unjudged-pooled-passages).
+- Schema proposal with a Problem type, before S4 (task-propose-the-ontology-schema-with-a-problem-type).
 
 ## To check
 - exp-s3-dense: its success criterion (8 of 12 in the dense top 10) is already met, dense finds 10; raise it

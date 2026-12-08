@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-03. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-07. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -24,16 +24,58 @@ Two kinds of client:
 - **Native ML service** for the embedders and the reranker (`src/ml_service/`).
 - **Docker Compose stack**: Qdrant, API, frontend.
 - **CI**: ruff, fast pytest, oxlint, vitest, build.
-- **No MCP code yet.**
+- **Trial MCP server** (`src/mcp_server/`, spike S5), described below.
 
 The routes, tables, screens and services tied to local generation and LLM judges were removed on
 2026-12-04 (see `generation.md`). Tables `generations`, `evaluations` and `chunk_judgments` stay in an
 existing dev database, unread.
 
+## MCP trial server
+
+A read-only layer over the retrieval engine: same ranking, no LLM call, nothing stored. Two tools:
+
+| Tool | Arguments | Returns |
+|---|---|---|
+| `search` | `query`, `k` (5 by default, 10 at most), `work_ids` (optional) | The best passages, each with its id, a ready-to-use reference and its verbatim text |
+| `read_span` | `passage_id`, `start_word` (0 by default) | Up to 800 words of one passage from that word |
+
+`search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
+its beginning and marked `truncated`; `read_span` with `start_word` set to the returned `end_word` gives
+the rest. The audit plan asked for 80-word excerpts; whole passages keep Bergson's argument in view. On 54
+long passages, choosing the part closest to the question kept the key sentence no more often than taking
+the beginning (indicative: one sentence per passage, picked by the agent).
+
+The server also tells the agent to quote word for word, to give the passage id of every quote, and to say
+when the passages do not answer.
+
+**Connect Claude Code** (Qdrant running, index built):
+
+```sh
+claude mcp add bergson -- uv run --directory /path/to/bergson-rag --group mcp python -m src.mcp_server.main
+```
+
+Add `--http` to the server command for local streamable HTTP, at `http://127.0.0.1:8200/mcp`.
+
+**Check it without an LLM**: `uv run --group mcp python -m eval.scripts.check_mcp` compares its rankings
+with direct engine calls over both transports.
+
+**Measured on 2026-12-07** (M1 Pro, 16 GB):
+
+- rankings identical to the engine on 8 questions, over stdio and HTTP;
+- `search` takes 2.8 s (median), 4.1 s at most;
+- Claude Code calls both tools, cites only returned ids and quotes verbatim. This was seen on two questions
+  and one reading request: it shows that the connection works, not how good answers are in general.
+
+OpenCode, the second client, is not tested yet. It will run a local model, once suitable hardware is
+available (spike S8).
+
 ## Known limitations
 
-- **`POST /retrieve` creates a conversation turn before searching.** No side-effect-free search exists
-  for an MCP tool.
+- **Slow first MCP search**: 10 to 14 s, while the models load. Over stdio, each client session loads them
+  again.
+
+- **`POST /retrieve` creates a conversation turn before searching.** The HTTP API has no side-effect-free
+  search; the MCP trial server calls the engine functions directly.
 - **Turns store no text.** It is re-read from Qdrant, so a re-index that changes chunk ids breaks the
   history.
 - **Configuration is scattered** across module constants and environment variables. `QDRANT_URL` is
@@ -42,7 +84,7 @@ existing dev database, unread.
 Positive point: the business functions (search, rerank, neighbors) can already be called without
 FastAPI.
 
-## To implement (proposed)
+## To implement
 
 - **Phase 3, retrieval service.**
   - A package with no FastAPI and no conversation SQLite.
@@ -51,10 +93,9 @@ FastAPI.
   - The existing API delegates to it, so the interface does not change.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
-  - Tools: `search`, `read_span`, `neighbors`, `list_works`. `neighbors` works in two steps (decided on
+  - Start from the trial server; add `neighbors` and `list_works`. `neighbors` works in two steps (decided on
     2026-12-04): relation types with counts first, then quotes for the types the agent picks (`types`).
   - Stdio first; Claude Code is the primary client.
-  - Bounded results (k ≤ 10, spans ≤ 80 words), each with a ready-to-use citation string.
   - Every call traced in SQLite (`tool_calls`, latency per stage), with optional OpenTelemetry spans
     and no external export.
 - **Phase 8, interface (low priority).**
@@ -67,5 +108,5 @@ FastAPI.
 
 ## Open questions
 
-Is ChatGPT a client worth supporting (it likely needs an HTTPS tunnel)? Which hardware is available for the local
-embedders and reranker, and for a local model behind OpenCode? Should the SQLite history be migrated to the new ids or reset?
+Is ChatGPT a client worth supporting (it likely needs an HTTPS tunnel)? Which local model
+fits behind OpenCode on the planned Mac mini with 48 GB? Should the SQLite history be migrated to the new ids or reset?

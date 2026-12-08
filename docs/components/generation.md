@@ -23,7 +23,8 @@ Conditions:
 
 ## In place
 
-Nothing of the agent-side generation is built: it needs the MCP server (phase 4). The v0 in-repo
+Claude Code can already answer through the trial MCP server (see `architecture.md`). The app backends are
+not built. The v0 in-repo
 pipeline was removed on 2026-12-04: generation through Ollama via LiteLLM with its hosted-API fallback,
 the chunk judge, the faithfulness judge, the prompts, the matching API routes, interface screens, Make
 targets and Compose service. A local model returns only through OpenCode.
@@ -65,13 +66,14 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 ## Known limitations
 
 - **Small local models handle the tool loop poorly**: the v0 7B model followed formats it was shown,
-  not told, and never cited sentence by sentence. Which local model is good enough is unmeasured.
+  not told, and never cited sentence by sentence. Which local model is good enough is unmeasured; the test
+  waits for a Mac mini with 48 GB.
 
 ## To implement
 
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
-- Phase 4: tool results bounded and ready to cite.
+- Phase 4: the full MCP server, from the trial one.
 - Answer method (decided on 2026-12-04): one `.claude/skills/dissect/SKILL.md`, read by Claude Code
   and OpenCode, invoked explicitly by the app (`/dissect`, `@dissect`): triage, reformulation in
   Bergson's vocabulary, implications, scope, tensions, retrieval channels, evidence, structured answer.

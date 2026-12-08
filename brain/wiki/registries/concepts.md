@@ -16,7 +16,7 @@ entities:
   - src-audit-03-refactoring-plan
 - id: concept-citable-span
   name: Citable span
-  summary: Short excerpt (sentence or 40-80 words) of a passage with offsets, returned instead of the whole paragraph.
+  summary: Verbatim text of a passage with word offsets, ready to quote; the whole passage up to 800 words.
   status: active
   aliases:
   - span

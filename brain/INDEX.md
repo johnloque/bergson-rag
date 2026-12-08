@@ -23,7 +23,7 @@ generated: true
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
-- `brick-mcp-server` MCP server [planned]: MCP tools search, read_span, neighbors, list_works over the retrieval service.
+- `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; trial with search and read_span, neighbors and list_works to come.
 - `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
 - `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction, status rules and review queue.
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
@@ -47,7 +47,7 @@ generated: true
 - `stack-ladybugdb` LadybugDB [candidate]: Kuzu fork: FTS, vectors and graph in one store; state and license unchecked (spike S1).
 - `stack-langchain-community` langchain-community [retired]: Pinned for RAGAS compatibility; retired with it.
 - `stack-litellm` LiteLLM [retired]: Provider abstraction for LLM calls; retired with local generation.
-- `stack-mcp-python-sdk` MCP Python SDK [candidate]: Official SDK for the MCP server (stdio, streamable HTTP); version unchecked.
+- `stack-mcp-python-sdk` MCP Python SDK [selected]: Official SDK for the MCP server (stdio, streamable HTTP).
 - `stack-mistral-7b` Mistral 7B [retired]: Local generation and faithfulness judge model; retired.
 - `stack-mistral-api` Mistral hosted API [retired]: Automatic fallback when the local call fails (mistral-small-latest); retired.
 - `stack-mistral-nemo` mistral-nemo [retired]: Local chunk judge model; retired.
@@ -69,7 +69,7 @@ generated: true
 
 ### concepts (8)
 - `concept-attested-relation` Attested vs suggested relation [active]: Attested relations carry a verbatim excerpt and may serve as evidence; suggested ones only guide exploration.
-- `concept-citable-span` Citable span [active]: Short excerpt (sentence or 40-80 words) of a passage with offsets, returned instead of the whole paragraph.
+- `concept-citable-span` Citable span [active]: Verbatim text of a passage with word offsets, ready to quote; the whole passage up to 800 words.
 - `concept-config-hash` Config hash [active]: Hash of models, revisions, k, prompts and schema version identifying a replayed configuration.
 - `concept-graduated-validation` Graduated validation [active]: Schema validation, automatic acceptance rules, review queue, sample audit, evidence-only use.
 - `concept-mediatheque` Personal media library [active]: Long-term target: one retrieval engine over several sources; Bergson-RAG is its test bench.
@@ -101,11 +101,13 @@ generated: true
 - [dec-corpus-to-hosted-agent](wiki/architecture/dec-corpus-to-hosted-agent.md) The service stays local, but excerpts go to the connected agent, including for relation extraction. `decision/active`
 - [dec-keep-frontend-low-priority](wiki/architecture/dec-keep-frontend-low-priority.md) The React UI stays and is enriched as phase 8 plans, generating through the agent if feasible; not a priority. `decision/active`
 - [dec-llm-free-retrieval-service](wiki/architecture/dec-llm-free-retrieval-service.md) Proposed: a local service that alone writes the index, exposes MCP and HTTP, and needs no LLM to run. `decision/proposed`
-- [dec-mcp-exposure](wiki/architecture/dec-mcp-exposure.md) Proposed: MCP tools search, read_span, neighbors, list_works; stdio first, bounded results with citation strings. `decision/proposed`
+- [dec-mcp-exposure](wiki/architecture/dec-mcp-exposure.md) MCP tools search, read_span, neighbors, list_works; stdio first, bounded results with citation strings. `decision/active`
 - [dec-mcp-lowest-priority](wiki/architecture/dec-mcp-lowest-priority.md) Legacy: MCP exposure of search and lookup, first item to cut if time ran short. `decision/superseded`
 - [dec-neighbors-two-step](wiki/architecture/dec-neighbors-two-step.md) neighbors first returns relation types with counts, then quotes only for the types the agent picks (types parameter). `decision/active`
 - [dec-sqlite-tracing](wiki/architecture/dec-sqlite-tracing.md) Proposed: tool_calls and review_events tables in service.db; OTel spans with no exporter by default. `decision/proposed`
-- [exp-s5-mcp](wiki/architecture/exp-s5-mcp.md) Does the MCP Python SDK work over stdio (and streamable HTTP) with Claude Code and a second client? `experiment/planned`
+- [dec-whole-passages](wiki/architecture/dec-whole-passages.md) search returns a passage whole up to 800 words (97% of the corpus), then its beginning marked truncated; read_span gives the rest. `decision/active`
+- [exp-s5-mcp](wiki/architecture/exp-s5-mcp.md) Passed with Claude Code: it calls search and read_span and cites returned ids; OpenCode not tested, moved to S8. `experiment/done`
+- [lim-mcp-first-search-slow](wiki/architecture/lim-mcp-first-search-slow.md) The first search after the server starts waits 10 to 14 s for the models; later ones take about 3 s. `limitation/open`
 - [lim-retrieve-coupled-persistence](wiki/architecture/lim-retrieve-coupled-persistence.md) POST /retrieve creates a turn before searching; turns store no text and re-read it from Qdrant. `limitation/open`
 - [lim-scattered-config](wiki/architecture/lim-scattered-config.md) URLs, k values, models and thresholds live in module constants and env vars; no single config file. `limitation/open`
 - [q-chatgpt-client](wiki/architecture/q-chatgpt-client.md) Is ChatGPT a priority client, given it likely needs an HTTPS-reachable server (tunnel)? `question/open`
@@ -182,7 +184,7 @@ generated: true
 
 ### retrieval/
 - [dec-always-on-reranker](wiki/retrieval/dec-always-on-reranker.md) bge-reranker-v2-m3 rescores 15 fused candidates on every query. `decision/active`
-- [dec-citable-spans](wiki/retrieval/dec-citable-spans.md) Proposed: hits return a passage id plus a short span with offsets; children spans indexed, parent read. `decision/proposed`
+- [dec-citable-spans](wiki/retrieval/dec-citable-spans.md) Superseded: hits return a passage id plus a short span with offsets; children spans indexed, parent read. `decision/superseded`
 - [dec-hybrid-retrieval](wiki/retrieval/dec-hybrid-retrieval.md) Retrieval fuses BM25 on French Snowball stems and BGE-M3 dense vectors with RRF (k=1) in Qdrant. `decision/active`
 - [dec-raw-query](wiki/retrieval/dec-raw-query.md) Queries are searched as typed: no LLM rewrite, synonym expansion or decomposition. `decision/active`
 - [dec-rerank-batch-size](wiki/retrieval/dec-rerank-batch-size.md) RERANK_BATCH_SIZE sets how many pairs the cross-encoder scores at once; 1 by default instead of 32. `decision/active`
@@ -272,6 +274,7 @@ generated: true
 - [src-retrieval-replay-report-n-40](wiki/sources/src-retrieval-replay-report-n-40.md) Four configurations on 40 typed questions (36 answerable): metrics with intervals, types, work coverage, abstention, latency. `internal/report`
 - [src-schlechtweg2020semeval](wiki/sources/src-schlechtweg2020semeval.md) Shared task and datasets for unsupervised lexical semantic change detection. `external/article`
 - [src-shutova2015metaphor](wiki/sources/src-shutova2015metaphor.md) Survey of the design and evaluation of metaphor processing systems. `external/article`
+- [src-spike-s5-measurements](wiki/sources/src-spike-s5-measurements.md) Rankings and latency over both MCP transports, two Claude Code questions, key sentences kept by each way of cutting long passages. `internal/report`
 - [src-steen2010mipvu](wiki/sources/src-steen2010mipvu.md) Procedure for identifying linguistic metaphor word by word (MIP to MIPVU). `external/document`
 - [src-sun2024tog](wiki/sources/src-sun2024tog.md) LLM agent explores a KG by beam search over relations and entities. `external/article`
 - [src-tahmasebi2021survey](wiki/sources/src-tahmasebi2021survey.md) Edited volume on computational approaches to semantic change. `external/document`
@@ -282,6 +285,7 @@ generated: true
 - [src-user-direction-2026-12-02](wiki/sources/src-user-direction-2026-12-02.md) Conversation of 2026-12-02: agent-based redesign, local generation dropped, document statuses, Q6/Q8 answers. `user/conversation`
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
 - [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
+- [src-user-direction-on-spike-s5-and-the-mcp-tools](wiki/sources/src-user-direction-on-spike-s5-and-the-mcp-tools.md) Conversation of 2026-12-07: MCP trial built with Claude Code first, whole passages up to 800 words, OpenCode later on a Mac mini. `user/conversation`
 - [src-user-direction-on-spike-s7-results](wiki/sources/src-user-direction-on-spike-s7-results.md) Conversation of 2026-12-06: S7 outcome recorded, reranker batch size configurable with default 1. `user/conversation`
 - [src-user-direction-on-the-question-set-extension](wiki/sources/src-user-direction-on-the-question-set-extension.md) Conversation of 2026-12-06/07: 28 questions kept, questions.yaml as only reference, how to read intervals and p-values. `user/conversation`
 - [src-wachowiak2023metaphors](wiki/sources/src-wachowiak2023metaphors.md) Tests whether generative LMs identify source and target domains of metaphors. `external/article`

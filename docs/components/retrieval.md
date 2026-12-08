@@ -46,12 +46,12 @@ Status as of 2026-12-07. Derived from `brain/wiki/retrieval/`; the memory is the
   - S3: dense variants (short spans, query without framing words, Qwen3-Embedding).
 - **Phase 3.**
   - A `Store` protocol with Qdrant as reference implementation.
-  - A side-effect-free `search` returning short citable spans (passage id, offsets, page, channels,
-    scores).
+  - A side-effect-free `search` returning whole passages up to 800 words (passage id, offsets, page,
+    channels, scores). The MCP trial server already sizes its results this way (see `architecture.md`).
   - `read_span` and `neighbors`.
   - Target: p95 under 1.5 s with the reranker.
 - **Phase 5.** One change at a time, each measured:
-  1. span indexing with the parent paragraph for reading;
+  1. indexing of short spans, still returning the parent paragraph;
   2. the BM25 variant chosen in S2, plus exact phrase search;
   3. the embedder chosen in S3;
   4. a reranker length cut;

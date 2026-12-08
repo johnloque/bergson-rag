@@ -171,8 +171,10 @@ generated: true
 - [dec-graph-out-of-scope](wiki/ontology/dec-graph-out-of-scope.md) Legacy: transversal, comparative and recurring-image questions left to a separate graph-based project. `decision/superseded`
 - [dec-ontology-v1](wiki/ontology/dec-ontology-v1.md) Proposed: 8 types (work, person, concept, term, distinction, doctrine, thesis, image), 9 relations, evidence required. `decision/proposed`
 - [dec-passage-nodes-ppr](wiki/ontology/dec-passage-nodes-ppr.md) Default graph channel: passages are PPR nodes linked to every term they mention, seeded by dense score, with IDF-like node weighting. `decision/active`
+- [dec-ppr-propagation](wiki/ontology/dec-ppr-propagation.md) PPR restarting from the question, with a fixed share of each step per link type; values are starting points for S6. `decision/active`
 - [dec-schema-canonicalisation-protocol](wiki/ontology/dec-schema-canonicalisation-protocol.md) Defined closed schema, open extraction mapped by embedding shortlist plus definitions, kappa and confusion matrix, revise until stable. `decision/active`
 - [dec-semantic-proximity-layer](wiki/ontology/dec-semantic-proximity-layer.md) Concept kinship (apparente_a), ordinary-language term proximity (proche_de) and typed antagonism paths let traversal escape rigid terminology. `decision/active`
+- [dec-vector-roles](wiki/ontology/dec-vector-roles.md) BGE-M3 for meaning in context, fastText for general kinship; the graph keeps links drawn from vectors, never the vectors. `decision/active`
 - [exp-bge-m3-token-vectors-probe](wiki/ontology/exp-bge-m3-token-vectors-probe.md) Probe: last-layer and ColBERT token vectors of durée and image separate Bergson's sense from everyday uses, style controlled; ColBERT wider. `experiment/done`
 - [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/planned`
 - [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/planned`
@@ -182,6 +184,7 @@ generated: true
 - [q-diachronic-graph](wiki/ontology/q-diachronic-graph.md) How should traversal take into account that Bergson's terms shift meaning between 1888 and 1934 (intuition before/after 1903, image, durée)? `question/resolved`
 - [q-lexical-resource-license](wiki/ontology/q-lexical-resource-license.md) Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche_de seeds: licence, coverage of everyday paraphrases, effort? `question/resolved`
 - [q-ontology-schema-validation](wiki/ontology/q-ontology-schema-validation.md) Accept, amend or reject the types and relations of audit 02; promote Problem to a type? `question/open`
+- [q-ppr-settings-exposed](wiki/ontology/q-ppr-settings-exposed.md) Which propagation settings are exposed, to whom, and how are they recorded? `question/open`
 - [q-review-budget](wiki/ontology/q-review-budget.md) How many hours per week, and how many items at most in the review queue? `question/open`
 
 ### retrieval/

@@ -18,3 +18,5 @@ entities:
 - A general French lexicon is needed: lueur and éclairer must always be related to lumière.
 - The version with a dictionary, clusters and a status per occurrence was judged too intricate: no review of occurrences or of these links.
 - Agreed: `proche_de` links come from fastText; no table of word positions.
+- Found the propagation formula coherent and asked whether its values could be set by the user.
+- Asked to record the decisions on vectors and propagation in the memory and the docs.

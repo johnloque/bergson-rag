@@ -24,3 +24,5 @@ rejected_options:
 Amends brick-graph-channel. Default: passages are nodes of the PPR graph, linked by `mentions` edges to every term they contain (not only to relations they evidence), and they can be seeded by their dense score against the query, so text and graph signals meet in one propagation (HippoRAG 2 reports about +6 R@5 from passage nodes; src-gutierrez2024hipporag). Seeds and propagation are weighted by an IDF-like node specificity, so frequent generic terms spread less mass.
 
 The earlier plan (PPR over validated concept relations only, passages returned as evidence afterwards) stays as the comparison variant in spike S6 (exp-s6-ppr). PPR itself is tested against simple baselines (text only, direct neighbours), since some papers report no reliable gain.
+
+Formula and weights: dec-ppr-propagation.

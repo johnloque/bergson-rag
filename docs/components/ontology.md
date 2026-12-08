@@ -52,6 +52,22 @@ under review.
 - **Diachrony** (decided on 2026-12-03): edges keep the dates of their evidence (text dates inside
   the two anthologies) and traversal can be restricted to a period; occurrence matches follow the period
   at hand: a hard filter when the question names a work, a soft date-gap weight for a vague period. Measured drift is a reading signal, never a reason to split a concept.
+- **Vectors** (decided on 2026-12-08). BGE-M3 gives meaning in context, fastText general kinship between words.
+  - When the graph is built, they create the links that do not depend on the question; at query time they
+    give the entry points. The graph keeps the links, never the vectors.
+  - Passage vectors stay in the current Qdrant collection. Vectors of the occurrences of ontology terms go to a
+    second one, after S4. fastText vectors, one per lemma, are a small file loaded in memory.
+  - The normal search is not expanded with neighbours: kinship is a separate tool for the agent.
+  - Frequencies come from counts on the `mentionne` links, concordances from the lemma files.
+- **Propagation** (decided on 2026-12-08). `r = a·s + (1 − a)·Pᵀ·r`, repeated until stable.
+  - `s`: passages and terms closest to the question by BGE-M3, total 1. `a`: share that returns to them at each
+    step, 0.5 as in HippoRAG.
+  - `P`: fixed share per link type, `mentionne` 0.60, attested relations 0.25, suggested `apparente_a` 0.10,
+    `proche_de` 0.05; shares of absent types are redistributed.
+  - Inside a type: rarity of the term (passage to term), `log(1 + occurrences)` (term to passage), fastText
+    similarity over 50 neighbours (word to word).
+  - These values are starting points to test in S6, not results. The score means "linked to", not "in agreement
+    with", so the link types followed are returned too.
 - **Storage.** `knowledge/` (YAML for entities, JSONL for relations) is the versioned source of truth;
   the graph index is derived from it.
 - **Extraction.** It may be done by the connected agent (decided on 2026-12-02) through a
@@ -100,5 +116,5 @@ punctuation or sentence length.
 
 ## Open questions
 
-Validation of the schema (a version with *Problem* as a type will be submitted before S4), and the
-weekly review budget.
+Validation of the schema (a version with *Problem* as a type will be submitted before S4), the
+weekly review budget, and which propagation settings the user can change.

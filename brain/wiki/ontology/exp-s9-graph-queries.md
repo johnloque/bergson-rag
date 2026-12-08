@@ -32,7 +32,7 @@ After S4 and the schema validation. Same agent, same subjects, with search alone
 
 - « Possibilité et virtualité chez Bergson »: distinctions and their change across works; "possible" also has an everyday sense.
 - « À la traque des chimères métaphysiques »: the word is rare (6 passages), so the subject must be restated in Bergson's terms; linked problems, critiques and doctrines.
-- « Prose fluide pour une pensée mouvante »: what Bergson says of language and images, set against how he writes; needs close reading on top of every channel.
+- « Prose fluide pour une pensée mouvante »: what Bergson says of language and images, set against how he writes; needs close reading on top of every channel, without measuring form (dec-form-analysis-out-of-scope).
 
 Watch for queries that are valid but miss the meaning, and for conclusions drawn from an absent relation: extraction is never complete.
 

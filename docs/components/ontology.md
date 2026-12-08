@@ -88,6 +88,9 @@ under review.
   - The schema validated by the user.
   - A review budget.
 
+**Out of scope for now** (decided on 2026-12-08): comparing the prose with other philosophers, and encoding
+punctuation or sentence length.
+
 ## Risks and limitations
 
 - **Polarity.** Negations and concessions (e.g. ES p. 117) must be sent to review.

@@ -18,3 +18,4 @@ entities:
 - Finds the split between association and structured queries very interesting; agreed to record spike S9, LadybugDB as candidate for it, and a schema proposal with a Problem type.
 - Subjects given as examples: « possibilité et virtualité chez Bergson », « Bergson : prose fluide pour une pensée mouvante », « Bergson : à la traque des chimères métaphysiques ».
 - Expects the agent to bring relevant leads on the second one too, by combining reformulation, every search channel and close reading.
+- Singularity of the prose against other philosophers, and form (punctuation, sentence length): out of scope at this stage.

@@ -69,7 +69,7 @@ Requires Docker, `uv` and `git`. `make quickstart` does the following:
 
 | Layer | Today | Target |
 |---|---|---|
-| Store | Qdrant (dense + sparse) | Qdrant behind a `Store` interface (LadybugDB evaluated in a spike) |
+| Store | Qdrant (dense + sparse) | Qdrant behind a `Store` interface (LadybugDB evaluated in spike S1, not adopted) |
 | Embeddings, reranking | BGE-M3, bge-reranker-v2-m3 (sentence-transformers), FastEmbed BM25, Snowball | Same, revisited by measured spikes |
 | Service | FastAPI + SQLite (SQLModel), trial MCP server | Retrieval package, `/v1` HTTP API, MCP server, SQLite traces |
 | Generation | None in the repository | The connected agent: Claude Code via MCP, or the UI driving OpenCode (local or cloud) or the user's Claude Code |

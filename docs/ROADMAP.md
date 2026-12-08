@@ -52,7 +52,7 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 
 | Spike | Question |
 |---|---|
-| S1 | Store: does LadybugDB cover French full-text search, exact filtered vector search and PPR? Otherwise keep Qdrant behind `Store` |
+| S1 | Store: does LadybugDB cover French full-text search, exact filtered vector search and PPR? Otherwise keep Qdrant behind `Store`. **Done** (2026-12-08): search yes, crash safety and PPR on macOS no. Qdrant stays |
 | S2 | BM25 for French: Snowball stems, spaCy lemmas or raw tokens; exact phrase search |
 | S3 | Why does BGE-M3 miss framed queries? Short spans, query without framing words, Qwen3-Embedding |
 | S4 | Relation extraction by the agent: valid JSON, auto-acceptance rate, precision, polarity traps |

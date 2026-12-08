@@ -152,9 +152,11 @@ entities:
   license: MIT
 - id: stack-ladybugdb
   name: LadybugDB
-  summary: 'Kuzu fork: FTS, vectors and graph in one store; state and license unchecked (spike S1).'
+  summary: 'Kuzu fork: FTS, vectors and graph in one file; ranks like Qdrant, word index unsafe after a crash (S1).'
   status: candidate
   nature: tool
+  version: 0.23.1
+  license: MIT
 - id: stack-ranx
   name: ranx
   summary: IR metrics of the retrieval replay; its significance test is not used.

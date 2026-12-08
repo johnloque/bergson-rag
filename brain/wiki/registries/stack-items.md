@@ -152,7 +152,8 @@ entities:
   license: MIT
 - id: stack-ladybugdb
   name: LadybugDB
-  summary: 'Kuzu fork: FTS, vectors and graph in one file; ranks like Qdrant, word index unsafe after a crash (S1).'
+  summary: 'Kuzu fork: FTS, vectors and graph in one file; ranks like Qdrant, word index unsafe after
+    a crash (S1).'
   status: candidate
   nature: tool
   version: 0.23.1
@@ -186,6 +187,14 @@ entities:
     for LLM-free term spotting.
   status: candidate
   nature: model
+- id: stack-fasttext
+  name: fastText French vectors
+  summary: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per lemma, for proche_de
+    links.
+  status: candidate
+  nature: model
+  version: cc.fr.300
+  license: CC BY-SA 3.0
 ---
 
 Declared stack-items. Add entries with `.hooks/new.py entity stack_item`.

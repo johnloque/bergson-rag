@@ -38,10 +38,8 @@ under review.
     everyday uses. A suggestion is
     explained by its closest occurrence pairs and shared neighbouring words, not by attention weights;
   - `proche_de` between terms: ordinary-language proximity, to link the user's wording to Bergson's
-    terms; low weight, never evidence, never applied to a term used in a technical sense. Seeded, as
-    suggestions, from a gloss and everyday paraphrases the agent writes for each term during extraction,
-    and query-time matching (BGE-M3 is pretrained, so the query's per-token vectors find entry points
-    directly). A French lexical resource is a last resort, added only if measurements show gaps;
+    terms; low weight, never evidence, no review. Since 2026-12-08 these links are the nearest neighbours of
+    each lemma in pretrained fastText vectors, the same in every passage;
   - antagonism, two typed relations traversed and labelled as contrasts, so a notion can be defined by
     what it is opposed to: distinctions (`pole_de`, a difference of nature between two poles) and
     `s_oppose_a` (concept to concept, contrary, attested only); Bergson against a rejected doctrine
@@ -72,6 +70,7 @@ under review.
   - S9, after S4: structured graph queries written by the agent (conditions on relations, works and counts), which
     complement the association by PageRank. Three research subjects, search alone against search plus graph, judged
     blind by the user. LadybugDB is the candidate tool, read-only, next to Qdrant.
+  - S10: fastText neighbours as semantic fields, from an image (*lumière*) and from a concept (*virtuel*).
   - GLiNER: LLM-free spotting of candidate terms in French, compared with the agent's extraction.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.
@@ -101,5 +100,5 @@ punctuation or sentence length.
 
 ## Open questions
 
-Validation of the schema (a version with *Problem* as a type will be submitted before S4), the weekly review budget, and, only if
-measurements show gaps, which French lexical resource could seed `proche_de` (licence, coverage).
+Validation of the schema (a version with *Problem* as a type will be submitted before S4), and the
+weekly review budget.

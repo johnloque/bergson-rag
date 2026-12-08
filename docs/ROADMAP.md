@@ -61,6 +61,7 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 | S7 | Evaluation tooling: ranx against an in-house script; Phoenix or promptfoo tried briefly |
 | S8 | OpenCode headless and `claude -p` with the MCP server: one local model and one cloud provider; correct tool calls, cited ids, latency, permissions limited to the MCP tools. The local model waits for hardware |
 | S9 | After S4, outside phase 0: does an agent writing structured graph queries bring better passages and links than search alone, on three research subjects? |
+| S10 | Outside phase 0: do fastText neighbours give usable semantic fields, from an image and from a concept? |
 
 ### Phase details
 

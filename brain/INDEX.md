@@ -36,13 +36,14 @@ generated: true
 - `brick-tei-ingestion` TEI ingestion [operational]: Parses the 8 TEI P5 works into work/section/paragraph chunks and resolves pages, including unnumbered ones.
 - `brick-work-metadata` Work metadata table [operational]: Titles and years of works and anthology texts (src/works.py), hand-mirrored in frontend/src/lib/works.ts.
 
-### stack-items (29)
+### stack-items (30)
 - `stack-bge-m3` BGE-M3 [selected]: BAAI multilingual dense embedding model.
 - `stack-bge-reranker` bge-reranker-v2-m3 [selected]: BAAI cross-encoder reranker.
 - `stack-claude-code` Claude Code [candidate]: Agent harness for generation and extraction through MCP; also a generation backend of the app.
 - `stack-cytoscape` Cytoscape.js [candidate]: Candidate graph view component for the /graph screen.
 - `stack-fastapi` FastAPI [selected]: HTTP API framework.
 - `stack-fastembed` FastEmbed [selected]: BM25 sparse embedding (stemmer disabled, text arrives stemmed).
+- `stack-fasttext` fastText French vectors [candidate]: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per lemma, for proche_de links.
 - `stack-gliner` GLiNER [candidate]: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; candidate for LLM-free term spotting.
 - `stack-ladybugdb` LadybugDB [candidate]: Kuzu fork: FTS, vectors and graph in one file; ranks like Qdrant, word index unsafe after a crash (S1).
 - `stack-langchain-community` langchain-community [retired]: Pinned for RAGAS compatibility; retired with it.
@@ -174,11 +175,12 @@ generated: true
 - [dec-semantic-proximity-layer](wiki/ontology/dec-semantic-proximity-layer.md) Concept kinship (apparente_a), ordinary-language term proximity (proche_de) and typed antagonism paths let traversal escape rigid terminology. `decision/active`
 - [exp-bge-m3-token-vectors-probe](wiki/ontology/exp-bge-m3-token-vectors-probe.md) Probe: last-layer and ColBERT token vectors of durée and image separate Bergson's sense from everyday uses, style controlled; ColBERT wider. `experiment/done`
 - [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/planned`
+- [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/planned`
 - [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/planned`
 - [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/planned`
 - [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) On research subjects, does an agent writing graph queries bring better passages and links than search alone? `experiment/planned`
 - [q-diachronic-graph](wiki/ontology/q-diachronic-graph.md) How should traversal take into account that Bergson's terms shift meaning between 1888 and 1934 (intuition before/after 1903, image, durée)? `question/resolved`
-- [q-lexical-resource-license](wiki/ontology/q-lexical-resource-license.md) Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche_de seeds: licence, coverage of everyday paraphrases, effort? `question/open`
+- [q-lexical-resource-license](wiki/ontology/q-lexical-resource-license.md) Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche_de seeds: licence, coverage of everyday paraphrases, effort? `question/resolved`
 - [q-ontology-schema-validation](wiki/ontology/q-ontology-schema-validation.md) Accept, amend or reject the types and relations of audit 02; promote Problem to a type? `question/open`
 - [q-review-budget](wiki/ontology/q-review-budget.md) How many hours per week, and how many items at most in the review queue? `question/open`
 
@@ -238,6 +240,7 @@ generated: true
 - [src-github-copilot-opencode](wiki/sources/src-github-copilot-opencode.md) Copilot Pro, Pro+, Business and Enterprise subscriptions usable in OpenCode (changelog, January 2026). `external/article`
 - [src-giulianelli2020contextualised](wiki/sources/src-giulianelli2020contextualised.md) Clusters contextual token embeddings (BERT) to analyse lexical semantic change. `external/article`
 - [src-google-antigravity-third-party-bans](wiki/sources/src-google-antigravity-third-party-bans.md) Accounts using Antigravity/Gemini OAuth through OpenCode-like tools were disabled; Google points to AI Studio API keys. `external/article`
+- [src-grave2018fasttext](wiki/sources/src-grave2018fasttext.md) Pretrained fastText vectors trained on Common Crawl and Wikipedia, French included. `external/tool_doc`
 - [src-grenon2011philo](wiki/sources/src-grenon2011philo.md) Foundations of an ontology of the discipline of philosophy. `external/article`
 - [src-guarino2002ontoclean](wiki/sources/src-guarino2002ontoclean.md) Methodology to validate taxonomies with meta-properties (rigidity, identity, unity). `external/article`
 - [src-guo2024lightrag](wiki/sources/src-guo2024lightrag.md) Graph-indexed RAG with dual-level (local and global) retrieval and incremental updates. `external/article`
@@ -298,6 +301,7 @@ generated: true
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
 - [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
 - [src-user-direction-on-graph-queries](wiki/sources/src-user-direction-on-graph-queries.md) Conversation of 2026-12-08: the graph must answer complex structured queries; three research subjects given as tests. `user/conversation`
+- [src-user-direction-on-lexical-kinship](wiki/sources/src-user-direction-on-lexical-kinship.md) Conversation of 2026-12-08: general kinship between words from fastText, no review of occurrences or links, no token table. `user/conversation`
 - [src-user-direction-on-spike-s1-and-the-store](wiki/sources/src-user-direction-on-spike-s1-and-the-store.md) Conversation of 2026-12-08: Qdrant stays the store, isolated behind a Store interface in phase 3. `user/conversation`
 - [src-user-direction-on-spike-s5-and-the-mcp-tools](wiki/sources/src-user-direction-on-spike-s5-and-the-mcp-tools.md) Conversation of 2026-12-07: MCP trial built with Claude Code first, whole passages up to 800 words, OpenCode later on a Mac mini. `user/conversation`
 - [src-user-direction-on-spike-s7-results](wiki/sources/src-user-direction-on-spike-s7-results.md) Conversation of 2026-12-06: S7 outcome recorded, reranker batch size configurable with default 1. `user/conversation`

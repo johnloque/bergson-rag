@@ -168,8 +168,12 @@ entities:
   - brick-stable-passage-ids
 - id: brick-mcp-server
   name: MCP server
-  summary: MCP tools search, read_span, neighbors, list_works over the retrieval service.
-  status: planned
+  summary: MCP tools over the retrieval engine; trial with search and read_span, neighbors and list_works to come.
+  status: in_progress
+  code_paths:
+  - src/mcp_server/
+  implemented_by:
+  - stack-mcp-python-sdk
   depends_on:
   - brick-retrieval-service
 - id: brick-stable-passage-ids

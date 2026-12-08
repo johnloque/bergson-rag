@@ -145,9 +145,11 @@ entities:
   nature: tool
 - id: stack-mcp-python-sdk
   name: MCP Python SDK
-  summary: Official SDK for the MCP server (stdio, streamable HTTP); version unchecked.
-  status: candidate
+  summary: Official SDK for the MCP server (stdio, streamable HTTP).
+  status: selected
   nature: library
+  version: 2.3.0
+  license: MIT
 - id: stack-ladybugdb
   name: LadybugDB
   summary: 'Kuzu fork: FTS, vectors and graph in one store; state and license unchecked (spike S1).'

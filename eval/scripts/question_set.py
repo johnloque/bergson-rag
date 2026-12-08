@@ -3,7 +3,7 @@
 Ground truth is written as paragraph ids and resolved to the current chunk
 ids (src/paragraph_chunk_map.py). Loading fails
 on anything that would silently skew the scores: a quote missing from its
-paragraph, an `absent` string found in the corpus, or expected works that do
+paragraph, a passage judged twice, an `absent` string found in the corpus, or expected works that do
 not match the central passages.
 """
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -41,12 +42,21 @@ class Question:
     query: str
     style: str = "framed"
     grades: dict[str, int] = field(default_factory=dict)  # chunk id -> 1 or 2
-    # expected work -> its expected chunk ids; only for multi_oeuvres
+    irrelevant: frozenset[str] = frozenset()  # chunk ids judged 0
+    # expected work -> its central chunk ids; only for multi_oeuvres
     chunks_by_work: dict[str, frozenset[str]] = field(default_factory=dict)
 
     @property
     def answerable(self) -> bool:
         return self.type != "sans_reponse"
+
+    @property
+    def central(self) -> frozenset[str]:
+        """Grade 2 chunk ids: the only ones that count as found (recall, MRR, work coverage)."""
+        return frozenset(chunk_id for chunk_id, grade in self.grades.items() if grade == 2)
+
+    def unjudged(self, chunk_ids: Iterable[str]) -> set[str]:
+        return set(chunk_ids) - set(self.grades) - self.irrelevant
 
 
 def _normalize(text: str) -> str:
@@ -82,7 +92,6 @@ def _parse(row: dict, texts: dict[str, str], chunks_dir: Path) -> Question:
 
     grades: dict[str, int] = {}
     by_work: dict[str, set[str]] = {}
-    central_works = set()
     for passage in row["passages"]:
         work_id, _ = parse_paragraph_id(passage["id"])
         chunk_id = resolve_chunk_id(work_id, passage["id"], chunks_dir)
@@ -92,13 +101,21 @@ def _parse(row: dict, texts: dict[str, str], chunks_dir: Path) -> Question:
             fail(f"quote not found in {passage['id']}")
         # Two paragraphs can share a chunk: keep the higher grade.
         grades[chunk_id] = max(passage["grade"], grades.get(chunk_id, 0))
-        by_work.setdefault(work_id, set()).add(chunk_id)
         if passage["grade"] == 2:
-            central_works.add(work_id)
+            by_work.setdefault(work_id, set()).add(chunk_id)
+
+    if grades and 2 not in grades.values():
+        fail("at least one grade 2 passage is required")
+    irrelevant = [
+        resolve_chunk_id(parse_paragraph_id(paragraph_id)[0], paragraph_id, chunks_dir)
+        for paragraph_id in row.get("irrelevant", [])
+    ]
+    if len(set(irrelevant)) != len(irrelevant) or not grades.keys().isdisjoint(irrelevant):
+        fail("a passage is judged twice")
 
     expected_works = row.get("expected_works", [])
     if row["type"] == "multi_oeuvres":
-        if len(expected_works) < 2 or set(expected_works) != central_works:
+        if len(expected_works) < 2 or set(expected_works) != set(by_work):
             fail("expected_works must be the 2 or more works of the grade 2 passages")
     for name in row.get("absent", []):
         found = [c for c, text in texts.items() if name.lower() in text.lower()]
@@ -111,5 +128,6 @@ def _parse(row: dict, texts: dict[str, str], chunks_dir: Path) -> Question:
         query=row["question"],
         style=row["style"],
         grades=grades,
+        irrelevant=frozenset(irrelevant),
         chunks_by_work={work: frozenset(by_work[work]) for work in expected_works},
     )

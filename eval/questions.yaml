@@ -1,7 +1,8 @@
 # Evaluation question set, replayed by eval/scripts/run_replay.py and checked by eval/scripts/question_set.py.
 # type: exacte | semantique | terminologique | relationnelle | multi_oeuvres | image | sans_reponse
 # ground_truth: any = one passage is enough; all = every work of expected_works; none = nothing in the corpus
-# grade: 2 = central passage, 1 = useful passage; quote: verbatim extract of the paragraph
+# grade: 2 = central passage, 1 = useful passage (counts in nDCG, not in recall or MRR); quote: verbatim extract of the paragraph
+# irrelevant: retrieved passages judged 0; a passage in neither list was never judged
 # absent: strings that must not occur anywhere in the corpus
 # Q001-Q012 predate this format: no quotes, and every passage graded 2.
 version: 1
@@ -85,6 +86,11 @@ questions:
     passages:
       - {id: 1896_MM_p7, grade: 2}
       - {id: 1919_ES_p32, grade: 2}
+      - {id: 1919_ES_p212, grade: 1, quote: "La thèse du parallélisme consistera à soutenir"}
+    irrelevant:
+      [1896_MM_p42, 1896_MM_p250, 1896_MM_p269, 1900_R_p84, 1907_EC_p237, 1919_ES_p18,
+       1922_DS_p134, 1922_DS_p147, 1932_2S_p208, 1934_PM_p92, 1934_PM_p100, 1934_PM_p101,
+       1934_PM_p148, 1934_PM_p290, 1934_PM_p295]
     answer: "Dans Matière et Mémoire (1896) et l'Énergie spirituelle (1919), Bergson utilise l'image d'un vêtement accroché à un clou pour illustrer le rapport entre l'âme et le corps. En effet, si on arrache le clou, le vêtement tombe, mais on ne peut pas en conclure que la forme du clou dessine celle du vêtement, ou que chaque détail du clou corresponde à un détail du vêtement. De manière analogue, le cérébral et le mental sont solidaires, sans pour autant qu'on puisse établir d'équivalence entre eux."
   - id: Q009
     type: image
@@ -156,6 +162,17 @@ questions:
       - {id: 1932_2S_p72, grade: 2, quote: "appelons \" fabulation \" ou \" fiction \" l'acte qui les fait surgir"}
       - {id: 1932_2S_p80, grade: 2, quote: "Ainsi s'expliquerait la fonction fabulatrice"}
       - {id: 1932_2S_p73, grade: 1, quote: "Disons provisoirement que c'est de l'instinct virtuel"}
+      - {id: 1932_2S_p144, grade: 2, quote: "considérons une faculté bien définie de l'esprit, celle de créer des personnages dont nous nous racontons à nous-mêmes l'histoire"}
+      - {id: 1932_2S_p173, grade: 2, quote: "par l'effet d'une fonction naturelle, que nous avons appelée fabulatrice, il projette autour de lui des êtres fantasmatiques"}
+      - {id: 1932_2S_p121, grade: 2, quote: "cette forme d'imagination qu'est la fonction fabulatrice"}
+      - {id: 1932_2S_p147, grade: 2, quote: "la fonction fabulatrice, innée à l'individu, a pour premier objet de consolider la société"}
+      - {id: 1932_2S_p162, grade: 2, quote: "Issues de la fonction fabulatrice par nécessité, et non pas pour le simple plaisir"}
+      - {id: 1932_2S_p143, grade: 2, quote: "l'humanité a laissé ici libre jeu à son instinct de fabulation"}
+      - {id: 1932_2S_p137, grade: 1, quote: "avec la fonction fabulatrice qui devait y parer"}
+      - {id: 1932_2S_p145, grade: 1, quote: "elle est faite pour fabriquer des esprits et des dieux"}
+      - {id: 1932_2S_p149, grade: 1, quote: "la faculté fabulatrice, qui nous est naturelle"}
+    irrelevant:
+      [1900_R_p115, 1919_ES_p183, 1932_2S_p166, 1932_2S_p206, 1934_PM_p47]
     answer: "La faculté de susciter des représentations fantasmatiques ; résidu d'instinct autour de l'intelligence, elle fait contrepoids à ce que celle-ci a de dissolvant pour la société."
   - id: Q017
     type: relationnelle
@@ -166,6 +183,15 @@ questions:
       - {id: 1907_EC_p430, grade: 2, quote: "reconstituer l'évolution avec des fragments de l'évolué"}
       - {id: 1907_EC_p431, grade: 2, quote: "Ayant imité le Tout par un travail de mosaïque"}
       - {id: 1907_EC_p8, grade: 1, quote: "découper la réalité actuelle, déjà évoluée, en petits morceaux non moins évolués"}
+      - {id: 1907_EC_p433, grade: 2, quote: "il est de l'essence de sa méthode de recomposer le consolidé avec du consolidé"}
+      - {id: 1907_EC_p434, grade: 2, quote: "il intègre encore de l'évolué avec de l'évolué"}
+      - {id: 1907_EC_p435, grade: 2, quote: "l'erreur fondamentale de Spencer est de se donner l'expérience déjà lotie"}
+      - {id: 1934_PM_p7, grade: 2, quote: "avait-elle pu fermer les yeux à ce qui est le changement même"}
+      - {id: 1907_EC_p188, grade: 1, quote: "une illusion comme celle de Spencer"}
+      - {id: 1907_EC_p93, grade: 1, quote: "Si Spencer avait commencé par se poser la question de l'hérédité des caractères acquis"}
+      - {id: 1932_2S_p208, grade: 1, quote: "Elle repose à peu près entièrement sur l'idée de la transmission héréditaire des caractères acquis"}
+    irrelevant:
+      [1896_MM_p216, 1907_EC_p104, 1907_EC_p427, 1907_EC_p428, 1934_PM_p5]
     answer: "Il recompose l'évolution avec des fragments déjà évolués, comme un enfant assemble un jeu de patience : il imite le résultat sans en retracer la genèse."
   - id: Q018
     type: relationnelle
@@ -289,6 +315,16 @@ questions:
       - {id: 1900_R_p206, grade: 2, quote: "La société se venge par lui des libertés qu'on a prises avec elle"}
       - {id: 1900_R_p146, grade: 1, quote: "le rire a une signification et une portée sociales"}
       - {id: 1900_R_p148, grade: 1, quote: "Il y entre l'intention inavouée d'humilier"}
+      - {id: 1900_R_p178, grade: 2, quote: "le rire a justement pour fonction de réprimer les tendances séparatistes"}
+      - {id: 1900_R_p175, grade: 2, quote: "obtenir ainsi la plus grande sociabilité possible des caractères"}
+      - {id: 1900_R_p216, grade: 2, quote: "j'ai cherché quelle est l'intention de la société quand elle rit"}
+      - {id: 1900_R_p210, grade: 2, quote: "Il a pour fonction d'intimider en humiliant"}
+      - {id: 1900_R_p172, grade: 2, quote: "l'objet du rire étant cette correction même"}
+      - {id: 1900_R_p209, grade: 1, quote: "Le rire châtie certains défauts à peu près comme la maladie châtie certains excès"}
+      - {id: 1900_R_p152, grade: 1, quote: "ces défauts nous font rire en raison de leur insociabilité plutôt que de leur immoralité"}
+      - {id: 1900_R_p208, grade: 1, quote: "le rire exerce sans doute une fonction utile"}
+    irrelevant:
+      [1900_R_p35, 1900_R_p173]
     answer: "Oui : il corrige, par la crainte qu'il inspire, la raideur des personnes qui s'isolent ou s'endorment dans l'automatisme."
   - id: Q030
     type: terminologique
@@ -383,6 +419,13 @@ questions:
       - {id: 1888_EDIC_p79, grade: 2, quote: "notre moi touche au monde extérieur par sa surface"}
       - {id: 1932_2S_p9, grade: 2, quote: "par la surface de nous-mêmes nous sommes en continuité avec les autres personnes"}
       - {id: 1888_EDIC_p80, grade: 1, quote: "Pour retrouver ce moi fondamental"}
+      - {id: 1888_EDIC_p86, grade: 2, quote: "Ainsi se forme un second moi qui recouvre le premier"}
+      - {id: 1888_EDIC_p104, grade: 2, quote: "à mesure que l'on creuse au-dessous de cette surface, à mesure que le moi redevient lui-même"}
+      - {id: 1888_EDIC_p107, grade: 2, quote: "C'est le moi d'en bas qui remonte à la surface"}
+      - {id: 1907_EC_p15, grade: 1, quote: "on obtient ainsi une imitation artificielle de la vie intérieure"}
+    irrelevant:
+      [1888_EDIC_p20, 1888_EDIC_p108, 1896_MM_p24, 1907_EC_p11, 1907_EC_p109, 1922_DS_p32,
+       1922_DS_p33, 1934_PM_p33, 1934_PM_p140]
     answer: "Le premier est la projection spatiale et sociale du second, dont les états se pénètrent dans la durée. Les Deux Sources reprennent l'image de la surface pour situer l'obligation."
   - id: Q039
     type: sans_reponse

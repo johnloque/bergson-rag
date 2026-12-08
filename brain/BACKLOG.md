@@ -8,5 +8,5 @@ generated: true
 
 | Task | Priority | Status | Milestone | Summary |
 | --- | --- | --- | --- | --- |
-| task-judge-the-unjudged-pooled-passages | p1 | todo | ms-phase1-eval-baseline | Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. |
+| task-judge-the-unjudged-pooled-passages | p1 | doing | ms-phase1-eval-baseline | Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |

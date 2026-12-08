@@ -57,12 +57,26 @@ def test_valid_questions_resolve_to_chunks(load):
     assert (any_.answerable, none.answerable) == (True, False)
 
 
+def test_work_coverage_only_uses_central_passages(load):
+    useful = {"id": "W_A_p1", "grade": 1}
+    with pytest.raises(ValueError, match="expected_works"):
+        load({**MULTI, "passages": [useful, {"id": "W_B_p1", "grade": 2}]})
+
+
+def test_judged_irrelevant_is_not_unjudged(load):
+    (question,) = load({**ANY, "irrelevant": ["W_B_p1"]})
+    assert question.grades == {"W_A_c1": 2}
+    assert question.unjudged(["W_A_c1", "W_B_c1", "W_B_c2"]) == {"W_B_c2"}
+
+
 @pytest.mark.parametrize(
     ("row", "message"),
     [
         ({**ANY, "passages": [{"id": "W_A_p1", "grade": 2, "quote": "autre"}]}, "quote not found"),
         ({**ANY, "passages": []}, "passages are required"),
         ({**ANY, "passages": [{"id": "W_A_pXX", "grade": 2}]}, "not a paragraph_id"),
+        ({**ANY, "passages": [{"id": "W_A_p1", "grade": 1}]}, "at least one grade 2"),
+        ({**ANY, "irrelevant": ["W_A_p1"]}, "judged twice"),
         ({**ANY, "type": "multi_oeuvres"}, "does not fit type"),
         ({**MULTI, "expected_works": ["W_A"]}, "expected_works"),
         ({**NONE, "absent": ["kant"]}, "occurs in W_B_c1"),

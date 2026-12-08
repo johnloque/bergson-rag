@@ -1,6 +1,6 @@
 """Rank-based retrieval metrics: recall@k and MRR.
 
-A question counts as found when any one of its expected chunks is retrieved
+A question counts as found when any one of its central chunks is retrieved
 (OR semantics), never only when all of them are.
 """
 

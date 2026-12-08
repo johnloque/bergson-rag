@@ -68,6 +68,8 @@ under review.
     similarity over 50 neighbours (word to word).
   - These values are starting points to test in S6, not results. The score means "linked to", not "in agreement
     with", so the link types followed are returned too.
+  - Settings: one versioned file for all values; the user and the agent only choose a mode (close, balanced,
+    exploratory), which changes `a`. Each result records its settings.
 - **Storage.** `knowledge/` (YAML for entities, JSONL for relations) is the versioned source of truth;
   the graph index is derived from it.
 - **Extraction.** It may be done by the connected agent (decided on 2026-12-02) through a
@@ -116,5 +118,5 @@ punctuation or sentence length.
 
 ## Open questions
 
-Validation of the schema (a version with *Problem* as a type will be submitted before S4), the
-weekly review budget, and which propagation settings the user can change.
+Validation of the schema (a version with *Problem* as a type will be submitted before S4), and the
+weekly review budget.

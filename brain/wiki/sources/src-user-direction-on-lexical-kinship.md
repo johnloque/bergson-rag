@@ -20,3 +20,4 @@ entities:
 - Agreed: `proche_de` links come from fastText; no table of word positions.
 - Found the propagation formula coherent and asked whether its values could be set by the user.
 - Asked to record the decisions on vectors and propagation in the memory and the docs.
+- Validated the starting values (50 fastText neighbours included) and the three modes. S10 is not to be started yet.

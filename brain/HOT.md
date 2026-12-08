@@ -34,7 +34,7 @@ updated: 2026-12-08
 ## Done 2026-12-08
 - Spike S1 done (exp-s1-store): LadybugDB ranks like Qdrant, but its word index misses rows after a
   crash and its PPR does not load on macOS arm64. Qdrant stays, behind Store (dec-store-interface).
-- Graph: dec-ppr-propagation, dec-vector-roles; structured queries in S9 after S4; word kinship in S10, next.
+- Graph: dec-ppr-propagation, dec-ppr-modes, dec-vector-roles; S9 after S4; S10 waits for the user's go.
 
 ## In progress
 - One unidentified flaky frontend test (1 failure in 10 runs).

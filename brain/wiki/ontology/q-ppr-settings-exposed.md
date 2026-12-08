@@ -3,7 +3,9 @@ id: q-ppr-settings-exposed
 type: question
 title: Should the user be able to change the propagation settings?
 summary: Which propagation settings are exposed, to whom, and how are they recorded?
-status: open
+status: resolved
+resolved_by:
+- dec-ppr-modes
 created: &id001 2026-12-08
 updated: *id001
 verified: unchecked

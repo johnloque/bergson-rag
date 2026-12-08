@@ -52,7 +52,7 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 
 | Spike | Question |
 |---|---|
-| S1 | Store: does LadybugDB cover French full-text search, exact filtered vector search and PPR? Otherwise keep Qdrant behind `Store` |
+| S1 | Store: does LadybugDB cover French full-text search, exact filtered vector search and PPR? Otherwise keep Qdrant behind `Store`. **Done** (2026-12-08): search yes, crash safety and PPR on macOS no. Qdrant stays |
 | S2 | BM25 for French: Snowball stems, spaCy lemmas or raw tokens; exact phrase search |
 | S3 | Why does BGE-M3 miss framed queries? Short spans, query without framing words, Qwen3-Embedding |
 | S4 | Relation extraction by the agent: valid JSON, auto-acceptance rate, precision, polarity traps |
@@ -60,6 +60,8 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 | S6 | Personalized PageRank over a minimal graph built without an LLM |
 | S7 | Evaluation tooling: ranx against an in-house script; Phoenix or promptfoo tried briefly |
 | S8 | OpenCode headless and `claude -p` with the MCP server: one local model and one cloud provider; correct tool calls, cited ids, latency, permissions limited to the MCP tools. The local model waits for hardware |
+| S9 | After S4, outside phase 0: does an agent writing structured graph queries bring better passages and links than search alone, on three research subjects? |
+| S10 | Outside phase 0: do fastText neighbours give usable semantic fields, from an image and from a concept? |
 
 ### Phase details
 

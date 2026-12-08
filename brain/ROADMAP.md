@@ -50,7 +50,7 @@ generated: true
 - Effort (days): 8-12
 - Delivers: brick-ontology-graph
 - Depends on: ms-phase0-spikes, ms-phase2-stable-corpus
-- Tasks: todo 0 | doing 0 | done 0 | dropped 0
+- Tasks: todo 1 | doing 0 | done 0 | dropped 0
 
 ## ms-phase7-graph-channel: Phase 7: graph channel [upcoming] target none
 - Success criterion: +2 of 12 items on work coverage@10 and recall@10 for relational and multi-work questions, no loss elsewhere.

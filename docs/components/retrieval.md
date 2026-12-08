@@ -41,7 +41,11 @@ Status as of 2026-12-07. Derived from `brain/wiki/retrieval/`; the memory is the
 ## To implement
 
 - **Spikes.**
-  - S1: LadybugDB against Qdrant + SQLite graph.
+  - S1 (done 2026-12-08): LadybugDB 0.23.1 ranks as well as Qdrant (hybrid recall@10 0.972 for both), filters
+    without loss and builds in 8 s from stored vectors. But after a crash its word index silently misses the latest
+    rows, and its PageRank extension does not load on macOS arm64. Qdrant stays, behind a `Store` interface;
+    LadybugDB is only a candidate for structured graph queries (S9, see `ontology.md`). Rerun with
+    `uv run --group eval --with ladybug==0.23.1 python -m eval.scripts.compare_stores`.
   - S2: BM25 tokenisation (stems, lemmas or raw tokens) and exact phrase search.
   - S3: dense variants (short spans, query without framing words, Qwen3-Embedding).
 - **Phase 3.**

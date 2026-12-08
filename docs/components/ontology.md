@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-03. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-08. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -38,10 +38,8 @@ under review.
     everyday uses. A suggestion is
     explained by its closest occurrence pairs and shared neighbouring words, not by attention weights;
   - `proche_de` between terms: ordinary-language proximity, to link the user's wording to Bergson's
-    terms; low weight, never evidence, never applied to a term used in a technical sense. Seeded, as
-    suggestions, from a gloss and everyday paraphrases the agent writes for each term during extraction,
-    and query-time matching (BGE-M3 is pretrained, so the query's per-token vectors find entry points
-    directly). A French lexical resource is a last resort, added only if measurements show gaps;
+    terms; low weight, never evidence, no review. Since 2026-12-08 these links are the nearest neighbours of
+    each lemma in pretrained fastText vectors, the same in every passage;
   - antagonism, two typed relations traversed and labelled as contrasts, so a notion can be defined by
     what it is opposed to: distinctions (`pole_de`, a difference of nature between two poles) and
     `s_oppose_a` (concept to concept, contrary, attested only); Bergson against a rejected doctrine
@@ -54,6 +52,24 @@ under review.
 - **Diachrony** (decided on 2026-12-03): edges keep the dates of their evidence (text dates inside
   the two anthologies) and traversal can be restricted to a period; occurrence matches follow the period
   at hand: a hard filter when the question names a work, a soft date-gap weight for a vague period. Measured drift is a reading signal, never a reason to split a concept.
+- **Vectors** (decided on 2026-12-08). BGE-M3 gives meaning in context, fastText general kinship between words.
+  - When the graph is built, they create the links that do not depend on the question; at query time they
+    give the entry points. The graph keeps the links, never the vectors.
+  - Passage vectors stay in the current Qdrant collection. Vectors of the occurrences of ontology terms go to a
+    second one, after S4. fastText vectors, one per lemma, are a small file loaded in memory.
+  - The normal search is not expanded with neighbours: kinship is a separate tool for the agent.
+  - Frequencies come from counts on the `mentionne` links, concordances from the lemma files.
+- **Propagation** (decided on 2026-12-08). `r = a·s + (1 − a)·Pᵀ·r`, repeated until stable.
+  - `s`: passages and terms closest to the question by BGE-M3, total 1. `a`: share that returns to them at each
+    step, 0.5 as in HippoRAG.
+  - `P`: fixed share per link type, `mentionne` 0.60, attested relations 0.25, suggested `apparente_a` 0.10,
+    `proche_de` 0.05; shares of absent types are redistributed.
+  - Inside a type: rarity of the term (passage to term), `log(1 + occurrences)` (term to passage), fastText
+    similarity over 50 neighbours (word to word).
+  - These values are starting points to test in S6, not results. The score means "linked to", not "in agreement
+    with", so the link types followed are returned too.
+  - Settings: one versioned file for all values; the user and the agent only choose a mode (close, balanced,
+    exploratory), which changes `a`. Each result records its settings.
 - **Storage.** `knowledge/` (YAML for entities, JSONL for relations) is the versioned source of truth;
   the graph index is derived from it.
 - **Extraction.** It may be done by the connected agent (decided on 2026-12-02) through a
@@ -69,6 +85,10 @@ under review.
     edges and distinction paths. Default graph (decided on 2026-12-04): passages are nodes linked to every
     term they mention and seeded by their dense score, with IDF-like node weighting; compared with PPR
     over concept relations only, and PPR itself compared with text-only and direct-neighbour baselines.
+  - S9, after S4: structured graph queries written by the agent (conditions on relations, works and counts), which
+    complement the association by PageRank. Three research subjects, search alone against search plus graph, judged
+    blind by the user. LadybugDB is the candidate tool, read-only, next to Qdrant.
+  - S10: fastText neighbours as semantic fields, from an image (*lumière*) and from a concept (*virtuel*).
   - GLiNER: LLM-free spotting of candidate terms in French, compared with the agent's extraction.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.
@@ -85,6 +105,9 @@ under review.
   - The schema validated by the user.
   - A review budget.
 
+**Out of scope for now** (decided on 2026-12-08): comparing the prose with other philosophers, and encoding
+punctuation or sentence length.
+
 ## Risks and limitations
 
 - **Polarity.** Negations and concessions (e.g. ES p. 117) must be sent to review.
@@ -95,5 +118,5 @@ under review.
 
 ## Open questions
 
-Validation of the schema (should *Problem* become a type?), the weekly review budget, and, only if
-measurements show gaps, which French lexical resource could seed `proche_de` (licence, coverage).
+Validation of the schema (a version with *Problem* as a type will be submitted before S4), and the
+weekly review budget.

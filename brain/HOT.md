@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Hot context
@@ -31,13 +31,19 @@ updated: 2026-12-07
   same rankings as the engine. Whole passages up to 800 words, not 80-word excerpts (dec-whole-passages).
 - OpenCode is checked in S8 with a local model, once the user has a Mac mini with 48 GB (q-hardware).
 
+## Done 2026-12-08
+- Spike S1 done (exp-s1-store): LadybugDB ranks like Qdrant, but its word index misses rows after a
+  crash and its PPR does not load on macOS arm64. Qdrant stays, behind Store (dec-store-interface).
+- Graph: dec-ppr-propagation, dec-ppr-modes, dec-vector-roles; S9 after S4; S10 waits for the user's go.
+
 ## In progress
 - One unidentified flaky frontend test (1 failure in 10 runs).
 - Offered: draft the approval request to Anthropic.
 
 ## Next step
-- Phase 0 spikes: S1 store (exp-s1-store) can start; S8 OpenCode waits for hardware (no experiment note yet).
+- Phase 0 spikes: S1, S5 and S7 done; S8 OpenCode waits for hardware (no experiment note yet).
 - Phase 1: triage the unjudged pooled passages (task-judge-the-unjudged-pooled-passages).
+- Schema proposal with a Problem type, before S4 (task-propose-the-ontology-schema-with-a-problem-type).
 
 ## To check
 - exp-s3-dense: its success criterion (8 of 12 in the dense top 10) is already met, dense finds 10; raise it

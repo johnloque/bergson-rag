@@ -45,10 +45,13 @@ under review.
     `s_oppose_a` (concept to concept, contrary, attested only); Bergson against a rejected doctrine
     stays `critique`, also traversed as a contrast. Proximity candidates exclude antagonistic pairs
     (embeddings put opposites close together);
-  - queries are linked before traversal: `lookup_terms` matches the query's token vectors against term
-    occurrences (best matches, date-weighted for a period) and the query against label, gloss and
-    paraphrases, and an MCP `lookup_terms` tool lets the agent restate the question in Bergson's
-    vocabulary.
+  - queries are linked before traversal by `lookup_terms` (revised on 2026-12-09): a corpus term named in the
+    question is matched by its ColBERT vector there against its occurrences in Bergson's sense (best matches,
+    date-weighted for a period), never by the question's sentence vector; a word absent from the corpus goes
+    through its fastText neighbours, low weight, pruned by the agent; the question's words are also matched
+    against labels, glosses and paraphrases. The matches are the term entry points of the propagation. An MCP
+    `lookup_terms` tool shows them to the agent, which can restate the question in Bergson's vocabulary; they
+    never expand the normal search.
 - **Diachrony** (decided on 2026-12-03): edges keep the dates of their evidence (text dates inside
   the two anthologies) and traversal can be restricted to a period; occurrence matches follow the period
   at hand: a hard filter when the question names a work, a soft date-gap weight for a vague period. Measured drift is a reading signal, never a reason to split a concept.

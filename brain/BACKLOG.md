@@ -11,3 +11,4 @@ generated: true
 | task-judge-the-unjudged-pooled-passages | p1 | todo | ms-phase1-eval-baseline | Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
 | task-propose-the-ontology-schema-with-a-problem-type | p1 | todo | ms-phase6-ontology | Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. |
+| task-expose-the-grouping-of-words-around-a-concept-as-a | p2 | todo | ms-phase7-graph-channel | Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. |

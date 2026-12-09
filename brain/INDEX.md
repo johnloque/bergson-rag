@@ -176,9 +176,10 @@ generated: true
 - [dec-schema-canonicalisation-protocol](wiki/ontology/dec-schema-canonicalisation-protocol.md) Defined closed schema, open extraction mapped by embedding shortlist plus definitions, kappa and confusion matrix, revise until stable. `decision/active`
 - [dec-semantic-proximity-layer](wiki/ontology/dec-semantic-proximity-layer.md) Concept kinship (apparente_a), ordinary-language term proximity (proche_de) and typed antagonism paths let traversal escape rigid terminology. `decision/active`
 - [dec-vector-roles](wiki/ontology/dec-vector-roles.md) BGE-M3 for meaning in context, fastText for general kinship; the graph keeps links drawn from vectors, never the vectors. `decision/active`
+- [dec-weight-of-a-lexical-field-in-a-passage](wiki/ontology/dec-weight-of-a-lexical-field-in-a-passage.md) A field counts each word by its similarity to the seed word times its idf; passages are ranked by BM25 over the field. `decision/active`
 - [exp-bge-m3-token-vectors-probe](wiki/ontology/exp-bge-m3-token-vectors-probe.md) Probe: last-layer and ColBERT token vectors of durée and image separate Bergson's sense from everyday uses, style controlled; ColBERT wider. `experiment/done`
 - [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/planned`
-- [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/planned`
+- [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/done`
 - [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/planned`
 - [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/planned`
 - [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) On research subjects, does an agent writing graph queries bring better passages and links than search alone? `experiment/planned`
@@ -187,6 +188,7 @@ generated: true
 - [q-ontology-schema-validation](wiki/ontology/q-ontology-schema-validation.md) Accept, amend or reject the types and relations of audit 02; promote Problem to a type? `question/open`
 - [q-ppr-settings-exposed](wiki/ontology/q-ppr-settings-exposed.md) Which propagation settings are exposed, to whom, and how are they recorded? `question/resolved`
 - [q-review-budget](wiki/ontology/q-review-budget.md) How many hours per week, and how many items at most in the review queue? `question/open`
+- [rule-how-to-read-the-field-over-representation-test](wiki/ontology/rule-how-to-read-the-field-over-representation-test.md) A field is over-represented around a concept if its weighted rate is higher in passages with the concept, by a permutation test on passages. `rule/active`
 
 ### retrieval/
 - [dec-always-on-reranker](wiki/retrieval/dec-always-on-reranker.md) bge-reranker-v2-m3 rescores 15 fused candidates on every query. `decision/active`
@@ -304,6 +306,7 @@ generated: true
 - [src-user-direction-2026-12-02](wiki/sources/src-user-direction-2026-12-02.md) Conversation of 2026-12-02: agent-based redesign, local generation dropped, document statuses, Q6/Q8 answers. `user/conversation`
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
 - [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
+- [src-user-direction-on-entry-points-and-field-weighting](wiki/sources/src-user-direction-on-entry-points-and-field-weighting.md) Conversation of 2026-12-09: ColBERT term entry, fastText use at query time, field weighting by similarity and idf with BM25, permutation test. `user/conversation`
 - [src-user-direction-on-graph-queries](wiki/sources/src-user-direction-on-graph-queries.md) Conversation of 2026-12-08: the graph must answer complex structured queries; three research subjects given as tests. `user/conversation`
 - [src-user-direction-on-lexical-kinship](wiki/sources/src-user-direction-on-lexical-kinship.md) Conversation of 2026-12-08: general kinship between words from fastText, no review of occurrences or links, no token table. `user/conversation`
 - [src-user-direction-on-spike-s1-and-the-store](wiki/sources/src-user-direction-on-spike-s1-and-the-store.md) Conversation of 2026-12-08: Qdrant stays the store, isolated behind a Store interface in phase 3. `user/conversation`
@@ -325,6 +328,7 @@ generated: true
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
+- [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. `p2/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`

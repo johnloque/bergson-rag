@@ -57,7 +57,7 @@ generated: true
 - Effort (days): 4-6
 - Delivers: brick-graph-channel
 - Depends on: ms-phase6-ontology
-- Tasks: todo 0 | doing 0 | done 0 | dropped 0
+- Tasks: todo 1 | doing 0 | done 0 | dropped 0
 
 ## ms-phase8-interface: Phase 8: interface enrichment [upcoming] target none
 - Success criterion: A batch of 20 reviewed in 10 min or less; 200-node subgraph under 1 s; existing tests green.

@@ -57,15 +57,23 @@ under review.
     give the entry points. The graph keeps the links, never the vectors.
   - Passage vectors stay in the current Qdrant collection. Vectors of the occurrences of ontology terms go to a
     second one, after S4. fastText vectors, one per lemma, are a small file loaded in memory.
-  - The normal search is not expanded with neighbours: kinship is a separate tool for the agent.
+  - The normal search is not expanded with neighbours: kinship is a separate tool for the agent, and fastText
+    turns a word into a list of words before a structured query.
+- **Lexical fields** (decided on 2026-12-09). A field is a seed word and its 20 nearest lemmas, pruned by the agent; each word weighs its
+  similarity to the seed times its idf. Passages are ranked by BM25 over the field. A field goes with a concept
+  if its weighted rate, standardized by work, is higher in passages with the concept, by a permutation test on
+  passages within each work, with a bootstrap interval and Benjamini-Hochberg correction.
   - Frequencies come from counts on the `mentionne` links, concordances from the lemma files.
 - **Propagation** (decided on 2026-12-08). `r = a·s + (1 − a)·Pᵀ·r`, repeated until stable.
-  - `s`: passages and terms closest to the question by BGE-M3, total 1. `a`: share that returns to them at each
-    step, 0.5 as in HippoRAG.
+  - `s`, total 1 (revised on 2026-12-09): passages closest to the question by the BGE-M3 dense vector, and terms
+    named in the question whose ColBERT vector there is close to their occurrences in Bergson's sense. A
+    sentence vector is never compared with occurrence vectors. A question word absent from the corpus enters
+    through its fastText neighbours, with a low weight, after the agent has removed off-topic ones. `a`: share that returns to them at each step,
+    0.5 as in HippoRAG.
   - `P`: fixed share per link type, `mentionne` 0.60, attested relations 0.25, suggested `apparente_a` 0.10,
     `proche_de` 0.05; shares of absent types are redistributed.
   - Inside a type: rarity of the term (passage to term), `log(1 + occurrences)` (term to passage), fastText
-    similarity over 50 neighbours (word to word).
+    similarity over 20 neighbours (word to word).
   - These values are starting points to test in S6, not results. The score means "linked to", not "in agreement
     with", so the link types followed are returned too.
   - Settings: one versioned file for all values; the user and the agent only choose a mode (close, balanced,
@@ -88,7 +96,11 @@ under review.
   - S9, after S4: structured graph queries written by the agent (conditions on relations, works and counts), which
     complement the association by PageRank. Three research subjects, search alone against search plus graph, judged
     blind by the user. LadybugDB is the candidate tool, read-only, next to Qdrant.
-  - S10: fastText neighbours as semantic fields, from an image (*lumière*) and from a concept (*virtuel*).
+  - S10: fastText neighbours as semantic fields, from an image and from a concept (*possible*, *virtuel*). Run on
+    2026-12-09, criterion met: the user judged the image lists 15 and 16 relevant of 20, the concept lists
+    19 of 20 (*virtuel*) and very relevant (*possible*). Fields hold 20 neighbours, pruned by the agent. Weighted and standardized by work, the light field is
+    over-represented around no concept; groups of words read as fields separate *possible* from *virtuel*. The
+    grouping is to become an agent tool.
   - GLiNER: LLM-free spotting of candidate terms in French, compared with the agent's extraction.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.

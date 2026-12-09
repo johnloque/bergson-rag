@@ -39,7 +39,7 @@ updated: 2026-12-09
 - Pooled judgments (on #86): waiting for the user's 40 blind grades (eval/judgments_blind1.md).
 
 ## Next step
-- Commit exp/s10-lexical-kinship and open its PR when the user asks.
+- S10 in PR #88. S11 planned (exp-s11-agent-query-strategy) on exp/s11-agent-query-strategy, stacked on it.
 - Design choices fixed until further notice; grouping to become an agent tool
   (task-expose-the-grouping-of-words-around-a-concept-as-a).
 - Then the Problem-type schema before S4 (task-propose-the-ontology-schema-with-a-problem-type); S9 after S4.

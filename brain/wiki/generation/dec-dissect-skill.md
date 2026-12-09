@@ -7,7 +7,7 @@ summary: A single SKILL.md (/dissect) holds the philosophy-teacher answer method
 status: active
 decided_on: 2026-12-04
 created: &id001 2026-12-04
-updated: *id001
+updated: 2026-12-09
 verified: unchecked
 entities:
 - brick-generation-harness
@@ -16,6 +16,7 @@ entities:
 - brick-mcp-server
 sources:
 - src-user-direction-2026-12-04
+- src-user-direction-on-the-dissect-skill-draft
 - src-opencode-docs-skills-agents
 - src-claude-code-docs-slash-commands
 rejected_options:
@@ -38,3 +39,7 @@ A system prompt in an OpenCode agent duplicates the method; an MCP prompt adds n
 ## Consequences
 
 Sending `@dissect` through the OpenCode server API or SDK is unverified (spike S8). Skill steps are measured from MCP call traces; answer quality depends on q-judge-value-with-agent.
+
+## Draft of 2026-12-09
+
+First `.claude/skills/dissect/SKILL.md`, not yet run. It names the tools it may use and calls only those the agent has: the skill says when a kind of tool helps, the tool's description says how, so lookup_terms and later tools need no rewrite. Choosing channels reduces to `search` until then. Reading rules from the history of philosophy: who speaks, place in the argument, sense from the texts, notions read in order of publication, implicit interlocutors and background given as context and never as evidence that Bergson discusses an author, no anachronism, tensions stated. The answer ends with the path to each passage kept: the query that found it, and the notion or school when another tool led there (src-gueroult-structural-method-in-history-of-philosoph, src-skinner-1969-meaning-and-understanding-in-the-hist, src-deleuze-1966-bergsonism-rules-of-the-method, src-method-of-the-explication-de-texte).

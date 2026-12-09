@@ -6,7 +6,7 @@ summary: 'Raw question, one restatement, or the dissect skill iterating under a 
   better final set of passages?'
 status: planned
 created: &id001 2026-12-09
-updated: *id001
+updated: 2026-12-09
 verified: unchecked
 entities:
 - brick-generation-harness
@@ -16,6 +16,7 @@ entities:
 sources:
 - src-user-direction-on-the-query-strategy-spike
 - src-zhou-2023-least-to-most
+- src-user-direction-on-the-dissect-skill-draft
 tests:
 - dec-dissect-skill
 - dec-raw-query
@@ -44,9 +45,15 @@ Agent runs vary: two runs per variant, spread reported. Run with Claude Code aga
 
 Before S4, lookup_terms does not exist, so restatement relies on the agent's own knowledge of Bergson; B and D are run again once it exists.
 
-Success threshold to set with the user before the run; proposed: D gains at least 2 items on recall@10 of the final set over A, losing at most 1 elsewhere. Optional: blind judgement of answers by the user on 10 questions, D against A (q-judge-value-with-agent).
+Success threshold, agreed with the user on 2026-12-09: D gains at least 2 items on recall@10 of the final set over A, losing at most 1 elsewhere. Optional: blind judgement of answers by the user on 10 questions, D against A (q-judge-value-with-agent).
 
-Prerequisite: a first .claude/skills/dissect/SKILL.md.
+Prerequisite: a first .claude/skills/dissect/SKILL.md, drafted on 2026-12-09, to review with the user before the run.
+
+Declared bias: the draft was written after seeing the text and the types of the 40 questions (and, by accident, the expected passages of Q001 and Q002). Its triage table matches the types (locate: exacte and image; define: terminologique; thesis: semantique; relation: relationnelle and multi_oeuvres); the row for other authors, close to sans_reponse, was dropped. Read the results by type with this in mind.
+
+The skill ends with the path to each passage kept (raw question, restatement, sub-question, lead followed): use it to tell what each move brought to the final set.
+
+The skill adapts to the tools present: log the list of MCP tools with every run, or two runs of D are not comparable.
 
 ## Result
 

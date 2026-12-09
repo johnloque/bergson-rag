@@ -12,3 +12,4 @@ generated: true
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
 | task-propose-the-ontology-schema-with-a-problem-type | p1 | todo | ms-phase6-ontology | Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. |
 | task-expose-the-grouping-of-words-around-a-concept-as-a | p2 | todo | ms-phase7-graph-channel | Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. |
+| task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-graph-channel | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |

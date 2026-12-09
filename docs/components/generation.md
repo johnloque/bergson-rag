@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-04. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-09. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -34,6 +34,16 @@ Kept from the v0 code:
 - **Deterministic citation guardrails** (`src/generation/guardrail.py`): the cited chunk id must
   exist, no fabricated title, no title/year mismatch. They form the basis of judge-free citation
   checks (see `evaluation.md`).
+
+Draft answer method (2026-12-09, not yet run): `.claude/skills/dissect/SKILL.md`. It calls only the
+Bergson tools the agent actually has: the skill says when a kind of tool helps, each tool's description
+says how, so later tools (lookup_terms, word grouping, graph) need no rewrite; today that means `search`
+and `read_span` only. Steps: triage with a search budget (8 at most), the raw question first, framing
+(problem, rejected framings, background, terms, history of each notion), one move per query, a stop
+rule that admits when the corpus is silent, at most 10 ranked passages, then the answer. Reading rules
+from the history of philosophy: who speaks, place in the argument, notions read in order of publication,
+implicit interlocutors given as context and never as evidence, no anachronism, tensions stated. The
+answer ends with the ranked passage ids and the path that led to each one (which query, which notion).
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -74,19 +84,22 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.
-- Answer method (decided on 2026-12-04): one `.claude/skills/dissect/SKILL.md`, read by Claude Code
-  and OpenCode, invoked explicitly by the app (`/dissect`, `@dissect`): triage, reformulation in
-  Bergson's vocabulary, implications, scope, tensions, retrieval channels, evidence, structured answer.
-  An OpenCode agent only restricts tools to the MCP server. S8 checks triggering through OpenCode's server.
+- Answer method (decided on 2026-12-04): the dissect skill above, read by Claude Code and OpenCode,
+  invoked explicitly by the app (`/dissect`, `@dissect`); the draft awaits the user's review. An OpenCode
+  agent only restricts tools to the MCP server. S8 checks triggering through OpenCode's server.
 - Spike S11 (planned 2026-12-09): on the 40 questions, the raw question against one restatement, one
   decomposition, and the skill iterating up to 8 searches. Recall@10 and work coverage on the 10 passages the
   agent would cite, so that searching more does not win by itself; the union of what it saw is reported too.
-  Needs a first `SKILL.md`.
+  The draft exists; threshold agreed: the skill gains at least 2 items of recall@10 over the raw
+  question, losing at most 1 elsewhere. Declared bias: the draft's triage table
+  matches the question types, as it was written after seeing the questions. Every run logs the list of
+  MCP tools, since the skill's behaviour depends on it; the path to each passage shows what each move
+  brought.
 - Phase 8 (low priority): a backend interface with two adapters (OpenCode, Claude Code); provider
   choice, streaming, citations in the interface.
 - Ask Anthropic for written approval of the Claude Code backend before any distribution.
 
 ## Open questions
 
-Which local model runs the tool loop acceptably on the available hardware? Validation of the provider
+Does the dissect skill beat the raw question (S11)? Which local model runs the tool loop acceptably on the available hardware? Validation of the provider
 list above. Will Anthropic approve the Claude Code backend for a distributed app?

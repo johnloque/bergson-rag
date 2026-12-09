@@ -78,6 +78,10 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   and OpenCode, invoked explicitly by the app (`/dissect`, `@dissect`): triage, reformulation in
   Bergson's vocabulary, implications, scope, tensions, retrieval channels, evidence, structured answer.
   An OpenCode agent only restricts tools to the MCP server. S8 checks triggering through OpenCode's server.
+- Spike S11 (planned 2026-12-09): on the 40 questions, the raw question against one restatement, one
+  decomposition, and the skill iterating up to 8 searches. Recall@10 and work coverage on the 10 passages the
+  agent would cite, so that searching more does not win by itself; the union of what it saw is reported too.
+  Needs a first `SKILL.md`.
 - Phase 8 (low priority): a backend interface with two adapters (OpenCode, Claude Code); provider
   choice, streaming, citations in the interface.
 - Ask Anthropic for written approval of the Claude Code backend before any distribution.

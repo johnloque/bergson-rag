@@ -6,7 +6,7 @@ summary: PPR restarting from the question, with a fixed share of each step per l
   points for S6.
 status: active
 created: &id001 2026-12-08
-updated: *id001
+updated: 2026-12-09
 verified: unchecked
 entities:
 - brick-graph-channel
@@ -17,6 +17,7 @@ entities:
 sources:
 - src-user-direction-on-lexical-kinship
 - src-gutierrez2024hipporag
+- src-user-direction-on-entry-points-and-field-weighting
 decided_on: 2026-12-08
 rejected_options:
 - one global weight per link, without a share per type (numerous links would dominate)
@@ -24,10 +25,11 @@ rejected_options:
 
 `r = a * s + (1 - a) * P^T * r`, repeated until stable; passages are ranked by `r`.
 
-- `s`, the start, depends on the question: the passages and terms closest to it by BGE-M3 share a total of 1.
+- `s`, the start, depends on the question and shares a total of 1 (revised 2026-12-09): the passages closest to it by the BGE-M3 dense vector; and each term named in the question whose ColBERT vector there is close to its occurrences in Bergson's sense. A sentence vector is never compared with occurrence vectors: the model was not trained for it.
+  A word of the question absent from the corpus enters through its fastText neighbours among corpus lemmas, with a low weight; the agent sees them and removes off-topic ones before propagation.
 - `a`, the restart: 0.5, the value HippoRAG tuned on 100 examples, where results were rather robust to it.
 - `P`, the moves, does not depend on the question. Each link type has a fixed share, so that thousands of computed links cannot drown a few attested ones: `mentionne` 0.60, attested relations 0.25, suggested `apparente_a` 0.10, `proche_de` 0.05. Shares of absent types are redistributed.
-- Inside a type: passage to term by rarity, `log(N / passages containing the term)`; term to passage by `log(1 + occurrences)`; word to word by fastText similarity, over the 50 nearest neighbours. Ten were too few: éclairer is the 32nd neighbour of lumière.
+- Inside a type: passage to term by rarity, `log(N / passages containing the term)`; term to passage by `log(1 + occurrences)`; word to word by fastText similarity, over the 20 nearest neighbours (revised 2026-12-09 from 50, see dec-weight-of-a-lexical-field-in-a-passage: noise past the 20th). Ten were too few; 20 still loses éclairer, 32nd neighbour of lumière.
 
 The shares and the number of neighbours are the agent's judgement, ordered by how far each link can be trusted, not measured. S6 tests few variants: 40 questions cannot tune many parameters.
 

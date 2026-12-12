@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-09
+updated: 2026-12-11
 ---
 
 # Hot context
@@ -13,24 +13,26 @@ updated: 2026-12-09
   (dec-store-interface). Graph: dec-ppr-propagation, dec-ppr-modes, dec-vector-roles.
 
 ## Done 2026-12-09
-- S10 (PR #88): `uv run --group eval python -m eval.scripts.lexical_kinship build`, then `report`;
-  fastText extract in data/processed/fasttext/ (98 MB), source in models_cache/fasttext/.
-- S10 done (s10_lexical_kinship_20261209T164452Z.md): criterion met by the user's judgement; fields of
-  20 neighbours pruned by the agent; light field over-represented around no concept; groups separate words.
-- Decided with the user: terms enter by their ColBERT vector in the question, never by comparing the
-  sentence vector with occurrence vectors (dec-ppr-propagation, dec-vector-roles revised).
-- Decided: field weight = similarity to the seed word x idf, passages ranked by BM25 over the field
-  (dec-weight-of-a-lexical-field-in-a-passage).
-- Over-representation test written for the user, who wants it explained again regularly:
-  rule-how-to-read-the-field-over-representation-test. Explain from that note when asked.
-- Decided: a query word absent from the corpus enters by its fastText neighbours, low weight, filtered by the agent.
+- S10 (PR #88, s10_lexical_kinship_20261209T164452Z.md) passed; fastText extract in data/processed/fasttext/.
+- Terms enter by their ColBERT vector (dec-ppr-propagation, dec-vector-roles); field weight and ranking:
+  dec-weight-of-a-lexical-field-in-a-passage. Re-explain the over-representation test when asked, from
+  rule-how-to-read-the-field-over-representation-test.
 
-## Done 2026-12-09, S11 preparation
-- Draft of .claude/skills/dissect/SKILL.md (uncommitted, not yet run): calls only the tools present,
-  reading rules from the history of philosophy (who speaks, order of reasons, diachronic reading,
-  implicit interlocutors as context only, no anachronism). See dec-dissect-skill.
-- Draft approved; bias declared in exp-s11-agent-query-strategy. Tool docs to come: path to each
-  passage, affinity charts (task-retrieval-tool-docs-path-to-each-passage-and-seman).
+## S11 done 2026-12-11 (worktree /Users/michel/Dev/bergson-rag-s11, not committed)
+- exp-s11-agent-query-strategy: D (dissect v1) passes, nDCG@10 0.752 to 0.846/0.827, recall 36/36; C (one
+  step of sub-questions) does as well (0.852/0.883).
+- Skill revised (dec-dissect-skill, revision 2026-12-11): one pass of sub-questions, no author named; v1
+  frozen in eval/s11/dissect_v1.md. Variant E1 matches D (nDCG@10 0.844), report 20261211T091001Z.
+- Skill v3 (G): passages ranked by relevance and listed before the answer; nDCG@10 0.867, at C's level,
+  F (v2 without answer) 0.870; report 20261211T182212Z. Not yet decided: split dissect (advised: no).
+- report re-parses stored answers (24 D lists had never been re-read after the `Passages :` fix).
+
+## Decided 2026-12-11 (proposed): reusable engine
+- dec-retrieval-engine-reusable-for-the-whole-media-libr: engine to become generic (kb-core), extracted
+  only for a second consumer. After S11, in this order: task-prefix-passage-ids-with-the-corpus-id
+  (with dec-stable-passage-ids, one migration), task-per-corpus-configuration-layer,
+  task-two-level-ontology-core-and-philosophy, task-configurable-author-references-mcp-tool-texts-incl
+  (rerun S11 D afterwards). task-corpus-id-in-the-retrieval-trace: done in the S11 log only.
 
 ## Other branches
 - docs/frontend-assistant-ui (committed, not pushed): frontend decisions, all proposed, on top of
@@ -38,11 +40,9 @@ updated: 2026-12-09
 - Pooled judgments (on #86): waiting for the user's 40 blind grades (eval/judgments_blind1.md).
 
 ## Next step
-- Run S11 next session (threshold agreed: D +2 items recall@10 over A, at most 1 lost elsewhere).
-- S10 in PR #88. S11 planned (exp-s11-agent-query-strategy) on exp/s11-agent-query-strategy, stacked on it.
-- Design choices fixed until further notice; grouping to become an agent tool
-  (task-expose-the-grouping-of-words-around-a-concept-as-a).
-- Then the Problem-type schema before S4 (task-propose-the-ontology-schema-with-a-problem-type); S9 after S4.
+- Commit and PR for S11, then the four tasks above in order.
+- Then the Problem-type schema before S4 (task-propose-the-ontology-schema-with-a-problem-type),
+  to align with the two-level ontology task; S9 after S4.
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.

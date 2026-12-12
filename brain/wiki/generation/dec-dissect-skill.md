@@ -7,7 +7,7 @@ summary: A single SKILL.md (/dissect) holds the philosophy-teacher answer method
 status: active
 decided_on: 2026-12-04
 created: &id001 2026-12-04
-updated: 2026-12-09
+updated: 2026-12-11
 verified: unchecked
 entities:
 - brick-generation-harness
@@ -19,6 +19,8 @@ sources:
 - src-user-direction-on-the-dissect-skill-draft
 - src-opencode-docs-skills-agents
 - src-claude-code-docs-slash-commands
+- src-user-direction-on-simplifying-the-dissect-skill
+- src-user-direction-on-a-reusable-engine-for-the-media
 rejected_options:
 - method duplicated as an OpenCode agent system prompt
 - method published as an MCP prompt
@@ -43,3 +45,7 @@ Sending `@dissect` through the OpenCode server API or SDK is unverified (spike S
 ## Draft of 2026-12-09
 
 First `.claude/skills/dissect/SKILL.md`, not yet run. It names the tools it may use and calls only those the agent has: the skill says when a kind of tool helps, the tool's description says how, so lookup_terms and later tools need no rewrite. Choosing channels reduces to `search` until then. Reading rules from the history of philosophy: who speaks, place in the argument, sense from the texts, notions read in order of publication, implicit interlocutors and background given as context and never as evidence that Bergson discusses an author, no anachronism, tensions stated. The answer ends with the path to each passage kept: the query that found it, and the notion or school when another tool led there (src-gueroult-structural-method-in-history-of-philosoph, src-skinner-1969-meaning-and-understanding-in-the-hist, src-deleuze-1966-bergsonism-rules-of-the-method, src-method-of-the-explication-de-texte).
+
+## Revision of 2026-12-11
+
+After exp-s11-agent-query-strategy (one step of sub-questions does as well as iterating), the skill searches the question as typed, then runs one pass of 0 to 4 sub-questions, at most 5 searches, with no further round. Reading rules kept. It names no author, works or language: the corpus tools give them (dec-retrieval-engine-reusable-for-the-whole-media-libr). The first version is frozen in eval/s11/dissect_v1.md for S11 variant D (src-user-direction-on-simplifying-the-dissect-skill). Then (S11 variant G): passages are chosen by selection rules, ranked by how directly each alone answers, and listed before the answer, which cites them in the order of its argument; v2 frozen in eval/s11/dissect_v2.md.

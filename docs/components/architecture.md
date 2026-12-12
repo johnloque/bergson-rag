@@ -55,6 +55,8 @@ claude mcp add bergson -- uv run --directory /path/to/bergson-rag --group mcp py
 ```
 
 Add `--http` to the server command for local streamable HTTP, at `http://127.0.0.1:8200/mcp`.
+Add `--log calls.jsonl` to append one JSON line per tool call: tool, arguments, passage ids returned,
+time taken, and over HTTP the client's `X-Run-Id` header (used by spike S11). Failed calls are not logged.
 
 **Check it without an LLM**: `uv run --group mcp python -m eval.scripts.check_mcp` compares its rankings
 with direct engine calls over both transports.

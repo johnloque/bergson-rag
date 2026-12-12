@@ -4,6 +4,7 @@ own tests cover ranking, and eval/scripts/check_mcp.py runs the real one."""
 from __future__ import annotations
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -100,3 +101,23 @@ def test_search_returns_a_short_passage_whole(monkeypatch):
     [result] = call("search", query="rien de commun").structured_content["results"]
     assert result["text"] == "Le temps est invention."
     assert not result["truncated"]
+
+
+def test_call_log_records_each_call(monkeypatch, tmp_path):
+    log = tmp_path / "calls.jsonl"
+    monkeypatch.setattr(main, "_call_log", log)
+    call("search", query="la durée", k=3)
+    call("read_span", passage_id="1907_EC_p25", start_word=800)
+    lines = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert [line["tool"] for line in lines] == ["search", "read_span"]
+    assert lines[0]["arguments"] == {"query": "la durée", "k": 3, "work_ids": None}
+    assert lines[0]["passage_ids"] == ["1907_EC_p25"] * 3
+    assert lines[1]["passage_ids"] == ["1907_EC_p25"]
+    assert lines[0]["run"] is None  # in-process client: no HTTP headers
+    assert {line["corpus_id"] for line in lines} == {"bergson"}
+
+
+def test_no_call_log_by_default(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    call("search", query="la durée")
+    assert list(tmp_path.iterdir()) == []

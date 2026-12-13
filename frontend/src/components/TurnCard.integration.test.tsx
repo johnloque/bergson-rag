@@ -65,11 +65,11 @@ describe('TurnCard integration', () => {
 // citation instead of losing it.
 describe('TurnCard — neighbor-origin chunk survives a reload', () => {
   const NEIGHBOR = {
-    chunk_id: '1907_EC_c6',
+    chunk_id: 'bergson_1907_EC_s1_c6',
     work_id: '1907_EC',
-    section_id: '1907_EC_s1',
+    section_id: 'bergson_1907_EC_s1',
     section_path: '',
-    paragraph_ids: ['1907_EC_p6'],
+    paragraph_ids: ['bergson_1907_EC_s1_p6'],
     page_start: { number: null, display: '' },
     page_end: { number: null, display: '' },
     text: 'Un passage voisin.',

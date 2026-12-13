@@ -9,15 +9,16 @@
 // for WORKS/TEXTS (no shared build step between the Python backend and
 // this Vite frontend).
 //
-// Three shapes, depending on what resolveParagraphMetadata below returns:
+// Two shapes, depending on what resolveText below returns:
 //  - non-anthology work (or an anthology chunk falling back to work-level
 //    only — front matter, no covering individually-dated text):
-//    "{work_title} ({work_year}), paragraphe {n}"
+//    "{work_title} ({work_year}), section {s}, paragraphe {n}"
 //  - anthology work (1919_ES/1934_PM) resolving to a specific
-//    individually-dated text: "{work_title} ({work_year}) — {text_title}
-//    ({text_year}), paragraphe {n}"
+//    individually-dated text, which is one whole section: "{work_title}
+//    ({work_year}) — {text_title} ({text_year}), paragraphe {n}"
+// Paragraphs are numbered within their section (src/ids.py).
 //
-// `chunk.paragraph_ids[0]` is used as the paragraph number, not a
+// `chunk.paragraph_ids[0]` is used as the paragraph, not a
 // min-max range over every element: src/ingestion/chunking.py's chunking
 // scheme makes one chunk = one paragraph, so `paragraph_ids` always has
 // exactly one element in the real corpus (verified by reading that
@@ -40,20 +41,32 @@ export interface CitableChunk {
 
 const WORKS_BY_ID = new Map(WORKS.map((w) => [w.id, w]))
 
-const PARAGRAPH_INDEX_PATTERN = /_p(\d+)$/
+// `bergson_1907_EC_s3_p15` -> section 3, paragraph 15 (src/ids.py).
+const PASSAGE_ID_PATTERN = /_s(\d+)_p(\d+)$/
 
-export function paragraphIndex(paragraphId: string | undefined): number | null {
+export interface PassagePosition {
+  section: number
+  paragraph: number
+}
+
+export function passagePosition(paragraphId: string | undefined): PassagePosition | null {
   if (!paragraphId) return null
-  const match = paragraphId.match(PARAGRAPH_INDEX_PATTERN)
-  return match ? Number(match[1]) : null
+  const match = paragraphId.match(PASSAGE_ID_PATTERN)
+  return match ? { section: Number(match[1]), paragraph: Number(match[2]) } : null
+}
+
+// "Section 3, paragraphe 15", for the chunk cards.
+export function paragraphLabel(paragraphId: string | undefined): string | null {
+  const position = passagePosition(paragraphId)
+  return position ? `Section ${position.section}, paragraphe ${position.paragraph}` : null
 }
 
 // Mirrors src.works.resolve_paragraph_metadata's text-level lookup: None
 // (here, `undefined`) for a non-anthology work_id, front/back matter, or a
-// paragraph index outside every recorded range for its work.
-function resolveText(workId: string, index: number): TextOption | undefined {
+// section no dated text covers.
+function resolveText(workId: string, section: number): TextOption | undefined {
   if (!ANTHOLOGY_WORK_IDS.includes(workId)) return undefined
-  return (TEXTS[workId] ?? []).find((t) => index >= t.paragraphStart && index <= t.paragraphEnd)
+  return (TEXTS[workId] ?? []).find((t) => t.section === section)
 }
 
 export function formatCitation(chunk: CitableChunk): string {
@@ -61,12 +74,12 @@ export function formatCitation(chunk: CitableChunk): string {
   const workTitle = work ? work.title : chunk.work_id || 'Œuvre inconnue'
   const workYearPart = work ? ` (${work.year})` : ''
 
-  const index = paragraphIndex(chunk.paragraph_ids[0])
-  const paragraphPart = index !== null ? `, paragraphe ${index}` : ''
+  const position = passagePosition(chunk.paragraph_ids[0])
+  if (position === null) return `${workTitle}${workYearPart}`
 
-  const text = index !== null ? resolveText(chunk.work_id, index) : undefined
+  const text = resolveText(chunk.work_id, position.section)
   if (text) {
-    return `${workTitle}${workYearPart} — ${text.title} (${text.year})${paragraphPart}`
+    return `${workTitle}${workYearPart} — ${text.title} (${text.year}), paragraphe ${position.paragraph}`
   }
-  return `${workTitle}${workYearPart}${paragraphPart}`
+  return `${workTitle}${workYearPart}, section ${position.section}, paragraphe ${position.paragraph}`
 }

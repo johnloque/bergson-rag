@@ -16,7 +16,7 @@ from src.generation.guardrail import (
 )
 from src.retrieval.hybrid import RetrievedChunk
 
-Q001_CHUNK_ID = "1907_EC_c13"
+Q001_CHUNK_ID = "bergson_1907_EC_s3_c3"
 
 # Not a real corpus chunk_id.
 UNKNOWN_CHUNK_ID = "9999_XX_c1"
@@ -84,10 +84,19 @@ def test_missing_citation_is_flagged():
 
 
 def test_bracket_listing_several_ids_is_split():
-    answer = "Deux passages [1907_EC_c13, 1932_2S_c62]; un autre [1896_MM_c7;1907_EC_c13]."
-    structural = check_structure(answer, [_chunk("1907_EC_c13"), _chunk("1932_2S_c62")])
-    assert structural.citations == ("1907_EC_c13", "1932_2S_c62", "1896_MM_c7")
-    assert structural.unknown_citations == ("1896_MM_c7",)
+    answer = (
+        "Deux passages [bergson_1907_EC_s3_c3, bergson_1932_2S_s1_c62]; "
+        "un autre [bergson_1896_MM_s1_c7;bergson_1907_EC_s3_c3]."
+    )
+    structural = check_structure(
+        answer, [_chunk("bergson_1907_EC_s3_c3"), _chunk("bergson_1932_2S_s1_c62")]
+    )
+    assert structural.citations == (
+        "bergson_1907_EC_s3_c3",
+        "bergson_1932_2S_s1_c62",
+        "bergson_1896_MM_s1_c7",
+    )
+    assert structural.unknown_citations == ("bergson_1896_MM_s1_c7",)
 
 
 # --- fabricated titles -------------------------------------------------------

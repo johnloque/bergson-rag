@@ -29,7 +29,7 @@ Q002_QUERY = (
     "Quelle thèse Bergson explique-t-il à travers l'image de la fonte d'un "
     "morceau de sucre dans un verre d'eau ?"
 )
-Q002_GOLD_CHUNK_IDS = {"1907_EC_c25", "1907_EC_c398", "1934_PM_c16"}
+Q002_GOLD_CHUNK_IDS = {"bergson_1907_EC_s3_c15", "bergson_1907_EC_s6_c82", "bergson_1934_PM_s2_c13"}
 
 
 def _post(path: str, body: dict) -> dict:

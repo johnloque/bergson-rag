@@ -29,20 +29,19 @@ surfaces it loudly (`logger.error`, non-zero exit) rather than swallowing
 it.
 
 **Citation codes (`feat/sources-citation-codes`)**: also prints
-`WORK_CODES` (each work's `work_id`, the prefix of every inline citation
-`[{work_id}_c{n}]`) and `ANTHOLOGY_TEXT_RANGES` (for 1919_ES and 1934_PM,
-the first/last chunk_id each individual text covers), both transcribed into
-`sourceMetadata.ts`. A text's range is its `src.works.TEXTS`
-`paragraph_start`/`paragraph_end` converted through
-`src.paragraph_chunk_map.resolve_chunk_id` against whatever chunking
-`data/processed/chunks/` holds -- never recomputed from XML. Under today's
-1 chunk = 1 paragraph chunking, c{n} == p{n}, but that is not assumed: a
-range whose chunk numbers aren't contiguous, or that overlaps a sibling
-text's, raises rather than printing a misleading range. A qualifying div
+`WORK_CODES` (each work's `work_id`, which follows the corpus prefix in every
+inline citation `[bergson_{work_id}_s{n}_c{n}]`) and `ANTHOLOGY_TEXT_RANGES`
+(for 1919_ES and 1934_PM, the first/last chunk_id each individual text covers),
+both transcribed into
+`sourceMetadata.ts`. A text is one section (`src.works.TEXTS`
+`section`), and its range is that section's first and last chunk in
+whatever chunking `data/processed/chunks/` holds -- never recomputed from
+XML. A section whose chunks aren't numbered 1..n, or two texts sharing a
+section, raise rather than print a misleading range. A qualifying div
 excluded from `TEXTS` (no extractable year) is listed by title with no
 range. Citations carry no per-text identifier (no `xml:id` such as
 `ES_1902_EI`, checked against real answers), so the range is the only way a
-reader can attribute e.g. `1919_ES_c160` to a specific text. Re-run after
+reader can attribute e.g. `bergson_1919_ES_s6_c8` to a specific text. Re-run after
 any re-chunking.
 """
 
@@ -57,8 +56,9 @@ from xml.etree import ElementTree as ET
 
 from scripts.audit_xml_corpus import source_desc_matches_title
 from scripts.extract_text_metadata import TARGET_WORK_IDS, extract_texts
+from src.ids import parse_chunk_id, section_id
 from src.ingestion.parser import qn
-from src.paragraph_chunk_map import DEFAULT_CHUNKS_DIR, resolve_chunk_id
+from src.paragraph_chunk_map import DEFAULT_CHUNKS_DIR, _load_chunks
 from src.works import TEXTS, WORKS, TextMetadata
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -112,31 +112,20 @@ class MisleadingChunkRange(RuntimeError):
     citations, so none is produced."""
 
 
-_CHUNK_NUMBER_PATTERN = re.compile(r"_c(\d+)$")
-
-
-def _chunk_number(chunk_id: str) -> int:
-    match = _CHUNK_NUMBER_PATTERN.search(chunk_id)
-    if match is None:
-        raise ValueError(f"not a chunk_id (expected a trailing '_c<n>'): {chunk_id!r}")
-    return int(match.group(1))
-
-
 def text_chunk_range(
     work_id: str, text: TextMetadata, chunks_dir: Path = DEFAULT_CHUNKS_DIR
 ) -> tuple[str, str]:
-    """(first, last) chunk_id covering `text`'s paragraph range. Raises
-    `MisleadingChunkRange` if those chunks aren't numbered contiguously."""
-    chunk_ids = list(
-        dict.fromkeys(
-            resolve_chunk_id(work_id, f"{work_id}_p{index}", chunks_dir)
-            for index in range(text.paragraph_start, text.paragraph_end + 1)
-        )
-    )
-    numbers = [_chunk_number(chunk_id) for chunk_id in chunk_ids]
-    if numbers != list(range(numbers[0], numbers[0] + len(numbers))):
+    """(first, last) chunk_id of `text`'s section. Raises `MisleadingChunkRange`
+    if the section's chunks are not numbered 1..n in order."""
+    chunk_ids = [
+        chunk["chunk_id"]
+        for chunk in _load_chunks(work_id, chunks_dir)
+        if chunk["section_id"] == section_id(work_id, text.section)
+    ]
+    numbers = [parse_chunk_id(chunk_id).number for chunk_id in chunk_ids]
+    if not numbers or numbers != list(range(1, len(numbers) + 1)):
         raise MisleadingChunkRange(
-            f"{work_id} {text.title!r}: chunks {chunk_ids} are not numbered contiguously"
+            f"{work_id} {text.title!r}: chunks {chunk_ids} are not numbered 1..n"
         )
     return chunk_ids[0], chunk_ids[-1]
 
@@ -162,11 +151,11 @@ def anthology_text_ranges(
             (div["title"], text_chunk_range(work_id, included[div["title"]], chunks_dir))
         )
 
-    ranges = sorted(
-        (_chunk_number(r[0]), _chunk_number(r[1]), title) for title, r in entries if r is not None
+    sections = sorted(
+        (parse_chunk_id(r[0]).section, title) for title, r in entries if r is not None
     )
-    for (_, prev_end, prev_title), (start, _, title) in pairwise(ranges):
-        if start <= prev_end:
+    for (prev_section, prev_title), (section, title) in pairwise(sections):
+        if section == prev_section:
             raise MisleadingChunkRange(f"{work_id}: {prev_title!r} and {title!r} share chunks")
     return entries
 

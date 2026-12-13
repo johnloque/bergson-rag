@@ -21,11 +21,11 @@ const chunkA: ChunkResult = {
 }
 
 const NEIGHBOR: ChunkNeighborSummary = {
-  chunk_id: '1907_EC_c6',
+  chunk_id: 'bergson_1907_EC_s1_c6',
   work_id: '1907_EC',
-  section_id: '1907_EC_s1',
+  section_id: 'bergson_1907_EC_s1',
   section_path: '',
-  paragraph_ids: ['1907_EC_p6'],
+  paragraph_ids: ['bergson_1907_EC_s1_p6'],
   page_start: { number: null, display: '' },
   page_end: { number: null, display: '' },
   text: 'Un passage voisin.',
@@ -91,10 +91,10 @@ describe('ChunkRail — neighbor-origin cards', () => {
   it('never shows a distance badge on a neighbor-origin card', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ retrieval_confidence_tier: 'moyenne' })))
     const retrieved: ChunkResult = {
-      chunk_id: '1907_EC_c5',
+      chunk_id: 'bergson_1907_EC_s1_c5',
       work_id: '1907_EC',
       section_path: '',
-      paragraph_ids: ['1907_EC_p5'],
+      paragraph_ids: ['bergson_1907_EC_s1_p5'],
       page_start: { number: null, display: '' },
       page_end: { number: null, display: '' },
       text: 'Le chunk retrouvé.',

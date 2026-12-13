@@ -32,7 +32,7 @@ generated: true
 - `brick-retrieval-metrics` Retrieval metrics [operational]: Offline replay of 40 typed questions: recall@k, graded nDCG@10, MRR, work coverage, abstention, paired tests; no LLM judge.
 - `brick-retrieval-service` Retrieval service [planned]: Store protocol and side-effect-free search, read_span, neighbors, works; no FastAPI or conversation SQLite.
 - `brick-sparse-bm25` Sparse BM25 channel [operational]: BM25 sparse vectors on French Snowball stems, IDF modifier in Qdrant.
-- `brick-stable-passage-ids` Stable passage ids [planned]: Readable passage id plus content hash and id history, resisting corpus corrections.
+- `brick-stable-passage-ids` Stable passage ids [operational]: Readable passage id plus content hash and id history, resisting corpus corrections.
 - `brick-tei-ingestion` TEI ingestion [operational]: Parses the 8 TEI P5 works into work/section/paragraph chunks and resolves pages, including unnumbered ones.
 - `brick-work-metadata` Work metadata table [operational]: Titles and years of works and anthology texts (src/works.py), hand-mirrored in frontend/src/lib/works.ts.
 
@@ -122,9 +122,9 @@ generated: true
 ### corpus/
 - [dec-corpus-quotations-untagged](wiki/corpus/dec-corpus-quotations-untagged.md) bergson-synoptique #3 not fixed: quote marks cover Bergson's own voices too, and footnote text is missing from the source. `decision/active`
 - [dec-paragraph-chunking](wiki/corpus/dec-paragraph-chunking.md) Each chunk is one TEI paragraph, no overlap, never crossing a section boundary (2,164 chunks). `decision/active`
-- [dec-stable-passage-ids](wiki/corpus/dec-stable-passage-ids.md) Proposed: passage_id = work/section_ord/para_ord, content_sha, id_history table, legacy ids kept. `decision/proposed`
+- [dec-stable-passage-ids](wiki/corpus/dec-stable-passage-ids.md) Passage id = corpus_work_s<section>_p<paragraph in section> (bergson_1907_EC_s3_p15), content_sha per passage, id history in data/id_history.csv. `decision/active`
 - [lim-edition-pagination-mismatch](wiki/corpus/lim-edition-pagination-mismatch.md) Text comes from UQAC (PUF reprints 1948-1970) while page numbers follow Gallica facsimiles. `limitation/open`
-- [lim-sequential-ids](wiki/corpus/lim-sequential-ids.md) Ids _p{n}/_c{n} shift after any inserted or removed paragraph, invalidating gold set, history and graph. `limitation/open`
+- [lim-sequential-ids](wiki/corpus/lim-sequential-ids.md) Ids _p{n}/_c{n} shift after any inserted or removed paragraph, invalidating gold set, history and graph. `limitation/treated`
 - [lim-unmarked-notes-and-quotes](wiki/corpus/lim-unmarked-notes-and-quotes.md) No <note>/<quote> in the TEI: references to scholars are lost and Bergson's voice is not separable. `limitation/accepted`
 - [lim-unpinned-corpus-and-images](wiki/corpus/lim-unpinned-corpus-and-images.md) Qdrant and Ollama images on latest and torch unpinned; the corpus is now pinned at bergson-synoptique 039143d. `limitation/open`
 - [q-citation-pagination-edition](wiki/corpus/q-citation-pagination-edition.md) Cite Gallica facsimile pages, UQAC/PUF pages, or both? `question/open`
@@ -354,7 +354,7 @@ generated: true
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/todo`
-- [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/todo`
+- [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/todo`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`

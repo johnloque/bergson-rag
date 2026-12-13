@@ -11,9 +11,9 @@ Two tiers, same discipline as tests/test_retrieval.py and tests/test_works.py:
   collection (real corpus, real embedders) — skipped if unreachable, same
   `_qdrant_skip` pattern as tests/test_retrieval.py and tests/test_api.py.
 
-The "L'effort intellectuel" (1902, `1919_ES_p153`-`1919_ES_p203`) fixture
+The "L'effort intellectuel" (1902, `bergson_1919_ES_s6_p1`-`bergson_1919_ES_s6_p51`) fixture
 query below is a real chunk's own text (`data/processed/chunks/1919_ES.json`,
-chunk `1919_ES_c153`) used as the query — confirmed live to rank that exact
+chunk `bergson_1919_ES_s6_c1`) used as the query — confirmed live to rank that exact
 chunk (and only 1919_ES chunks from a spread of its individually-dated
 texts) at the top of an unfiltered hybrid_search, which is what makes it
 useful for distinguishing "text" mode from "publication" mode: both modes
@@ -25,6 +25,7 @@ from __future__ import annotations
 import pytest
 from qdrant_client import QdrantClient
 
+from src.ids import parse_passage_id
 from src.indexing.embeddings import DenseEmbedder, SparseEmbedder
 from src.indexing.qdrant_index import COLLECTION_NAME
 from src.retrieval.filtering import (
@@ -133,7 +134,7 @@ def test_effective_chunk_year_uses_text_year_for_dated_text():
     # The example named in this branch's task description: ES_1902_EI ->
     # "L'effort intellectuel", 1902 (src/works.py's TEXTS, also exercised by
     # tests/test_works.py::test_known_example_es_1902_ei).
-    assert effective_chunk_year("1919_ES", ["1919_ES_p153"]) == 1902
+    assert effective_chunk_year("1919_ES", ["bergson_1919_ES_s6_p1"]) == 1902
 
 
 def test_effective_chunk_year_falls_back_to_work_year_for_front_matter():
@@ -141,19 +142,19 @@ def test_effective_chunk_year_falls_back_to_work_year_for_front_matter():
     # are front matter covered by no individually-dated text, so this must
     # fall back to the work's own 1934 publication year rather than being
     # silently excluded or left unresolved.
-    assert effective_chunk_year("1934_PM", ["1934_PM_p1"]) == 1934
-    assert effective_chunk_year("1934_PM", ["1934_PM_p2"]) == 1934
-    assert effective_chunk_year("1934_PM", ["1934_PM_p3"]) == 1934
+    assert effective_chunk_year("1934_PM", ["bergson_1934_PM_s1_p1"]) == 1934
+    assert effective_chunk_year("1934_PM", ["bergson_1934_PM_s1_p2"]) == 1934
+    assert effective_chunk_year("1934_PM", ["bergson_1934_PM_s1_p3"]) == 1934
 
 
 def test_effective_chunk_year_is_work_year_for_non_anthology_work():
     # No TEXTS entry at all for 1907_EC — resolve_paragraph_metadata always
     # returns text_year=None for it, so this must equal the work-level year.
-    assert effective_chunk_year("1907_EC", ["1907_EC_p1"]) == 1907
+    assert effective_chunk_year("1907_EC", ["bergson_1907_EC_s1_p1"]) == 1907
 
 
 def test_matches_date_range_distinguishes_text_year_from_work_year():
-    chunk = ("1919_ES", ["1919_ES_p153"])  # "L'effort intellectuel", 1902
+    chunk = ("1919_ES", ["bergson_1919_ES_s6_p1"])  # "L'effort intellectuel", 1902
     assert matches_date_range(*chunk, DateRangeFilter(1902, 1902, "text")) is True
     assert matches_date_range(*chunk, DateRangeFilter(1919, 1919, "text")) is False
     # "publication" mode only ever looks at the work-level year (1919).
@@ -201,10 +202,12 @@ Q002_QUERY = (
     "sucre dans un verre d'eau ?"
 )
 # Confirmed live against the current (paragraph-per-chunk) index — see
-# eval/questions.yaml's Q002 row (paragraph_ids 1907_EC_p25, 1907_EC_p398,
-# 1934_PM_p16), which these chunk_ids are the direct paragraph-chunked
+# eval/questions.yaml's Q002 row (paragraph_ids bergson_1907_EC_s3_p15, bergson_1907_EC_s6_p82,
+# bergson_1934_PM_s2_p13), which these chunk_ids are the direct paragraph-chunked
 # equivalent of.
-Q002_GOLD_CHUNK_IDS = frozenset({"1907_EC_c25", "1907_EC_c398", "1934_PM_c16"})
+Q002_GOLD_CHUNK_IDS = frozenset(
+    {"bergson_1907_EC_s3_c15", "bergson_1907_EC_s6_c82", "bergson_1934_PM_s2_c13"}
+)
 
 
 @pytest.mark.slow
@@ -235,7 +238,7 @@ def test_single_work_id_filter_restricts_to_that_work(client, dense_embedder, sp
 def test_publication_date_range_excludes_later_works(client, dense_embedder, sparse_embedder):
     """A range covering 1907_EC (1907) but not 1934_PM (1934) must exclude
     every 1934_PM chunk, even though 1934_PM has a real gold chunk for this
-    query (1934_PM_c16, Q002_GOLD_CHUNK_IDS above)."""
+    query (bergson_1934_PM_s2_c13, Q002_GOLD_CHUNK_IDS above)."""
     result = filtered_hybrid_search(
         client,
         Q002_QUERY,
@@ -251,7 +254,7 @@ def test_publication_date_range_excludes_later_works(client, dense_embedder, spa
 
 # --- integration: "text" mode, 1919_ES's "L'effort intellectuel" (1902) ----
 
-# The opening sentence of 1919_ES_c153 itself (data/processed/chunks/
+# The opening sentence of bergson_1919_ES_s6_c1 itself (data/processed/chunks/
 # 1919_ES.json) — using a chunk's own text as the query reliably surfaces
 # that exact chunk plus a spread of other 1919_ES chunks from several of
 # its individually-dated texts (confirmed live), which is what lets this
@@ -260,7 +263,7 @@ EFFORT_INTELLECTUEL_QUERY = (
     "Le problème que nous abordons ici est distinct du problème de l'attention, "
     "tel que le pose la psychologie contemporaine."
 )
-EFFORT_INTELLECTUEL_CHUNK_ID = "1919_ES_c153"  # "L'effort intellectuel", 1902
+EFFORT_INTELLECTUEL_CHUNK_ID = "bergson_1919_ES_s6_c1"  # "L'effort intellectuel", 1902
 
 
 @pytest.mark.slow
@@ -322,8 +325,8 @@ def test_text_mode_excludes_a_different_dated_text_in_the_same_work(
     chunks from other individually-dated texts within the SAME work
     (1919_ES) that an unfiltered/publication-mode call would surface —
     confirmed live: this query's publication-mode results include chunks
-    from "Le souvenir du présent..." (1908, paragraphs 101-152) and
-    "'Fantômes de vivants'..." (1913, paragraphs 48-68)."""
+    from "Le souvenir du présent..." (1908, section 5) and
+    "'Fantômes de vivants'..." (1913, section 3)."""
     result = filtered_hybrid_search(
         client,
         EFFORT_INTELLECTUEL_QUERY,
@@ -335,10 +338,10 @@ def test_text_mode_excludes_a_different_dated_text_in_the_same_work(
     )
     assert result
     for chunk in result:
-        paragraph_index = int(chunk.paragraph_ids[0].split("_p")[-1])
-        assert 153 <= paragraph_index <= 203, (
+        section = parse_passage_id(chunk.paragraph_ids[0]).section
+        assert section == 6, (
             f"{chunk.chunk_id} ({chunk.paragraph_ids}) falls outside 'L'effort "
-            "intellectuel''s paragraph range (153-203) but was not excluded by "
+            "intellectuel' (section 6) but was not excluded by "
             "date_range=[1902,1902] mode='text'"
         )
 

@@ -104,16 +104,16 @@ describe('ChunkRail', () => {
     )
     const citedChunk: ChunkResult = {
       ...chunkA,
-      chunk_id: '1907_EC_c5',
+      chunk_id: 'bergson_1907_EC_s1_c5',
       work_id: '1907_EC',
-      paragraph_ids: ['1907_EC_p5'],
+      paragraph_ids: ['bergson_1907_EC_s1_p5'],
     }
     renderRail([citedChunk])
 
-    const card = screen.getByTestId('chunk-card-1907_EC_c5')
+    const card = screen.getByTestId('chunk-card-bergson_1907_EC_s1_c5')
     const citation = within(card).getByTestId('chunk-citation')
     expect(citation).toHaveTextContent(formatCitation(citedChunk))
-    expect(citation).toHaveTextContent("L'Évolution créatrice (1907), paragraphe 5")
+    expect(citation).toHaveTextContent("L'Évolution créatrice (1907), section 1, paragraphe 5")
     // The old display was just the bare work_id ("1907_EC") — the real
     // citation replaces it, not sits alongside it.
     expect(within(card).queryByText('1907_EC')).not.toBeInTheDocument()

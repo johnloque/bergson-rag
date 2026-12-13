@@ -26,7 +26,7 @@ RetrievalConfidenceTier = Literal["très faible", "faible", "moyenne", "élevée
 #   - Genuinely correct, gold-verified chunk sets (Q002, Q007, Q008) score
 #     max ~= 0.35-0.68.
 #   - A verified persistent retrieval miss (Q009's real hybrid_search+rerank
-#     top-5 output — the correct gold chunk 1907_EC_c130 is not among them)
+#     top-5 output — the correct gold chunk bergson_1907_EC_s4_c14 is not among them)
 #     tops out at ~0.24, even at its single best candidate.
 _TIER_THRESHOLDS: tuple[tuple[float, RetrievalConfidenceTier], ...] = (
     (0.28, "très faible"),

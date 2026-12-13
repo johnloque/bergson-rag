@@ -22,8 +22,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CHUNKS_DIR = REPO_ROOT / "data" / "processed" / "chunks"
 QDRANT_URL = "http://localhost:6333"
 WORK_ID = "1888_EDIC"
-KNOWN_CHUNK_ID = "1888_EDIC_c1"  # literally contains "juxtaposer dans l'espace"
-STEM_CHUNK_ID = "1888_EDIC_c170"  # its only form of the stem is "juxtaposer"
+KNOWN_CHUNK_ID = "bergson_1888_EDIC_s1_c1"  # literally contains "juxtaposer dans l'espace"
+STEM_CHUNK_ID = "bergson_1888_EDIC_s5_c20"  # its only form of the stem is "juxtaposer"
 ALL_WORK_IDS = (
     tuple(sorted(p.stem for p in CHUNKS_DIR.glob("*.json"))) if CHUNKS_DIR.exists() else ()
 )
@@ -100,7 +100,7 @@ def test_reindexing_is_idempotent(client, dense_embedder, sparse_embedder, index
 
 
 def test_dense_retrieval_finds_known_chunk(client, dense_embedder, indexed_work):
-    """'juxtaposer dans l'espace' is a literal phrase in 1888_EDIC_c1
+    """'juxtaposer dans l'espace' is a literal phrase in bergson_1888_EDIC_s1_c1
     (the "juxtaposer dans l'espace" passage referenced in the sprint
     scope)."""
     query_vector = dense_embedder.embed(["juxtaposer dans l'espace"])[0]
@@ -117,7 +117,7 @@ def test_dense_retrieval_finds_known_chunk(client, dense_embedder, indexed_work)
 def test_sparse_retrieval_finds_known_chunk_via_stem(client, sparse_embedder, indexed_work):
     """A different surface form of the same stem family ('juxtaposée'
     vs. the indexed chunk's 'juxtaposer') must still retrieve
-    1888_EDIC_c170 via BM25-on-stems."""
+    bergson_1888_EDIC_s5_c20 via BM25-on-stems."""
     query_bm25_text = normalize_text("juxtaposée").bm25_text
     assert query_bm25_text == normalize_text("juxtaposer").bm25_text
 

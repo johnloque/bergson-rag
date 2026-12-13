@@ -28,6 +28,7 @@ from dataclasses import asdict
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from src.ids import content_sha, passage_id, section_id
 from src.ingestion.models import PageRef, Paragraph, Region, Section, Work
 
 TEI_NS = "http://www.tei-c.org/ns/1.0"
@@ -195,7 +196,7 @@ def parse_work(xml_path: Path, meta_row: dict) -> Work:
             label = f"Section {section_index}"
 
         section = Section(
-            section_id=f"{work.work_id}_s{section_index}",
+            section_id=section_id(work.work_id, section_index),
             work_id=work.work_id,
             region=region,
             div_type=div_type,
@@ -226,11 +227,14 @@ def parse_work(xml_path: Path, meta_row: dict) -> Work:
 
                 state["para_counter"] += 1
                 paragraph = Paragraph(
-                    paragraph_id=f"{work.work_id}_p{state['para_counter']}",
+                    paragraph_id=passage_id(
+                        work.work_id, section_index, len(section.paragraph_ids) + 1
+                    ),
                     work_id=work.work_id,
                     section_id=section.section_id,
                     index=state["para_counter"],
                     text=text,
+                    content_sha=content_sha(text),
                     word_count=len(text.split()),
                     page_start=page_start,
                     page_end=page_end,
@@ -275,7 +279,15 @@ def save_paragraph_correspondence(work: Work, output_dir: Path) -> Path:
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     out_path = output_dir / f"{work.work_id}.json"
-    records = [{"paragraph_id": p.paragraph_id, "text": p.text} for p in work.paragraphs]
+    records = [
+        {
+            "paragraph_id": p.paragraph_id,
+            "index": p.index,
+            "content_sha": p.content_sha,
+            "text": p.text,
+        }
+        for p in work.paragraphs
+    ]
     out_path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
     return out_path
 

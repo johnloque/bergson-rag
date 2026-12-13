@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from src.ids import content_sha
 from src.ingestion.chunking import chunk_work
 from src.ingestion.parser import load_metadata, parse_work
 
@@ -34,7 +35,12 @@ def test_paragraph_numbering_is_sequential_and_unique_per_work():
     ids = [p.paragraph_id for p in work.paragraphs]
     assert len(ids) == len(set(ids)), "paragraph IDs must be unique within a work"
     assert [p.index for p in work.paragraphs] == list(range(1, len(work.paragraphs) + 1))
-    assert all(pid == f"1900_R_p{i}" for i, pid in enumerate(ids, start=1))
+    for paragraph in work.paragraphs:
+        section = int(paragraph.section_id.rsplit("_s", 1)[1])
+        siblings = [p.paragraph_id for p in work.paragraphs if p.section_id == paragraph.section_id]
+        position = siblings.index(paragraph.paragraph_id) + 1
+        assert paragraph.paragraph_id == f"bergson_1900_R_s{section}_p{position}"
+        assert paragraph.content_sha == content_sha(paragraph.text)
 
 
 def test_paragraph_numbering_is_stable_across_reruns():
@@ -56,7 +62,9 @@ def test_page_start_end_across_unnumbered_pb():
     fabricated page number."""
     work = _load("1888_EDIC")
     front_paragraphs = [
-        p for p in work.paragraphs if p.paragraph_id in ("1888_EDIC_p1", "1888_EDIC_p2")
+        p
+        for p in work.paragraphs
+        if p.paragraph_id in ("bergson_1888_EDIC_s1_p1", "bergson_1888_EDIC_s1_p2")
     ]
     assert len(front_paragraphs) == 2
     for p in front_paragraphs:

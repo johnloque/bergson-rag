@@ -12,11 +12,11 @@ import { TurnUiProvider } from '../state/turnUi'
 const EMPTY_PAGE = { number: null, display: '' }
 
 const RETRIEVED_C1 = {
-  chunk_id: '1907_EC_c1',
+  chunk_id: 'bergson_1907_EC_s1_c1',
   rank: 0,
   work_id: '1907_EC',
   section_path: '',
-  paragraph_ids: ['1907_EC_p1'],
+  paragraph_ids: ['bergson_1907_EC_s1_p1'],
   page_start: EMPTY_PAGE,
   page_end: EMPTY_PAGE,
   text: 'Texte du chunk retrouvé un.',
@@ -24,20 +24,20 @@ const RETRIEVED_C1 = {
 }
 const RETRIEVED_C2 = {
   ...RETRIEVED_C1,
-  chunk_id: '1907_EC_c2',
+  chunk_id: 'bergson_1907_EC_s1_c2',
   rank: 1,
-  paragraph_ids: ['1907_EC_p2'],
+  paragraph_ids: ['bergson_1907_EC_s1_p2'],
   text: 'Texte du chunk retrouvé deux.',
   score: 0.6,
 }
 // A chunk that is NOT part of the retrieved set — reached only via the
-// filmstrip, from 1907_EC_c1's `next`.
+// filmstrip, from bergson_1907_EC_s1_c1's `next`.
 const NEIGHBOR_C3 = {
-  chunk_id: '1907_EC_c3',
+  chunk_id: 'bergson_1907_EC_s1_c3',
   work_id: '1907_EC',
-  section_id: '1907_EC_s1',
+  section_id: 'bergson_1907_EC_s1',
   section_path: '',
-  paragraph_ids: ['1907_EC_p3'],
+  paragraph_ids: ['bergson_1907_EC_s1_p3'],
   page_start: EMPTY_PAGE,
   page_end: EMPTY_PAGE,
   text: 'Texte du chunk voisin trois.',
@@ -62,11 +62,11 @@ function stubFetch() {
     'fetch',
     vi.fn(async (url: string) => {
       if (url.endsWith('/turns/1')) return jsonResponse(TURN_DETAIL)
-      if (url.includes('/chunks/1907_EC_c1/neighbors'))
+      if (url.includes('/chunks/bergson_1907_EC_s1_c1/neighbors'))
         return jsonResponse({ previous: null, next: NEIGHBOR_C3 })
-      if (url.includes('/chunks/1907_EC_c2/neighbors'))
+      if (url.includes('/chunks/bergson_1907_EC_s1_c2/neighbors'))
         return jsonResponse({ previous: null, next: null })
-      if (url.includes('/chunks/1907_EC_c3/neighbors'))
+      if (url.includes('/chunks/bergson_1907_EC_s1_c3/neighbors'))
         return jsonResponse({ previous: null, next: null })
       if (url.endsWith('/confidence-preview')) return jsonResponse({ retrieval_confidence_tier: 'moyenne' })
       throw new Error(`unexpected fetch: ${url}`)
@@ -78,7 +78,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function renderChunkDetail(initialChunkId = '1907_EC_c1') {
+function renderChunkDetail(initialChunkId = 'bergson_1907_EC_s1_c1') {
   const queryClient = new QueryClient()
   return render(
     <QueryClientProvider client={queryClient}>
@@ -99,7 +99,7 @@ function renderChunkDetail(initialChunkId = '1907_EC_c1') {
 describe('ChunkDetail — master-detail', () => {
   it('focuses the URL-provided chunk initially, tagged as coming from the search results', async () => {
     stubFetch()
-    renderChunkDetail('1907_EC_c1')
+    renderChunkDetail('bergson_1907_EC_s1_c1')
 
     await waitFor(() =>
       expect(screen.getByTestId('focused-chunk-citation')).toHaveTextContent(formatCitation(RETRIEVED_C1)),
@@ -111,7 +111,7 @@ describe('ChunkDetail — master-detail', () => {
   it('clicking a rail card updates the shared detail panel', async () => {
     stubFetch()
     const user = userEvent.setup()
-    renderChunkDetail('1907_EC_c1')
+    renderChunkDetail('bergson_1907_EC_s1_c1')
     await waitFor(() =>
       expect(screen.getByTestId('focused-chunk-citation')).toHaveTextContent(formatCitation(RETRIEVED_C1)),
     )
@@ -127,7 +127,7 @@ describe('ChunkDetail — master-detail', () => {
   it('clicking a filmstrip cell updates the same shared detail panel, tagged as a neighbor outside the search results', async () => {
     stubFetch()
     const user = userEvent.setup()
-    renderChunkDetail('1907_EC_c1')
+    renderChunkDetail('bergson_1907_EC_s1_c1')
 
     await waitFor(() => expect(screen.getByTestId('filmstrip-cell-next')).toHaveTextContent(formatCitation(NEIGHBOR_C3)))
     await user.click(screen.getByTestId('filmstrip-cell-next'))
@@ -140,9 +140,9 @@ describe('ChunkDetail — master-detail', () => {
   it('the detail panel renders identically (citation + text) regardless of which selector set the focus', async () => {
     stubFetch()
     const user = userEvent.setup()
-    renderChunkDetail('1907_EC_c1')
+    renderChunkDetail('bergson_1907_EC_s1_c1')
 
-    // Reach 1907_EC_c3 via the filmstrip.
+    // Reach bergson_1907_EC_s1_c3 via the filmstrip.
     await waitFor(() => expect(screen.getByTestId('filmstrip-cell-next')).not.toBeDisabled())
     await user.click(screen.getByTestId('filmstrip-cell-next'))
     const viaFilmstripCitation = screen.getByTestId('focused-chunk-citation').textContent
@@ -170,7 +170,7 @@ describe('ChunkDetail — master-detail', () => {
   it('renders the focused chunk text justified with a first-line indent, for both a retrieved and a neighbor chunk', async () => {
     stubFetch()
     const user = userEvent.setup()
-    renderChunkDetail('1907_EC_c1')
+    renderChunkDetail('bergson_1907_EC_s1_c1')
 
     await waitFor(() =>
       expect(screen.getByTestId('focused-chunk-text')).toHaveTextContent(RETRIEVED_C1.text),
@@ -195,7 +195,7 @@ describe('ChunkDetail — master-detail', () => {
       return (
         <QueryClientProvider client={queryClient}>
           <TurnUiProvider>
-            <MemoryRouter initialEntries={['/c/1/turn/1/chunk/1907_EC_c1']}>
+            <MemoryRouter initialEntries={['/c/1/turn/1/chunk/bergson_1907_EC_s1_c1']}>
               <Routes>
                 <Route path="/c/:conversationId/turn/:turnId/chunk/:chunkId" element={<ChunkDetail />} />
               </Routes>
@@ -221,7 +221,7 @@ describe('ChunkDetail — master-detail', () => {
 
     // Two "Inclure" buttons could exist (detail panel's own) — scope to the
     // detail panel column, which is the only place it renders for a
-    // non-rail-origin focused chunk (the rail has no card for 1907_EC_c3
+    // non-rail-origin focused chunk (the rail has no card for bergson_1907_EC_s1_c3
     // yet, since it isn't included).
     await user.click(screen.getByRole('button', { name: 'Inclure' }))
 
@@ -251,17 +251,17 @@ describe('ChunkDetail — persistence sync waits for a late GET /turns/{id}', ()
     )
     const setIncludedChunks = vi.spyOn(api, 'setIncludedChunks').mockResolvedValue({ chunk_ids: [] })
     const setNeighborChunks = vi.spyOn(api, 'setNeighborChunks').mockResolvedValue({ chunk_ids: [] })
-    renderChunkDetail('1907_EC_c1')
+    renderChunkDetail('bergson_1907_EC_s1_c1')
 
     // Well past the rail's 300ms debounce, turn still loading.
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(setIncludedChunks).not.toHaveBeenCalled()
     expect(setNeighborChunks).not.toHaveBeenCalled()
 
-    resolveTurn({ ...TURN_DETAIL, included_chunk_ids: ['1907_EC_c2'], neighbor_chunks: [] })
+    resolveTurn({ ...TURN_DETAIL, included_chunk_ids: ['bergson_1907_EC_s1_c2'], neighbor_chunks: [] })
 
     await waitFor(() =>
-      expect(setIncludedChunks).toHaveBeenCalledWith(1, { chunk_ids: ['1907_EC_c2'] }),
+      expect(setIncludedChunks).toHaveBeenCalledWith(1, { chunk_ids: ['bergson_1907_EC_s1_c2'] }),
     )
     expect(setIncludedChunks).not.toHaveBeenCalledWith(1, { chunk_ids: [] })
     expect(setIncludedChunks).toHaveBeenCalledTimes(1)

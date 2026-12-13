@@ -38,8 +38,8 @@ function Code({ children }: { children: string }) {
 }
 
 // One individual text of an anthology: "L'effort intellectuel (1902) ·
-// 1919_ES_c153 à 1919_ES_c203". Year from lib/works.ts:TEXTS; a text excluded from
-// TEXTS has neither year nor range and renders as its bare title.
+// bergson_1919_ES_s6_c1 à bergson_1919_ES_s6_c51". Year from lib/works.ts:TEXTS; a text
+// excluded from TEXTS has neither year nor range and renders as its bare title.
 function TextLine({ workId, title, chunkRange }: { workId: string } & TextCitationRange) {
   const year = TEXTS[workId]?.find((t) => t.title === title)?.year
   return (
@@ -142,7 +142,7 @@ export function Sources() {
         data-testid="citation-legend"
       >
         Les textes portent un identifiant unique qui permet de savoir de quel ouvrage provient une citation.
-        Exemple : <Code>{`${LEGEND_EXAMPLE_WORK.id}_c5`}</Code> désigne le cinquième paragraphe de {LEGEND_EXAMPLE_WORK.title}. Pour les deux
+        Exemple : <Code>{`bergson_${LEGEND_EXAMPLE_WORK.id}_s1_c5`}</Code> désigne le cinquième paragraphe de la section 1 de {LEGEND_EXAMPLE_WORK.title}. Pour les deux
         recueils, la plage indiquée sous chaque texte permet de retrouver de quel texte vient un
         paragraphe.
       </p>

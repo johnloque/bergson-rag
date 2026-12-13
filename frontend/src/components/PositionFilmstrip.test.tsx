@@ -15,7 +15,7 @@ function chunkResult(chunkId: string): ChunkResult {
     chunk_id: chunkId,
     work_id: '1907_EC',
     section_path: '',
-    paragraph_ids: ['1907_EC_p5'],
+    paragraph_ids: ['bergson_1907_EC_s1_p5'],
     page_start: EMPTY_PAGE,
     page_end: EMPTY_PAGE,
     text: 'Texte actuel.',
@@ -27,7 +27,7 @@ function neighborSummary(chunkId: string, paragraph: string): ChunkNeighborSumma
   return {
     chunk_id: chunkId,
     work_id: '1907_EC',
-    section_id: '1907_EC_s1',
+    section_id: 'bergson_1907_EC_s1',
     section_path: '',
     paragraph_ids: [paragraph],
     page_start: EMPTY_PAGE,
@@ -70,19 +70,19 @@ describe('PositionFilmstrip', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
-        jsonResponse({ previous: neighborSummary('1907_EC_c4', '1907_EC_p4'), next: neighborSummary('1907_EC_c6', '1907_EC_p6') }),
+        jsonResponse({ previous: neighborSummary('bergson_1907_EC_s1_c4', 'bergson_1907_EC_s1_p4'), next: neighborSummary('bergson_1907_EC_s1_c6', 'bergson_1907_EC_s1_p6') }),
       ),
     )
-    const focused = focusedChunkFromResult(chunkResult('1907_EC_c5'))
+    const focused = focusedChunkFromResult(chunkResult('bergson_1907_EC_s1_c5'))
     renderFilmstrip(focused, vi.fn())
 
     await waitFor(() =>
       expect(screen.getByTestId('filmstrip-cell-previous')).toHaveTextContent(
-        formatCitation(neighborSummary('1907_EC_c4', '1907_EC_p4')),
+        formatCitation(neighborSummary('bergson_1907_EC_s1_c4', 'bergson_1907_EC_s1_p4')),
       ),
     )
     expect(screen.getByTestId('filmstrip-cell-next')).toHaveTextContent(
-      formatCitation(neighborSummary('1907_EC_c6', '1907_EC_p6')),
+      formatCitation(neighborSummary('bergson_1907_EC_s1_c6', 'bergson_1907_EC_s1_p6')),
     )
     expect(screen.getByTestId('filmstrip-cell-current')).toHaveTextContent(formatCitation(focused))
     // Compact selector: the focused chunk's own body text never renders here.
@@ -97,11 +97,11 @@ describe('PositionFilmstrip', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
-        jsonResponse({ previous: neighborSummary('1907_EC_c4', '1907_EC_p4'), next: neighborSummary('1907_EC_c6', '1907_EC_p6') }),
+        jsonResponse({ previous: neighborSummary('bergson_1907_EC_s1_c4', 'bergson_1907_EC_s1_p4'), next: neighborSummary('bergson_1907_EC_s1_c6', 'bergson_1907_EC_s1_p6') }),
       ),
     )
-    const focused = focusedChunkFromResult(chunkResult('1907_EC_c5'))
-    renderFilmstrip(focused, vi.fn(), [chunkResult('1907_EC_c5')])
+    const focused = focusedChunkFromResult(chunkResult('bergson_1907_EC_s1_c5'))
+    renderFilmstrip(focused, vi.fn(), [chunkResult('bergson_1907_EC_s1_c5')])
 
     await waitFor(() => expect(screen.getByTestId('filmstrip-cell-previous-offset')).toHaveTextContent('-1'))
     expect(screen.getByTestId('filmstrip-cell-current-offset')).toHaveTextContent('0')
@@ -122,19 +122,19 @@ describe('PositionFilmstrip', () => {
         chunk_id: chunkId,
         work_id: '1934_PM',
         section_path: '',
-        paragraph_ids: [`1934_PM_p${paragraph}`],
+        paragraph_ids: [`bergson_1934_PM_s3_p${paragraph}`],
         page_start: EMPTY_PAGE,
         page_end: EMPTY_PAGE,
         text: 'Texte.',
         score: 0.7,
       }
     }
-    const c67 = pmChunkResult('1934_PM_c67', 67)
-    const c68 = pmChunkResult('1934_PM_c68', 68)
+    const c67 = pmChunkResult('bergson_1934_PM_s3_c43', 43)
+    const c68 = pmChunkResult('bergson_1934_PM_s3_c44', 44)
     const previousNeighbor: ChunkNeighborSummary = {
       chunk_id: c67.chunk_id,
       work_id: c67.work_id,
-      section_id: '1934_PM_s1',
+      section_id: 'bergson_1934_PM_s3',
       section_path: '',
       paragraph_ids: c67.paragraph_ids,
       page_start: EMPTY_PAGE,
@@ -146,15 +146,15 @@ describe('PositionFilmstrip', () => {
     // Both c67 and c68 are retrieved anchors, ranked 3 apart — the exact
     // reported scenario (a rank-3 chunk whose textual predecessor is also
     // in the retrieved set, just at a different rank).
-    renderFilmstrip(focused, vi.fn(), [c67, pmChunkResult('1934_PM_c50', 50), c68])
+    renderFilmstrip(focused, vi.fn(), [c67, pmChunkResult('bergson_1934_PM_s3_c26', 26), c68])
 
     await waitFor(() => expect(screen.getByTestId('filmstrip-cell-previous-offset')).toHaveTextContent('-1'))
     expect(screen.getByTestId('filmstrip-cell-current-offset')).toHaveTextContent('0')
   })
 
   it('renders a disabled, empty cell (not nothing) for a null neighbor — a section boundary', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ previous: null, next: neighborSummary('1907_EC_c6', '1907_EC_p6') })))
-    const focused = focusedChunkFromResult(chunkResult('1907_EC_c5'))
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ previous: null, next: neighborSummary('bergson_1907_EC_s1_c6', 'bergson_1907_EC_s1_p6') })))
+    const focused = focusedChunkFromResult(chunkResult('bergson_1907_EC_s1_c5'))
     renderFilmstrip(focused, vi.fn())
 
     await waitFor(() =>
@@ -164,11 +164,11 @@ describe('PositionFilmstrip', () => {
   })
 
   it('clicking a resolved neighbor cell calls onSelect with that neighbor', async () => {
-    const nextNeighbor = neighborSummary('1907_EC_c6', '1907_EC_p6')
+    const nextNeighbor = neighborSummary('bergson_1907_EC_s1_c6', 'bergson_1907_EC_s1_p6')
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ previous: null, next: nextNeighbor })))
     const onSelect = vi.fn()
     const user = userEvent.setup()
-    const focused = focusedChunkFromResult(chunkResult('1907_EC_c5'))
+    const focused = focusedChunkFromResult(chunkResult('bergson_1907_EC_s1_c5'))
     renderFilmstrip(focused, onSelect)
 
     await waitFor(() => expect(screen.getByTestId('filmstrip-cell-next')).not.toBeDisabled())
@@ -187,26 +187,26 @@ describe('PositionFilmstrip', () => {
     const { rerender } = render(
       <QueryClientProvider client={queryClient}>
         <PositionFilmstrip
-          focusedChunk={focusedChunkFromResult(chunkResult('1907_EC_c5'))}
-          anchors={[chunkResult('1907_EC_c5')]}
+          focusedChunk={focusedChunkFromResult(chunkResult('bergson_1907_EC_s1_c5'))}
+          anchors={[chunkResult('bergson_1907_EC_s1_c5')]}
           onSelect={vi.fn()}
         />
       </QueryClientProvider>,
     )
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
-    expect(fetchMock.mock.calls[0][0]).toContain('/chunks/1907_EC_c5/neighbors')
+    expect(fetchMock.mock.calls[0][0]).toContain('/chunks/bergson_1907_EC_s1_c5/neighbors')
 
     rerender(
       <QueryClientProvider client={queryClient}>
         <PositionFilmstrip
-          focusedChunk={focusedChunkFromResult(chunkResult('1907_EC_c6'))}
-          anchors={[chunkResult('1907_EC_c5')]}
+          focusedChunk={focusedChunkFromResult(chunkResult('bergson_1907_EC_s1_c6'))}
+          anchors={[chunkResult('bergson_1907_EC_s1_c5')]}
           onSelect={vi.fn()}
         />
       </QueryClientProvider>,
     )
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    expect(fetchMock.mock.calls[1][0]).toContain('/chunks/1907_EC_c6/neighbors')
+    expect(fetchMock.mock.calls[1][0]).toContain('/chunks/bergson_1907_EC_s1_c6/neighbors')
   })
 })

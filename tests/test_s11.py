@@ -11,17 +11,27 @@ from eval.scripts.run_s11 import calls_of, final_passages
 
 def test_reads_the_last_passages_line_in_order():
     answer = (
-        "Passages: 1888_EDIC_p1\n\nRéponse...\n"
-        "**Passages:** 1907_EC_p25, 1934_PM_p16, 1907_EC_p25, 1919_ES_p101\n"
-        "1907_EC_p25: question as typed"
+        "Passages: bergson_1888_EDIC_s1_p1\n\nRéponse...\n"
+        "**Passages:** bergson_1907_EC_s3_p15, bergson_1934_PM_s2_p13, "
+        "bergson_1907_EC_s3_p15, bergson_1919_ES_s5_p1\n"
+        "bergson_1907_EC_s3_p15: question as typed"
     )
-    assert final_passages(answer) == ["1907_EC_p25", "1934_PM_p16", "1919_ES_p101"]
+    assert final_passages(answer) == [
+        "bergson_1907_EC_s3_p15",
+        "bergson_1934_PM_s2_p13",
+        "bergson_1919_ES_s5_p1",
+    ]
 
 
 def test_reads_a_passages_line_with_a_space_before_the_colon():
-    answer = "Passages : 1888_EDIC_p166, 1907_EC_p424\n\n- 1888_EDIC_p166 : question as typed"
-    assert final_passages(answer) == ["1888_EDIC_p166", "1907_EC_p424"]
-    assert final_passages("**Passages\u202f:** 1896_MM_p245") == ["1896_MM_p245"]
+    answer = (
+        "Passages : bergson_1888_EDIC_s5_p16, bergson_1907_EC_s6_p108\n\n"
+        "- bergson_1888_EDIC_s5_p16 : question as typed"
+    )
+    assert final_passages(answer) == ["bergson_1888_EDIC_s5_p16", "bergson_1907_EC_s6_p108"]
+    assert final_passages("**Passages\u202f:** bergson_1896_MM_s5_p41") == [
+        "bergson_1896_MM_s5_p41"
+    ]
 
 
 def test_no_passages_line():
@@ -35,10 +45,10 @@ def test_empty_list():
 def test_calls_of_ignores_an_earlier_attempt(tmp_path, monkeypatch):
     log = tmp_path / "calls.jsonl"
     calls = [
-        ("2026-12-10T10:06:22.000+00:00", "C2/Q034", "search", ["1934_PM_p31"]),
-        ("2026-12-10T13:25:11.000+00:00", "C2/Q034", "search", ["1934_PM_p170"]),
-        ("2026-12-10T13:25:12.000+00:00", "C2/Q035", "search", ["1932_2S_p57"]),
-        ("2026-12-10T13:25:20.000+00:00", "C2/Q034", "read_span", ["1934_PM_p67"]),
+        ("2026-12-10T10:06:22.000+00:00", "C2/Q034", "search", ["bergson_1934_PM_s3_p7"]),
+        ("2026-12-10T13:25:11.000+00:00", "C2/Q034", "search", ["bergson_1934_PM_s8_p18"]),
+        ("2026-12-10T13:25:12.000+00:00", "C2/Q035", "search", ["bergson_1932_2S_s1_p57"]),
+        ("2026-12-10T13:25:20.000+00:00", "C2/Q034", "read_span", ["bergson_1934_PM_s3_p43"]),
     ]
     log.write_text(
         "".join(
@@ -49,4 +59,4 @@ def test_calls_of_ignores_an_earlier_attempt(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(run_s11, "CALL_LOG", log)
     since = datetime(2026, 12, 10, 13, 25, tzinfo=UTC)
-    assert calls_of("C2/Q034", since) == ([["1934_PM_p170"]], ["1934_PM_p67"])
+    assert calls_of("C2/Q034", since) == ([["bergson_1934_PM_s8_p18"]], ["bergson_1934_PM_s3_p43"])

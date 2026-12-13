@@ -110,8 +110,10 @@ describe('Sources', () => {
     it('shows a legend whose example names a real work code and title', () => {
       render(<Sources />)
       const legend = screen.getByTestId('citation-legend')
-      expect(legend).toHaveTextContent('1907_EC_c5')
-      expect(legend).toHaveTextContent("le cinquième paragraphe de L'Évolution créatrice")
+      expect(legend).toHaveTextContent('bergson_1907_EC_s1_c5')
+      expect(legend).toHaveTextContent(
+        "le cinquième paragraphe de la section 1 de L'Évolution créatrice",
+      )
     })
 
     for (const workId of ANTHOLOGY_WORK_IDS) {
@@ -133,8 +135,8 @@ describe('Sources', () => {
     }
 
     it('formats a range as both full chunk_ids joined by "à"', () => {
-      expect(formatChunkRange(['1919_ES_c153', '1919_ES_c203'])).toBe('1919_ES_c153 à 1919_ES_c203')
-      expect(formatChunkRange(['1919_ES_c7', '1919_ES_c7'])).toBe('1919_ES_c7')
+      expect(formatChunkRange(['bergson_1919_ES_s6_c1', 'bergson_1919_ES_s6_c51'])).toBe('bergson_1919_ES_s6_c1 à bergson_1919_ES_s6_c51')
+      expect(formatChunkRange(['bergson_1919_ES_s1_c7', 'bergson_1919_ES_s1_c7'])).toBe('bergson_1919_ES_s1_c7')
     })
 
     it('renders a text excluded from TEXTS without a range or placeholder', async () => {

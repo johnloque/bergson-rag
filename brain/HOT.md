@@ -1,37 +1,38 @@
 ---
 type: hot
-updated: 2026-12-09
+updated: 2026-12-11
 ---
 
 # Hot context
 
-## Done 2026-12-02/07
-- Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Generation through OpenCode or the user's
-  Claude Code (dec-two-generation-backends); local LLM code removed (ms-phase9-local-llm-cleanup reached).
-- Spike S7 passed (exp-s7-eval-tool): `uv run --group eval python -m eval.scripts.run_replay`, offline,
-  deterministic; needs Qdrant running. Reranker batch size 1 (dec-rerank-batch-size).
-- 40 typed questions in eval/questions.yaml, the only reference; read results with rule-read-replay-statistics.
-- Spike S5 passed with Claude Code (exp-s5-mcp): trial MCP server in src/mcp_server/; whole passages
-  (dec-whole-passages). S8 (OpenCode, local model) waits for a Mac mini with 48 GB (q-hardware).
-
-## Done 2026-12-08
-- Spike S1 done (exp-s1-store): Qdrant stays, behind Store (dec-store-interface).
-- Graph: dec-ppr-propagation, dec-ppr-modes, dec-vector-roles; fastText for proche_de (stack-fasttext).
-- S9 planned after S4 (exp-s9-graph-queries); S10 planned (exp-s10-lexical-kinship).
+## Done 2026-12-02/08
+- Corpus pinned at bergson-synoptique 039143d (2,164 chunks); generation via OpenCode or Claude Code
+  (dec-two-generation-backends). Replay: `uv run --group eval python -m eval.scripts.run_replay`
+  (exp-s7-eval-tool), 40 questions in eval/questions.yaml (rule-read-replay-statistics).
+- S5 passed (exp-s5-mcp, dec-whole-passages); S8 waits for hardware (q-hardware). S1: Qdrant stays
+  (dec-store-interface). Graph: dec-ppr-propagation, dec-ppr-modes, dec-vector-roles.
 
 ## Done 2026-12-09
-- Branch exp/s10-lexical-kinship, from main, uncommitted. S10 run once:
-  `uv run --group eval python -m eval.scripts.lexical_kinship build`, then `report`; extract of
-  fastText vectors in data/processed/fasttext/ (98 MB), source file in models_cache/fasttext/.
-- S10 done (s10_lexical_kinship_20261209T164452Z.md): criterion met by the user's judgement; fields of
-  20 neighbours pruned by the agent; light field over-represented around no concept; groups separate words.
-- Decided with the user: terms enter by their ColBERT vector in the question, never by comparing the
-  sentence vector with occurrence vectors (dec-ppr-propagation, dec-vector-roles revised).
-- Decided: field weight = similarity to the seed word x idf, passages ranked by BM25 over the field
-  (dec-weight-of-a-lexical-field-in-a-passage).
-- Over-representation test written for the user, who wants it explained again regularly:
-  rule-how-to-read-the-field-over-representation-test. Explain from that note when asked.
-- Decided: a query word absent from the corpus enters by its fastText neighbours, low weight, filtered by the agent.
+- S10 (PR #88, s10_lexical_kinship_20261209T164452Z.md) passed; fastText extract in data/processed/fasttext/.
+- Terms enter by their ColBERT vector (dec-ppr-propagation, dec-vector-roles); field weight and ranking:
+  dec-weight-of-a-lexical-field-in-a-passage. Re-explain the over-representation test when asked, from
+  rule-how-to-read-the-field-over-representation-test.
+
+## S11 done 2026-12-11 (worktree /Users/michel/Dev/bergson-rag-s11, not committed)
+- exp-s11-agent-query-strategy: D (dissect v1) passes, nDCG@10 0.752 to 0.846/0.827, recall 36/36; C (one
+  step of sub-questions) does as well (0.852/0.883).
+- Skill revised (dec-dissect-skill, revision 2026-12-11): one pass of sub-questions, no author named; v1
+  frozen in eval/s11/dissect_v1.md. Variant E1 matches D (nDCG@10 0.844), report 20261211T091001Z.
+- Skill v3 (G): passages ranked by relevance and listed before the answer; nDCG@10 0.867, at C's level,
+  F (v2 without answer) 0.870; report 20261211T182212Z. Not yet decided: split dissect (advised: no).
+- report re-parses stored answers (24 D lists had never been re-read after the `Passages :` fix).
+
+## Decided 2026-12-11 (proposed): reusable engine
+- dec-retrieval-engine-reusable-for-the-whole-media-libr: engine to become generic (kb-core), extracted
+  only for a second consumer. After S11, in this order: task-prefix-passage-ids-with-the-corpus-id
+  (with dec-stable-passage-ids, one migration), task-per-corpus-configuration-layer,
+  task-two-level-ontology-core-and-philosophy, task-configurable-author-references-mcp-tool-texts-incl
+  (rerun S11 D afterwards). task-corpus-id-in-the-retrieval-trace: done in the S11 log only.
 
 ## Other branches
 - docs/frontend-assistant-ui (committed, not pushed): frontend decisions, all proposed, on top of
@@ -39,10 +40,9 @@ updated: 2026-12-09
 - Pooled judgments (on #86): waiting for the user's 40 blind grades (eval/judgments_blind1.md).
 
 ## Next step
-- Commit exp/s10-lexical-kinship and open its PR when the user asks.
-- Design choices fixed until further notice; grouping to become an agent tool
-  (task-expose-the-grouping-of-words-around-a-concept-as-a).
-- Then the Problem-type schema before S4 (task-propose-the-ontology-schema-with-a-problem-type); S9 after S4.
+- Commit and PR for S11, then the four tasks above in order.
+- Then the Problem-type schema before S4 (task-propose-the-ontology-schema-with-a-problem-type),
+  to align with the two-level ontology task; S9 after S4.
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.

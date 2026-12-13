@@ -355,7 +355,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > constituée, et qui agit ensuite indirectement, par l'intermédiaire d'individualités privilégiées,
 > pour pousser l'humanité en avant.
 
-**NOTE B9 :** [ ]
+**NOTE B9 :** [2]
 
 ---
 
@@ -381,7 +381,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > Elle conserve les diverses tendances qui ont bifurqué en grandissant. Elle crée, avec elles, des
 > séries divergentes d'espèces qui évolueront séparément.
 
-**NOTE B10 :** [ ]
+**NOTE B10 :** [1]
 
 ---
 
@@ -413,7 +413,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > est le caractère de notre, évolution intérieure. Et tel est aussi, sans doute, celui de l'évolution
 > de la vie.
 
-**NOTE B11 :** [ ]
+**NOTE B11 :** [1]
 
 ---
 
@@ -442,7 +442,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > arbitrairement, et pour le besoin de la cause, une succession de deux états à une différenciation de
 > deux grandeurs ?
 
-**NOTE B12 :** [ ]
+**NOTE B12 :** [0]
 
 ---
 
@@ -480,7 +480,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > Il s'agira d'un empire à exercer, non pas sur les hommes, mais sur les choses, précisément pour que
 > l'homme n'en ait plus tant sur l'homme.
 
-**NOTE B13 :** [ ]
+**NOTE B13 :** [1]
 
 ---
 
@@ -497,7 +497,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > ils se trouvent être des imitateurs et des continuateurs originaux, mais incomplets, de ce que fut
 > complètement le Christ des Évangiles.
 
-**NOTE B14 :** [ ]
+**NOTE B14 :** [0]
 
 ---
 
@@ -515,7 +515,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > qu'un au point de vue matériel. " Il entend sans doute par là qu'il éprouve un sentiment de dualité,
 > mais accompagné de la conscience qu'il s'agit d'une seule et même personne.
 
-**NOTE B15 :** [ ]
+**NOTE B15 :** [2]
 
 ---
 
@@ -538,7 +538,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > rejette l'image dans le passé une fois qu'il s'est produit. Mais c'est ce que nos habitudes
 > intellectuelles nous empêchent d'apercevoir.
 
-**NOTE B16 :** [ ]
+**NOTE B16 :** [1]
 
 ---
 
@@ -579,7 +579,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > sur ce nuage. Rétroactivement il a créé sa propre préfiguration dans le passé, et une explication de
 > lui-même par ses antécédents.
 
-**NOTE B17 :** [ ]
+**NOTE B17 :** [2]
 
 ---
 
@@ -597,7 +597,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > que lorsque tout est fini ? et comment la mémoire saurait-elle, à un moment quelconque de
 > l'opération, que tout n'est pas fini, qu'il reste encore quelque chose ?
 
-**NOTE B18 :** [ ]
+**NOTE B18 :** [1]
 
 ---
 
@@ -617,7 +617,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > perception présente, nous comprendrons déjà mieux la nature de ce que nous appelons le " souvenir
 > pur ".
 
-**NOTE B19 :** [ ]
+**NOTE B19 :** [1]
 
 ---
 
@@ -637,7 +637,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > s'insérant dans une sensation présente dont il empruntera la vitalité. Il est vrai qu'au moment où
 > le souvenir s'actualise ainsi en agissant, il cesse d'être souvenir, il redevient perception.
 
-**NOTE B20 :** [ ]
+**NOTE B20 :** [1]
 
 ---
 

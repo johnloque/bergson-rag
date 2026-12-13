@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-07
+updated: 2026-12-13
 ---
 
 # Hot context
@@ -37,9 +37,9 @@ updated: 2026-12-07
 - Replay under the new rule (src-retrieval-replay-report-after-the-first-judged-bat): hybrid 0.718,
   hybrid + rerank 0.777 nDCG@10 (p = 0.005), provisional.
 - dec-sampled-blind-review: the agent has graded all 461 passages (eval/judgments_batch2.yaml, batch3.yaml), not
-  yet in questions.yaml. Waiting for the user's 40 blind grades (eval/judgments_blind1.md); do not show them ours.
+  yet in questions.yaml. The user graded 20 of the 40 blind passages (B1-B20, eval/judgments_blind1.md) and
+  stops there (2026-12-13): acceptance threshold for 20 to settle with the user, then the acceptance test.
 - One unidentified flaky frontend test (1 failure in 10 runs).
-- Offered: draft the approval request to Anthropic.
 
 ## Next step
 - Phase 0 spikes: S1 store (exp-s1-store) can start; S8 OpenCode waits for hardware (no experiment note yet).

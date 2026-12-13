@@ -35,10 +35,10 @@ updated: 2026-12-13
 
 ## In progress
 - dec-sampled-blind-review: the agent has graded all 461 passages (eval/judgments_batch2.yaml, batch3.yaml), not
-  yet in questions.yaml. The user graded 20 of the 40 blind passages (B1-B20, eval/judgments_blind1.md) and
-  stops there. Acceptance (none of 20 two steps apart) passed; one-step error 10 of 20. Simulation done
-  (src-simulation-of-the-agent-s-grading-errors-on-the-re): rerank > hybrid robust on direction, its
-  significance fragile on nDCG@10 (91-99%) and MRR@10 (~50%). Step 5 (user reviews where fragile) to decide.
+  yet in questions.yaml. User blind grades B1-B20 (of 40, stops there): accepted, one-step error 10/20.
+  Simulation (src-simulation-of-the-agent-s-grading-errors-on-the-re): rerank > hybrid keeps its direction,
+  significance fragile (nDCG@10 91-99%, MRR@10 ~50%). Step 5: 20 passages weighing most on it (40% of
+  the weight) in eval/judgments_blind2.md, waiting for the user's grades; do not show them ours.
 - One unidentified flaky frontend test (1 failure in 10 runs).
 
 ## Next step

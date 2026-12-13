@@ -20,4 +20,5 @@ were drawn separately within each agent grade, so error rates are computed per g
 `1934_PM_p120` (Q004) was left out of the draw because its grade had been shown to the user.
 
 Done 2026-12-13: 20 blind grades, acceptance, simulation (src-simulation-of-the-agent-s-grading-errors-on-the-re).
-Left: step 5 if the user wants it, the grades with their origin in `questions.yaml`, a new replay.
+Step 5: eval/judgments_blind2.md, 20 passages picked by eval/scripts/pick_fragile_passages.py for rerank vs
+hybrid (40% of the weight of 303 grades). Left: the user's grades on it, the grades with their origin in `questions.yaml`, a new replay.

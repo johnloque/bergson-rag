@@ -6,8 +6,8 @@ summary: Triage the 526 unjudged passages of the pooled top 10, submit the plaus
   grade them 1 or 2.
 status: doing
 priority: p1
-created: &id001 2026-12-07
-updated: *id001
+created: 2026-12-07
+updated: 2026-12-13
 entities:
 - concept-question-set
 - ms-phase1-eval-baseline
@@ -19,5 +19,5 @@ Method: dec-sampled-blind-review. The agent has graded the 461 passages left aft
 were drawn separately within each agent grade, so error rates are computed per grade, not over the 40 together.
 `1934_PM_p120` (Q004) was left out of the draw because its grade had been shown to the user.
 
-Left: the user's blind grades, the acceptance test, the grades with their origin in `questions.yaml`, the
-simulation, a new replay.
+Done 2026-12-13: 20 blind grades, acceptance, simulation (src-simulation-of-the-agent-s-grading-errors-on-the-re).
+Left: step 5 if the user wants it, the grades with their origin in `questions.yaml`, a new replay.

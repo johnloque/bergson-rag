@@ -34,11 +34,11 @@ updated: 2026-12-13
 - OpenCode is checked in S8 with a local model, once the user has a Mac mini with 48 GB (q-hardware).
 
 ## In progress
-- Replay under the new rule (src-retrieval-replay-report-after-the-first-judged-bat): hybrid 0.718,
-  hybrid + rerank 0.777 nDCG@10 (p = 0.005), provisional.
 - dec-sampled-blind-review: the agent has graded all 461 passages (eval/judgments_batch2.yaml, batch3.yaml), not
   yet in questions.yaml. The user graded 20 of the 40 blind passages (B1-B20, eval/judgments_blind1.md) and
-  stops there. Acceptance (none of 20 two steps apart) passed; one-step error 10 of 20. Next: step 4 simulation.
+  stops there. Acceptance (none of 20 two steps apart) passed; one-step error 10 of 20. Simulation done
+  (src-simulation-of-the-agent-s-grading-errors-on-the-re): rerank > hybrid robust on direction, its
+  significance fragile on nDCG@10 (91-99%) and MRR@10 (~50%). Step 5 (user reviews where fragile) to decide.
 - One unidentified flaky frontend test (1 failure in 10 runs).
 
 ## Next step

@@ -274,6 +274,7 @@ generated: true
 - [src-retrieval-replay-report-n-40](wiki/sources/src-retrieval-replay-report-n-40.md) Four configurations on 40 typed questions (36 answerable): metrics with intervals, types, work coverage, abstention, latency. `internal/report`
 - [src-schlechtweg2020semeval](wiki/sources/src-schlechtweg2020semeval.md) Shared task and datasets for unsupervised lexical semantic change detection. `external/article`
 - [src-shutova2015metaphor](wiki/sources/src-shutova2015metaphor.md) Survey of the design and evaluation of metaphor processing systems. `external/article`
+- [src-simulation-of-the-agent-s-grading-errors-on-the-re](wiki/sources/src-simulation-of-the-agent-s-grading-errors-on-the-re.md) 1,000 redraws of 441 agent grades from the 20 blind grades: rerank beats hybrid on nDCG@10 in 91-99% of draws, on MRR@10 in about 50%. `internal/report`
 - [src-spike-s5-measurements](wiki/sources/src-spike-s5-measurements.md) Rankings and latency over both MCP transports, two Claude Code questions, key sentences kept by each way of cutting long passages. `internal/report`
 - [src-steen2010mipvu](wiki/sources/src-steen2010mipvu.md) Procedure for identifying linguistic metaphor word by word (MIP to MIPVU). `external/document`
 - [src-sun2024tog](wiki/sources/src-sun2024tog.md) LLM agent explores a KG by beam search over relations and entities. `external/article`

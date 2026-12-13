@@ -67,7 +67,9 @@ Decided on 2026-12-07 (`dec-sampled-blind-review` in `brain/`).
 1. The agent grades every passage found in the top 10 of a configuration, without seeing which one. The
    origin of each grade is recorded.
 2. The user grades about 40 of them at random, without seeing the agent's grade. At most 1 may differ by
-   two steps (0 against 2); otherwise the guideline is revised and a new sample is drawn.
+   two steps (0 against 2); otherwise the guideline is revised and a new sample is drawn. Done on
+   2026-12-13 with 20 passages (none may differ by two steps): accepted, none did; 10 of 20 differ by
+   one step (6 up, 4 down), weighted kappa 0.62.
 3. Unreviewed grades are redrawn about 1,000 times from the measured errors. A conclusion is robust if it
    holds in at least 95% of the draws; the user reviews more only where it does not.
 
@@ -96,7 +98,8 @@ Details: `rule-read-replay-statistics` in `brain/`.
 ## To implement
 
 - **Pooled judgments** (in progress): 5 of 36 questions are fully judged. The agent has graded the 461
-  remaining passages; they enter `questions.yaml` once the blind review of 40 of them is accepted.
+  remaining passages; the blind review of 20 of them was accepted on 2026-12-13, and they enter
+  `questions.yaml` with the simulation of step 3.
 - **Judge-free citation checks**: the cited id was returned, the quote appears verbatim after
   normalisation, the page matches, and the share of cited sentences is measured. They apply to every
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).

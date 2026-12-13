@@ -6,8 +6,8 @@ summary: The agent grades the pooled passages; the user grades about 40 random o
   error rate is simulated to test each conclusion.
 status: active
 decided_on: 2026-12-07
-created: &id001 2026-12-07
-updated: *id001
+created: 2026-12-07
+updated: 2026-12-13
 verified: unchecked
 entities:
 - brick-retrieval-metrics
@@ -25,6 +25,11 @@ Steps, fixed before grading the last 23 questions:
 3. Acceptance: at most 1 of the 40 differs by two steps (0 against 2). Otherwise revise the guideline, regrade, draw a new sample.
 4. Unreviewed grades are redrawn about 1,000 times from the measured errors. A conclusion is robust if it holds in at least 95% of the draws.
 5. The user reviews more only where an important conclusion is fragile, starting with the passages that weigh most on it.
+
+Sample cut to 20 by the user (2026-12-13), acceptance kept at the same rate: no two-step difference in 20.
+Result on B1-B20: accepted, 0 two-step differences; exact agreement 10 of 20, 6 user grades higher, 4 lower;
+weighted kappa 0.62. Grade spread close (user 5/8/7 for 0/1/2, mean 1.10, sd 0.79; agent 7/6/7, mean 1.00,
+sd 0.86). The agent's doubt flag did not predict disagreement (2 of 4 doubtful, 8 of 16 sure).
 
 Guideline, from the user's corrections of batch 1:
 - 2: answers the question, even in one sentence of a passage about something else, or clearly gives the role of the notion to define.

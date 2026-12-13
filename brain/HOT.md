@@ -38,7 +38,7 @@ updated: 2026-12-13
   hybrid + rerank 0.777 nDCG@10 (p = 0.005), provisional.
 - dec-sampled-blind-review: the agent has graded all 461 passages (eval/judgments_batch2.yaml, batch3.yaml), not
   yet in questions.yaml. The user graded 20 of the 40 blind passages (B1-B20, eval/judgments_blind1.md) and
-  stops there (2026-12-13): acceptance threshold for 20 to settle with the user, then the acceptance test.
+  stops there. Acceptance (none of 20 two steps apart) passed; one-step error 10 of 20. Next: step 4 simulation.
 - One unidentified flaky frontend test (1 failure in 10 runs).
 
 ## Next step

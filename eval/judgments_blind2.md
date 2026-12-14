@@ -19,7 +19,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > tous ont-ils jugé ainsi, quittes à en tirer des conclusions opposées, ceux-là construisant
 > aussitôt une métaphysique, celui-ci déclarant la métaphysique impossible ?
 
-**NOTE C1 :** [ ]
+**NOTE C1 :** [0]
 
 ---
 
@@ -51,7 +51,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > pris avec tous les êtres conscients et vivants ? N'est-il pas plus riche de nouveauté,
 > d'imprévisibilité radicale, que la symphonie du plus grand maître ?
 
-**NOTE C2 :** [ ]
+**NOTE C2 :** [2]
 
 ---
 
@@ -80,7 +80,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > enfin par l'attention rétrospective ? D'avant en arrière se poursuit un remodelage constant du
 > passé par le présent, de la cause par l'effet.
 
-**NOTE C3 :** [ ]
+**NOTE C3 :** [2]
 
 ---
 
@@ -115,7 +115,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > d'être suspendue à une métaphysique, est ce qui donnera à cette métaphysique son plus solide
 > appui.
 
-**NOTE C4 :** [ ]
+**NOTE C4 :** [0]
 
 ---
 
@@ -235,7 +235,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > Nul exemple ne montrera mieux que celui-ci la double origine de la morale et les deux composantes
 > de l'obligation.
 
-**NOTE C5 :** [ ]
+**NOTE C5 :** [2]
 
 ---
 
@@ -286,7 +286,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > route des incidents de plus en plus graves, de plus en plus inattendus. Tout cela ressemble bien
 > plus qu'on ne croirait d'abord à un jeu d'enfant. C'est toujours l'effet de la boule de neige.
 
-**NOTE C6 :** [ ]
+**NOTE C6 :** [1]
 
 ---
 
@@ -309,7 +309,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > possible. Nous avons passé en revue bien des espèces de comique ; il n'en est pas une seule qui ne
 > puisse s'aiguiser en trait d'esprit.
 
-**NOTE C7 :** [ ]
+**NOTE C7 :** [0]
 
 ---
 
@@ -391,7 +391,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > explosions ont livré passage à un esprit nouveau, elles ont été décisives pour l'avenir de
 > l'humanité.
 
-**NOTE C8 :** [ ]
+**NOTE C8 :** [0]
 
 ---
 
@@ -408,7 +408,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > font que, suggéré par la conscience immédiate, adopté par le sens commun, il est fort peu en
 > honneur parmi les philosophes.
 
-**NOTE C9 :** [ ]
+**NOTE C9 :** [1]
 
 ---
 
@@ -437,7 +437,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > la liberté humaine, ils prennent le mot cause dans une acception nouvelle, qui est d'ailleurs
 > celle du sens commun.
 
-**NOTE C10 :** [ ]
+**NOTE C10 :** [0]
 
 ---
 
@@ -452,7 +452,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > mais le souvenir pur est une manifestation spirituelle. Avec la mémoire nous sommes bien
 > véritablement dans le domaine de l'esprit.
 
-**NOTE C11 :** [ ]
+**NOTE C11 :** [0]
 
 ---
 
@@ -510,7 +510,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > expérience passée, parce que chacun de nous sait bien qu'on ne vit pas deux fois le même moment de
 > son histoire.
 
-**NOTE C12 :** [ ]
+**NOTE C12 :** [2]
 
 ---
 
@@ -553,7 +553,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > même pour le passé : les deux développements opposés que nous venons de signaler sont bien ceux
 > d'une seule tendance originelle.
 
-**NOTE C13 :** [ ]
+**NOTE C13 :** [2]
 
 ---
 
@@ -588,7 +588,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > nombre dont la nature est le théâtre. De là une désharmonie frappante et choquante, mais dont nous
 > ne devons pas rendre responsable le principe même de la vie.
 
-**NOTE C14 :** [ ]
+**NOTE C14 :** [1]
 
 ---
 
@@ -632,7 +632,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > cette probabilité indéfiniment croissante qui supplée l'évidence et qui y tend comme à sa limite :
 > tel est le genre de probabilité que le transformisme présente.
 
-**NOTE C15 :** [ ]
+**NOTE C15 :** [0]
 
 ---
 
@@ -665,7 +665,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > poursuit indéfiniment, progrès invisible sur lequel chaque organisme visible chevauche pendant le
 > court intervalle de temps qu'il lui est donné de vivre.
 
-**NOTE C16 :** [ ]
+**NOTE C16 :** [1]
 
 ---
 
@@ -691,7 +691,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > sans doute, si l'on n'eût considéré le temps, lui aussi, comme un milieu indifférent à ce qui le
 > remplit.
 
-**NOTE C17 :** [ ]
+**NOTE C17 :** [2]
 
 ---
 
@@ -705,7 +705,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > dehors du temps, et élever une barrière infranchissable entre le monde des phénomènes, qu'il livre
 > tout entier à notre entendement, et celui des choses en soi, dont il nous interdit l'entrée.
 
-**NOTE C18 :** [ ]
+**NOTE C18 :** [2]
 
 ---
 
@@ -740,7 +740,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > universellement acceptées alors dans leurs grandes lignes, nous apparaissaient comme des
 > impedimenta qui empêchaient philosophie et psychologie de marcher.
 
-**NOTE C19 :** [ ]
+**NOTE C19 :** [1]
 
 ---
 
@@ -762,6 +762,6 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 > mieux comprendre en quoi nous pouvons conserver, en quoi nous devons modifier, ce que nous avions
 > précédemment admis.
 
-**NOTE C20 :** [ ]
+**NOTE C20 :** [0]
 
 ---

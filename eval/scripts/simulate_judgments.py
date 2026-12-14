@@ -45,6 +45,9 @@ from src.paragraph_chunk_map import parse_paragraph_id, resolve_chunk_id
 EVAL_DIR = QUESTIONS_PATH.parent
 AGENT_FILES = (EVAL_DIR / "judgments_batch2.yaml", EVAL_DIR / "judgments_batch3.yaml")
 BLIND_FILE = EVAL_DIR / "judgments_blind1.md"
+# Passages picked for their weight on a fragile conclusion (step 5): fixed, never used to estimate
+# the error rate, since the pick is not random.
+TARGETED_FILE = EVAL_DIR / "judgments_blind2.md"
 GRADES = (0, 1, 2)
 PRIOR = 0.5
 ALPHA = 0.05
@@ -69,9 +72,9 @@ def load_blind_grades(path: Path = BLIND_FILE) -> dict[Key, int]:
     for line in path.read_text(encoding="utf-8").splitlines():
         if match := re.match(r"\*(Q\d+)\.\*", line):
             question = match.group(1)
-        elif match := re.match(r"### B\d+ \((\S+)\)", line):
+        elif match := re.match(r"### [A-Z]\d+ \((\S+)\)", line):
             passage = match.group(1)
-        elif match := re.match(r"\*\*NOTE B\d+ :\*\* \[([0-2]?)\s*\]", line):
+        elif match := re.match(r"\*\*NOTE [A-Z]\d+ :\*\* \[([0-2]?)\s*\]", line):
             if match.group(1):
                 grades[(question, passage)] = int(match.group(1))
     return grades
@@ -155,6 +158,7 @@ def main() -> None:
     rankings = load_rankings(args.db, args.replay_id)
     agent, blind = load_agent_grades(), load_blind_grades()
     counts = blind_counts(agent, blind)
+    targeted = load_blind_grades(TARGETED_FILE) if TARGETED_FILE.exists() else {}
 
     chunk_of = {
         key: resolve_chunk_id(parse_paragraph_id(key[1])[0], key[1], args.chunks_dir)
@@ -168,8 +172,9 @@ def main() -> None:
         item = by_id[key[0]]
         if chunk(key) not in item.grades and chunk(key) not in item.irrelevant:
             free[key] = grade
-    reviewed = {key: blind[key] for key in free if key in blind}
-    redrawn = [key for key in free if key not in blind]
+    user = {**blind, **targeted}
+    reviewed = {key: user[key] for key in free if key in user}
+    redrawn = [key for key in free if key not in user]
     agent_grades = np.array([free[key] for key in redrawn])
 
     def items_with(drawn: dict[Key, int]) -> list[Question]:
@@ -207,7 +212,8 @@ def main() -> None:
         f"# Robustness of the replay conclusions to the agent's grading errors ({stamp})",
         "",
         f"Replay `{args.replay_id}`, {args.draws} draws (seed {SEED}), {len(redrawn)} agent grades",
-        f"redrawn, {len(reviewed)} fixed by the user's blind review. Blind counts, agent grade",
+        f"redrawn, {len(reviewed)} fixed by the user's blind reviews (random and targeted). Blind",
+        "counts from the random review only, agent grade",
         f"(rows) against user grade (columns 0, 1, 2), plus a Dirichlet prior of {args.prior}:",
         "",
         *[f"- agent {g}: {counts[g].astype(int).tolist()}" for g in GRADES],

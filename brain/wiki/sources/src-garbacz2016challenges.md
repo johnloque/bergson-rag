@@ -12,3 +12,5 @@ entities:
 ---
 
 From the user's bibliography (2026-12-04); not read yet, metadata as given.
+
+2026-12-14: not read, the author's KUL copy redirects to a home page and Springer requires a login; abstract only: an engineering ontology of philosophy as a research discipline, implemented in OWL, after reviewing three earlier attempts. Page range to check: 92-105 here, 124-135 in the Inderscience listing. To read from a copy the user provides.

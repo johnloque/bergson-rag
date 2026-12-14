@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-08. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-14. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -11,11 +11,20 @@ under review.
 
 - **The passage is the anchor.** Every assertion points to at least one passage span with a verbatim
   quote. *Attested* relations can serve as evidence; *suggested* ones only guide exploration.
-- **Schema v1.**
-  - 8 types: work, person, concept, term, distinction, doctrine, thesis, image.
-  - 9 relations: `definit`, `exprime`, `pole_de`, `critique`, `attribue_a`, `illustre`, `implique`,
-    `mentionne`, `reprend`.
-  - Each relation carries provenance: evidence, status, confidence, extraction run, model, prompt hash.
+- **Schema v1, two levels** (decided on 2026-12-14, replaces the 8 types of the audit).
+  - Core, for any text of the media library: Œuvre, Expression, Édition, Personne, Organisation, Concept,
+    Terme; relations `auteur_de`, `partie_de`, `realise`, `edition_de`, `mentionne`, `definit`, `exprime`,
+    `renvoie_a`, `apparente_a`, `proche_de`. A passage is a fragment of an Expression.
+  - History of thought: Doctrine, Courant, Thèse, Argument, Problème, Distinction, Illustration, Discipline;
+    relations `pole_de`, `s_oppose_a`, `critique`, `attribue_a`, `implique` (doctrine only), `illustre`, `pose`,
+    `repond_a`, `recuse`, `membre_de`, `soutient`, `premisse_de`, `conclut`, `objecte_a`, `releve_de`.
+  - Grounded in AIF (arguments go through a scheme node), OntoClean (Courant and Doctrine have different
+    identity criteria; Agent is a role) and LRMoo (work, expression, manifestation). Bergson appears only in
+    the instances and in the language-specific cue lists.
+  - Each relation carries provenance: evidence, status, confidence, extraction run, model, prompt hash. Each
+    piece of evidence also carries its date and its `locuteur` (`auteur`, or `rapporte` with who). One relation
+    can gather both kinds; an author who reports a view to reject it and asserts it elsewhere sends the
+    relation to review.
 - **Graduated validation.**
   - A relation is accepted automatically only if:
     - its quote is verbatim;
@@ -81,8 +90,15 @@ under review.
     with", so the link types followed are returned too.
   - Settings: one versioned file for all values; the user and the agent only choose a mode (close, balanced,
     exploratory), which changes `a`. Each result records its settings.
-- **Storage.** `knowledge/` (YAML for entities, JSONL for relations) is the versioned source of truth;
-  the graph index is derived from it.
+- **Storage.** `knowledge/` is the versioned source of truth (YAML for entities); the graph index is
+  derived from it. Format decided on 2026-12-14:
+  - `evidence.jsonl`, append-only, one line per passage, relation and extraction run: relation, ends,
+    stable passage id, verbatim quote, `locuteur` (and who is reported, with the cue), run, model, prompt
+    hash, confidence;
+  - relations and their status are not stored: the index groups evidence by `(relation, from, to)` and
+    the validation rules recompute the status; dates are derived from passage to work;
+  - `patches.jsonl`: declarative human corrections keyed by `(passage, relation, from, to)`, overriding
+    the computed result.
 - **Extraction.** It may be done by the connected agent (decided on 2026-12-02) through a
   `propose_relations` tool that writes into the review queue under the same rules. `mentionne` and
   terms can be pre-annotated without an LLM.
@@ -108,8 +124,6 @@ under review.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.
 - **Phase 6.**
-  - Split the schema in two levels: a core level for any media library, and a philosophy extension
-    describing the history of thought in general, not Bergson; *Problem* is one of its entity types.
   - Validate the schema with the MATTER cycle (decided on 2026-12-04): written definitions, open labels
     mapped by embedding shortlist and definitions, kappa and confusion matrix, revision until stable.
   - Build the gazetteers; run extraction, the status rules and the review queue.
@@ -118,7 +132,7 @@ under review.
 - **Phase 7.** An `associate` tool: personalized PageRank over auto and validated relations, returning
   the evidence passages, optionally fused with `search`.
 - **Prerequisites.**
-  - The schema validated by the user.
+  - Written definitions of each type and relation (step 1 of the MATTER cycle).
   - A review budget.
 
 **Out of scope for now** (decided on 2026-12-08): comparing the prose with other philosophers, and encoding
@@ -134,5 +148,4 @@ punctuation or sentence length.
 
 ## Open questions
 
-Validation of the two-level schema (submitted before S4), and the
-weekly review budget.
+The weekly review budget.

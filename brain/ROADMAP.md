@@ -50,7 +50,7 @@ generated: true
 - Effort (days): 8-12
 - Waits for: ms-phase0-spikes
 - Open tasks:
-  - `task-two-level-ontology-core-and-philosophy` (p1, todo): A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson.
+  - `task-two-level-ontology-core-and-philosophy` (p1, doing): A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson.
 
 ## ms-phase7-graph-channel: Phase 7: graph channel [upcoming]
 - Scope: associate tool: PPR over auto and validated relations, returns evidence passages.

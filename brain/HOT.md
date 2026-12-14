@@ -11,12 +11,10 @@ updated: 2026-12-14
   eval.scripts.run_replay` (exp-s7-eval-tool), 40 questions (rule-read-replay-statistics).
 - Spikes done: S1 (Qdrant stays), S5, S7, S10, S11 (dissect v3, nDCG@10 0.867 vs 0.752). S8 waits for q-hardware.
 
-## In progress (branch docs/roadmap-at-t0)
-- ROADMAP.md lists only what remains (generate.py changed); rule in AGENTS.md: roadmap kept current at T0,
-  HOT.md rewritten when a branch starts.
-- Tasks merged (user, 2026-12-14): the Problem type belongs to task-two-level-ontology-core-and-philosophy;
-  the remaining MCP author texts belong to task-per-corpus-configuration-layer (the dissect skill is already
-  author-agnostic).
+## In progress (branch feat/two-level-ontology, from docs/roadmap-at-t0)
+- dec-two-level-ontology-v1-core-and-history-of-thought decided: core plus history of thought (AIF, OntoClean,
+  LRMoo, InPhO; Grenon and Garbacz unread), `locuteur` per piece of evidence, evidence.jsonl format.
+- User grading eval/judgments_blind2.md (untracked copy in the main worktree; grades go back to PR #86).
 
 ## Other branches
 - PR #86 (pooled judgments, draft, worktree bergson-rag-wt-pooled): eval/judgments_blind2.md (20 passages,
@@ -26,8 +24,10 @@ updated: 2026-12-14
   bergson-rag-wt-s1-store) no longer match the shared Qdrant index.
 
 ## Next step
-- task-per-corpus-configuration-layer (incl. MCP texts; rerun S11 D afterwards), then
-  task-two-level-ontology-core-and-philosophy (submitted to the user before S4); S9 after S4.
+- Step 1 of dec-schema-canonicalisation-protocol: a definition per type and relation (domain, range, Bergson
+  example, counter-example), the annotation guide of S4. Then S4 on 40 passages in the evidence.jsonl format,
+  which also gives the double labelling of MATTER; full extraction (phase 6) only if S4 meets its criteria.
+  S9 after S4.
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.

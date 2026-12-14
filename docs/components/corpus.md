@@ -1,6 +1,6 @@
 # Corpus and identifiers
 
-Status as of 2026-12-02. Derived from `brain/wiki/corpus/`; the memory is the source of truth.
+Status as of 2026-12-13. Derived from `brain/wiki/corpus/`; the memory is the source of truth.
 
 ## In place
 
@@ -11,14 +11,17 @@ Status as of 2026-12-02. Derived from `brain/wiki/corpus/`; the memory is the so
   including unnumbered ones ("entre les p. 86 et 87"). Verse is treated as paragraphs.
 - **Chunking.** One chunk per paragraph, with no overlap, never crossing a section: 2,164 chunks,
   about 593,000 words.
+- **Identifiers** (`src/ids.py`). Corpus, work, section, then the paragraph's number within its
+  section: passage `bergson_1907_EC_s3_p15`, chunk `bergson_1907_EC_s3_c15`, section
+  `bergson_1907_EC_s3`. An inserted or removed paragraph only shifts its own section. Each passage
+  carries a `content_sha`; `data/id_history.csv` maps old ids to new ones (`scripts/build_id_history.py`
+  after a re-ingestion, then `scripts/migrate_ids.py` on the stored ids). Two ingestions give identical
+  ids and hashes.
 - **Metadata.** `src/works.py` holds the titles and years of works and of anthology texts (ES, PM).
   `frontend/src/lib/works.ts` mirrors it by hand.
 
 ## Known limitations
 
-- **Sequential ids** (`{work}_p{n}`, `{work}_c{n}`): inserting or removing one paragraph shifts every
-  later id. This would invalidate the gold set, the conversation history and any future graph. It is
-  the first point to fix before building an ontology.
 - **Images not pinned.** The corpus is pinned at bergson-synoptique `039143d` by
   `scripts/fetch_corpus.sh` (bump it deliberately, then re-ingest), but the Qdrant Docker image
   (`latest`) and `torch` are not.
@@ -37,11 +40,9 @@ Status as of 2026-12-02. Derived from `brain/wiki/corpus/`; the memory is the so
 1. Corpus commit pinned (done). Store each source file by hash, with a `sources.yaml` manifest (URL, commit,
    license, edition, facsimile).
 2. Export to Markdown + YAML: one file per work or text, with a paragraph anchor and its page.
-3. Stable ids: a readable `passage_id`, a `content_sha`, an `id_history` table, and the old ids kept as
-   `legacy_ids`.
+3. Stable ids: done on 2026-12-13 (see Identifiers above).
 4. Fix the edition metadata; filter out heading-only paragraphs.
-5. Build the index from these files only (`make index`). Two rebuilds must give identical ids and
-   hashes, and the rebuild time must be measured.
+5. Build the index from these files only (`make index`), and measure the rebuild time.
 
 ## Open questions
 

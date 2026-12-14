@@ -115,7 +115,7 @@ _TITLE_ATTRIBUTION.update(
 )
 
 # A 4-digit year, anchored so it doesn't match inside a work_id/chunk_id
-# token like "1907_EC" or "1907_EC_c5" (the trailing "_" is a word
+# token like "1907_EC" or "bergson_1907_EC_s1_c5" (the trailing "_" is a word
 # character, same class as the preceding digit, so \b doesn't fall between
 # them — deliberate, not an oversight: a chunk_id mentioned near a title is
 # not the model's own year claim about that title).
@@ -186,8 +186,9 @@ def _extract_citations(answer: str) -> tuple[str, ...]:
        work_id (`data/processed/chunks/1932_2S.json`) whose segment after
        the first underscore starts with a digit, not a letter — an
        `[A-Z]+`-style pattern would fail to recognize a genuine citation
-       like `1932_2S_c62` (a real chunk_id seen in this project's own
-       `eval/results/ragas_checkpoint.jsonl` output) as a citation at all.
+       like `1932_2S_c62` (a real legacy chunk_id seen in this project's own
+       `eval/results/ragas_checkpoint.jsonl` output, now
+       `bergson_1932_2S_s1_c62`) as a citation at all.
     2. Even a token that *is* shaped exactly like a chunk_id can still be
        wrong — out of range, or naming a real chunk_id from outside this
        answer's `chunks`. The question this check actually needs answered

@@ -23,7 +23,7 @@ generated: true
 - Effort (days): 4-6
 - Delivers: brick-stable-passage-ids
 - Depends on: ms-phase1-eval-baseline
-- Tasks: todo 0 | doing 0 | done 0 | dropped 0
+- Tasks: todo 0 | doing 0 | done 1 | dropped 0
 
 ## ms-phase3-retrieval-service: Phase 3: retrieval service and Store [upcoming] target none
 - Success criterion: Replay delta 0 +/- 1; UI unchanged; tests green; search p95 under 1.5 s with reranker.

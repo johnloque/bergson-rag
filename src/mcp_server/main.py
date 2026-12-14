@@ -34,6 +34,7 @@ from src.api.dependencies import (
     get_reranker,
     get_sparse_embedder,
 )
+from src.ids import CORPUS_ID
 from src.mcp_server.spans import Span, cut
 from src.retrieval.filtering import filtered_hybrid_search
 from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, rerank
@@ -48,15 +49,15 @@ INSTRUCTIONS = (
     "Passages from the works of Henri Bergson, in French. search returns whole passages, except "
     "the long ones, cut after 800 words: read the rest with read_span when you rely on them. Quote "
     "only text returned by these tools, word for word, and give the passage_id of every quote in "
-    "square brackets, e.g. [1907_EC_p25]. If the passages do not answer the question, say so."
+    "square brackets, e.g. [bergson_1907_EC_s3_p15]. If the passages do not answer the question, "
+    "say so."
 )
 
 # One model call at a time, and no double loading between warm-up and a first call.
 _engine_lock = threading.Lock()
 _log_lock = threading.Lock()
 _call_log: Path | None = None
-# The only corpus served, logged with each call: ids will carry it once corpora are several.
-CORPUS_ID = "bergson"
+
 
 server = MCPServer("bergson", instructions=INSTRUCTIONS, log_level="WARNING")
 READ_ONLY = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
@@ -152,7 +153,9 @@ def search(
 
 @server.tool(annotations=READ_ONLY)
 def read_span(
-    passage_id: Annotated[str, Field(description="As returned by search, e.g. 1907_EC_p25")],
+    passage_id: Annotated[
+        str, Field(description="As returned by search, e.g. bergson_1907_EC_s3_p15")
+    ],
     start_word: Annotated[int, Field(ge=0, description="First word to read")] = 0,
     ctx: Context = None,
 ) -> SpanOut:

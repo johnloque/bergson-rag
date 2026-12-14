@@ -16,5 +16,4 @@ generated: true
 | task-configurable-author-references-mcp-tool-texts-incl | p2 | todo |  | Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. |
 | task-corpus-id-in-the-retrieval-trace | p2 | todo |  | Every traced call records the corpus_id it searched. |
 | task-per-corpus-configuration-layer | p2 | todo |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |
-| task-prefix-passage-ids-with-the-corpus-id | p2 | todo |  | Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. |
 | task-two-level-ontology-core-and-philosophy | p2 | todo |  | A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. |

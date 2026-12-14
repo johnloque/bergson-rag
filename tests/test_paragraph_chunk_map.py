@@ -23,18 +23,18 @@ pytestmark = pytest.mark.skipif(
 # test was written — Q001 (mono, single-chunk match), Q004 (mono), and Q007
 # (multi-work, four paragraph_ids across two works).
 Q001_WORK_ID = "1907_EC"
-Q001_PARAGRAPH_ID = "1907_EC_p13"
-Q001_CHUNK_ID = "1907_EC_c13"
+Q001_PARAGRAPH_ID = "bergson_1907_EC_s3_p3"
+Q001_CHUNK_ID = "bergson_1907_EC_s3_c3"
 
 Q004_WORK_ID = "1900_R"
-Q004_PARAGRAPH_ID = "1900_R_p170"
-Q004_CHUNK_ID = "1900_R_c170"
+Q004_PARAGRAPH_ID = "bergson_1900_R_s4_p25"
+Q004_CHUNK_ID = "bergson_1900_R_s4_c25"
 
 Q007_MAPPINGS = (
-    ("1888_EDIC", "1888_EDIC_p1", "1888_EDIC_c1"),
-    ("1934_PM", "1934_PM_p45", "1934_PM_c45"),
-    ("1934_PM", "1934_PM_p60", "1934_PM_c60"),
-    ("1934_PM", "1934_PM_p68", "1934_PM_c68"),
+    ("1888_EDIC", "bergson_1888_EDIC_s1_p1", "bergson_1888_EDIC_s1_c1"),
+    ("1934_PM", "bergson_1934_PM_s3_p21", "bergson_1934_PM_s3_c21"),
+    ("1934_PM", "bergson_1934_PM_s3_p36", "bergson_1934_PM_s3_c36"),
+    ("1934_PM", "bergson_1934_PM_s3_p44", "bergson_1934_PM_s3_c44"),
 )
 
 

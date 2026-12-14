@@ -71,46 +71,46 @@ export interface TextCitationRange {
 
 // Per anthology, one entry per individual text in document order — citations
 // carry no per-text identifier, so this range is how a reader attributes
-// e.g. 1919_ES_c160 to "L'effort intellectuel". Front matter (1934_PM_c1–c3,
+// e.g. bergson_1919_ES_s6_c8 to "L'effort intellectuel". Front matter (bergson_1934_PM_s1_c1–c3,
 // the Avant-propos) is not a text and has no entry. Re-run the extraction
 // script after any re-chunking: chunk numbers are not stable across chunkings.
 export const ANTHOLOGY_TEXT_RANGES: Record<string, readonly TextCitationRange[]> = {
   '1919_ES': [
-    { title: 'La conscience et la vie', chunkRange: ['1919_ES_c1', '1919_ES_c27'] },
-    { title: "L'âme et le corps", chunkRange: ['1919_ES_c28', '1919_ES_c47'] },
+    { title: 'La conscience et la vie', chunkRange: ['bergson_1919_ES_s1_c1', 'bergson_1919_ES_s1_c27'] },
+    { title: "L'âme et le corps", chunkRange: ['bergson_1919_ES_s2_c1', 'bergson_1919_ES_s2_c20'] },
     {
       title: '"Fantômes de vivants" et "recherche psychique"',
-      chunkRange: ['1919_ES_c48', '1919_ES_c68'],
+      chunkRange: ['bergson_1919_ES_s3_c1', 'bergson_1919_ES_s3_c21'],
     },
-    { title: 'Le rêve', chunkRange: ['1919_ES_c69', '1919_ES_c100'] },
+    { title: 'Le rêve', chunkRange: ['bergson_1919_ES_s4_c1', 'bergson_1919_ES_s4_c32'] },
     {
       title: 'Le souvenir du présent et la fausse reconnaissance',
-      chunkRange: ['1919_ES_c101', '1919_ES_c152'],
+      chunkRange: ['bergson_1919_ES_s5_c1', 'bergson_1919_ES_s5_c52'],
     },
-    { title: "L'effort intellectuel", chunkRange: ['1919_ES_c153', '1919_ES_c203'] },
+    { title: "L'effort intellectuel", chunkRange: ['bergson_1919_ES_s6_c1', 'bergson_1919_ES_s6_c51'] },
     {
       title: 'Le cerveau et la pensée : une illusion philosophique',
-      chunkRange: ['1919_ES_c204', '1919_ES_c230'],
+      chunkRange: ['bergson_1919_ES_s7_c1', 'bergson_1919_ES_s7_c27'],
     },
   ],
   '1934_PM': [
-    { title: 'Introduction (première partie)', chunkRange: ['1934_PM_c4', '1934_PM_c24'] },
-    { title: 'Introduction (deuxième partie)', chunkRange: ['1934_PM_c25', '1934_PM_c73'] },
-    { title: 'Le possible et le réel', chunkRange: ['1934_PM_c74', '1934_PM_c87'] },
-    { title: "L'intuition philosophique", chunkRange: ['1934_PM_c88', '1934_PM_c112'] },
-    { title: 'La perception du changement', chunkRange: ['1934_PM_c113', '1934_PM_c129'] },
-    { title: 'Deuxième conférence', chunkRange: ['1934_PM_c130', '1934_PM_c152'] },
-    { title: 'Introduction à la métaphysique', chunkRange: ['1934_PM_c153', '1934_PM_c223'] },
-    { title: 'La philosophie de Claude Bernard', chunkRange: ['1934_PM_c224', '1934_PM_c232'] },
+    { title: 'Introduction (première partie)', chunkRange: ['bergson_1934_PM_s2_c1', 'bergson_1934_PM_s2_c21'] },
+    { title: 'Introduction (deuxième partie)', chunkRange: ['bergson_1934_PM_s3_c1', 'bergson_1934_PM_s3_c49'] },
+    { title: 'Le possible et le réel', chunkRange: ['bergson_1934_PM_s4_c1', 'bergson_1934_PM_s4_c14'] },
+    { title: "L'intuition philosophique", chunkRange: ['bergson_1934_PM_s5_c1', 'bergson_1934_PM_s5_c25'] },
+    { title: 'La perception du changement', chunkRange: ['bergson_1934_PM_s6_c1', 'bergson_1934_PM_s6_c17'] },
+    { title: 'Deuxième conférence', chunkRange: ['bergson_1934_PM_s7_c1', 'bergson_1934_PM_s7_c23'] },
+    { title: 'Introduction à la métaphysique', chunkRange: ['bergson_1934_PM_s8_c1', 'bergson_1934_PM_s8_c71'] },
+    { title: 'La philosophie de Claude Bernard', chunkRange: ['bergson_1934_PM_s9_c1', 'bergson_1934_PM_s9_c9'] },
     {
       title: 'Sur le pragmatisme de William James. Vérité et réalité.',
-      chunkRange: ['1934_PM_c233', '1934_PM_c253'],
+      chunkRange: ['bergson_1934_PM_s10_c1', 'bergson_1934_PM_s10_c21'],
     },
-    { title: "La vie et l'œuvre de Ravaisson", chunkRange: ['1934_PM_c254', '1934_PM_c311'] },
+    { title: "La vie et l'œuvre de Ravaisson", chunkRange: ['bergson_1934_PM_s11_c1', 'bergson_1934_PM_s11_c58'] },
   ],
 }
 
-// "1919_ES_c153 à 1919_ES_c203": both endpoints as full chunk_ids, exactly as
+// "bergson_1919_ES_s6_c1 à bergson_1919_ES_s6_c51": both endpoints as full chunk_ids, exactly as
 // they appear in citations.
 export function formatChunkRange([first, last]: readonly [string, string]): string {
   if (first === last) return first

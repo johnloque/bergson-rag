@@ -31,12 +31,12 @@ Q001_QUERY = (
     "Quel usage Bergson fait-il de l'image de la boule de neige pour "
     "illustrer la perception du changement ?"
 )
-Q001_CHUNK_ID = "1907_EC_c13"
+Q001_CHUNK_ID = "bergson_1907_EC_s3_c3"
 # Q007 (eval/questions.yaml) — a second real chunk.
 Q007_QUERY = (
     "Selon Bergson, en quoi la structure du langage est-elle source de problèmes en philosophie ?"
 )
-Q007_CHUNK_ID = "1888_EDIC_c1"
+Q007_CHUNK_ID = "bergson_1888_EDIC_s1_c1"
 
 
 def _collection_populated() -> bool:

@@ -42,11 +42,14 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 
 from eval.scripts.provenance import git_info
 from eval.scripts.question_set import QUESTIONS_PATH, Question, load_questions
-from src.paragraph_chunk_map import parse_paragraph_id, resolve_chunk_id
+from scripts.migrate_ids import load_mapping, rewrite
+from src.ids import PASSAGE_ID_IN_TEXT, parse_passage_id
+from src.paragraph_chunk_map import resolve_chunk_id
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 RUNS_DIR = REPO_ROOT / "data" / "s11"
@@ -116,8 +119,15 @@ def final_passages(text: str) -> list[str] | None:
     lines = [line for line in text.splitlines() if PASSAGES_LINE.match(line.strip().strip("*`"))]
     if not lines:
         return None
-    ids = re.findall(r"\d{4}_[0-9A-Za-z]+_p\d+", lines[-1])
+    # Answers stored before the id migration carry legacy ids: translate them.
+    line = rewrite(lines[-1], _id_mapping(), set())
+    ids = PASSAGE_ID_IN_TEXT.findall(line)
     return list(dict.fromkeys(ids))
+
+
+@cache
+def _id_mapping() -> dict[str, str]:
+    return load_mapping()
 
 
 # --- server -------------------------------------------------------------------------------------
@@ -346,7 +356,7 @@ def to_chunks(passage_ids: list[str]) -> tuple[list[str], int]:
     chunks, unknown = [], 0
     for pid in passage_ids:
         try:
-            chunk = resolve_chunk_id(parse_paragraph_id(pid)[0], pid)
+            chunk = resolve_chunk_id(parse_passage_id(pid).work_id, pid)
         except (ValueError, KeyError, FileNotFoundError):
             unknown += 1
             continue

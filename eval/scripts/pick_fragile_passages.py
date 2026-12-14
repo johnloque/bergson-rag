@@ -33,14 +33,15 @@ from eval.scripts.simulate_judgments import (
     load_rankings,
     with_grades,
 )
-from src.paragraph_chunk_map import parse_paragraph_id, resolve_chunk_id
+from src.ids import parse_passage_id
+from src.paragraph_chunk_map import resolve_chunk_id
 
 METRICS = ("nDCG@10", "MRR@10")
 SEED = 42
 
 
 def paragraph_text(paragraph_id: str, chunks_dir: Path) -> str:
-    work_id, _ = parse_paragraph_id(paragraph_id)
+    work_id = parse_passage_id(paragraph_id).work_id
     paragraphs_dir = chunks_dir.parent / "paragraphs"
     for record in json.loads((paragraphs_dir / f"{work_id}.json").read_text(encoding="utf-8")):
         if record["paragraph_id"] == paragraph_id:
@@ -67,7 +68,7 @@ def main() -> None:
     change = counts / counts.sum(axis=1, keepdims=True)  # mean P(user grade | agent grade)
 
     def chunk(key):
-        return resolve_chunk_id(parse_paragraph_id(key[1])[0], key[1], args.chunks_dir)
+        return resolve_chunk_id(parse_passage_id(key[1]).work_id, key[1], args.chunks_dir)
 
     # Every agent grade the user has not given, by question: the state the replay is scored with.
     free = {

@@ -36,8 +36,10 @@ Q002_QUERY = (
     "Quelle thèse Bergson explique-t-il à travers l'image de la fonte d'un morceau de "
     "sucre dans un verre d'eau ?"
 )
-Q002_GOLD_CHUNK_IDS = frozenset({"1907_EC_c25", "1907_EC_c398", "1934_PM_c16"})
-Q002_CHUNK_ID = "1907_EC_c25"
+Q002_GOLD_CHUNK_IDS = frozenset(
+    {"bergson_1907_EC_s3_c15", "bergson_1907_EC_s6_c82", "bergson_1934_PM_s2_c13"}
+)
+Q002_CHUNK_ID = "bergson_1907_EC_s3_c15"
 
 # Q009 (eval/questions.yaml) — same confirmed, persistent retrieval miss
 # as tests/test_confidence.py's own Q009 case: the real hybrid_search +
@@ -299,25 +301,25 @@ def test_confidence_preview_malformed_body_returns_422(client):
 #
 # Fixtures below are real chunk_ids from 1934_PM's current chunking
 # (data/processed/chunks/1934_PM.json), hand-verified against that file:
-# section 1934_PM_s2 runs paragraphs 4-24 (chunks c4-c24), section
-# 1934_PM_s3 starts right after at paragraph 25 (chunk c25) — a real,
+# section bergson_1934_PM_s2 runs paragraphs 4-24 (chunks c4-c24), section
+# bergson_1934_PM_s3 starts right after at paragraph 25 (chunk c25) — a real,
 # adjacent-paragraph, different-section pair, not a synthetic one.
 
-# Mid-section: both paragraph_id-1 and +1 exist and stay inside 1934_PM_s2.
-NEIGHBOR_MID_CHUNK_ID = "1934_PM_c5"
-NEIGHBOR_MID_PREV_ID = "1934_PM_c4"
-NEIGHBOR_MID_NEXT_ID = "1934_PM_c6"
+# Mid-section: both paragraph_id-1 and +1 exist and stay inside bergson_1934_PM_s2.
+NEIGHBOR_MID_CHUNK_ID = "bergson_1934_PM_s2_c2"
+NEIGHBOR_MID_PREV_ID = "bergson_1934_PM_s2_c1"
+NEIGHBOR_MID_NEXT_ID = "bergson_1934_PM_s2_c3"
 
-# Last chunk of 1934_PM_s2: paragraph_id+1 (p25) exists but resolves to
-# 1934_PM_c25, which belongs to the next section (1934_PM_s3) — the actual
+# Last chunk of bergson_1934_PM_s2: paragraph_id+1 (p25) exists but resolves to
+# bergson_1934_PM_s3_c1, which belongs to the next section (bergson_1934_PM_s3) — the actual
 # section-boundary regression case, not just "no more paragraphs".
-NEIGHBOR_SECTION_LAST_CHUNK_ID = "1934_PM_c24"
-NEIGHBOR_SECTION_LAST_PREV_ID = "1934_PM_c23"
+NEIGHBOR_SECTION_LAST_CHUNK_ID = "bergson_1934_PM_s2_c21"
+NEIGHBOR_SECTION_LAST_PREV_ID = "bergson_1934_PM_s2_c20"
 
-# First chunk of 1934_PM_s3: paragraph_id-1 (p24) exists but resolves to
-# 1934_PM_c24, which belongs to the previous section (1934_PM_s2).
-NEIGHBOR_SECTION_FIRST_CHUNK_ID = "1934_PM_c25"
-NEIGHBOR_SECTION_FIRST_NEXT_ID = "1934_PM_c26"
+# First chunk of bergson_1934_PM_s3: paragraph_id-1 (p24) exists but resolves to
+# bergson_1934_PM_s2_c21, which belongs to the previous section (bergson_1934_PM_s2).
+NEIGHBOR_SECTION_FIRST_CHUNK_ID = "bergson_1934_PM_s3_c1"
+NEIGHBOR_SECTION_FIRST_NEXT_ID = "bergson_1934_PM_s3_c2"
 
 
 @pytest.mark.slow

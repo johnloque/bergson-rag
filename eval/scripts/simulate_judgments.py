@@ -40,7 +40,8 @@ from eval.scripts.run_replay import (
     RESULTS_DIR,
     score_rankings,
 )
-from src.paragraph_chunk_map import parse_paragraph_id, resolve_chunk_id
+from src.ids import parse_passage_id
+from src.paragraph_chunk_map import resolve_chunk_id
 
 EVAL_DIR = QUESTIONS_PATH.parent
 AGENT_FILES = (EVAL_DIR / "judgments_batch2.yaml", EVAL_DIR / "judgments_batch3.yaml")
@@ -161,7 +162,7 @@ def main() -> None:
     targeted = load_blind_grades(TARGETED_FILE) if TARGETED_FILE.exists() else {}
 
     chunk_of = {
-        key: resolve_chunk_id(parse_paragraph_id(key[1])[0], key[1], args.chunks_dir)
+        key: resolve_chunk_id(parse_passage_id(key[1]).work_id, key[1], args.chunks_dir)
         for key in agent
     }
     chunk = chunk_of.__getitem__

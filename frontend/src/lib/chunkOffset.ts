@@ -4,21 +4,21 @@
 //
 // Computed purely from `paragraph_ids`, not tracked through navigation —
 // one chunk = one paragraph (src/ingestion/chunking.py, see
-// lib/citation.ts's own comment), so the paragraph index already IS the
-// chunk's linear position; the offset between any two chunks in the same
-// work is just the difference of their paragraph indices. No state needs
+// lib/citation.ts's own comment), and paragraphs are numbered within their
+// section; neighbors never cross a section edge (GET /chunks/{id}/neighbors),
+// so the offset is the difference of paragraph numbers in the same section. No state needs
 // threading through PositionFilmstrip's prev/next clicks or through
 // state/turnUi.tsx's `neighbors` map to get this right.
 
-import { paragraphIndex } from './citation'
+import { passagePosition } from './citation'
 
 export interface OffsetAnchorChunk {
   work_id: string
   paragraph_ids: string[]
 }
 
-// `null` when `chunk` or every same-work anchor lacks a parseable
-// paragraph index, or when `anchors` has no chunk from the same work at
+// `null` when `chunk` or every same-section anchor lacks a parseable
+// passage id, or when `anchors` has no chunk from the same section at
 // all (a neighbor should never be reachable outside the anchors' work, but
 // this stays a display-only fallback rather than a thrown error either
 // way).
@@ -26,14 +26,14 @@ export function distanceFromNearestAnchor(
   chunk: OffsetAnchorChunk,
   anchors: OffsetAnchorChunk[],
 ): number | null {
-  const chunkIndex = paragraphIndex(chunk.paragraph_ids[0])
-  if (chunkIndex === null) return null
+  const position = passagePosition(chunk.paragraph_ids[0])
+  if (position === null) return null
   let best: number | null = null
   for (const anchor of anchors) {
     if (anchor.work_id !== chunk.work_id) continue
-    const anchorIndex = paragraphIndex(anchor.paragraph_ids[0])
-    if (anchorIndex === null) continue
-    const diff = chunkIndex - anchorIndex
+    const anchorPosition = passagePosition(anchor.paragraph_ids[0])
+    if (anchorPosition === null || anchorPosition.section !== position.section) continue
+    const diff = position.paragraph - anchorPosition.paragraph
     if (best === null || Math.abs(diff) < Math.abs(best)) best = diff
   }
   return best

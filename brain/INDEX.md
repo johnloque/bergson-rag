@@ -32,19 +32,20 @@ generated: true
 - `brick-retrieval-metrics` Retrieval metrics [operational]: Offline replay of 40 typed questions: recall@k and MRR on central passages, graded nDCG@10, work coverage, abstention, paired tests; no LLM judge.
 - `brick-retrieval-service` Retrieval service [planned]: Store protocol and side-effect-free search, read_span, neighbors, works; no FastAPI or conversation SQLite.
 - `brick-sparse-bm25` Sparse BM25 channel [operational]: BM25 sparse vectors on French Snowball stems, IDF modifier in Qdrant.
-- `brick-stable-passage-ids` Stable passage ids [planned]: Readable passage id plus content hash and id history, resisting corpus corrections.
+- `brick-stable-passage-ids` Stable passage ids [operational]: Readable passage id plus content hash and id history, resisting corpus corrections.
 - `brick-tei-ingestion` TEI ingestion [operational]: Parses the 8 TEI P5 works into work/section/paragraph chunks and resolves pages, including unnumbered ones.
 - `brick-work-metadata` Work metadata table [operational]: Titles and years of works and anthology texts (src/works.py), hand-mirrored in frontend/src/lib/works.ts.
 
-### stack-items (29)
+### stack-items (30)
 - `stack-bge-m3` BGE-M3 [selected]: BAAI multilingual dense embedding model.
 - `stack-bge-reranker` bge-reranker-v2-m3 [selected]: BAAI cross-encoder reranker.
 - `stack-claude-code` Claude Code [candidate]: Agent harness for generation and extraction through MCP; also a generation backend of the app.
 - `stack-cytoscape` Cytoscape.js [candidate]: Candidate graph view component for the /graph screen.
 - `stack-fastapi` FastAPI [selected]: HTTP API framework.
 - `stack-fastembed` FastEmbed [selected]: BM25 sparse embedding (stemmer disabled, text arrives stemmed).
+- `stack-fasttext` fastText French vectors [candidate]: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per lemma, for proche_de links.
 - `stack-gliner` GLiNER [candidate]: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; candidate for LLM-free term spotting.
-- `stack-ladybugdb` LadybugDB [candidate]: Kuzu fork: FTS, vectors and graph in one store; state and license unchecked (spike S1).
+- `stack-ladybugdb` LadybugDB [candidate]: Kuzu fork: FTS, vectors and graph in one file; ranks like Qdrant, word index unsafe after a crash (S1).
 - `stack-langchain-community` langchain-community [retired]: Pinned for RAGAS compatibility; retired with it.
 - `stack-litellm` LiteLLM [retired]: Provider abstraction for LLM calls; retired with local generation.
 - `stack-mcp-python-sdk` MCP Python SDK [selected]: Official SDK for the MCP server (stdio, streamable HTTP).
@@ -104,6 +105,7 @@ generated: true
 - [dec-mcp-exposure](wiki/architecture/dec-mcp-exposure.md) MCP tools search, read_span, neighbors, list_works; stdio first, bounded results with citation strings. `decision/active`
 - [dec-mcp-lowest-priority](wiki/architecture/dec-mcp-lowest-priority.md) Legacy: MCP exposure of search and lookup, first item to cut if time ran short. `decision/superseded`
 - [dec-neighbors-two-step](wiki/architecture/dec-neighbors-two-step.md) neighbors first returns relation types with counts, then quotes only for the types the agent picks (types parameter). `decision/active`
+- [dec-retrieval-engine-reusable-for-the-whole-media-libr](wiki/architecture/dec-retrieval-engine-reusable-for-the-whole-media-libr.md) Proposed: the engine becomes generic (future kb-core), Bergson one corpus among others; extraction into its own repo only when a second consumer comes. `decision/proposed`
 - [dec-sqlite-tracing](wiki/architecture/dec-sqlite-tracing.md) Proposed: tool_calls and review_events tables in service.db; OTel spans with no exporter by default. `decision/proposed`
 - [dec-whole-passages](wiki/architecture/dec-whole-passages.md) search returns a passage whole up to 800 words (97% of the corpus), then its beginning marked truncated; read_span gives the rest. `decision/active`
 - [exp-s5-mcp](wiki/architecture/exp-s5-mcp.md) Passed with Claude Code: it calls search and read_span and cites returned ids; OpenCode not tested, moved to S8. `experiment/done`
@@ -120,9 +122,9 @@ generated: true
 ### corpus/
 - [dec-corpus-quotations-untagged](wiki/corpus/dec-corpus-quotations-untagged.md) bergson-synoptique #3 not fixed: quote marks cover Bergson's own voices too, and footnote text is missing from the source. `decision/active`
 - [dec-paragraph-chunking](wiki/corpus/dec-paragraph-chunking.md) Each chunk is one TEI paragraph, no overlap, never crossing a section boundary (2,164 chunks). `decision/active`
-- [dec-stable-passage-ids](wiki/corpus/dec-stable-passage-ids.md) Proposed: passage_id = work/section_ord/para_ord, content_sha, id_history table, legacy ids kept. `decision/proposed`
+- [dec-stable-passage-ids](wiki/corpus/dec-stable-passage-ids.md) Passage id = corpus_work_s<section>_p<paragraph in section> (bergson_1907_EC_s3_p15), content_sha per passage, id history in data/id_history.csv. `decision/active`
 - [lim-edition-pagination-mismatch](wiki/corpus/lim-edition-pagination-mismatch.md) Text comes from UQAC (PUF reprints 1948-1970) while page numbers follow Gallica facsimiles. `limitation/open`
-- [lim-sequential-ids](wiki/corpus/lim-sequential-ids.md) Ids _p{n}/_c{n} shift after any inserted or removed paragraph, invalidating gold set, history and graph. `limitation/open`
+- [lim-sequential-ids](wiki/corpus/lim-sequential-ids.md) Ids _p{n}/_c{n} shift after any inserted or removed paragraph, invalidating gold set, history and graph. `limitation/treated`
 - [lim-unmarked-notes-and-quotes](wiki/corpus/lim-unmarked-notes-and-quotes.md) No <note>/<quote> in the TEI: references to scholars are lost and Bergson's voice is not separable. `limitation/accepted`
 - [lim-unpinned-corpus-and-images](wiki/corpus/lim-unpinned-corpus-and-images.md) Qdrant and Ollama images on latest and torch unpinned; the corpus is now pinned at bergson-synoptique 039143d. `limitation/open`
 - [q-citation-pagination-edition](wiki/corpus/q-citation-pagination-edition.md) Cite Gallica facsimile pages, UQAC/PUF pages, or both? `question/open`
@@ -160,6 +162,7 @@ generated: true
 - [dec-opencode-providers](wiki/generation/dec-opencode-providers.md) Offer local models, API keys, OpenCode Go/Zen, ChatGPT Plus/Pro, Copilot, GLM and Kimi plans; exclude Claude and Google consumer plans. `decision/proposed`
 - [dec-two-generation-backends](wiki/generation/dec-two-generation-backends.md) The app drives either OpenCode or the user's own Claude Code through one backend interface; Claude Code is never routed through OpenCode. `decision/active`
 - [exp-gen-citation-variants](wiki/generation/exp-gen-citation-variants.md) With Mistral 7B, a shown cited example works and a reworded instruction does not; v2 promoted 2026-10-13. `experiment/done`
+- [exp-s11-agent-query-strategy](wiki/generation/exp-s11-agent-query-strategy.md) Passed: dissect lifts nDCG@10 0.752 to about 0.85, recall 36/36; one pass of sub-questions with the list ranked before the answer (G) matches C. `experiment/done`
 - [lim-claude-subscription-not-in-opencode](wiki/generation/lim-claude-subscription-not-in-opencode.md) Pro/Max login works only in Claude Code and Claude.ai; Claude subscribers use Claude Code with the MCP server, or an API key. `limitation/accepted`
 - [q-claude-code-local-invocation](wiki/generation/q-claude-code-local-invocation.md) Can the app run the user's installed, self-logged-in Claude Code (claude -p) so Pro/Max plans generate, without offering claude.ai login? `question/open`
 - [q-local-model-tool-loop](wiki/generation/q-local-model-tool-loop.md) Which local model, on the available hardware, calls search/read_span correctly and cites returned passage ids? `question/open`
@@ -167,20 +170,29 @@ generated: true
 ### ontology/
 - [dec-diachronic-weighting](wiki/ontology/dec-diachronic-weighting.md) Occurrence-level matches weighted by each occurrence's date; dated evidence on edges; no concept split. `decision/active`
 - [dec-extraction-recall-capture-recapture](wiki/ontology/dec-extraction-recall-capture-recapture.md) Recall estimated without human annotation: 3-4 independent heterogeneous extractors, Chao or log-linear estimate, plus an accumulation curve. `decision/active`
+- [dec-form-analysis-out-of-scope](wiki/ontology/dec-form-analysis-out-of-scope.md) No comparison with other philosophers and no encoding of punctuation or sentence length at this stage. `decision/active`
 - [dec-graduated-validation](wiki/ontology/dec-graduated-validation.md) Proposed: auto status only with verbatim quote, typed ends, unique entities, explicit cue, self-consistency. `decision/proposed`
 - [dec-graph-out-of-scope](wiki/ontology/dec-graph-out-of-scope.md) Legacy: transversal, comparative and recurring-image questions left to a separate graph-based project. `decision/superseded`
 - [dec-ontology-v1](wiki/ontology/dec-ontology-v1.md) Proposed: 8 types (work, person, concept, term, distinction, doctrine, thesis, image), 9 relations, evidence required. `decision/proposed`
 - [dec-passage-nodes-ppr](wiki/ontology/dec-passage-nodes-ppr.md) Default graph channel: passages are PPR nodes linked to every term they mention, seeded by dense score, with IDF-like node weighting. `decision/active`
+- [dec-ppr-modes](wiki/ontology/dec-ppr-modes.md) The user and the agent choose between close, balanced and exploratory, which only change the restart. `decision/active`
+- [dec-ppr-propagation](wiki/ontology/dec-ppr-propagation.md) PPR restarting from the question, with a fixed share of each step per link type; values are starting points for S6. `decision/active`
 - [dec-schema-canonicalisation-protocol](wiki/ontology/dec-schema-canonicalisation-protocol.md) Defined closed schema, open extraction mapped by embedding shortlist plus definitions, kappa and confusion matrix, revise until stable. `decision/active`
 - [dec-semantic-proximity-layer](wiki/ontology/dec-semantic-proximity-layer.md) Concept kinship (apparente_a), ordinary-language term proximity (proche_de) and typed antagonism paths let traversal escape rigid terminology. `decision/active`
+- [dec-vector-roles](wiki/ontology/dec-vector-roles.md) BGE-M3 for meaning in context, fastText for general kinship; the graph keeps links drawn from vectors, never the vectors. `decision/active`
+- [dec-weight-of-a-lexical-field-in-a-passage](wiki/ontology/dec-weight-of-a-lexical-field-in-a-passage.md) A field counts each word by its similarity to the seed word times its idf; passages are ranked by BM25 over the field. `decision/active`
 - [exp-bge-m3-token-vectors-probe](wiki/ontology/exp-bge-m3-token-vectors-probe.md) Probe: last-layer and ColBERT token vectors of durée and image separate Bergson's sense from everyday uses, style controlled; ColBERT wider. `experiment/done`
 - [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/planned`
+- [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/done`
 - [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/planned`
 - [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/planned`
+- [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) On research subjects, does an agent writing graph queries bring better passages and links than search alone? `experiment/planned`
 - [q-diachronic-graph](wiki/ontology/q-diachronic-graph.md) How should traversal take into account that Bergson's terms shift meaning between 1888 and 1934 (intuition before/after 1903, image, durée)? `question/resolved`
-- [q-lexical-resource-license](wiki/ontology/q-lexical-resource-license.md) Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche_de seeds: licence, coverage of everyday paraphrases, effort? `question/open`
+- [q-lexical-resource-license](wiki/ontology/q-lexical-resource-license.md) Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche_de seeds: licence, coverage of everyday paraphrases, effort? `question/resolved`
 - [q-ontology-schema-validation](wiki/ontology/q-ontology-schema-validation.md) Accept, amend or reject the types and relations of audit 02; promote Problem to a type? `question/open`
+- [q-ppr-settings-exposed](wiki/ontology/q-ppr-settings-exposed.md) Which propagation settings are exposed, to whom, and how are they recorded? `question/resolved`
 - [q-review-budget](wiki/ontology/q-review-budget.md) How many hours per week, and how many items at most in the review queue? `question/open`
+- [rule-how-to-read-the-field-over-representation-test](wiki/ontology/rule-how-to-read-the-field-over-representation-test.md) A field is over-represented around a concept if its weighted rate is higher in passages with the concept, by a permutation test on passages. `rule/active`
 
 ### retrieval/
 - [dec-always-on-reranker](wiki/retrieval/dec-always-on-reranker.md) bge-reranker-v2-m3 rescores 15 fused candidates on every query. `decision/active`
@@ -188,10 +200,10 @@ generated: true
 - [dec-hybrid-retrieval](wiki/retrieval/dec-hybrid-retrieval.md) Retrieval fuses BM25 on French Snowball stems and BGE-M3 dense vectors with RRF (k=1) in Qdrant. `decision/active`
 - [dec-raw-query](wiki/retrieval/dec-raw-query.md) Queries are searched as typed: no LLM rewrite, synonym expansion or decomposition. `decision/active`
 - [dec-rerank-batch-size](wiki/retrieval/dec-rerank-batch-size.md) RERANK_BATCH_SIZE sets how many pairs the cross-encoder scores at once; 1 by default instead of 32. `decision/active`
-- [dec-store-interface](wiki/retrieval/dec-store-interface.md) Proposed: a Store protocol with Qdrant as reference implementation; LadybugDB only if spike S1 passes. `decision/proposed`
+- [dec-store-interface](wiki/retrieval/dec-store-interface.md) Qdrant stays the text store, isolated behind a Store protocol in phase 3; LadybugDB only a candidate for the graph. `decision/active`
 - [exp-hyperparam-sweep-n10](wiki/retrieval/exp-hyperparam-sweep-n10.md) Dense and sparse are complementary; RRF k=1 chosen. Exploratory, n=10. `experiment/done`
 - [exp-reranking-n10](wiki/retrieval/exp-reranking-n10.md) Cross-encoder lifts recall@1 0.40 to 0.90 and MRR 0.61 to 0.90; Q009 still not found. `experiment/done`
-- [exp-s1-store](wiki/retrieval/exp-s1-store.md) Does LadybugDB cover French FTS, exact filtered vectors and PPR stably enough to replace Qdrant? `experiment/planned`
+- [exp-s1-store](wiki/retrieval/exp-s1-store.md) LadybugDB ranks as well as Qdrant, but its word index silently misses rows after a crash and its PPR does not load on macOS arm64. `experiment/done`
 - [exp-s2-bm25-french](wiki/retrieval/exp-s2-bm25-french.md) Snowball stems, spaCy lemmas or raw tokens; effect of stopwords after stemming; exact phrase search. `experiment/planned`
 - [exp-s3-dense](wiki/retrieval/exp-s3-dense.md) Test short spans, de-framed queries and Qwen3-Embedding against BGE-M3. `experiment/planned`
 - [lim-dense-misses-framed-queries](wiki/retrieval/lim-dense-misses-framed-queries.md) BGE-M3 alone misses Q003 in its top 50 (BM25 ranks it 1st) and ranks Q009 39th; Q001 and Q004, missed in August, are found. `limitation/open`
@@ -203,8 +215,12 @@ generated: true
 ## Sources
 
 - [src-agent-as-a-judge-survey-2026](wiki/sources/src-agent-as-a-judge-survey-2026.md) Contrasts single-pass LLM judges with agentic judges that plan, use tools and pick task-specific rubrics. `external/article`
+- [src-an2018semaxis](wiki/sources/src-an2018semaxis.md) Places words on an axis defined by two antonyms in a vector space. `external/article`
+- [src-anthropic-2025-multi-agent-research-system](wiki/sources/src-anthropic-2025-multi-agent-research-system.md) Agents misjudge how much effort a task needs; explicit scaling rules in the prompt tie tool calls to complexity. `external/article`
 - [src-anthropic-agent-sdk-plan](wiki/sources/src-anthropic-agent-sdk-plan.md) Plan login: Agent SDK and claude -p draw from subscription limits; third parties may not offer claude.ai login. `external/tool_doc`
+- [src-anthropic-skill-authoring-best-practices](wiki/sources/src-anthropic-skill-authoring-best-practices.md) SKILL.md: precise name and description, short body, details in files loaded on demand. `external/tool_doc`
 - [src-anthropic-third-party-harness-ban](wiki/sources/src-anthropic-third-party-harness-ban.md) Since early 2026, Claude Pro/Max OAuth works only in Claude Code and Claude.ai; OpenCode removed that login. `external/article`
+- [src-antoniak2018stability](wiki/sources/src-antoniak2018stability.md) Nearest neighbours change a lot with small changes of the training corpus, more so for small corpora. `external/article`
 - [src-are-llms-bad-at-moral-reasoning-2026](wiki/sources/src-are-llms-bad-at-moral-reasoning-2026.md) Re-examines MoReBench: models cover 60-75% of rubrics; argues 44% of rubrics break the benchmark's own generality rule. `external/article`
 - [src-argbench-2026](wiki/sources/src-argbench-2026.md) 33 datasets, 46 tasks over argument mining, quality assessment, reasoning and generation. `external/article`
 - [src-asai-2024-self-rag](wiki/sources/src-asai-2024-self-rag.md) The model decides when to retrieve and critiques relevance and support of passages with reflection tokens. `external/article`
@@ -223,6 +239,7 @@ generated: true
 - [src-contributing](wiki/sources/src-contributing.md) PR workflow in solo development, typed branch names, conventional commits, squash merge. `internal/document`
 - [src-deepresearch-bench-2026](wiki/sources/src-deepresearch-bench-2026.md) 100 PhD-level tasks; RACE adaptive reference-based report scoring and FACT citation accuracy. `external/article`
 - [src-deer-2025](wiki/sources/src-deer-2025.md) 7 dimensions, 25 subdimensions, 101 rubric items, plus verification of cited and uncited claims. `external/article`
+- [src-deleuze-1966-bergsonism-rules-of-the-method](wiki/sources/src-deleuze-1966-bergsonism-rules-of-the-method.md) First rule: apply true and false to problems themselves and denounce false problems; from PM, De la position des problemes. `external/article`
 - [src-dependency-files](wiki/sources/src-dependency-files.md) pyproject.toml, frontend/package.json, and licenses read from installed package metadata on 2026-12-02. `internal/repo`
 - [src-dodge2015metanet](wiki/sources/src-dodge2015metanet.md) Frame-based repository and automatic analysis of conceptual metaphors. `external/article`
 - [src-dr-bench-2025](wiki/sources/src-dr-bench-2025.md) Human-authored rubrics for reports, including citation authority and fabricated references. `external/article`
@@ -236,76 +253,115 @@ generated: true
 - [src-github-copilot-opencode](wiki/sources/src-github-copilot-opencode.md) Copilot Pro, Pro+, Business and Enterprise subscriptions usable in OpenCode (changelog, January 2026). `external/article`
 - [src-giulianelli2020contextualised](wiki/sources/src-giulianelli2020contextualised.md) Clusters contextual token embeddings (BERT) to analyse lexical semantic change. `external/article`
 - [src-google-antigravity-third-party-bans](wiki/sources/src-google-antigravity-third-party-bans.md) Accounts using Antigravity/Gemini OAuth through OpenCode-like tools were disabled; Google points to AI Studio API keys. `external/article`
+- [src-grave2018fasttext](wiki/sources/src-grave2018fasttext.md) Pretrained fastText vectors trained on Common Crawl and Wikipedia, French included. `external/tool_doc`
 - [src-grenon2011philo](wiki/sources/src-grenon2011philo.md) Foundations of an ontology of the discipline of philosophy. `external/article`
 - [src-guarino2002ontoclean](wiki/sources/src-guarino2002ontoclean.md) Methodology to validate taxonomies with meta-properties (rigidity, identity, unity). `external/article`
+- [src-gueroult-structural-method-in-history-of-philosoph](wiki/sources/src-gueroult-structural-method-in-history-of-philosoph.md) Two techniques: sources and development (genetic), and the order of reasons of a system (structural, Goldschmidt's logical time). `external/article`
 - [src-guo2024lightrag](wiki/sources/src-guo2024lightrag.md) Graph-indexed RAG with dual-level (local and global) retrieval and incremental updates. `external/article`
 - [src-gutierrez2024hipporag](wiki/sources/src-gutierrez2024hipporag.md) KG plus Personalized PageRank from query entities as long-term memory for multi-hop retrieval. `external/article`
 - [src-hamilton2016diachronic](wiki/sources/src-hamilton2016diachronic.md) Diachronic word embeddings reveal laws of semantic change (conformity, innovation). `external/article`
 - [src-he2024gretriever](wiki/sources/src-he2024gretriever.md) RAG over textual graphs: retrieves a subgraph (prize-collecting Steiner tree) for graph QA. `external/article`
+- [src-heuser2012cohort](wiki/sources/src-heuser2012cohort.md) Semantic fields over 2,958 British novels, built by alternating word correlations and a historical thesaurus. `external/article`
 - [src-historag-2026](wiki/sources/src-historag-2026.md) Builds historian-defined criteria into retrieval; LLM judge after retrieval; augments rather than replaces judgment. `external/article`
+- [src-hoyle2021coherence](wiki/sources/src-hoyle2021coherence.md) Automatic topic coherence declares winners that human ratings and word intrusion do not confirm. `external/article`
 - [src-jeong-2024-adaptive-rag](wiki/sources/src-jeong-2024-adaptive-rag.md) Picks no, single or multi-step retrieval from a classifier of question complexity. `external/article`
 - [src-jiang2023structgpt](wiki/sources/src-jiang2023structgpt.md) Iterative reading-then-reasoning interfaces for LLMs over tables, KGs and databases. `external/article`
+- [src-joren-et-al-2025-sufficient-context](wiki/sources/src-joren-et-al-2025-sufficient-context.md) Strong models answer wrongly instead of abstaining when retrieved context is insufficient; sufficiency signals help abstention. `external/article`
 - [src-kimi-code-third-party](wiki/sources/src-kimi-code-third-party.md) Kimi Code membership usable in OpenCode with a Kimi Code console key; spoofing the client identifier is a violation. `external/tool_doc`
+- [src-ladybugdb-repository-and-documentation](wiki/sources/src-ladybugdb-repository-and-documentation.md) Licence, release pace, main authors and open issues of LadybugDB, read on 2026-12-08. `external/repo`
+- [src-laicher2021orthography](wiki/sources/src-laicher2021orthography.md) Clusterings of BERT vectors are skewed by the spelling of the target word, even in the higher layers. `external/article`
 - [src-legacy-readme](wiki/sources/src-legacy-readme.md) README describing the local French chatbot, its scope limits and stack. Mostly superseded. `internal/document`
 - [src-legacy-roadmap](wiki/sources/src-legacy-roadmap.md) Pre-audit roadmap of the local chatbot: architecture decisions and sprint history. Superseded. `internal/document`
 - [src-legacy-technical-docs](wiki/sources/src-legacy-technical-docs.md) Per-component docs (ingestion, retrieval, API, frontend, prompts, guardrails, CI). Describe the v0 code. `internal/document`
 - [src-li2025subgraphrag](wiki/sources/src-li2025subgraphrag.md) Simple is effective: lightweight subgraph retrieval then LLM reasoning for KG-based RAG. `external/article`
 - [src-literary-evidence-retrieval-2025](wiki/sources/src-literary-evidence-retrieval-2025.md) Model must restore a missing quotation from a primary text into criticism; tests close reading. `external/article`
+- [src-liu-et-al-2024-lost-in-the-middle](wiki/sources/src-liu-et-al-2024-lost-in-the-middle.md) Models use information at the start and end of a long context best; more retrieved documents help little. `external/article`
 - [src-llm-judge-long-form-2026](wiki/sources/src-llm-judge-long-form-2026.md) Reliability of LLM judges on long research reports against expert scores on four axes. `external/article`
 - [src-loque-bergson-synoptique](wiki/sources/src-loque-bergson-synoptique.md) Synoptic TEI-XML and TXM edition of Bergson's eight major works; the corpus this project ingests. `external/repo`
 - [src-malaterre2019hopos](wiki/sources/src-malaterre2019hopos.md) Topic-model history of philosophy of science journals, 1934-2015. `external/article`
 - [src-malaterre2022multilingual](wiki/sources/src-malaterre2022multilingual.md) Computational analyses of the emergence of philosophy of science across languages. `external/article`
 - [src-mcp-bench-2025](wiki/sources/src-mcp-bench-2025.md) Judge scores task completion, tool selection rationale and planning; permutes rubric axes to curb order bias. `external/article`
+- [src-method-of-the-explication-de-texte](wiki/sources/src-method-of-the-explication-de-texte.md) Theme, problem, thesis; senses of terms drawn from the text itself; examples secondary; linear, then discussion. `external/document`
 - [src-min-2023-factscore](wiki/sources/src-min-2023-factscore.md) Splits long-form text into atomic facts and scores the share supported by a knowledge source. `external/article`
+- [src-mosolova2025wsi](wiki/sources/src-mosolova2025wsi.md) No unsupervised method tested beats the rule of one cluster per lemma; LLMs struggle too. `external/article`
 - [src-obtic2026teirag](wiki/sources/src-obtic2026teirag.md) Faire du neuf avec du balisé: a TEI edition used as the memory of a RAG system. `external/article`
 - [src-obvil-critiques-bergson](wiki/sources/src-obvil-critiques-bergson.md) Sorbonne OBVIL and Société des amis de Bergson digital editions of critical texts on Bergson. `external/repo`
+- [src-oortwijn2021philosophical](wiki/sources/src-oortwijn2021philosophical.md) Distributional models trained on Quine do not recover an expert network of terms well enough to support philosophers. `external/article`
 - [src-openai-sign-in-with-chatgpt](wiki/sources/src-openai-sign-in-with-chatgpt.md) Plus/Pro plan usage inside partner tools (OpenCode among launch partners, 2026-09-29), with per-app weekly caps. `external/tool_doc`
 - [src-opencode-docs-skills-agents](wiki/sources/src-opencode-docs-skills-agents.md) OpenCode reads SKILL.md from .opencode/.claude/.agents skills, exposes MCP prompts as /server:prompt, agents restricted by permission rules. `external/tool_doc`
 - [src-opencode-go-zen](wiki/sources/src-opencode-go-zen.md) OpenCode's own offers: Go subscription (open models, about $10/month) and Zen/Console pay-as-you-go credits. `external/tool_doc`
 - [src-opencode-server-docs](wiki/sources/src-opencode-server-docs.md) opencode serve exposes an OpenAPI HTTP server (SDK generated from it), basic auth, provider listing, MCP servers added at runtime. `external/tool_doc`
 - [src-peroni2012fabio](wiki/sources/src-peroni2012fabio.md) Ontologies for bibliographic resources and typed citations. `external/article`
+- [src-pincemin2022semantique](wiki/sources/src-pincemin2022semantique.md) Textometry as a method to approach meaning; semantic units are built by interpretation, not given at the start. `external/article`
 - [src-piotrowski2012historical](wiki/sources/src-piotrowski2012historical.md) Synthesis lecture on processing historical texts: spelling variation, OCR, tools. `external/document`
 - [src-press-2023-self-ask](wiki/sources/src-press-2023-self-ask.md) Measures the compositionality gap; the model asks and answers explicit follow-up sub-questions, optionally with search. `external/article`
+- [src-press-et-al-2023-self-ask](wiki/sources/src-press-et-al-2023-self-ask.md) Asking explicit sub-questions before answering narrows the compositionality gap; a search engine answers each one. `external/article`
 - [src-pustejovsky-and-stubbs-2012-matter](wiki/sources/src-pustejovsky-and-stubbs-2012-matter.md) Annotation methodology book introducing the MATTER cycle: model, annotate, train, test, evaluate, revise. `external/document`
 - [src-rashkin-2023-ais](wiki/sources/src-rashkin-2023-ais.md) AIS framework: is each statement of a generated text supported by the cited source? `external/article`
+- [src-reinert1990alceste](wiki/sources/src-reinert1990alceste.md) Classifies text segments by shared vocabulary, then derives the characteristic words of each class. `external/article`
 - [src-researchqa-2025](wiki/sources/src-researchqa-2025.md) Survey-mined questions and rubrics; no system covers more than 70% of rubric items. `external/article`
 - [src-retrieval-replay-report-after-the-first-judged-bat](wiki/sources/src-retrieval-replay-report-after-the-first-judged-bat.md) Same rankings as the first n=40 replay, rescored: 5 questions fully judged, recall and MRR on grade 2 passages only. `internal/report`
 - [src-retrieval-replay-report-n-12-spike-s7](wiki/sources/src-retrieval-replay-report-n-12-spike-s7.md) Four configurations on 12 questions: means with intervals, paired tests, ranks and latencies. `internal/report`
 - [src-retrieval-replay-report-n-40](wiki/sources/src-retrieval-replay-report-n-40.md) Four configurations on 40 typed questions (36 answerable): metrics with intervals, types, work coverage, abstention, latency. `internal/report`
 - [src-schlechtweg2020semeval](wiki/sources/src-schlechtweg2020semeval.md) Shared task and datasets for unsupervised lexical semantic change detection. `external/article`
+- [src-shutova2013hgfc](wiki/sources/src-shutova2013hgfc.md) Hierarchical graph of noun clusters, searched for metaphorical links between concepts, without training data. `external/article`
 - [src-shutova2015metaphor](wiki/sources/src-shutova2015metaphor.md) Survey of the design and evaluation of metaphor processing systems. `external/article`
 - [src-simulation-of-the-agent-s-grading-errors-on-the-re](wiki/sources/src-simulation-of-the-agent-s-grading-errors-on-the-re.md) 1,000 redraws of 441 agent grades from the 20 blind grades: rerank beats hybrid on nDCG@10 in 91-99% of draws, on MRR@10 in about 50%. `internal/report`
+- [src-skinner-1969-meaning-and-understanding-in-the-hist](wiki/sources/src-skinner-1969-meaning-and-understanding-in-the-hist.md) Four mythologies: doctrines, coherence, prolepsis, parochialism; Bevir later defends coherence as a principle. `external/article`
+- [src-spike-s1-measurements](wiki/sources/src-spike-s1-measurements.md) LadybugDB 0.23.1 against Qdrant 1.19.0 on 2,164 passages: rankings, filters, build time, kills, concurrency, small graph. `internal/report`
 - [src-spike-s5-measurements](wiki/sources/src-spike-s5-measurements.md) Rankings and latency over both MCP transports, two Claude Code questions, key sentences kept by each way of cutting long passages. `internal/report`
 - [src-steen2010mipvu](wiki/sources/src-steen2010mipvu.md) Procedure for identifying linguistic metaphor word by word (MIP to MIPVU). `external/document`
 - [src-sun2024tog](wiki/sources/src-sun2024tog.md) LLM agent explores a KG by beam search over relations and entities. `external/article`
 - [src-tahmasebi2021survey](wiki/sources/src-tahmasebi2021survey.md) Edited volume on computational approaches to semantic change. `external/document`
 - [src-tei-p5-guidelines](wiki/sources/src-tei-p5-guidelines.md) TEI Consortium guidelines, chapter on stand-off markup and linking. `external/tool_doc`
+- [src-thompson2020clusters](wiki/sources/src-thompson2020clusters.md) Clustering token vectors gives topics as good as LDA with BERT, poor ones with RoBERTa. `external/article`
 - [src-tian2024theorymetaphor](wiki/sources/src-tian2024theorymetaphor.md) Metaphor identification framework guided by linguistic theory. `external/article`
 - [src-tozzi-1994-penser-par-soi-meme](wiki/sources/src-tozzi-1994-penser-par-soi-meme.md) French didactics of philosophy: philosophising as conceptualising, problematising and arguing. `external/document`
 - [src-trivedi-2023-ircot](wiki/sources/src-trivedi-2023-ircot.md) Interleaves chain-of-thought steps with retrieval for multi-step questions. `external/article`
+- [src-trivedi-et-al-2023-ircot](wiki/sources/src-trivedi-et-al-2023-ircot.md) Interleave retrieval and reasoning: start from the question as typed, let what was read decide the next query. `external/article`
 - [src-user-direction-2026-12-02](wiki/sources/src-user-direction-2026-12-02.md) Conversation of 2026-12-02: agent-based redesign, local generation dropped, document statuses, Q6/Q8 answers. `user/conversation`
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
 - [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
+- [src-user-direction-on-a-reusable-engine-for-the-media](wiki/sources/src-user-direction-on-a-reusable-engine-for-the-media.md) Conversation of 2026-12-11: engine to become generic (kb-core), Bergson one corpus among others; five changes to make now. `user/conversation`
+- [src-user-direction-on-entry-points-and-field-weighting](wiki/sources/src-user-direction-on-entry-points-and-field-weighting.md) Conversation of 2026-12-09: ColBERT term entry, fastText use at query time, field weighting by similarity and idf with BM25, permutation test. `user/conversation`
+- [src-user-direction-on-graph-queries](wiki/sources/src-user-direction-on-graph-queries.md) Conversation of 2026-12-08: the graph must answer complex structured queries; three research subjects given as tests. `user/conversation`
+- [src-user-direction-on-lexical-kinship](wiki/sources/src-user-direction-on-lexical-kinship.md) Conversation of 2026-12-08: general kinship between words from fastText, no review of occurrences or links, no token table. `user/conversation`
+- [src-user-direction-on-running-spike-s11](wiki/sources/src-user-direction-on-running-spike-s11.md) Conversation of 2026-12-10: isolated claude -p agents, Sonnet 5.5, call log in the MCP server, no blind judgement, run before the tool docs. `user/conversation`
+- [src-user-direction-on-simplifying-the-dissect-skill](wiki/sources/src-user-direction-on-simplifying-the-dissect-skill.md) Conversation of 2026-12-11: one pass of sub-questions, philosophical reading practices kept, no author named; non-regression run of D. `user/conversation`
+- [src-user-direction-on-spike-s1-and-the-store](wiki/sources/src-user-direction-on-spike-s1-and-the-store.md) Conversation of 2026-12-08: Qdrant stays the store, isolated behind a Store interface in phase 3. `user/conversation`
 - [src-user-direction-on-spike-s5-and-the-mcp-tools](wiki/sources/src-user-direction-on-spike-s5-and-the-mcp-tools.md) Conversation of 2026-12-07: MCP trial built with Claude Code first, whole passages up to 800 words, OpenCode later on a Mac mini. `user/conversation`
 - [src-user-direction-on-spike-s7-results](wiki/sources/src-user-direction-on-spike-s7-results.md) Conversation of 2026-12-06: S7 outcome recorded, reranker batch size configurable with default 1. `user/conversation`
+- [src-user-direction-on-the-dissect-skill-draft](wiki/sources/src-user-direction-on-the-dissect-skill-draft.md) Conversation of 2026-12-09: skill adapts to the tools present, no triage row for other authors, enriched with thesis practices. `user/conversation`
+- [src-user-direction-on-the-query-strategy-spike](wiki/sources/src-user-direction-on-the-query-strategy-spike.md) Conversation of 2026-12-09: the user asked for a spike on how the agent decomposes and restates questions. `user/conversation`
 - [src-user-direction-on-the-question-set-extension](wiki/sources/src-user-direction-on-the-question-set-extension.md) Conversation of 2026-12-06/07: 28 questions kept, questions.yaml as only reference, how to read intervals and p-values. `user/conversation`
 - [src-wachowiak2023metaphors](wiki/sources/src-wachowiak2023metaphors.md) Tests whether generative LMs identify source and target domains of metaphors. `external/article`
 - [src-wachsmuth-2017-argument-quality](wiki/sources/src-wachsmuth-2017-argument-quality.md) Taxonomy of argument quality: logical (cogency), rhetorical (effectiveness), dialectical (reasonableness). `external/article`
+- [src-wang-et-al-2023-query2doc](wiki/sources/src-wang-et-al-2023-query2doc.md) A pseudo-document written by the model, added to the query, helps BM25 by 3-15%; the made-up text can carry false details. `external/article`
 - [src-worms-annales-bergsoniennes](wiki/sources/src-worms-annales-bergsoniennes.md) PUF series of Bergson scholarship and unpublished material, from 2002. `external/document`
+- [src-yamada2021frames](wiki/sources/src-yamada2021frames.md) Groups verbs by semantic frame with mostly masked vectors, first within each verb, then across verbs. `external/article`
 - [src-zai-glm-coding-plan](wiki/sources/src-zai-glm-coding-plan.md) The GLM Coding Plan is limited to officially supported tools, OpenCode among them (coding endpoint). `external/tool_doc`
 - [src-zaratiana2023gliner](wiki/sources/src-zaratiana2023gliner.md) Compact bidirectional-encoder NER that scores spans (up to 12 tokens) against free-text entity types, zero-shot, no generation. `external/article`
 - [src-zhang2024edc](wiki/sources/src-zhang2024edc.md) LLM framework for KG construction: open extraction, schema definition, then canonicalisation of relations. `external/article`
 - [src-zheng-2023-mt-bench](wiki/sources/src-zheng-2023-mt-bench.md) MT-Bench and Chatbot Arena; documents position, verbosity and self-enhancement biases of LLM judges. `external/article`
 - [src-zheng-2024-step-back](wiki/sources/src-zheng-2024-step-back.md) Abstracting a question to its general concept before reasoning improves knowledge-intensive answers. `external/article`
+- [src-zheng-et-al-2024-step-back-prompting](wiki/sources/src-zheng-et-al-2024-step-back-prompting.md) Ask a more abstract question first, then reason from it; helps retrieval-heavy tasks. `external/article`
 - [src-zhou-2023-least-to-most](wiki/sources/src-zhou-2023-least-to-most.md) Decompose a problem into simpler sub-problems and solve them in sequence. `external/article`
 - [src-zhou-2025-humanities-in-the-loop](wiki/sources/src-zhou-2025-humanities-in-the-loop.md) Embeds close reading into each RAG stage over archival material; reports more accurate, interpretable answers. `external/article`
 
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
+- [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/todo`
+- [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/todo`
+- [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. `p2/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/doing`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
+- [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/todo`
+- [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
+- [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/todo`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
+- [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
+- [task-two-level-ontology-core-and-philosophy](wiki/tasks/task-two-level-ontology-core-and-philosophy.md) A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. `p2/todo`
 - [task-write-new-questions](wiki/tasks/task-write-new-questions.md) The user writes questions per the type quotas of audit 04 (exact, semantic, terminological, relational...). `p1/done`

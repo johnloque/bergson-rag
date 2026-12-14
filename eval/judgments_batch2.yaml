@@ -1,470 +1,470 @@
 - question: Q020
-  passage: 1907_EC_p288
+  passage: bergson_1907_EC_s5_p64
   grade: 1
   doubtful: true
   ref: J41
 - question: Q020
-  passage: 1907_EC_p346
+  passage: bergson_1907_EC_s6_p30
   grade: 2
   doubtful: false
   ref: J37
 - question: Q020
-  passage: 1922_DS_p70
+  passage: bergson_1922_DS_s6_p2
   grade: 0
   doubtful: false
   ref: null
 - question: Q020
-  passage: 1907_EC_p282
+  passage: bergson_1907_EC_s5_p58
   grade: 0
   doubtful: true
   ref: J42
 - question: Q020
-  passage: 1932_2S_p189
+  passage: bergson_1932_2S_s3_p30
   grade: 0
   doubtful: false
   ref: null
 - question: Q020
-  passage: 1919_ES_p54
+  passage: bergson_1919_ES_s3_p7
   grade: 0
   doubtful: false
   ref: null
 - question: Q020
-  passage: 1932_2S_p203
+  passage: bergson_1932_2S_s3_p44
   grade: 1
   doubtful: true
   ref: J40
 - question: Q020
-  passage: 1907_EC_p323
+  passage: bergson_1907_EC_s6_p7
   grade: 1
   doubtful: false
   ref: J38
 - question: Q020
-  passage: 1934_PM_p45
+  passage: bergson_1934_PM_s3_p21
   grade: 0
   doubtful: false
   ref: null
 - question: Q020
-  passage: 1932_2S_p74
+  passage: bergson_1932_2S_s2_p8
   grade: 0
   doubtful: false
   ref: null
 - question: Q020
-  passage: 1907_EC_p320
+  passage: bergson_1907_EC_s6_p4
   grade: 1
   doubtful: false
   ref: J39
 - question: Q030
-  passage: 1888_EDIC_p154
+  passage: bergson_1888_EDIC_s5_p4
   grade: 1
   doubtful: false
   ref: J46
 - question: Q030
-  passage: 1888_EDIC_p52
+  passage: bergson_1888_EDIC_s2_p50
   grade: 0
   doubtful: true
   ref: J49
 - question: Q030
-  passage: 1896_MM_p285
+  passage: bergson_1896_MM_s6_p26
   grade: 0
   doubtful: false
   ref: null
 - question: Q030
-  passage: 1888_EDIC_p62
+  passage: bergson_1888_EDIC_s3_p10
   grade: 1
   doubtful: false
   ref: J47
 - question: Q030
-  passage: 1934_PM_p238
+  passage: bergson_1934_PM_s10_p6
   grade: 0
   doubtful: false
   ref: null
 - question: Q030
-  passage: 1896_MM_p240
+  passage: bergson_1896_MM_s5_p36
   grade: 0
   doubtful: false
   ref: null
 - question: Q030
-  passage: 1888_EDIC_p79
+  passage: bergson_1888_EDIC_s3_p27
   grade: 2
   doubtful: false
   ref: J43
 - question: Q030
-  passage: 1907_EC_p304
+  passage: bergson_1907_EC_s5_p80
   grade: 1
   doubtful: true
   ref: J48
 - question: Q030
-  passage: 1896_MM_p180
+  passage: bergson_1896_MM_s4_p26
   grade: 0
   doubtful: false
   ref: null
 - question: Q030
-  passage: 1888_EDIC_p103
+  passage: bergson_1888_EDIC_s4_p17
   grade: 2
   doubtful: false
   ref: J44
 - question: Q030
-  passage: 1888_EDIC_p155
+  passage: bergson_1888_EDIC_s5_p5
   grade: 2
   doubtful: false
   ref: J45
 - question: Q031
-  passage: 1932_2S_p177
+  passage: bergson_1932_2S_s3_p18
   grade: 2
   doubtful: false
   ref: J50
 - question: Q031
-  passage: 1932_2S_p165
+  passage: bergson_1932_2S_s3_p6
   grade: 1
   doubtful: false
   ref: J55
 - question: Q031
-  passage: 1932_2S_p181
+  passage: bergson_1932_2S_s3_p22
   grade: 2
   doubtful: false
   ref: J51
 - question: Q031
-  passage: 1932_2S_p175
+  passage: bergson_1932_2S_s3_p16
   grade: 0
   doubtful: false
   ref: null
 - question: Q031
-  passage: 1932_2S_p180
+  passage: bergson_1932_2S_s3_p21
   grade: 1
   doubtful: true
   ref: J54
 - question: Q031
-  passage: 1932_2S_p196
+  passage: bergson_1932_2S_s3_p37
   grade: 1
   doubtful: true
   ref: J56
 - question: Q031
-  passage: 1932_2S_p233
+  passage: bergson_1932_2S_s4_p29
   grade: 2
   doubtful: true
   ref: J53
 - question: Q031
-  passage: 1932_2S_p188
+  passage: bergson_1932_2S_s3_p29
   grade: 2
   doubtful: false
   ref: J52
 - question: Q031
-  passage: 1932_2S_p164
+  passage: bergson_1932_2S_s3_p5
   grade: 0
   doubtful: true
   ref: J57
 - question: Q031
-  passage: 1932_2S_p191
+  passage: bergson_1932_2S_s3_p32
   grade: 0
   doubtful: false
   ref: null
 - question: Q031
-  passage: 1932_2S_p185
+  passage: bergson_1932_2S_s3_p26
   grade: 0
   doubtful: false
   ref: J58
 - question: Q031
-  passage: 1932_2S_p187
+  passage: bergson_1932_2S_s3_p28
   grade: 0
   doubtful: false
   ref: null
 - question: Q032
-  passage: 1922_DS_p66
+  passage: bergson_1922_DS_s5_p20
   grade: 1
   doubtful: false
   ref: J65
 - question: Q032
-  passage: 1922_DS_p65
+  passage: bergson_1922_DS_s5_p19
   grade: 0
   doubtful: false
   ref: null
 - question: Q032
-  passage: 1922_DS_p94
+  passage: bergson_1922_DS_s6_p26
   grade: 2
   doubtful: false
   ref: J59
 - question: Q032
-  passage: 1922_DS_p209
+  passage: bergson_1922_DS_s8_p43
   grade: 1
   doubtful: false
   ref: J67
 - question: Q032
-  passage: 1922_DS_p202
+  passage: bergson_1922_DS_s8_p36
   grade: 1
   doubtful: false
   ref: J66
 - question: Q032
-  passage: 1922_DS_p78
+  passage: bergson_1922_DS_s6_p10
   grade: 0
   doubtful: true
   ref: J69
 - question: Q032
-  passage: 1922_DS_p275
+  passage: bergson_1922_DS_s12_p26
   grade: 1
   doubtful: true
   ref: J64
 - question: Q032
-  passage: 1922_DS_p81
+  passage: bergson_1922_DS_s6_p13
   grade: 0
   doubtful: false
   ref: null
 - question: Q032
-  passage: 1922_DS_p165
+  passage: bergson_1922_DS_s7_p23
   grade: 0
   doubtful: false
   ref: null
 - question: Q032
-  passage: 1922_DS_p272
+  passage: bergson_1922_DS_s12_p23
   grade: 2
   doubtful: false
   ref: J60
 - question: Q032
-  passage: 1922_DS_p142
+  passage: bergson_1922_DS_s6_p74
   grade: 1
   doubtful: true
   ref: J68
 - question: Q032
-  passage: 1922_DS_p246
+  passage: bergson_1922_DS_s11_p5
   grade: 2
   doubtful: false
   ref: J61
 - question: Q032
-  passage: 1922_DS_p201
+  passage: bergson_1922_DS_s8_p35
   grade: 2
   doubtful: false
   ref: J62
 - question: Q032
-  passage: 1922_DS_p153
+  passage: bergson_1922_DS_s7_p11
   grade: 2
   doubtful: false
   ref: J63
 - question: Q034
-  passage: 1907_EC_p408
+  passage: bergson_1907_EC_s6_p92
   grade: 0
   doubtful: false
   ref: null
 - question: Q034
-  passage: 1907_EC_p418
+  passage: bergson_1907_EC_s6_p102
   grade: 0
   doubtful: true
   ref: J78
 - question: Q034
-  passage: 1934_PM_p218
+  passage: bergson_1934_PM_s8_p66
   grade: 2
   doubtful: true
   ref: J74
 - question: Q034
-  passage: 1934_PM_p126
+  passage: bergson_1934_PM_s6_p14
   grade: 1
   doubtful: false
   ref: J75
 - question: Q034
-  passage: 1907_EC_p256
+  passage: bergson_1907_EC_s5_p32
   grade: 1
   doubtful: true
   ref: J77
 - question: Q034
-  passage: 1934_PM_p111
+  passage: bergson_1934_PM_s5_p24
   grade: 2
   doubtful: false
   ref: J70
 - question: Q034
-  passage: 1934_PM_p125
+  passage: bergson_1934_PM_s6_p13
   grade: 2
   doubtful: false
   ref: J71
 - question: Q034
-  passage: 1934_PM_p220
+  passage: bergson_1934_PM_s8_p68
   grade: 1
   doubtful: false
   ref: J76
 - question: Q034
-  passage: 1934_PM_p219
+  passage: bergson_1934_PM_s8_p67
   grade: 2
   doubtful: false
   ref: J73
 - question: Q034
-  passage: 1934_PM_p18
+  passage: bergson_1934_PM_s2_p15
   grade: 0
   doubtful: false
   ref: null
 - question: Q034
-  passage: 1932_2S_p189
+  passage: bergson_1932_2S_s3_p30
   grade: 0
   doubtful: false
   ref: J79
 - question: Q034
-  passage: 1934_PM_p127
+  passage: bergson_1934_PM_s6_p15
   grade: 2
   doubtful: false
   ref: J72
 - question: Q035
-  passage: 1932_2S_p51
+  passage: bergson_1932_2S_s1_p51
   grade: 1
   doubtful: false
   ref: J81
 - question: Q035
-  passage: 1932_2S_p205
+  passage: bergson_1932_2S_s4_p1
   grade: 1
   doubtful: true
   ref: J84
 - question: Q035
-  passage: 1932_2S_p26
+  passage: bergson_1932_2S_s1_p26
   grade: 1
   doubtful: true
   ref: J85
 - question: Q035
-  passage: 1900_R_p54
+  passage: bergson_1900_R_s2_p52
   grade: 0
   doubtful: false
   ref: null
 - question: Q035
-  passage: 1932_2S_p53
+  passage: bergson_1932_2S_s1_p53
   grade: 1
   doubtful: true
   ref: J80
 - question: Q035
-  passage: 1932_2S_p208
+  passage: bergson_1932_2S_s4_p4
   grade: 0
   doubtful: true
   ref: J86
 - question: Q035
-  passage: 1907_EC_p242
+  passage: bergson_1907_EC_s5_p18
   grade: 0
   doubtful: false
   ref: J87
 - question: Q035
-  passage: 1907_EC_p309
+  passage: bergson_1907_EC_s5_p85
   grade: 0
   doubtful: false
   ref: J88
 - question: Q035
-  passage: 1932_2S_p220
+  passage: bergson_1932_2S_s4_p16
   grade: 0
   doubtful: false
   ref: null
 - question: Q035
-  passage: 1919_ES_p199
+  passage: bergson_1919_ES_s6_p47
   grade: 0
   doubtful: false
   ref: null
 - question: Q035
-  passage: 1932_2S_p206
+  passage: bergson_1932_2S_s4_p2
   grade: 1
   doubtful: false
   ref: J82
 - question: Q035
-  passage: 1932_2S_p28
+  passage: bergson_1932_2S_s1_p28
   grade: 1
   doubtful: false
   ref: J83
 - question: Q036
-  passage: 1896_MM_p204
+  passage: bergson_1896_MM_s4_p50
   grade: 0
   doubtful: true
   ref: J97
 - question: Q036
-  passage: 1934_PM_p65
+  passage: bergson_1934_PM_s3_p41
   grade: 1
   doubtful: true
   ref: J96
 - question: Q036
-  passage: 1896_MM_p261
+  passage: bergson_1896_MM_s6_p2
   grade: 1
   doubtful: false
   ref: J91
 - question: Q036
-  passage: 1896_MM_p1
+  passage: bergson_1896_MM_s1_p1
   grade: 1
   doubtful: false
   ref: J93
 - question: Q036
-  passage: 1896_MM_p74
+  passage: bergson_1896_MM_s2_p62
   grade: 1
   doubtful: true
   ref: J95
 - question: Q036
-  passage: 1888_EDIC_p45
+  passage: bergson_1888_EDIC_s2_p43
   grade: 0
   doubtful: false
   ref: J99
 - question: Q036
-  passage: 1896_MM_p282
+  passage: bergson_1896_MM_s6_p23
   grade: 2
   doubtful: false
   ref: J89
 - question: Q036
-  passage: 1896_MM_p208
+  passage: bergson_1896_MM_s5_p4
   grade: 1
   doubtful: false
   ref: J92
 - question: Q036
-  passage: 1896_MM_p8
+  passage: bergson_1896_MM_s1_p8
   grade: 1
   doubtful: false
   ref: J94
 - question: Q036
-  passage: 1932_2S_p204
+  passage: bergson_1932_2S_s3_p45
   grade: 0
   doubtful: true
   ref: J98
 - question: Q036
-  passage: 1896_MM_p207
+  passage: bergson_1896_MM_s5_p3
   grade: 2
   doubtful: true
   ref: J90
 - question: Q037
-  passage: 1900_R_p164
+  passage: bergson_1900_R_s4_p19
   grade: 1
   doubtful: false
   ref: J101
 - question: Q037
-  passage: 1934_PM_p120
+  passage: bergson_1934_PM_s6_p8
   grade: 2
   doubtful: true
   ref: J100
 - question: Q037
-  passage: 1919_ES_p54
+  passage: bergson_1919_ES_s3_p7
   grade: 0
   doubtful: false
   ref: null
 - question: Q037
-  passage: 1907_EC_p61
+  passage: bergson_1907_EC_s3_p51
   grade: 0
   doubtful: false
   ref: null
 - question: Q037
-  passage: 1932_2S_p211
+  passage: bergson_1932_2S_s4_p7
   grade: 0
   doubtful: false
   ref: null
 - question: Q037
-  passage: 1900_R_p165
+  passage: bergson_1900_R_s4_p20
   grade: 1
   doubtful: false
   ref: J102
 - question: Q037
-  passage: 1907_EC_p400
+  passage: bergson_1907_EC_s6_p84
   grade: 0
   doubtful: false
   ref: null
 - question: Q037
-  passage: 1900_R_p170
+  passage: bergson_1900_R_s4_p25
   grade: 1
   doubtful: true
   ref: J104
 - question: Q037
-  passage: 1919_ES_p22
+  passage: bergson_1919_ES_s1_p22
   grade: 0
   doubtful: false
   ref: null
 - question: Q037
-  passage: 1934_PM_p84
+  passage: bergson_1934_PM_s4_p11
   grade: 0
   doubtful: false
   ref: null
 - question: Q037
-  passage: 1907_EC_p215
+  passage: bergson_1907_EC_s4_p99
   grade: 1
   doubtful: true
   ref: J103

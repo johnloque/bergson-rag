@@ -1,18 +1,27 @@
 """Toy MCP server for spike S5: `search` and `read_span` over the existing
 retrieval engine. Read-only, no LLM, nothing persisted.
 
-Usage: uv run --group mcp python -m src.mcp_server.main [--http] [--port 8200]
+Usage: uv run --group mcp python -m src.mcp_server.main [--http] [--port 8200] [--log calls.jsonl]
 Requires Qdrant running with the built index. Over stdio, stdout carries the
 protocol: never print to it.
+
+--log appends one JSON line per tool call (spike S11): the tool, its arguments,
+the passage ids returned and the time taken. Over HTTP, an X-Run-Id request
+header tags each line with the run that made the call.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import threading
+import time
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
@@ -25,6 +34,7 @@ from src.api.dependencies import (
     get_reranker,
     get_sparse_embedder,
 )
+from src.ids import CORPUS_ID
 from src.mcp_server.spans import Span, cut
 from src.retrieval.filtering import filtered_hybrid_search
 from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, rerank
@@ -39,11 +49,15 @@ INSTRUCTIONS = (
     "Passages from the works of Henri Bergson, in French. search returns whole passages, except "
     "the long ones, cut after 800 words: read the rest with read_span when you rely on them. Quote "
     "only text returned by these tools, word for word, and give the passage_id of every quote in "
-    "square brackets, e.g. [1907_EC_p25]. If the passages do not answer the question, say so."
+    "square brackets, e.g. [bergson_1907_EC_s3_p15]. If the passages do not answer the question, "
+    "say so."
 )
 
 # One model call at a time, and no double loading between warm-up and a first call.
 _engine_lock = threading.Lock()
+_log_lock = threading.Lock()
+_call_log: Path | None = None
+
 
 server = MCPServer("bergson", instructions=INSTRUCTIONS, log_level="WARNING")
 READ_ONLY = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
@@ -61,6 +75,29 @@ class SpanOut(BaseModel):
 
 class SearchOut(BaseModel):
     results: list[SpanOut] = Field(description="Best passage first")
+
+
+def log_call(
+    ctx: Context, tool: str, arguments: dict, passage_ids: list[str], started: float
+) -> None:
+    """Append one line to the call log, if there is one. Never raises into the tool."""
+    if _call_log is None:
+        return
+    try:
+        headers = ctx.headers or {}
+    except ValueError:  # no request context, e.g. a direct call in a test
+        headers = {}
+    line = {
+        "time": datetime.now(UTC).isoformat(timespec="milliseconds"),
+        "run": headers.get("x-run-id"),
+        "corpus_id": CORPUS_ID,
+        "tool": tool,
+        "arguments": arguments,
+        "passage_ids": passage_ids,
+        "ms": round((time.perf_counter() - started) * 1000),
+    }
+    with _log_lock, _call_log.open("a", encoding="utf-8") as log:
+        log.write(json.dumps(line, ensure_ascii=False) + "\n")
 
 
 def span_fields(span: Span) -> dict:
@@ -82,9 +119,11 @@ def search(
     work_ids: Annotated[
         list[str] | None, Field(description=f"Limit to these works: {', '.join(WORKS)}")
     ] = None,
+    ctx: Context = None,
 ) -> SearchOut:
     """Find the passages of Bergson most relevant to a question. A passage over 800 words is cut to
     its beginning (truncated is true); read_span gives the rest."""
+    started = time.perf_counter()
     unknown = sorted(set(work_ids or ()) - set(WORKS))
     if unknown:
         raise ToolError(f"Unknown work_ids {unknown}. Known: {list(WORKS)}")
@@ -98,6 +137,8 @@ def search(
             work_ids=work_ids or None,
         )
         ranked = rerank(query, candidates, get_reranker())[:k]
+    passage_ids = [c.paragraph_ids[0] for c in ranked]
+    log_call(ctx, "search", {"query": query, "k": k, "work_ids": work_ids}, passage_ids, started)
     return SearchOut(
         results=[
             SpanOut(
@@ -112,11 +153,15 @@ def search(
 
 @server.tool(annotations=READ_ONLY)
 def read_span(
-    passage_id: Annotated[str, Field(description="As returned by search, e.g. 1907_EC_p25")],
+    passage_id: Annotated[
+        str, Field(description="As returned by search, e.g. bergson_1907_EC_s3_p15")
+    ],
     start_word: Annotated[int, Field(ge=0, description="First word to read")] = 0,
+    ctx: Context = None,
 ) -> SpanOut:
     """Read a passage, at most 800 words at a time. If end_word is below total_words, call again
     with start_word set to end_word."""
+    started = time.perf_counter()
     points, _ = get_qdrant_client().scroll(
         COLLECTION_NAME,
         scroll_filter=models.Filter(
@@ -136,6 +181,8 @@ def read_span(
         span = cut(payload["text"], start_word, MAX_WORDS)
     except ValueError as error:
         raise ToolError(str(error)) from error
+    arguments = {"passage_id": passage_id, "start_word": start_word}
+    log_call(ctx, "read_span", arguments, [passage_id], started)
     return SpanOut(
         passage_id=passage_id,
         citation=citation(
@@ -157,7 +204,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--http", action="store_true", help="streamable HTTP instead of stdio")
     parser.add_argument("--port", type=int, default=8200)
+    parser.add_argument("--log", type=Path, help="append one JSON line per tool call")
     args = parser.parse_args()
+    global _call_log
+    _call_log = args.log
     threading.Thread(target=warm_up, daemon=True).start()
     if args.http:
         server.run("streamable-http", port=args.port)

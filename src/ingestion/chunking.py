@@ -10,12 +10,13 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from src.ids import chunk_id
 from src.ingestion.models import Chunk, Section, Work
 
 
 def _make_chunk(work_id: str, section: Section, paragraphs: list, index: int) -> Chunk:
     return Chunk(
-        chunk_id=f"{work_id}_c{index}",
+        chunk_id=chunk_id(work_id, section.index, index),
         work_id=work_id,
         section_id=section.section_id,
         section_path=f"{section.region}/{section.label}",
@@ -48,10 +49,7 @@ def chunk_work(work: Work) -> list[Chunk]:
         section_paragraphs = paragraphs_by_section.get(section.section_id, [])
         if not section_paragraphs:
             continue
-        section_chunks = chunk_section(work.work_id, section, section_paragraphs)
-        for i, chunk in enumerate(section_chunks, start=len(chunks) + 1):
-            chunk.chunk_id = f"{work.work_id}_c{i}"
-        chunks.extend(section_chunks)
+        chunks.extend(chunk_section(work.work_id, section, section_paragraphs))
 
     return chunks
 

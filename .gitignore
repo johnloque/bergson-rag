@@ -50,3 +50,5 @@ eval/results/prompt_comparison_checkpoint*.jsonl
 # git history). Current docs: docs/README.md, docs/ROADMAP.md, docs/components/.
 docs/audit/
 docs/legacy/
+# Spike S11 agent runs (eval/scripts/run_s11.py): transcripts, rerun from the report
+data/s11/

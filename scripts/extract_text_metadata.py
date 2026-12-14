@@ -140,6 +140,7 @@ def _entry(work_id: str, xml_id: str | None, div_type: str, section, year: int |
         "div_type": div_type,
         "title": section.label,
         "year": year,
+        "section": section.index,
         "paragraph_start": section.paragraph_ids[0],
         "paragraph_end": section.paragraph_ids[-1],
     }
@@ -154,7 +155,7 @@ def main() -> None:
     for e in all_entries:
         print(
             f"{e['work_id']:10} {e['xml_id']:15} type={e['div_type']:10} year={e['year']} "
-            f"[{e['paragraph_start']}..{e['paragraph_end']}]  {e['title']!r}"
+            f"section={e['section']} [{e['paragraph_start']}..{e['paragraph_end']}]  {e['title']!r}"
         )
 
 

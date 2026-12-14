@@ -13,7 +13,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q034.* Réponse attendue : Il a vu qu'elle exigeait une intuition, mais l'a refusée à l'homme, croyant que nos sens et notre conscience saisissent déjà le temps véritable.
 
-### C1 (1934_PM_p126)
+### C1 (bergson_1934_PM_s6_p14)
 
 > Pourquoi l'ont-ils cru ? Pourquoi Kant, leur adversaire, a-t-il partagé leur erreur ? Pourquoi
 > tous ont-ils jugé ainsi, quittes à en tirer des conclusions opposées, ceux-là construisant
@@ -27,7 +27,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q014.* Réponse attendue : Non : l'œuvre ne devient possible qu'une fois réelle, rétroactivement. Le possible est le mirage du présent dans le passé.
 
-### C2 (1934_PM_p17)
+### C2 (bergson_1934_PM_s2_p14)
 
 > Mais nous avons tant de peine à distinguer entre la succession dans la durée vraie et la
 > juxtaposition dans le temps spatial, entre une évolution et un déroulement, entre la nouveauté
@@ -55,7 +55,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 ---
 
-### C3 (1934_PM_p84)
+### C3 (bergson_1934_PM_s4_p11)
 
 > Mais j'insiste trop sur ce qui va de soi. Toutes ces considérations s'imposent quand il s'agit
 > d'une œuvre d'art. Je crois qu'on finira pas trouver évident que l'artiste crée du possible en
@@ -88,7 +88,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q027.* Réponse attendue : Non : chaque rénovation morale est une création imprévisible. La direction commune n'apparaît qu'après coup, par une illusion rétrospective.
 
-### C4 (1932_2S_p45)
+### C4 (bergson_1932_2S_s1_p45)
 
 > Mais point n'est besoin de recourir à une métaphysique pour déterminer le rapport de cette
 > pression à cette aspiration. Encore une fois, il y a une certaine difficulté à comparer entre
@@ -119,7 +119,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 ---
 
-### C5 (1932_2S_p57)
+### C5 (bergson_1932_2S_s1_p57)
 
 > Consultons-nous sur ce point; posons-nous la fameuse question : " que ferions-nous si nous
 > apprenions que pour le salut du peuple, pour l'existence même de l'humanité, il y a quelque part
@@ -243,7 +243,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q001.* Réponse attendue : Dans l'Évolution Créatrice (1907), Bergson emploie l'image de la boule de neige pour souligner le caractère ininterrompu du changement, indépendamment de l'attention qu'on y accorde. Comme une boule de neige dévalant une pente, tout état d'âme se modifie sans cesse et s'épaissit lui-même, sans que l'on puisse situer dans le temps le passage d'un état au suivant.
 
-### C6 (1900_R_p86)
+### C6 (bergson_1900_R_s3_p18)
 
 > III. - La boule de neige. - À mesure que nous avançons dans cette étude des procédés de comédie,
 > nous comprenons mieux le rôle que jouent les réminiscences d'enfance. Cette réminiscence porte
@@ -294,7 +294,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q010.* Réponse attendue : Dans Les Deux Sources (1932), Bergson emploie la métaphore géologique de la sédimentation pour comprendre le développement de la pensée grecque, dont il récuse la transformation graduelle interne (de dialectique en mystique). Selon Bergson, le développement de la pensée grecque est l'oeuvre de la seule raison, et la mystique est un processus parallèle. Néanmoins, de même que ce les poussées éruptives conditionnent invisiblement l'activité sédimentaire (seul phénomène observable), ce sont de rares individus, portés par la vision d'une réalité transcendante, qui ont successivement communiqué leur progrès mystique à la dialectique grecque.
 
-### C7 (1900_R_p113)
+### C7 (bergson_1900_R_s3_p45)
 
 > Quels sont les acteurs de ces scènes ? À qui l'homme d'esprit a-t-il affaire ? D'abord à ses
 > interlocuteurs eux-mêmes, quand le mot est une réplique directe à l'un d'eux. Souvent à une
@@ -313,7 +313,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 ---
 
-### C8 (1932_2S_p52)
+### C8 (bergson_1932_2S_s1_p52)
 
 > La géométrie des anciens a pu fournir des solutions particulières qui étaient comme des
 > applications anticipées de nos méthodes générales. Mais elle n'a pas dégagé ces méthodes ; l'élan
@@ -399,7 +399,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q036.* Réponse attendue : En distinguant l'esprit et la matière selon le temps et non selon l'espace : des degrés relient l'inétendu à l'étendu, et l'esprit touche la matière dans la perception pure.
 
-### C9 (1896_MM_p1)
+### C9 (bergson_1896_MM_s1_p1)
 
 > Ce livre affirme la réalité de l'esprit, la réalité de la matière, et essaie de déterminer le
 > rapport de l'un à l'autre sur un exemple précis, celui de la mémoire. Il est donc nettement
@@ -416,7 +416,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q021.* Réponse attendue : Le cerveau ne crée pas la représentation : il écarte, de l'ensemble des images, tout ce qui n'intéresse pas notre action.
 
-### C10 (1888_EDIC_p134)
+### C10 (bergson_1888_EDIC_s4_p48)
 
 > Nous percevons des phénomènes physiques, et ces phénomènes obéissent à des lois. Cela signifie :
 > 1° Que des phénomènes a, b, c, d précédemment perçus sont susceptibles de se produire de nouveau
@@ -445,7 +445,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q015.* Réponse attendue : Le souvenir qui se forme en même temps que la perception et la double : il porte la marque du passé, mais représente ce qui est en train d'être vécu.
 
-### C11 (1896_MM_p277)
+### C11 (bergson_1896_MM_s6_p18)
 
 > On comprend alors pourquoi le souvenir ne pouvait pas résulter d'un état cérébral. L'état cérébral
 > continue le souvenir ; il lui donne prise sur le présent par la matérialité qu'il lui confère ;
@@ -456,7 +456,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 ---
 
-### C12 (1919_ES_p139)
+### C12 (bergson_1919_ES_s5_p39)
 
 > Mais le plus général de tous est celui dont nous parlions d'abord : le souvenir évoqué est un
 > souvenir suspendu en l'air, sans point d'appui dans le passé. Il ne correspond à aucune expérience
@@ -518,7 +518,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q011.* Réponse attendue : Dans Les Deux Sources (1932), à travers les images du pendule et du balancier, décrit le mouvement oscillatoire par lequel le progrès se réalise selon lui à travers la vie psychologique et l'histoire humaine : des tendances antagonistes, originellement indistinctes, se différencient (qu'il s'agisse de principes politiques ou d'inclinations individuelles) ; la même société, le même individu, alterne entre l'une et l'autre, revenant successivement chercher ce qui a été laissé en arrière pour poursuivre son développement. Il ne s'agit cependant pas d'un retour à l'état initial : entre deux passages du balancier à son point de départ, un progrès a été réalisé.
 
-### C13 (1932_2S_p226)
+### C13 (bergson_1932_2S_s4_p22)
 
 > Il s'agissait du souci de confort et de luxe qui semble être devenu la préoccupation principale de
 > l'humanité. A voir comment il a développé l'esprit d'invention, comment beaucoup d'inventions sont
@@ -561,7 +561,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q009.* Réponse attendue : À la fin du troisième chapitre de l'Évolution créatrice (1907), Bergson décrit l'humanité comme une grande armée qui galope, illustrant ainsi sa thèse de la solidarité de l'univers entier. Dans ce mouvement, la conscience n'apparaît plus isolée du reste de l'humanité, pas plus que l'humanité n'est isolée de la nature. De même que l'animal s'appuie sur la plante, l'humanité s'appuie sur l'animal et, traversant la matérialité et la nécessité, perpétue la même poussée vitale, agissante et créatrice.
 
-### C14 (1907_EC_p300)
+### C14 (bergson_1907_EC_s5_p76)
 
 > De sorte que la vie tout entière, animale et végétale, dans ce qu'elle a d'essentiel, apparaît
 > comme un effort pour accumuler de l'énergie et pour la lâcher ensuite dans des canaux flexibles,
@@ -592,7 +592,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 ---
 
-### C15 (1907_EC_p39)
+### C15 (bergson_1907_EC_s3_p29)
 
 > Il n'entre pas dans notre dessein d'énumérer ici les preuves du transformisme. Nous voulons
 > seulement expliquer en deux mots pourquoi nous l'accepterons, dans le présent travail, comme une
@@ -636,7 +636,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 ---
 
-### C16 (1907_EC_p42)
+### C16 (bergson_1907_EC_s3_p32)
 
 > Mais alors, il ne faudra plus parler de la vie en général comme d'une abstraction, ou comme d'une
 > simple rubrique sous laquelle on inscrit tous les êtres vivants. A un certain moment, en certains
@@ -673,7 +673,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q033.* Réponse attendue : Pour Bergson, Kant fait du temps un milieu homogène et le confond ainsi avec l'espace ; la liberté devient alors incompréhensible et doit être reléguée hors de la durée.
 
-### C17 (1888_EDIC_p167)
+### C17 (bergson_1888_EDIC_s5_p17)
 
 > C'est dans cette confusion de la vraie durée avec son symbole que résident, selon nous, la force
 > et la faiblesse du kantisme tout à la fois. Kant imagine des choses en soi d'un côté, et d'autre
@@ -695,7 +695,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 ---
 
-### C18 (1888_EDIC_p169)
+### C18 (bergson_1888_EDIC_s5_p19)
 
 > En second lieu, dans une durée que l'on supposerait homogène, les mêmes états pourraient se
 > présenter à nouveau, causalité impliquerait détermination nécessaire, et toute liberté deviendrait
@@ -709,7 +709,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 ---
 
-### C19 (1934_PM_p23)
+### C19 (bergson_1934_PM_s2_p20)
 
 > De ces premières réflexions sortirent des conclusions qui sont heureusement devenues presque
 > banales, mais qui parurent alors téméraires. Elles demandaient à la psychologie de rompre avec
@@ -748,7 +748,7 @@ Un commentaire peut suivre sur la même ligne. Pour passer au champ suivant : re
 
 *Q004.* Réponse attendue : Dans Le Rire (1900), Bergson écrit que l'imagination poétique est une vision plus complète de la réalité : loin de composer des personnages avec des morceaux épars de réalité, les personnages imaginés sont le poète lui-même dans la mesure où ils approfondissent toutes les directions possibles que le poète aurait pu suivre dans sa vie, quoiqu'il n'en ait effectivement suivi qu'une seule.
 
-### C20 (1922_DS_p134)
+### C20 (bergson_1922_DS_s6_p66)
 
 > Pour tout résumer, nous n'avons qu'à reprendre notre hypothèse initiale du physicien attaché à la
 > Terre, faisant et refaisant l'expérience Michelson-Morley. Mais nous le supposerons maintenant

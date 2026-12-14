@@ -1,8 +1,8 @@
 """Data model for parsed Bergson works: paragraphs, sections, and chunks.
 
-Paragraph IDs do not exist in the source XML — they are assigned
-sequentially per work at parse time (see parser.py), making the corpus
-its own single source of truth for paragraph identity.
+Paragraph IDs do not exist in the source XML — they are assigned at parse
+time (see parser.py and src/ids.py): corpus id, work id, section number,
+paragraph number within the section.
 """
 
 from __future__ import annotations
@@ -40,6 +40,7 @@ class Paragraph:
     word_count: int
     page_start: PageRef
     page_end: PageRef
+    content_sha: str = ""  # src.ids.content_sha(text)
 
 
 @dataclass

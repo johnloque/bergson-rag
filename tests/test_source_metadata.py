@@ -17,6 +17,7 @@ import pytest
 
 import scripts.extract_source_metadata as extract_source_metadata
 import scripts.extract_text_metadata as extract_text_metadata
+from src.ids import parse_chunk_id
 from src.paragraph_chunk_map import DEFAULT_CHUNKS_DIR
 from src.works import TEXTS, WORKS, TextMetadata, resolve_paragraph_metadata
 
@@ -142,8 +143,9 @@ def _ts_text_ranges() -> dict[str, list[tuple[str, tuple[str, str] | None]]]:
     return ranges
 
 
-def _chunk_number(chunk_id: str) -> int:
-    return int(chunk_id.rsplit("_c", 1)[1])
+def _chunk_position(chunk_id: str) -> tuple[int, int]:
+    unit = parse_chunk_id(chunk_id)
+    return unit.section, unit.number
 
 
 def test_every_work_in_works_py_has_its_code_in_sources_data():
@@ -155,7 +157,7 @@ def test_work_code_is_the_work_id_resolve_paragraph_metadata_uses(work_id):
     """An unknown work_id falls back to itself as title, so a matching
     title/year shows the code is the key `resolve_paragraph_metadata` reads."""
     assert work_id in _ts_work_codes()
-    resolved = resolve_paragraph_metadata(work_id, f"{work_id}_p1")
+    resolved = resolve_paragraph_metadata(work_id, f"bergson_{work_id}_s1_p1")
     assert (resolved.work_title, resolved.work_year) == (WORKS[work_id].title, WORKS[work_id].year)
 
 
@@ -173,14 +175,14 @@ def test_no_empty_or_placeholder_range(work_id):
             continue
         first, last = chunk_range
         for chunk_id in (first, last):
-            assert re.fullmatch(rf"{work_id}_c\d+", chunk_id), (title, chunk_id)
-        assert _chunk_number(first) <= _chunk_number(last), title
+            assert re.fullmatch(rf"bergson_{work_id}_s\d+_c\d+", chunk_id), (title, chunk_id)
+        assert _chunk_position(first) <= _chunk_position(last), title
 
 
 @pytest.mark.parametrize("work_id", ANTHOLOGY_WORK_IDS)
 def test_text_ranges_within_an_anthology_do_not_overlap(work_id):
     spans = sorted(
-        (_chunk_number(r[0]), _chunk_number(r[1])) for _, r in _ts_text_ranges()[work_id] if r
+        (_chunk_position(r[0]), _chunk_position(r[1])) for _, r in _ts_text_ranges()[work_id] if r
     )
     for (_, prev_end), (start, _) in pairwise(spans):
         assert start > prev_end
@@ -191,7 +193,7 @@ def test_every_indexed_work_prefix_has_a_code():
     prefixes = set()
     for path in DEFAULT_CHUNKS_DIR.glob("*.json"):
         for chunk in json.loads(path.read_text(encoding="utf-8")):
-            prefixes.add(chunk["chunk_id"].rsplit("_c", 1)[0])
+            prefixes.add(parse_chunk_id(chunk["chunk_id"]).work_id)
     assert prefixes == set(_ts_work_codes())
 
 
@@ -254,11 +256,16 @@ def _write_corpus(tmp_path: Path, divs: list[tuple[str, str, int]]) -> None:
     )
 
 
-def _write_chunks(chunks_dir: Path, paragraphs_per_chunk: list[list[int]]) -> Path:
+def _write_chunks(chunks_dir: Path, chunk_numbers: list[tuple[int, int]]) -> Path:
+    """One chunk per (section, chunk number), holding the paragraph of the same number."""
     chunks_dir.mkdir()
     chunks = [
-        {"chunk_id": f"TESTWORK_c{n}", "paragraph_ids": [f"TESTWORK_p{p}" for p in paragraphs]}
-        for n, paragraphs in paragraphs_per_chunk
+        {
+            "chunk_id": f"bergson_TESTWORK_s{section}_c{n}",
+            "section_id": f"bergson_TESTWORK_s{section}",
+            "paragraph_ids": [f"bergson_TESTWORK_s{section}_p{n}"],
+        }
+        for section, n in chunk_numbers
     ]
     (chunks_dir / "TESTWORK.json").write_text(json.dumps(chunks), encoding="utf-8")
     return chunks_dir
@@ -274,40 +281,38 @@ def synthetic_anthology(tmp_path, monkeypatch):
     monkeypatch.setattr(
         extract_source_metadata,
         "TEXTS",
-        {"TESTWORK": (TextMetadata("Dated A", 1901, 1, 2), TextMetadata("Dated B", 1902, 4, 5))},
+        {"TESTWORK": (TextMetadata("Dated A", 1901, 1), TextMetadata("Dated B", 1902, 3))},
     )
     return tmp_path
 
 
 def test_excluded_text_is_listed_without_a_range(synthetic_anthology):
     chunks_dir = _write_chunks(
-        synthetic_anthology / "chunks", [(1, [1]), (2, [2]), (3, [3]), (4, [4]), (5, [5])]
+        synthetic_anthology / "chunks", [(1, 1), (1, 2), (2, 1), (3, 1), (3, 2)]
     )
     assert extract_source_metadata.anthology_text_ranges("TESTWORK", chunks_dir) == [
-        ("Dated A", ("TESTWORK_c1", "TESTWORK_c2")),
+        ("Dated A", ("bergson_TESTWORK_s1_c1", "bergson_TESTWORK_s1_c2")),
         ("Undated", None),
-        ("Dated B", ("TESTWORK_c4", "TESTWORK_c5")),
+        ("Dated B", ("bergson_TESTWORK_s3_c1", "bergson_TESTWORK_s3_c2")),
     ]
 
 
 def test_non_contiguous_chunk_numbering_raises(synthetic_anthology):
     chunks_dir = _write_chunks(
-        synthetic_anthology / "chunks", [(1, [1]), (3, [2]), (4, [3]), (5, [4]), (6, [5])]
+        synthetic_anthology / "chunks", [(1, 1), (1, 3), (2, 1), (3, 1), (3, 2)]
     )
     with pytest.raises(extract_source_metadata.MisleadingChunkRange, match="Dated A"):
         extract_source_metadata.anthology_text_ranges("TESTWORK", chunks_dir)
 
 
 def test_overlapping_text_ranges_raise(synthetic_anthology, monkeypatch):
-    """A chunk holding paragraphs of two texts would make their ranges share it."""
+    """Two texts given the same section would make their ranges share its chunks."""
     monkeypatch.setattr(
         extract_source_metadata,
         "TEXTS",
-        {"TESTWORK": (TextMetadata("Dated A", 1901, 1, 2), TextMetadata("Dated B", 1902, 3, 5))},
+        {"TESTWORK": (TextMetadata("Dated A", 1901, 1), TextMetadata("Dated B", 1902, 1))},
     )
     _write_corpus(synthetic_anthology, [("TW_1901_A", "Dated A", 2), ("TW_1902_B", "Dated B", 3)])
-    chunks_dir = _write_chunks(
-        synthetic_anthology / "chunks", [(1, [1]), (2, [2, 3]), (3, [4]), (4, [5])]
-    )
+    chunks_dir = _write_chunks(synthetic_anthology / "chunks", [(1, 1), (1, 2), (2, 1)])
     with pytest.raises(extract_source_metadata.MisleadingChunkRange, match="share chunks"):
         extract_source_metadata.anthology_text_ranges("TESTWORK", chunks_dir)

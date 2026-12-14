@@ -18,12 +18,12 @@ from src.retrieval.hybrid import hybrid_search
 
 QDRANT_URL = "http://localhost:6333"
 
-# "juxtaposer dans l'espace" is a literal phrase in 1888_EDIC_c1 (also
+# "juxtaposer dans l'espace" is a literal phrase in bergson_1888_EDIC_s1_c1 (also
 # used in tests/test_indexing.py): dense-only ranks it #1, sparse-only
 # ranks it #4 on this corpus — a real overlap case for the fusion
 # sanity check below, not a synthetic one.
 QUERY = "juxtaposer dans l'espace"
-KNOWN_CHUNK_ID = "1888_EDIC_c1"
+KNOWN_CHUNK_ID = "bergson_1888_EDIC_s1_c1"
 
 
 def _collection_populated() -> bool:
@@ -110,13 +110,13 @@ def test_hybrid_search_is_deterministic(client, dense_embedder, sparse_embedder)
     assert [c.score for c in first] == [c.score for c in second]
 
 
-# Q027 in eval/questions.yaml: 1907_EC_c428 and 1932_2S_c207 tie exactly at
+# Q027 in eval/questions.yaml: bergson_1907_EC_s6_c112 and bergson_1932_2S_s4_c3 tie exactly at
 # RRF score 0.2 for rank 10 (RRF_K = 1). Asked for limit=10 directly, Qdrant
 # returns one or the other at random (26 and 34 times out of 60 identical
 # calls), so this query fails without hybrid_search's client-side tie-break.
 # The tie depends on RRF_K and on the corpus: re-derive it if either changes.
 TIE_QUERY = "Le progrès moral suit-il une direction tracée d'avance ?"
-TIE_CHUNK_IDS = frozenset({"1907_EC_c428", "1932_2S_c207"})
+TIE_CHUNK_IDS = frozenset({"bergson_1907_EC_s6_c112", "bergson_1932_2S_s4_c3"})
 
 
 def test_hybrid_search_tie_break_is_deterministic(client, dense_embedder, sparse_embedder):

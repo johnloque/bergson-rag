@@ -17,7 +17,8 @@ from pathlib import Path
 
 import yaml
 
-from src.paragraph_chunk_map import parse_paragraph_id, resolve_chunk_id
+from src.ids import parse_passage_id
+from src.paragraph_chunk_map import resolve_chunk_id
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 QUESTIONS_PATH = REPO_ROOT / "eval" / "questions.yaml"
@@ -93,7 +94,7 @@ def _parse(row: dict, texts: dict[str, str], chunks_dir: Path) -> Question:
     grades: dict[str, int] = {}
     by_work: dict[str, set[str]] = {}
     for passage in row["passages"]:
-        work_id, _ = parse_paragraph_id(passage["id"])
+        work_id = parse_passage_id(passage["id"]).work_id
         chunk_id = resolve_chunk_id(work_id, passage["id"], chunks_dir)
         if passage["grade"] not in (1, 2):
             fail(f"grade of {passage['id']} must be 1 or 2")
@@ -107,7 +108,7 @@ def _parse(row: dict, texts: dict[str, str], chunks_dir: Path) -> Question:
     if grades and 2 not in grades.values():
         fail("at least one grade 2 passage is required")
     irrelevant = [
-        resolve_chunk_id(parse_paragraph_id(paragraph_id)[0], paragraph_id, chunks_dir)
+        resolve_chunk_id(parse_passage_id(paragraph_id).work_id, paragraph_id, chunks_dir)
         for paragraph_id in row.get("irrelevant", [])
     ]
     if len(set(irrelevant)) != len(irrelevant) or not grades.keys().isdisjoint(irrelevant):

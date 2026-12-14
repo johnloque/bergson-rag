@@ -98,9 +98,10 @@ Details: `rule-read-replay-statistics` in `brain/`.
 ## To implement
 
 - **Pooled judgments** (in progress): 5 of 36 questions are fully judged. The agent has graded the 461
-  remaining passages; the blind review of 20 of them was accepted on 2026-12-13. The simulation
-  (`eval/scripts/simulate_judgments.py`) keeps the direction of every significant gain, but the
-  reranker's significance is fragile (nDCG@10 in 91-99% of draws, MRR@10 about 50%).
+  remaining passages; the blind review of 20 random ones was accepted on 2026-12-13, and the user graded
+  the 20 weighing most on the reranker on 2026-12-14 (16 of 20 agree). With those fixed, the simulation
+  (`eval/scripts/simulate_judgments.py`) finds the reranker's gain over hybrid robust on nDCG@10 (97-100% of
+  draws) and MRR@10 (100%). Left: move the grades, with their origin, into `questions.yaml`.
 - **Judge-free citation checks**: the cited id was returned, the quote appears verbatim after
   normalisation, the page matches, and the share of cited sentences is measured. They apply to every
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).

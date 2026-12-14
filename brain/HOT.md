@@ -1,60 +1,46 @@
 ---
 type: hot
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Hot context
 
-## Done 2026-12-02/04
-- Memory initialised, docs rewritten at T=0; corpus pinned at bergson-synoptique 039143d (2,164 chunks).
-- Generation goes through OpenCode or the user's Claude Code (dec-opencode-generation-harness,
-  dec-two-generation-backends); local LLM code removed (ms-phase9-local-llm-cleanup reached).
-- Ontology and evaluation decisions validated from the literature (dec-semantic-proximity-layer,
-  dec-passage-nodes-ppr, dec-diachronic-weighting, dec-eval-priorities).
-- HOT.md staleness hooks count git changes; not yet copied into .claude/skills/engramm/scripts/.
+## Done 2026-12-02/11
+- Corpus pinned at bergson-synoptique 039143d (2,164 chunks); generation via OpenCode or Claude Code
+  (dec-two-generation-backends). Replay: `uv run --group eval python -m eval.scripts.run_replay`
+  (exp-s7-eval-tool), 40 questions in eval/questions.yaml (rule-read-replay-statistics).
+- S5 passed (exp-s5-mcp, dec-whole-passages); S1: Qdrant stays (dec-store-interface); S10 passed (PR #88);
+  S8 waits for hardware (q-hardware). Graph: dec-ppr-propagation, dec-ppr-modes, dec-vector-roles.
+- S11 merged (PR #90, exp-s11-agent-query-strategy, dec-dissect-skill): dissect v3 nDCG@10 0.867 vs 0.752.
+  Not yet decided: split dissect (advised: no).
+- dec-retrieval-engine-reusable-for-the-whole-media-libr (proposed): four tasks in order, see Next step.
 
-## Done 2026-12-06
-- Spike S7 passed (exp-s7-eval-tool): `uv run --group eval python -m eval.scripts.run_replay`, 85 s for 12
-  questions, offline, deterministic, Markdown report plus data/eval.db. Needs Qdrant running.
-- ranx for metrics only, scipy for intervals and tests (lim-ranx-fisher-not-reproducible).
-- Reranker batch size: RERANK_BATCH_SIZE, default 1 instead of 32, same rankings (dec-rerank-batch-size).
+## Done 2026-12-13/14
+- Stable passage ids (dec-stable-passage-ids): bergson_1907_EC_s3_p15; scripts/migrate_ids.py rewrites stored ids.
+- dec-sampled-blind-review: random blind review of 20 accepted (kappa 0.62); targeted review of the 20 passages
+  weighing most on rerank vs hybrid done by the user (16/20 agree, kappa 0.73).
 
-## Done 2026-12-07
-- 40 typed questions in eval/questions.yaml, the only reference; gold_dataset.csv, run_eval.py and
-  run_reranking_comparison.py removed (task-write-new-questions done).
-- Replay reports work coverage and abstention. recall@10 / nDCG@10 on 36 answerable questions: hybrid
-  0.972 / 0.695, hybrid + rerank 0.972 / 0.752 (p = 0.054). Read with rule-read-replay-statistics.
-- Pooled judgments, batch 1 graded by the user (5 questions, 65 passages); grade 0 recorded under `irrelevant`.
-- recall, MRR and work coverage count grade 2 passages only (dec-central-passages-count-as-found).
-- dec-retrieval-first-eval active; its regression gate is checked by hand. The RRF sweep uses the engine's 50
-  candidates per channel.
-- Two slow tests had stale examples (RRF k changed in August; passage now 6th): re-derived, passing.
-- Spike S5 passed with Claude Code (exp-s5-mcp): trial MCP server in src/mcp_server/, tools search and read_span,
-  same rankings as the engine. Whole passages up to 800 words, not 80-word excerpts (dec-whole-passages).
-- OpenCode is checked in S8 with a local model, once the user has a Mac mini with 48 GB (q-hardware).
-
-## In progress
-- dec-sampled-blind-review: the agent has graded all 461 passages (eval/judgments_batch2.yaml, batch3.yaml), not
-  yet in questions.yaml. User blind grades B1-B20 (of 40, stops there): accepted, one-step error 10/20.
-  Simulation (src-simulation-of-the-agent-s-grading-errors-on-the-re): rerank > hybrid keeps its direction,
-  significance fragile (nDCG@10 91-99%, MRR@10 ~50%). Step 5: 20 passages weighing most on it (40% of
-  the weight) in eval/judgments_blind2.md, waiting for the user's grades; do not show them ours.
-- One unidentified flaky frontend test (1 failure in 10 runs).
+## In progress (branch feat/pooled-judgments, PR #86, worktree bergson-rag-wt-pooled)
+- main merged in, judgment files and questions.yaml migrated to the stable ids, scripts switched to parse_passage_id.
+- Simulation rerun with the 40 user grades fixed: rerank > hybrid robust on nDCG@10 (97-100%) and MRR@10 (100%)
+  (src-simulation-of-the-agent-s-grading-errors-on-the-re). Run it with `--db` and `--chunks-dir` of the main
+  worktree (this one has no data).
 
 ## Next step
-- Phase 0 spikes: S1 store (exp-s1-store) can start; S8 OpenCode waits for hardware (no experiment note yet).
-- Phase 1: acceptance test on the blind grades, then finish task-judge-the-unjudged-pooled-passages.
+- Move the 461 agent grades and the user's 40 into questions.yaml with their origin, then a new replay
+  (task-judge-the-unjudged-pooled-passages).
 
 ## To check
-- exp-s3-dense: its success criterion (8 of 12 in the dense top 10) is already met, dense finds 10; raise it
-  before running the spike (lim-dense-misses-framed-queries, corrected).
+- exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.
 - Search p95 with reranker is 4.1 s on 40 questions; phase 3 targets 1.5 s.
 - tests/test_indexing.py writes to the real Qdrant collection; a separate test collection would be safer.
+- One unidentified flaky frontend test (1 failure in 10 runs).
 
 ## Open questions to settle first
 - Validate dec-opencode-providers; q-claude-code-local-invocation; q-judge-value-with-agent;
-  q-ontology-schema-validation; q-review-budget; q-corpus-license; q-local-model-tool-loop.
+  q-ontology-schema-validation; q-review-budget; q-corpus-license; q-local-model-tool-loop;
+  q-lexical-resource-license.
 
 ## Read first
-- PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-opencode-generation-harness,
-  dec-opencode-providers, dec-two-generation-backends, dec-retrieval-first-eval, lim-sequential-ids.
+- PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends,
+  dec-retrieval-first-eval, dec-stable-passage-ids, dec-vector-roles, dec-ppr-propagation.

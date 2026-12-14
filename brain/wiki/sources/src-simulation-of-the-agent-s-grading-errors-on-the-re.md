@@ -20,3 +20,10 @@ Robust (>= 95% of draws, both priors): no significant hybrid vs dense difference
 on nDCG@10, rerank equal on recall@10. Not robust: rerank above hybrid on nDCG@10 (91% with prior 0.5, 99%
 without), on MRR@10 (50-52%); hybrid vs sparse on MRR@10 (p 0.050, 55-64%). The rerank gain keeps its
 direction in 100% of draws; only its significance is uncertain.
+
+2026-12-14, rerun after the user's targeted grades (eval/results/simulate_judgments_20261214T143400Z.md, prior 0;
+simulate_judgments_20261214T143430Z.md, prior 0.5): 40 grades fixed (20 random, 20 targeted), 421 redrawn, error
+rates still from the random 20 only. hybrid_rerank vs hybrid: nDCG@10 +0.113 (p 0.001), robust in 97-100% of draws;
+MRR@10 +0.120 (p 0.005), robust in 100%. hybrid vs sparse: nDCG@10 +0.119 (p 0.001), 92-100%; MRR@10 +0.102 now not
+significant (p 0.088), which holds in 98-99%. hybrid vs dense: no significant difference, robust. Replay ids migrated
+to the stable passage ids (data/eval.db of main).

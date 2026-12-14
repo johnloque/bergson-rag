@@ -36,7 +36,7 @@ NON_ANTHOLOGY_WORK_IDS = tuple(w for w in WORKS if w not in ANTHOLOGY_WORK_IDS)
 def test_known_example_es_1902_ei():
     """The example named in this branch's task description: ES_1902_EI ->
     "L'effort intellectuel", 1902 — extracted end to end."""
-    result = resolve_paragraph_metadata("1919_ES", "1919_ES_p153")
+    result = resolve_paragraph_metadata("1919_ES", "bergson_1919_ES_s6_p1")
     assert result.text_title == "L'effort intellectuel"
     assert result.text_year == 1902
     assert result.work_title == "L'Énergie spirituelle"
@@ -47,15 +47,15 @@ def test_dated_text_paragraph_returns_text_year_not_work_year():
     """A paragraph inside a dated text must resolve to *that text's* year,
     not the enclosing anthology's own publication year — the two are
     genuinely different here (1902 vs. 1919)."""
-    result = resolve_paragraph_metadata("1919_ES", "1919_ES_p153")
+    result = resolve_paragraph_metadata("1919_ES", "bergson_1919_ES_s6_p1")
     assert result.text_year != result.work_year
 
 
 def test_dated_text_range_boundaries_are_inclusive():
-    # ES_1902_EI spans 1919_ES_p153..1919_ES_p203 (script output).
-    first = resolve_paragraph_metadata("1919_ES", "1919_ES_p153")
-    last = resolve_paragraph_metadata("1919_ES", "1919_ES_p203")
-    next_text_start = resolve_paragraph_metadata("1919_ES", "1919_ES_p204")
+    # ES_1902_EI spans bergson_1919_ES_s6_p1..bergson_1919_ES_s6_p51 (script output).
+    first = resolve_paragraph_metadata("1919_ES", "bergson_1919_ES_s6_p1")
+    last = resolve_paragraph_metadata("1919_ES", "bergson_1919_ES_s6_p51")
+    next_text_start = resolve_paragraph_metadata("1919_ES", "bergson_1919_ES_s7_p1")
     assert first.text_title == last.text_title == "L'effort intellectuel"
     assert next_text_start.text_title == "Le cerveau et la pensée : une illusion philosophique"
 
@@ -64,8 +64,8 @@ def test_dated_text_range_boundaries_are_inclusive():
 
 
 def test_front_matter_paragraph_falls_back_to_work_level_only():
-    # 1934_PM's first dated text (PM_1922_I1) starts at p4 — p1..p3 precede it.
-    result = resolve_paragraph_metadata("1934_PM", "1934_PM_p1")
+    # 1934_PM's first dated text (PM_1922_I1) is section 2; section 1 is the foreword.
+    result = resolve_paragraph_metadata("1934_PM", "bergson_1934_PM_s1_p1")
     assert result.text_title is None
     assert result.text_year is None
     assert result.work_title == "La Pensée et le Mouvant"
@@ -74,7 +74,7 @@ def test_front_matter_paragraph_falls_back_to_work_level_only():
 
 @pytest.mark.parametrize("work_id", NON_ANTHOLOGY_WORK_IDS)
 def test_non_anthology_work_falls_back_to_work_level_only(work_id):
-    result = resolve_paragraph_metadata(work_id, f"{work_id}_p1")
+    result = resolve_paragraph_metadata(work_id, f"bergson_{work_id}_s1_p1")
     assert result.text_title is None
     assert result.text_year is None
     assert result.work_title == WORKS[work_id].title
@@ -222,22 +222,6 @@ def test_texts_table_matches_fresh_extraction(work_id):
     `scripts/extract_text_metadata.py`'s output, so the two can't silently
     drift apart if the source XML ever changes."""
     fresh = extract_text_metadata.extract_texts(work_id)
-    expected = [
-        {
-            "title": text.title,
-            "year": text.year,
-            "paragraph_start": f"{work_id}_p{text.paragraph_start}",
-            "paragraph_end": f"{work_id}_p{text.paragraph_end}",
-        }
-        for text in TEXTS[work_id]
-    ]
-    actual = [
-        {
-            "title": e["title"],
-            "year": e["year"],
-            "paragraph_start": e["paragraph_start"],
-            "paragraph_end": e["paragraph_end"],
-        }
-        for e in fresh
-    ]
+    expected = [{"title": t.title, "year": t.year, "section": t.section} for t in TEXTS[work_id]]
+    actual = [{"title": e["title"], "year": e["year"], "section": e["section"]} for e in fresh]
     assert actual == expected

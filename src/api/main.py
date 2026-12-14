@@ -51,7 +51,8 @@ from src.api.schemas import (
     SetChunkIdsResponse,
     TurnDetailResponse,
 )
-from src.paragraph_chunk_map import parse_paragraph_id, resolve_chunk_ids
+from src.ids import parse_passage_id, passage_id
+from src.paragraph_chunk_map import resolve_chunk_ids
 from src.retrieval.confidence import retrieval_confidence_tier
 from src.retrieval.filtering import DateRangeFilter, filtered_hybrid_search
 from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, rerank
@@ -211,12 +212,13 @@ def get_chunk_neighbors(chunk_id: str) -> ChunkNeighborsResponse:
         # offered rather than guessing which paragraph is "adjacent".
         return ChunkNeighborsResponse(previous=None, next=None)
 
-    work_id, index = parse_paragraph_id(current.paragraph_ids[0])
+    unit = parse_passage_id(current.paragraph_ids[0])
 
     def resolve(target_index: int) -> ChunkNeighborSummary | None:
         if target_index < 1:
             return None
-        matches = resolve_chunk_ids(work_id, f"{work_id}_p{target_index}")
+        target = passage_id(unit.work_id, unit.section, target_index, unit.corpus_id)
+        matches = resolve_chunk_ids(unit.work_id, target)
         if len(matches) != 1:
             return None
         candidate = fetch_chunk_summary(client, matches[0])
@@ -226,7 +228,7 @@ def get_chunk_neighbors(chunk_id: str) -> ChunkNeighborsResponse:
             return None
         return candidate
 
-    return ChunkNeighborsResponse(previous=resolve(index - 1), next=resolve(index + 1))
+    return ChunkNeighborsResponse(previous=resolve(unit.number - 1), next=resolve(unit.number + 1))
 
 
 @app.get("/turns/{turn_id}", response_model=TurnDetailResponse)

@@ -179,7 +179,11 @@ entities:
 - id: brick-stable-passage-ids
   name: Stable passage ids
   summary: Readable passage id plus content hash and id history, resisting corpus corrections.
-  status: planned
+  status: operational
+  code_paths:
+  - src/ids.py
+  - scripts/build_id_history.py
+  - scripts/migrate_ids.py
   depends_on:
   - brick-tei-ingestion
 - id: brick-citation-verification

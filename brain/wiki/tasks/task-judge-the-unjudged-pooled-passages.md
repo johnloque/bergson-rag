@@ -21,4 +21,4 @@ were drawn separately within each agent grade, so error rates are computed per g
 
 Done 2026-12-13: 20 blind grades, acceptance, simulation (src-simulation-of-the-agent-s-grading-errors-on-the-re).
 Step 5: eval/judgments_blind2.md, 20 passages picked by eval/scripts/pick_fragile_passages.py for rerank vs
-hybrid (40% of the weight of 303 grades). Left: the user's grades on it, the grades with their origin in `questions.yaml`, a new replay.
+hybrid (40% of the weight of 303 grades). Done 2026-12-14: the user graded it (16/20 agreement, kappa 0.73); the simulation now finds the reranker's gain robust (src-simulation-of-the-agent-s-grading-errors-on-the-re). Branch merged with main and migrated to the stable ids. Left: the grades with their origin in `questions.yaml`, a new replay.

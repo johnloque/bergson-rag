@@ -39,3 +39,8 @@ Guideline, from the user's corrections of batch 1:
 Evidence (batch 1, 36 grades seen by the user, a good part graded without looking at the agent's): 21 of 23 sure grades kept, 6 of 13 doubtful ones; every correction was upward.
 
 Limits: 40 passages give the error rate within about 10 points. The pool holds only what a configuration found, so it compares configurations and does not measure what all of them miss. A new configuration brings new passages to grade.
+
+Step 5 result (2026-12-14): the user graded the 20 targeted passages (C1-C20, eval/judgments_blind2.md). Agreement
+with the agent: 16 of 20 exact, one two-step difference (agent 2, user 0), user higher 1, lower 3, weighted kappa
+0.73. Not an error rate (the pick is not random): these grades are fixed in the simulation, not counted. With them,
+the reranker's gain over hybrid is robust on nDCG@10 (97-100% of draws) and MRR@10 (100%).

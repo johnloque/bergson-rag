@@ -28,9 +28,9 @@ Pensée et le Mouvant"), are anthologies: each is a collection of
 individually-dated articles/conferences/etc. (`<div>` `@type` one of
 art/conf/discours/essai/notice), first published years apart from each
 other and from the anthology's own publication date. `TEXTS` below records
-each such text's own title, year, and paragraph_id range, so a paragraph
-falling inside one resolves to *its* title/year rather than just the
-enclosing work's — `resolve_paragraph_metadata` is the entry point.
+each such text's own title, year, and section number (every dated text is
+exactly one section), so a paragraph falling inside one resolves to *its*
+title/year rather than just the enclosing work's — `resolve_paragraph_metadata` is the entry point.
 
 This depends on a load-bearing structural assumption, verified (not just
 inferred from the corpus-wide `docs/legacy/xml_audit_report.md` stat) specifically
@@ -58,8 +58,9 @@ corpus (see the script's output).
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
+
+from src.ids import parse_passage_id
 
 
 @dataclass(frozen=True)
@@ -97,14 +98,12 @@ def work_label(work_id: str) -> str:
 @dataclass(frozen=True)
 class TextMetadata:
     """One individually-dated text within an anthology work — see the
-    "Text-level dates" section above. `paragraph_start`/`paragraph_end` are
-    the 1-based paragraph *index* (the trailing number in a paragraph_id
-    like `1919_ES_p153` -> 153), inclusive on both ends."""
+    "Text-level dates" section above. `section` is the section number in
+    its passage ids (`bergson_1919_ES_s6_p1` -> 6)."""
 
     title: str
     year: int
-    paragraph_start: int
-    paragraph_end: int
+    section: int
 
 
 # Extracted by `scripts/extract_text_metadata.py` — re-run it and re-verify
@@ -113,29 +112,29 @@ class TextMetadata:
 # from, for traceability back to `data/raw/corpus/raw/src`.
 TEXTS: dict[str, tuple[TextMetadata, ...]] = {
     "1919_ES": (
-        TextMetadata("La conscience et la vie", 1911, 1, 27),  # ES_1911_CV
-        TextMetadata("L'âme et le corps", 1912, 28, 47),  # ES_1912_AC
+        TextMetadata("La conscience et la vie", 1911, 1),  # ES_1911_CV
+        TextMetadata("L'âme et le corps", 1912, 2),  # ES_1912_AC
         # ES_1913_FVRP
-        TextMetadata('"Fantômes de vivants" et "recherche psychique"', 1913, 48, 68),
-        TextMetadata("Le rêve", 1901, 69, 100),  # ES_1901_R
+        TextMetadata('"Fantômes de vivants" et "recherche psychique"', 1913, 3),
+        TextMetadata("Le rêve", 1901, 4),  # ES_1901_R
         # ES_1908_SPFR
-        TextMetadata("Le souvenir du présent et la fausse reconnaissance", 1908, 101, 152),
-        TextMetadata("L'effort intellectuel", 1902, 153, 203),  # ES_1902_EI
+        TextMetadata("Le souvenir du présent et la fausse reconnaissance", 1908, 5),
+        TextMetadata("L'effort intellectuel", 1902, 6),  # ES_1902_EI
         # ES_1904_CPIP
-        TextMetadata("Le cerveau et la pensée : une illusion philosophique", 1904, 204, 230),
+        TextMetadata("Le cerveau et la pensée : une illusion philosophique", 1904, 7),
     ),
     "1934_PM": (
-        TextMetadata("Introduction (première partie)", 1922, 4, 24),  # PM_1922_I1
-        TextMetadata("Introduction (deuxième partie)", 1922, 25, 73),  # PM_1922_I2
-        TextMetadata("Le possible et le réel", 1930, 74, 87),  # PM_1930_PR
-        TextMetadata("L'intuition philosophique", 1911, 88, 112),  # PM_1911_IP
-        TextMetadata("La perception du changement", 1911, 113, 129),  # PM_1911_PC1
-        TextMetadata("Deuxième conférence", 1911, 130, 152),  # PM_1911_PC2
-        TextMetadata("Introduction à la métaphysique", 1903, 153, 223),  # PM_1903_IM
-        TextMetadata("La philosophie de Claude Bernard", 1913, 224, 232),  # PM_1913_PCB
+        TextMetadata("Introduction (première partie)", 1922, 2),  # PM_1922_I1
+        TextMetadata("Introduction (deuxième partie)", 1922, 3),  # PM_1922_I2
+        TextMetadata("Le possible et le réel", 1930, 4),  # PM_1930_PR
+        TextMetadata("L'intuition philosophique", 1911, 5),  # PM_1911_IP
+        TextMetadata("La perception du changement", 1911, 6),  # PM_1911_PC1
+        TextMetadata("Deuxième conférence", 1911, 7),  # PM_1911_PC2
+        TextMetadata("Introduction à la métaphysique", 1903, 8),  # PM_1903_IM
+        TextMetadata("La philosophie de Claude Bernard", 1913, 9),  # PM_1913_PCB
         # PM_1911_PWJ
-        TextMetadata("Sur le pragmatisme de William James. Vérité et réalité.", 1911, 233, 253),
-        TextMetadata("La vie et l'œuvre de Ravaisson", 1904, 254, 311),  # PM_1904_VOR
+        TextMetadata("Sur le pragmatisme de William James. Vérité et réalité.", 1911, 10),
+        TextMetadata("La vie et l'œuvre de Ravaisson", 1904, 11),  # PM_1904_VOR
     ),
 }
 
@@ -152,16 +151,6 @@ class ParagraphMetadata:
     text_year: int | None
 
 
-_PARAGRAPH_INDEX_PATTERN = re.compile(r"_p(\d+)$")
-
-
-def _paragraph_index(paragraph_id: str) -> int:
-    match = _PARAGRAPH_INDEX_PATTERN.search(paragraph_id)
-    if match is None:
-        raise ValueError(f"not a paragraph_id (expected a trailing '_p<n>'): {paragraph_id!r}")
-    return int(match.group(1))
-
-
 def resolve_paragraph_metadata(work_id: str, paragraph_id: str) -> ParagraphMetadata:
     """`{work_title, work_year, text_title, text_year}` for `paragraph_id`
     within `work_id` — the finer-grained resolution `src/generation/prompt.py`
@@ -175,9 +164,9 @@ def resolve_paragraph_metadata(work_id: str, paragraph_id: str) -> ParagraphMeta
     work_title = metadata.title if metadata is not None else work_id
     work_year = metadata.year if metadata is not None else None
 
-    index = _paragraph_index(paragraph_id)
+    section = parse_passage_id(paragraph_id).section
     for text in TEXTS.get(work_id, ()):
-        if text.paragraph_start <= index <= text.paragraph_end:
+        if text.section == section:
             return ParagraphMetadata(work_title, work_year, text.title, text.year)
 
     return ParagraphMetadata(work_title, work_year, None, None)

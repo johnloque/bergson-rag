@@ -4,6 +4,7 @@ own tests cover ranking, and eval/scripts/check_mcp.py runs the real one."""
 from __future__ import annotations
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -18,7 +19,7 @@ TEXT = " ".join(f"mot{i}" for i in range(1000)) + "  la durée\nréelle du sucre
 PAGE = {"number": 10, "display": "10"}
 PAYLOAD = {
     "work_id": "1907_EC",
-    "paragraph_ids": ["1907_EC_p25"],
+    "paragraph_ids": ["bergson_1907_EC_s3_p15"],
     "page_start": PAGE,
     "page_end": {"number": 11, "display": "11"},
     "text": TEXT,
@@ -66,14 +67,17 @@ def test_search_cuts_a_long_passage_to_its_beginning_with_citation():
     assert TEXT.startswith(first["text"])
     assert (first["start_word"], first["end_word"]) == (0, main.MAX_WORDS)
     assert first["truncated"]
-    assert first["citation"] == "Bergson, L'Évolution créatrice (1907), p. 10-11 [1907_EC_p25]"
+    assert (
+        first["citation"]
+        == "Bergson, L'Évolution créatrice (1907), p. 10-11 [bergson_1907_EC_s3_p15]"
+    )
 
 
 def test_read_span_pages_through_the_whole_passage():
-    first = call("read_span", passage_id="1907_EC_p25").structured_content
+    first = call("read_span", passage_id="bergson_1907_EC_s3_p15").structured_content
     assert (first["start_word"], first["end_word"]) == (0, main.MAX_WORDS)
     second = call(
-        "read_span", passage_id="1907_EC_p25", start_word=first["end_word"]
+        "read_span", passage_id="bergson_1907_EC_s3_p15", start_word=first["end_word"]
     ).structured_content
     assert second["end_word"] == second["total_words"]
     assert f"{first['text']} {second['text']}" == TEXT
@@ -83,7 +87,11 @@ def test_read_span_pages_through_the_whole_passage():
     ("tool", "arguments", "message"),
     [
         ("read_span", {"passage_id": "1907_EC_p9999"}, "Unknown passage_id"),
-        ("read_span", {"passage_id": "1907_EC_p25", "start_word": 9999}, "start_word must be"),
+        (
+            "read_span",
+            {"passage_id": "bergson_1907_EC_s3_p15", "start_word": 9999},
+            "start_word must be",
+        ),
         ("search", {"query": "durée", "work_ids": ["1907"]}, "Unknown work_ids"),
         ("search", {"query": "durée", "k": 11}, "less than or equal to 10"),
     ],
@@ -100,3 +108,23 @@ def test_search_returns_a_short_passage_whole(monkeypatch):
     [result] = call("search", query="rien de commun").structured_content["results"]
     assert result["text"] == "Le temps est invention."
     assert not result["truncated"]
+
+
+def test_call_log_records_each_call(monkeypatch, tmp_path):
+    log = tmp_path / "calls.jsonl"
+    monkeypatch.setattr(main, "_call_log", log)
+    call("search", query="la durée", k=3)
+    call("read_span", passage_id="bergson_1907_EC_s3_p15", start_word=800)
+    lines = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert [line["tool"] for line in lines] == ["search", "read_span"]
+    assert lines[0]["arguments"] == {"query": "la durée", "k": 3, "work_ids": None}
+    assert lines[0]["passage_ids"] == ["bergson_1907_EC_s3_p15"] * 3
+    assert lines[1]["passage_ids"] == ["bergson_1907_EC_s3_p15"]
+    assert lines[0]["run"] is None  # in-process client: no HTTP headers
+    assert {line["corpus_id"] for line in lines} == {"bergson"}
+
+
+def test_no_call_log_by_default(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    call("search", query="la durée")
+    assert list(tmp_path.iterdir()) == []

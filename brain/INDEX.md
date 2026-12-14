@@ -79,9 +79,9 @@ generated: true
 - `concept-question-set` Question set [active]: Gold questions with expected passages, typed by question class, replayed after every change.
 
 ### milestones (10)
-- `ms-phase0-spikes` Phase 0: feasibility spikes [upcoming]: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
-- `ms-phase1-eval-baseline` Phase 1: evaluation baseline [upcoming]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
-- `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [upcoming]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
+- `ms-phase0-spikes` Phase 0: feasibility spikes [in_progress]: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
+- `ms-phase1-eval-baseline` Phase 1: evaluation baseline [in_progress]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
+- `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [reached]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [upcoming]: MCP tools for the agent, Claude Code first; every call traced.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
@@ -347,7 +347,7 @@ generated: true
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
-- [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/todo`
+- [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/todo`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. `p2/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
@@ -355,9 +355,9 @@ generated: true
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/todo`
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
-- [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/todo`
+- [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
-- [task-two-level-ontology-core-and-philosophy](wiki/tasks/task-two-level-ontology-core-and-philosophy.md) A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. `p2/todo`
+- [task-two-level-ontology-core-and-philosophy](wiki/tasks/task-two-level-ontology-core-and-philosophy.md) A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. `p1/todo`
 - [task-write-new-questions](wiki/tasks/task-write-new-questions.md) The user writes questions per the type quotas of audit 04 (exact, semantic, terminological, relational...). `p1/done`

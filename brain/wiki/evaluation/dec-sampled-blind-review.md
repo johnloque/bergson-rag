@@ -26,6 +26,13 @@ Steps, fixed before grading the last 23 questions:
 4. Unreviewed grades are redrawn about 1,000 times from the measured errors. A conclusion is robust if it holds in at least 95% of the draws.
 5. The user reviews more only where an important conclusion is fragile, starting with the passages that weigh most on it.
 
+How steps 4 and 5 compute (set on 2026-12-13, explained to the user on 2026-12-14):
+- Redraw: for each unreviewed agent grade g, the true grade is drawn from P(user grade | agent grade g), estimated from the random blind sample only.
+- Prior: Bayes with hypothesis "the error rates are θ" and data "the blind comparisons"; a Dirichlet prior adds 0.5 per cell (Jeffreys), so each draw first takes rates from the posterior Dirichlet(counts + 0.5), then grades. Unseen errors keep a small chance and the uncertainty of the rates is carried. Prior 0 takes raw frequencies as exact (optimistic bound). Both are run; prior 0.5 is the one to quote.
+- Holds: a significant conclusion holds in a draw if the difference stays significant (p < 0.05) in the same direction; a non-significant one if it stays non-significant. Percentage = share of 1,000 draws; robust = at least 95%. It measures sensitivity to grading errors, not to the choice of questions (that is the p-value).
+- Weight of a passage: the change of the per-question difference between the two configurations (nDCG@10 plus MRR@10) if the grade were another, summed over the other grades weighted by P(user grade | agent grade). Only passages in the top 10 of either configuration can weigh.
+- Targeted grades (step 5) are fixed in the simulation and never feed the error rates, since the pick is not random.
+
 Sample cut to 20 by the user (2026-12-13), acceptance kept at the same rate: no two-step difference in 20.
 Result on B1-B20: accepted, 0 two-step differences; exact agreement 10 of 20, 6 user grades higher, 4 lower;
 weighted kappa 0.62. Grade spread close (user 5/8/7 for 0/1/2, mean 1.10, sd 0.79; agent 7/6/7, mean 1.00,

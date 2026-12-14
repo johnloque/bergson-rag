@@ -72,6 +72,10 @@ Decided on 2026-12-07 (`dec-sampled-blind-review` in `brain/`).
    one step (6 up, 4 down), weighted kappa 0.62.
 3. Unreviewed grades are redrawn about 1,000 times from the measured errors. A conclusion is robust if it
    holds in at least 95% of the draws; the user reviews more only where it does not.
+4. Where a conclusion is fragile, the user grades blind the passages that weigh most on it. Done on
+   2026-12-14 for the reranker against hybrid: 20 passages, 40% of the weight, 16 of 20 agree with the
+   agent (kappa 0.73). These grades are fixed in the simulation but do not count in the error rates,
+   since they were not drawn at random.
 
 ### Reading the statistics
 
@@ -85,7 +89,23 @@ Decided on 2026-12-07 (`dec-sampled-blind-review` in `brain/`).
 - **p ≥ 0.05** does not reject "no effect", and does not prove it either. The report makes 9 uncorrected
   comparisons; the strictest correction puts the threshold near 0.006.
 
-Details: `rule-read-replay-statistics` in `brain/`.
+- **Robustness to grading errors** (`eval/scripts/simulate_judgments.py`): the p-value covers the choice
+  of questions, not the grades. Each draw builds a plausible set of grades: for every agent grade the
+  user has not reviewed, the true grade is drawn from P(user grade | agent grade). The percentage is the
+  share of 1,000 draws where the conclusion still holds: a significant difference stays significant in
+  the same direction, a non-significant one stays non-significant. Robust means at least 95%.
+- **Prior**: the error rates come from only 20 random comparisons, so they are uncertain. In Bayes's
+  terms, the hypothesis is "the agent's error rates are θ" and the data are the blind comparisons. The
+  prior, a Dirichlet with 0.5 added to each cell (Jeffreys), counts every error as already seen half a
+  time. Each draw first takes plausible rates from the posterior, then the grades. An error never
+  observed (agent 0, user 2) keeps a small chance (about 6%). Without a prior (0) the raw frequencies
+  are taken as exact: the optimistic bound. Both are reported; quote the prior 0.5 one.
+- **Weight of a passage** (`eval/scripts/pick_fragile_passages.py`): how much the per-question difference
+  between two configurations (nDCG@10 and MRR@10) would move if the passage's grade were another,
+  each alternative grade weighted by how often the blind review saw the agent err that way. A passage in
+  the top 10 of only one configuration weighs most; one ranked alike in both weighs little.
+
+Details: `rule-read-replay-statistics` and `dec-sampled-blind-review` in `brain/`.
 
 ## Known limitations
 

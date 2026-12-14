@@ -29,7 +29,7 @@ generated: true
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
 - `brick-reranking` Cross-encoder reranking [operational]: bge-reranker-v2-m3 rescoring of 15 candidates after fusion.
 - `brick-retrieval-filters` Retrieval filters [operational]: Filters by work and by date (publication mode native in Qdrant, text mode post-filtered).
-- `brick-retrieval-metrics` Retrieval metrics [operational]: Offline replay of 40 typed questions: recall@k, graded nDCG@10, MRR, work coverage, abstention, paired tests; no LLM judge.
+- `brick-retrieval-metrics` Retrieval metrics [operational]: Offline replay of 40 typed questions: recall@k and MRR on central passages, graded nDCG@10, work coverage, abstention, paired tests; no LLM judge.
 - `brick-retrieval-service` Retrieval service [planned]: Store protocol and side-effect-free search, read_span, neighbors, works; no FastAPI or conversation SQLite.
 - `brick-sparse-bm25` Sparse BM25 channel [operational]: BM25 sparse vectors on French Snowball stems, IDF modifier in Qdrant.
 - `brick-stable-passage-ids` Stable passage ids [operational]: Readable passage id plus content hash and id history, resisting corpus corrections.
@@ -80,7 +80,7 @@ generated: true
 
 ### milestones (10)
 - `ms-phase0-spikes` Phase 0: feasibility spikes [upcoming]: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
-- `ms-phase1-eval-baseline` Phase 1: evaluation baseline [upcoming]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
+- `ms-phase1-eval-baseline` Phase 1: evaluation baseline [reached]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
 - `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [upcoming]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [upcoming]: MCP tools for the agent, Claude Code first; every call traced.
@@ -135,16 +135,18 @@ generated: true
 
 ### evaluation/
 - [dec-archive-judge-calibration](wiki/evaluation/dec-archive-judge-calibration.md) Proposed: move eval/scripts/judge_* and related tooling to archive/ with a README pointing to results. `decision/superseded`
+- [dec-central-passages-count-as-found](wiki/evaluation/dec-central-passages-count-as-found.md) recall@k, MRR@10 and work coverage count grade 2 passages only; grade 1 passages count in nDCG@10 only. `decision/active`
 - [dec-delete-judge-calibration](wiki/evaluation/dec-delete-judge-calibration.md) Judge calibration, prompt variants and RAGAS scripts deleted on 2026-12-04, not archived; git history keeps them for a future judge. `decision/active`
 - [dec-eval-priorities](wiki/evaluation/dec-eval-priorities.md) Roadmap: P0 retrieval metrics with bootstrap intervals on about 40 questions, P1 judge-free trace metrics. Leads: P2 citation support, P3 rubrics. `decision/active`
 - [dec-retrieval-first-eval](wiki/evaluation/dec-retrieval-first-eval.md) 40-question typed YAML set, recall@k, nDCG@10, work coverage, abstention, latency; LLM judges optional. `decision/active`
+- [dec-sampled-blind-review](wiki/evaluation/dec-sampled-blind-review.md) The agent grades the pooled passages; the user grades about 40 random ones blind; the measured error rate is simulated to test each conclusion. `decision/active`
 - [exp-judge-baseline-v3](wiki/evaluation/exp-judge-baseline-v3.md) Mistral judge on a 28-item calibration set: gate 15/16, negation Q008-p1 missed; frozen with that accepted miss. `experiment/done`
 - [exp-judge-negation-opt](wiki/evaluation/exp-judge-negation-opt.md) A polarity rule plus few-shot example left the gate unchanged and collapsed the faithful mean 0.671 to 0.175. `experiment/done`
 - [exp-s7-eval-tool](wiki/evaluation/exp-s7-eval-tool.md) Passed: deterministic offline replay of 4 configurations in 85 s; ranx for metrics, scipy for intervals and tests. `experiment/done`
 - [lim-fragile-ragas-stack](wiki/evaluation/lim-fragile-ragas-stack.md) ragas and langchain-community are pinned below their latest versions because of a broken upstream import. `limitation/open`
 - [lim-judge-polarity-blind](wiki/evaluation/lim-judge-polarity-blind.md) Mistral 7B accepts negated claims as supported; a prompt rule only made it literalist. `limitation/accepted`
 - [lim-ranx-fisher-not-reproducible](wiki/evaluation/lim-ranx-fisher-not-reproducible.md) ranx 0.3.21's Fisher randomization test gives a different p-value on each call with the same seed. `limitation/treated`
-- [lim-small-gold-set](wiki/evaluation/lim-small-gold-set.md) 40 typed questions, 3 to 9 per type; most pooled passages are unjudged and count as irrelevant. `limitation/open`
+- [lim-small-gold-set](wiki/evaluation/lim-small-gold-set.md) 40 typed questions, 3 to 9 per type; most pooled grades are the agent's, checked on a blind sample. `limitation/open`
 - [q-archive-judge-calibration](wiki/evaluation/q-archive-judge-calibration.md) Can the judge calibration machinery be archived, as recent careful work? `question/resolved`
 - [q-judge-value-with-agent](wiki/evaluation/q-judge-value-with-agent.md) Does an independent judge and evaluation framework still add value when an agent generates? `question/open`
 - [rule-read-replay-statistics](wiki/evaluation/rule-read-replay-statistics.md) Compare configurations by their paired difference, its interval and its p-value; p above 0.05 does not prove there is no effect. `rule/active`
@@ -298,11 +300,13 @@ generated: true
 - [src-rashkin-2023-ais](wiki/sources/src-rashkin-2023-ais.md) AIS framework: is each statement of a generated text supported by the cited source? `external/article`
 - [src-reinert1990alceste](wiki/sources/src-reinert1990alceste.md) Classifies text segments by shared vocabulary, then derives the characteristic words of each class. `external/article`
 - [src-researchqa-2025](wiki/sources/src-researchqa-2025.md) Survey-mined questions and rubrics; no system covers more than 70% of rubric items. `external/article`
+- [src-retrieval-replay-report-after-the-first-judged-bat](wiki/sources/src-retrieval-replay-report-after-the-first-judged-bat.md) Same rankings as the first n=40 replay, rescored: 5 questions fully judged, recall and MRR on grade 2 passages only. `internal/report`
 - [src-retrieval-replay-report-n-12-spike-s7](wiki/sources/src-retrieval-replay-report-n-12-spike-s7.md) Four configurations on 12 questions: means with intervals, paired tests, ranks and latencies. `internal/report`
 - [src-retrieval-replay-report-n-40](wiki/sources/src-retrieval-replay-report-n-40.md) Four configurations on 40 typed questions (36 answerable): metrics with intervals, types, work coverage, abstention, latency. `internal/report`
 - [src-schlechtweg2020semeval](wiki/sources/src-schlechtweg2020semeval.md) Shared task and datasets for unsupervised lexical semantic change detection. `external/article`
 - [src-shutova2013hgfc](wiki/sources/src-shutova2013hgfc.md) Hierarchical graph of noun clusters, searched for metaphorical links between concepts, without training data. `external/article`
 - [src-shutova2015metaphor](wiki/sources/src-shutova2015metaphor.md) Survey of the design and evaluation of metaphor processing systems. `external/article`
+- [src-simulation-of-the-agent-s-grading-errors-on-the-re](wiki/sources/src-simulation-of-the-agent-s-grading-errors-on-the-re.md) 1,000 redraws of 441 agent grades from the 20 blind grades: rerank beats hybrid on nDCG@10 in 91-99% of draws, on MRR@10 in about 50%. `internal/report`
 - [src-skinner-1969-meaning-and-understanding-in-the-hist](wiki/sources/src-skinner-1969-meaning-and-understanding-in-the-hist.md) Four mythologies: doctrines, coherence, prolepsis, parochialism; Bevir later defends coherence as a principle. `external/article`
 - [src-spike-s1-measurements](wiki/sources/src-spike-s1-measurements.md) LadybugDB 0.23.1 against Qdrant 1.19.0 on 2,164 passages: rankings, filters, build time, kills, concurrency, small graph. `internal/report`
 - [src-spike-s5-measurements](wiki/sources/src-spike-s5-measurements.md) Rankings and latency over both MCP transports, two Claude Code questions, key sentences kept by each way of cutting long passages. `internal/report`
@@ -351,7 +355,7 @@ generated: true
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/todo`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. `p2/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
-- [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
+- [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/done`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/todo`
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`

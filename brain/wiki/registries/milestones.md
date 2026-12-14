@@ -11,11 +11,9 @@ entities:
 - id: ms-phase1-eval-baseline
   name: 'Phase 1: evaluation baseline'
   summary: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
-  status: upcoming
+  status: reached
   success_criterion: At least 30 questions; deterministic replay under 5 min with no network.
   effort_days: 3-4
-  depends_on:
-  - ms-phase0-spikes
   delivers:
   - brick-retrieval-metrics
 - id: ms-phase2-stable-corpus

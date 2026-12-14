@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Hot context
@@ -15,33 +15,21 @@ updated: 2026-12-13
   Not yet decided: split dissect (advised: no).
 - dec-retrieval-engine-reusable-for-the-whole-media-libr (proposed): four tasks in order, see Next step.
 
-## Done 2026-12-13 (branch refactor/stable-prefixed-passage-ids, not committed)
-- dec-stable-passage-ids active, user's choice of format: passage bergson_1907_EC_s3_p15, chunk
-  bergson_1907_EC_s3_c15, numbering per section; content_sha per passage; data/id_history.csv.
-  task-prefix-passage-ids-with-the-corpus-id done, lim-sequential-ids treated.
-- Scripts: build_id_history.py (all 2,164 passages matched by hash), migrate_ids.py (idempotent, follows
-  later renumberings). Migrated: questions.yaml, data/eval.db, data/app.db, code, tests, MCP tool texts.
-- Anthology TEXTS keyed by section (each of the 17 dated texts is one section), Python and frontend.
-  Citations: "…, section 3, paragraphe 15"; anthology texts: "… — text (year), paragraphe 8".
-- Phase 2 criterion: two ingestions give identical ids and hashes (checked).
-- Fast tests green (Python 183 + 11 new, frontend 126).
+## Done 2026-12-13/14
+- Stable passage ids (dec-stable-passage-ids): bergson_1907_EC_s3_p15; scripts/migrate_ids.py rewrites stored ids.
+- dec-sampled-blind-review: random blind review of 20 accepted (kappa 0.62); targeted review of the 20 passages
+  weighing most on rerank vs hybrid done by the user (16/20 agree, kappa 0.73).
 
-## In progress
-- Commit and PR for this branch. Index rebuilt (2,164 points, 28 min); replay 20261213T115841Z equals the
-  reference (recall@10 delta 0); 5 hybrid rankings swap RRF ties (broken by point id). All tests green.
-- PR #86: user graded B1-B20, accepted; simulation done; step 5 sheet eval/judgments_blind2.md (20
-  passages on rerank vs hybrid) waits for the user's grades (worktree bergson-rag-wt-pooled).
-
-## Other branches
-- PR #86 (pooled judgments, draft) and docs/frontend-assistant-ui use legacy ids: after rebasing on this
-  work, run scripts/migrate_ids.py on their judgment files. The shared Qdrant index will no longer match
-  them, nor the old worktrees (bergson-rag-s11, bergson-rag-wt-s1-store).
-- eval/s11/dissect_v1.md kept frozen with its legacy example id.
+## In progress (branch feat/pooled-judgments, PR #86, worktree bergson-rag-wt-pooled)
+- Phase 1 reached: every pooled passage judged in questions.yaml with its origin (eval/scripts/merge_judgments.py);
+  replay 20261214T152929Z in 260 s: hybrid_rerank nDCG@10 0.840, MRR@10 0.940; the rerank gain over hybrid is
+  significant and robust to the agent's grading errors. PR #86 ready for review.
+- This worktree has no data of its own: data/processed/* are symlinks to the main worktree; pass
+  `--db ../bergson-rag/data/eval.db` to the replay and the simulation. Qdrant runs in Docker (docker compose up -d qdrant).
 
 ## Next step
-- Finish this PR, then task-per-corpus-configuration-layer, task-two-level-ontology-core-and-philosophy,
-  task-configurable-author-references-mcp-tool-texts-incl (rerun S11 D afterwards).
-- Then the Problem-type schema before S4 (task-propose-the-ontology-schema-with-a-problem-type); S9 after S4.
+- After #86 is merged: phase 0 spikes left (S2, S3, S4 under way, S6, GLiNER), then phase 3 (Store, p95 under 1.5 s;
+  rerank p95 is 4.3 s).
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.

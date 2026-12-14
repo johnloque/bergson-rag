@@ -1,21 +1,26 @@
 # Evaluation and monitoring
 
-Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
+Status as of 2026-12-14. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
 
 ## In place
 
 - **Question set.** 40 typed questions in `eval/questions.yaml`, the only reference, keyed on paragraph
   ids.
   - Types: semantic 9, relational 7, image 6, terminological 6, multi-work 5, unanswerable 4, exact 3.
-  - Expected passages are graded 2 (central) or 1 (useful). An unanswerable question has type
+  - Passages are graded 2 (central: answers the question), 1 (useful) or 0 (judged irrelevant, listed
+    under `irrelevant`). A passage in no list was never judged. An unanswerable question has type
     `sans_reponse`, `ground_truth: none` and no passage.
+  - Every passage in the pooled top 10 of the four configurations is judged: 65 by the user (batch 1),
+    461 by the agent, 40 of those regraded blind by the user. An agent grade carries `by: agent` (and
+    `doubtful: true` when it marked a doubt); an agent 0 goes under `irrelevant_by_agent`. Written by
+    `eval/scripts/merge_judgments.py`.
   - Loading (`eval/scripts/question_set.py`) fails if a quote is missing from its paragraph or if a name
     declared absent occurs in the corpus.
 - **Offline replay** (`uv run --group eval python -m eval.scripts.run_replay`; add `--download-models`
   once on a new machine). Validated by spike S7.
-  - Compares dense, sparse, hybrid and hybrid + rerank: recall@k (at least one expected
-    passage), graded nDCG@10, MRR@10, latency.
-  - Work coverage@10 for multi-work questions: share of the expected works with an expected passage.
+  - Compares dense, sparse, hybrid and hybrid + rerank: recall@k, MRR@10, graded
+    nDCG@10, latency.
+  - Work coverage@10 for multi-work questions: share of the expected works with a central passage.
   - Abstention: a question is flagged when its best rerank score is in the lowest confidence tier.
   - Metrics come from ranx; bootstrap intervals and paired permutation tests come from scipy, because
     ranx's Fisher test is not reproducible.
@@ -23,17 +28,18 @@ Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is th
   - About 4 min for 40 questions.
   - Output: a Markdown report, and `eval_runs` and `eval_items` tables in `data/eval.db` (not versioned),
     each configuration identified by a `config_hash`.
-- **Measured** (40 questions, 36 answerable).
+- **Measured** (replay 20261214T152929Z, 40 questions, 36 answerable, every pooled passage judged).
 
-  | Configuration | recall@10 | nDCG@10 |
-  |---|---|---|
-  | dense | 0.917 | 0.601 |
-  | sparse | 0.889 | 0.618 |
-  | hybrid | 0.972 | 0.695 |
-  | hybrid + rerank | 0.972 | 0.752 |
+  | Configuration | recall@1 | recall@10 | MRR@10 | nDCG@10 |
+  |---|---|---|---|---|
+  | dense | 0.694 | 0.944 | 0.778 | 0.716 |
+  | sparse | 0.611 | 0.889 | 0.718 | 0.609 |
+  | hybrid | 0.694 | 0.972 | 0.819 | 0.728 |
+  | hybrid + rerank | 0.917 | 0.972 | 0.940 | 0.840 |
 
-  - nDCG@10, uncorrected: dense to hybrid p = 0.015, sparse to hybrid p = 0.049, hybrid to rerank
-    p = 0.054. None passes the strictest correction.
+  - Paired differences, uncorrected: hybrid to rerank nDCG@10 +0.113 (p = 0.0002), MRR@10 +0.120
+    (p = 0.008), both robust to the agent's grading errors; sparse to hybrid nDCG@10 +0.119 (p = 0.0002);
+    dense to hybrid: no significant difference. recall@10 does not separate hybrid from rerank (0/36/0).
   - Abstention: all 4 unanswerable questions flagged, and 5 of 36 answerable ones wrongly flagged.
   - Q009 is found by no configuration.
 - **RRF sweep** (`eval/scripts/run_hyperparam_sweep.py`): explores the fusion constant k with
@@ -43,6 +49,38 @@ Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is th
 The RAGAS judge, the judge calibration set (with negation perturbations) and the judge and prompt
 selection tooling built for local generation were deleted on 2026-12-04, not archived (decided that day);
 they remain in git history, reusable to test an independent judge if one is kept.
+
+### What counts as found
+
+Decided on 2026-12-07 (`dec-central-passages-count-as-found` in `brain/`).
+
+| Metric | Grade 2 | Grade 1 | Grade 0 or never judged |
+|---|---|---|---|
+| recall@k, MRR@10, work coverage@10 | found | ignored | ignored |
+| nDCG@10 | weight 2 | weight 1 | weight 0 |
+
+- A useful passage alone does not make a question "found". Otherwise recall would rise with every batch
+  of judgments while the engine stays the same.
+- Every answerable question needs at least one central passage; loading checks it.
+- The report gives the number of never judged passages in each configuration's top 10.
+- recall and MRR of earlier reports counted grade 1 passages, so they are not directly comparable.
+
+### How passages are judged
+
+Decided on 2026-12-07 (`dec-sampled-blind-review` in `brain/`).
+
+1. The agent grades every passage found in the top 10 of a configuration, without seeing which one. The
+   origin of each grade is recorded.
+2. The user grades about 40 of them at random, without seeing the agent's grade. At most 1 may differ by
+   two steps (0 against 2); otherwise the guideline is revised and a new sample is drawn. Done on
+   2026-12-13 with 20 passages (none may differ by two steps): accepted, none did; 10 of 20 differ by
+   one step (6 up, 4 down), weighted kappa 0.62.
+3. Unreviewed grades are redrawn about 1,000 times from the measured errors. A conclusion is robust if it
+   holds in at least 95% of the draws; the user reviews more only where it does not.
+4. Where a conclusion is fragile, the user grades blind the passages that weigh most on it. Done on
+   2026-12-14 for the reranker against hybrid: 20 passages, 40% of the weight, 16 of 20 agree with the
+   agent (kappa 0.73). These grades are fixed in the simulation but do not count in the error rates,
+   since they were not drawn at random.
 
 ### Reading the statistics
 
@@ -56,19 +94,35 @@ they remain in git history, reusable to test an independent judge if one is kept
 - **p ≥ 0.05** does not reject "no effect", and does not prove it either. The report makes 9 uncorrected
   comparisons; the strictest correction puts the threshold near 0.006.
 
-Details: `rule-read-replay-statistics` in `brain/`.
+- **Robustness to grading errors** (`eval/scripts/simulate_judgments.py`): the p-value covers the choice
+  of questions, not the grades. Each draw builds a plausible set of grades: for every agent grade the
+  user has not reviewed, the true grade is drawn from P(user grade | agent grade). The percentage is the
+  share of 1,000 draws where the conclusion still holds: a significant difference stays significant in
+  the same direction, a non-significant one stays non-significant. Robust means at least 95%.
+- **Prior**: the error rates come from only 20 random comparisons, so they are uncertain. In Bayes's
+  terms, the hypothesis is "the agent's error rates are θ" and the data are the blind comparisons. The
+  prior, a Dirichlet with 0.5 added to each cell (Jeffreys), counts every error as already seen half a
+  time. Each draw first takes plausible rates from the posterior, then the grades. An error never
+  observed (agent 0, user 2) keeps a small chance (about 6%). Without a prior (0) the raw frequencies
+  are taken as exact: the optimistic bound. Both are reported; quote the prior 0.5 one.
+- **Weight of a passage** (`eval/scripts/pick_fragile_passages.py`): how much the per-question difference
+  between two configurations (nDCG@10 and MRR@10) would move if the passage's grade were another,
+  each alternative grade weighted by how often the blind review saw the agent err that way. A passage in
+  the top 10 of only one configuration weighs most; one ranked alike in both weighs little.
+
+Details: `rule-read-replay-statistics` and `dec-sampled-blind-review` in `brain/`.
 
 ## Known limitations
 
-- **The question set is still small and partly judged**: 3 to 9 questions per type, and 526 passages of
-  the pooled top 10 are unjudged and count as irrelevant, so nDCG@10 is provisional.
+- **The question set is still small**: 3 to 9 questions per type. 461 of the 526 pooled grades are the
+  agent's, checked on a sample (one step off in half the random cases); conclusions are tested against
+  those errors by simulation. A new configuration brings new passages to grade.
 - **A small local judge was not reliable** (lesson of the v0): blind to polarity inversions, and the
   RAGAS context metrics were saturated (0.97–1.00).
 - **No monitoring**: no latencies, no per-stage traces, no request id.
 
 ## To implement
 
-- **Pooled judgments**: triage the unjudged passages, then grade the plausible ones.
 - **Judge-free citation checks**: the cited id was returned, the quote appears verbatim after
   normalisation, the page matches, and the share of cited sentences is measured. They apply to every
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).

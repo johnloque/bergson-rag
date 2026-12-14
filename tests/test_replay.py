@@ -33,7 +33,7 @@ def test_ranx_scores_match_the_project_metrics():
     ranking = {"Q3": ["x", "y", "a"], "Q1": ["c", "x", "b"], "Q2": ["x", "y"]}
     scores = score_rankings(items, {"cfg": ranking})["cfg"]
 
-    first_hits = [hit_rank(ranking[item.id], tuple(item.grades)) for item in items]
+    first_hits = [hit_rank(ranking[item.id], item.central) for item in items]
     for k in (1, 5, 10):
         assert scores[f"recall@{k}"] == [
             float(rank is not None and rank <= k) for rank in first_hits
@@ -50,7 +50,10 @@ def test_ndcg_prefers_the_central_passage_first():
     scores = score_rankings([item], rankings)
     assert scores["good"]["nDCG@10"] == pytest.approx([1])
     assert scores["bad"]["nDCG@10"][0] < 1
-    assert scores["bad"]["recall@1"] == [1]
+    # A useful passage alone does not count as found.
+    assert scores["bad"]["recall@1"] == [0]
+    assert scores["bad"]["recall@5"] == [1]
+    assert scores["bad"]["MRR@10"] == [0.5]
 
 
 def test_work_coverage_needs_an_expected_passage_of_each_work():

@@ -22,3 +22,9 @@ entities:
 - Asked to read the literature (AIF, OntoClean, Grenon, Garbacz, InPhO, LRMoo) before finishing the decision.
 - Validated the three changes drawn from the reading: Argument as in AIF with `implique` from Doctrine only; Personne and Organisation as types, Agent as a role; Expression split from Édition.
 - Prefers the term "locuteur" to "voix" for who asserts the content of a piece of evidence.
+- The schema's definitions carry no Bergson-specific example: examples belong to the corpus.
+- Open cases: a field named as holder of theses is a Courant, but "la psychologie contemporaine" names different things depending on when it is written; an -isme for content and followers gives a Doctrine and a Courant; a founder and their school need a relation; no relation for organisation membership for now.
+- "Expression" is too ambiguous: another name is needed (Version chosen).
+- Distinction must cover other modes of difference than nature, notably degree.
+- Discipline: the examples must not look exhaustive.
+- Validated the rest of the definitions.

@@ -11,12 +11,11 @@ generated: true
 - Effort (days): 6-9
 - Tasks: todo 0 | doing 0 | done 0 | dropped 0
 
-## ms-phase1-eval-baseline: Phase 1: evaluation baseline [upcoming] target none
+## ms-phase1-eval-baseline: Phase 1: evaluation baseline [reached] target none
 - Success criterion: At least 30 questions; deterministic replay under 5 min with no network.
 - Effort (days): 3-4
 - Delivers: brick-retrieval-metrics
-- Depends on: ms-phase0-spikes
-- Tasks: todo 0 | doing 1 | done 3 | dropped 0
+- Tasks: todo 0 | doing 0 | done 4 | dropped 0
 
 ## ms-phase2-stable-corpus: Phase 2: corpus as source of truth [upcoming] target none
 - Success criterion: Two rebuilds give identical ids and hashes; replay delta recall@10 = 0 +/- 1 item; rebuild time measured.

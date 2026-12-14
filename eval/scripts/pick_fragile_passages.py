@@ -61,7 +61,8 @@ def main() -> None:
     parser.add_argument("--label", default="C", help="prefix of the sheet's entry numbers")
     args = parser.parse_args()
 
-    items = {item.id: item for item in load_questions(QUESTIONS_PATH, args.chunks_dir)}
+    user_only = load_questions(QUESTIONS_PATH, args.chunks_dir, agent_grades=False)
+    items = {item.id: item for item in user_only}
     rankings = load_rankings(args.db, args.replay_id)
     agent, blind = load_agent_grades(), load_blind_grades()
     counts = blind_counts(agent, blind) + PRIOR

@@ -80,7 +80,7 @@ generated: true
 
 ### milestones (10)
 - `ms-phase0-spikes` Phase 0: feasibility spikes [upcoming]: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
-- `ms-phase1-eval-baseline` Phase 1: evaluation baseline [upcoming]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
+- `ms-phase1-eval-baseline` Phase 1: evaluation baseline [reached]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
 - `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [upcoming]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [upcoming]: MCP tools for the agent, Claude Code first; every call traced.
@@ -146,7 +146,7 @@ generated: true
 - [lim-fragile-ragas-stack](wiki/evaluation/lim-fragile-ragas-stack.md) ragas and langchain-community are pinned below their latest versions because of a broken upstream import. `limitation/open`
 - [lim-judge-polarity-blind](wiki/evaluation/lim-judge-polarity-blind.md) Mistral 7B accepts negated claims as supported; a prompt rule only made it literalist. `limitation/accepted`
 - [lim-ranx-fisher-not-reproducible](wiki/evaluation/lim-ranx-fisher-not-reproducible.md) ranx 0.3.21's Fisher randomization test gives a different p-value on each call with the same seed. `limitation/treated`
-- [lim-small-gold-set](wiki/evaluation/lim-small-gold-set.md) 40 typed questions, 3 to 9 per type; most pooled passages are unjudged and count as irrelevant. `limitation/open`
+- [lim-small-gold-set](wiki/evaluation/lim-small-gold-set.md) 40 typed questions, 3 to 9 per type; most pooled grades are the agent's, checked on a blind sample. `limitation/open`
 - [q-archive-judge-calibration](wiki/evaluation/q-archive-judge-calibration.md) Can the judge calibration machinery be archived, as recent careful work? `question/resolved`
 - [q-judge-value-with-agent](wiki/evaluation/q-judge-value-with-agent.md) Does an independent judge and evaluation framework still add value when an agent generates? `question/open`
 - [rule-read-replay-statistics](wiki/evaluation/rule-read-replay-statistics.md) Compare configurations by their paired difference, its interval and its p-value; p above 0.05 does not prove there is no effect. `rule/active`
@@ -355,7 +355,7 @@ generated: true
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/todo`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. `p2/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
-- [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/doing`
+- [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/done`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/todo`
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`

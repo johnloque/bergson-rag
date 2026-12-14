@@ -1,6 +1,6 @@
 # Evaluation and monitoring
 
-Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
+Status as of 2026-12-14. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
 
 ## In place
 
@@ -8,8 +8,12 @@ Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is th
   ids.
   - Types: semantic 9, relational 7, image 6, terminological 6, multi-work 5, unanswerable 4, exact 3.
   - Passages are graded 2 (central: answers the question), 1 (useful) or 0 (judged irrelevant, listed
-    under `irrelevant`). A passage in neither list was never judged. An unanswerable question has type
+    under `irrelevant`). A passage in no list was never judged. An unanswerable question has type
     `sans_reponse`, `ground_truth: none` and no passage.
+  - Every passage in the pooled top 10 of the four configurations is judged: 65 by the user (batch 1),
+    461 by the agent, 40 of those regraded blind by the user. An agent grade carries `by: agent` (and
+    `doubtful: true` when it marked a doubt); an agent 0 goes under `irrelevant_by_agent`. Written by
+    `eval/scripts/merge_judgments.py`.
   - Loading (`eval/scripts/question_set.py`) fails if a quote is missing from its paragraph or if a name
     declared absent occurs in the corpus.
 - **Offline replay** (`uv run --group eval python -m eval.scripts.run_replay`; add `--download-models`
@@ -24,17 +28,18 @@ Status as of 2026-12-07. Derived from `brain/wiki/evaluation/`; the memory is th
   - About 4 min for 40 questions.
   - Output: a Markdown report, and `eval_runs` and `eval_items` tables in `data/eval.db` (not versioned),
     each configuration identified by a `config_hash`.
-- **Measured** (40 questions, 36 answerable; pooled passages judged for 5 of them, so provisional).
+- **Measured** (replay 20261214T152929Z, 40 questions, 36 answerable, every pooled passage judged).
 
   | Configuration | recall@1 | recall@10 | MRR@10 | nDCG@10 |
   |---|---|---|---|---|
-  | dense | 0.611 | 0.917 | 0.711 | 0.622 |
-  | sparse | 0.556 | 0.861 | 0.672 | 0.640 |
-  | hybrid | 0.639 | 0.972 | 0.764 | 0.718 |
-  | hybrid + rerank | 0.778 | 0.972 | 0.849 | 0.777 |
+  | dense | 0.694 | 0.944 | 0.778 | 0.716 |
+  | sparse | 0.611 | 0.889 | 0.718 | 0.609 |
+  | hybrid | 0.694 | 0.972 | 0.819 | 0.728 |
+  | hybrid + rerank | 0.917 | 0.972 | 0.940 | 0.840 |
 
-  - nDCG@10, uncorrected: dense to hybrid p = 0.013, sparse to hybrid p = 0.043, hybrid to rerank
-    p = 0.005. Only the last passes the strictest correction, and the remaining judgments can change it.
+  - Paired differences, uncorrected: hybrid to rerank nDCG@10 +0.113 (p = 0.0002), MRR@10 +0.120
+    (p = 0.008), both robust to the agent's grading errors; sparse to hybrid nDCG@10 +0.119 (p = 0.0002);
+    dense to hybrid: no significant difference. recall@10 does not separate hybrid from rerank (0/36/0).
   - Abstention: all 4 unanswerable questions flagged, and 5 of 36 answerable ones wrongly flagged.
   - Q009 is found by no configuration.
 - **RRF sweep** (`eval/scripts/run_hyperparam_sweep.py`): explores the fusion constant k with
@@ -109,19 +114,15 @@ Details: `rule-read-replay-statistics` and `dec-sampled-blind-review` in `brain/
 
 ## Known limitations
 
-- **The question set is still small and partly judged**: 3 to 9 questions per type, and 461 of the 526
-  pooled top 10 passages are unjudged and count as irrelevant, so nDCG@10 is provisional.
+- **The question set is still small**: 3 to 9 questions per type. 461 of the 526 pooled grades are the
+  agent's, checked on a sample (one step off in half the random cases); conclusions are tested against
+  those errors by simulation. A new configuration brings new passages to grade.
 - **A small local judge was not reliable** (lesson of the v0): blind to polarity inversions, and the
   RAGAS context metrics were saturated (0.97–1.00).
 - **No monitoring**: no latencies, no per-stage traces, no request id.
 
 ## To implement
 
-- **Pooled judgments** (in progress): 5 of 36 questions are fully judged. The agent has graded the 461
-  remaining passages; the blind review of 20 random ones was accepted on 2026-12-13, and the user graded
-  the 20 weighing most on the reranker on 2026-12-14 (16 of 20 agree). With those fixed, the simulation
-  (`eval/scripts/simulate_judgments.py`) finds the reranker's gain over hybrid robust on nDCG@10 (97-100% of
-  draws) and MRR@10 (100%). Left: move the grades, with their origin, into `questions.yaml`.
 - **Judge-free citation checks**: the cited id was returned, the quote appears verbatim after
   normalisation, the page matches, and the share of cited sentences is measured. They apply to every
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).

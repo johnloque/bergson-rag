@@ -65,19 +65,28 @@ def _normalize(text: str) -> str:
 
 
 def load_questions(
-    path: Path = QUESTIONS_PATH, chunks_dir: Path = CHUNKS_DIR
+    path: Path = QUESTIONS_PATH, chunks_dir: Path = CHUNKS_DIR, agent_grades: bool = True
 ) -> tuple[Question, ...]:
+    """The question set. With `agent_grades=False`, only the user's grades (no `by: agent`, no
+    `irrelevant_by_agent`): what the simulation of the agent's errors starts from."""
     texts: dict[str, str] = {}
     for chunk_file in sorted(chunks_dir.glob("*.json")):
         for chunk in json.loads(chunk_file.read_text(encoding="utf-8")):
             texts[chunk["chunk_id"]] = _normalize(chunk["text"])
 
     rows = yaml.safe_load(path.read_text(encoding="utf-8"))["questions"]
+    if not agent_grades:
+        rows = [_user_only(row) for row in rows]
     questions = tuple(_parse(row, texts, chunks_dir) for row in rows)
     ids = [question.id for question in questions]
     if len(set(ids)) != len(ids):
         raise ValueError(f"{path}: duplicate question ids")
     return questions
+
+
+def _user_only(row: dict) -> dict:
+    passages = [p for p in row["passages"] if p.get("by") != "agent"]
+    return {**row, "passages": passages, "irrelevant_by_agent": []}
 
 
 def _parse(row: dict, texts: dict[str, str], chunks_dir: Path) -> Question:
@@ -109,7 +118,7 @@ def _parse(row: dict, texts: dict[str, str], chunks_dir: Path) -> Question:
         fail("at least one grade 2 passage is required")
     irrelevant = [
         resolve_chunk_id(parse_passage_id(paragraph_id).work_id, paragraph_id, chunks_dir)
-        for paragraph_id in row.get("irrelevant", [])
+        for paragraph_id in row.get("irrelevant", []) + row.get("irrelevant_by_agent", [])
     ]
     if len(set(irrelevant)) != len(irrelevant) or not grades.keys().isdisjoint(irrelevant):
         fail("a passage is judged twice")

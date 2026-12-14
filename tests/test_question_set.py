@@ -42,10 +42,10 @@ def load(tmp_path):
         chunk = {"chunk_id": f"t_{work}_s1_c1", "paragraph_ids": [f"t_{work}_s1_p1"], "text": text}
         (chunks / f"{work}.json").write_text(json.dumps([chunk]), encoding="utf-8")
 
-    def _load(*rows: dict):
+    def _load(*rows: dict, agent_grades: bool = True):
         path = tmp_path / "questions.yaml"
         path.write_text(yaml.safe_dump({"questions": list(rows)}), encoding="utf-8")
-        return load_questions(path, chunks)
+        return load_questions(path, chunks, agent_grades=agent_grades)
 
     return _load
 
@@ -67,6 +67,24 @@ def test_judged_irrelevant_is_not_unjudged(load):
     (question,) = load({**ANY, "irrelevant": ["t_W_B_s1_p1"]})
     assert question.grades == {"t_W_A_s1_c1": 2}
     assert question.unjudged(["t_W_A_s1_c1", "t_W_B_s1_c1", "t_W_B_s1_c2"]) == {"t_W_B_s1_c2"}
+
+
+def test_agent_grades_can_be_left_out(load):
+    row = {
+        **ANY,
+        "passages": [
+            {"id": "t_W_A_s1_p1", "grade": 2},
+            {"id": "t_W_B_s1_p1", "grade": 1, "by": "agent"},
+        ],
+    }
+    (full,) = load(row)
+    assert full.grades == {"t_W_A_s1_c1": 2, "t_W_B_s1_c1": 1}
+    (user,) = load(row, agent_grades=False)
+    assert user.grades == {"t_W_A_s1_c1": 2}
+    (irrelevant,) = load({**ANY, "irrelevant_by_agent": ["t_W_B_s1_p1"]})
+    assert irrelevant.irrelevant == {"t_W_B_s1_c1"}
+    (none,) = load({**ANY, "irrelevant_by_agent": ["t_W_B_s1_p1"]}, agent_grades=False)
+    assert none.irrelevant == frozenset()
 
 
 @pytest.mark.parametrize(

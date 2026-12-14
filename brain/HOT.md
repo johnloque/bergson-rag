@@ -21,14 +21,15 @@ updated: 2026-12-14
   weighing most on rerank vs hybrid done by the user (16/20 agree, kappa 0.73).
 
 ## In progress (branch feat/pooled-judgments, PR #86, worktree bergson-rag-wt-pooled)
-- main merged in, judgment files and questions.yaml migrated to the stable ids, scripts switched to parse_passage_id.
-- Simulation rerun with the 40 user grades fixed: rerank > hybrid robust on nDCG@10 (97-100%) and MRR@10 (100%)
-  (src-simulation-of-the-agent-s-grading-errors-on-the-re). Run it with `--db` and `--chunks-dir` of the main
-  worktree (this one has no data).
+- Phase 1 reached: every pooled passage judged in questions.yaml with its origin (eval/scripts/merge_judgments.py);
+  replay 20261214T152929Z in 260 s: hybrid_rerank nDCG@10 0.840, MRR@10 0.940; the rerank gain over hybrid is
+  significant and robust to the agent's grading errors. PR #86 ready for review.
+- This worktree has no data of its own: data/processed/* are symlinks to the main worktree; pass
+  `--db ../bergson-rag/data/eval.db` to the replay and the simulation. Qdrant runs in Docker (docker compose up -d qdrant).
 
 ## Next step
-- Move the 461 agent grades and the user's 40 into questions.yaml with their origin, then a new replay
-  (task-judge-the-unjudged-pooled-passages).
+- After #86 is merged: phase 0 spikes left (S2, S3, S4 under way, S6, GLiNER), then phase 3 (Store, p95 under 1.5 s;
+  rerank p95 is 4.3 s).
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.

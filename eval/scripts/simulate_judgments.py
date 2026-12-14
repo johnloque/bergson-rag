@@ -154,7 +154,7 @@ def main() -> None:
     parser.add_argument("--prior", type=float, default=PRIOR, help="Dirichlet prior per cell")
     args = parser.parse_args()
 
-    items = load_questions(QUESTIONS_PATH, args.chunks_dir)
+    items = load_questions(QUESTIONS_PATH, args.chunks_dir, agent_grades=False)
     by_id = {item.id: item for item in items}
     rankings = load_rankings(args.db, args.replay_id)
     agent, blind = load_agent_grades(), load_blind_grades()

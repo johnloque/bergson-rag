@@ -2,9 +2,11 @@
 # type: exacte | semantique | terminologique | relationnelle | multi_oeuvres | image | sans_reponse
 # ground_truth: any = one passage is enough; all = every work of expected_works; none = nothing in the corpus
 # grade: 2 = central passage, 1 = useful passage (counts in nDCG, not in recall or MRR); quote: verbatim extract of the paragraph
-# irrelevant: retrieved passages judged 0; a passage in neither list was never judged
+# irrelevant: retrieved passages judged 0; a passage in no list was never judged
+# by: agent = graded by the agent (dec-sampled-blind-review), doubtful: true = the agent marked a doubt;
+#   without `by`, the user's grade. irrelevant_by_agent: passages the agent judged 0
 # absent: strings that must not occur anywhere in the corpus
-# Q001-Q012 predate this format: no quotes, and every passage graded 2.
+# Q001-Q012 predate this format: their original passages have no quote and are all graded 2.
 version: 1
 corpus_snapshot: bergson-synoptique@039143d
 questions:
@@ -15,6 +17,14 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1907_EC_s3_p3, grade: 2}
+      - {id: bergson_1900_R_s3_p18, grade: 1}
+      - {id: bergson_1907_EC_s6_p38, grade: 1, by: agent}
+      - {id: bergson_1934_PM_s6_p2, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s7_p7, grade: 1, by: agent}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s2_p50, bergson_1896_MM_s2_p6, bergson_1896_MM_s2_p7, bergson_1896_MM_s3_p16,
+       bergson_1896_MM_s5_p46, bergson_1907_EC_s6_p115, bergson_1919_ES_s5_p29, bergson_1919_ES_s6_p22,
+       bergson_1919_ES_s7_p8, bergson_1922_DS_s7_p7, bergson_1934_PM_s3_p38, bergson_1934_PM_s5_p14]
     answer: "Dans l'Évolution Créatrice (1907), Bergson emploie l'image de la boule de neige pour souligner le caractère ininterrompu du changement, indépendamment de l'attention qu'on y accorde. Comme une boule de neige dévalant une pente, tout état d'âme se modifie sans cesse et s'épaissit lui-même, sans que l'on puisse situer dans le temps le passage d'un état au suivant."
   - id: Q002
     type: image
@@ -25,6 +35,12 @@ questions:
       - {id: bergson_1907_EC_s3_p15, grade: 2}
       - {id: bergson_1907_EC_s6_p82, grade: 2}
       - {id: bergson_1934_PM_s2_p13, grade: 2}
+      - {id: bergson_1907_EC_s3_p33, grade: 1, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s4_p50, bergson_1896_MM_s4_p37, bergson_1896_MM_s6_p10, bergson_1907_EC_s3_p38,
+       bergson_1907_EC_s5_p13, bergson_1907_EC_s5_p75, bergson_1907_EC_s6_p115, bergson_1919_ES_s5_p5,
+       bergson_1922_DS_s3_p2, bergson_1934_PM_s11_p42, bergson_1934_PM_s11_p8, bergson_1934_PM_s3_p38,
+       bergson_1934_PM_s5_p14, bergson_1934_PM_s5_p9, bergson_1934_PM_s7_p19]
     answer: "À travers cette image, Bergson établit une distinction entre le temps des physiciens et la durée vécue. Les physiciens considèrent la fonte du morceau de sucre comme un système isolé, reposant sur des abstractions relatives (verre d'eau, sucre, processus de dissolution, unités de temps...). Un tel système fonctionne comme la bande d'un cinématographe, sur laquelle les événements se succèdent dans un déterminisme total : tous ses états, passés, présents et futurs sont déterminés d'un seul coup, comme juxtaposés dans l'espace. Au contraire, du point de vue de ma conscience, la fonte du morceau de sucre occupe une portion absolue de ma durée, qui coïncide avec mon attente, avec mon impatience : le temps appraît alors plutôt comme une création imprévisible de nouveauté."
   - id: Q003
     type: terminologique
@@ -33,6 +49,15 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1919_ES_s5_p1, grade: 2}
+      - {id: bergson_1896_MM_s1_p11, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1919_ES_s5_p16, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1919_ES_s5_p37, grade: 2}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s2_p13, bergson_1888_EDIC_s2_p44, bergson_1888_EDIC_s3_p31,
+       bergson_1888_EDIC_s4_p18, bergson_1888_EDIC_s4_p48, bergson_1888_EDIC_s4_p54,
+       bergson_1896_MM_s2_p18, bergson_1896_MM_s2_p31, bergson_1896_MM_s4_p49, bergson_1900_R_s4_p1,
+       bergson_1907_EC_s3_p26, bergson_1907_EC_s6_p115, bergson_1919_ES_s3_p3, bergson_1919_ES_s7_p15,
+       bergson_1922_DS_s6_p22, bergson_1934_PM_s8_p20]
     answer: "Dans l'Énergie Spirituelle (1919), Bergson définit la dépersonnalisation comme le sentiment d'étrangeté de l'individu qui croit assister à ses propres paroles et actes en tant que simple spectateur. Il associe ce trouble à la \"fausse reconnaissance\", ou sentiment de déjà vu."
   - id: Q004
     type: relationnelle
@@ -41,6 +66,14 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1900_R_s4_p25, grade: 2}
+      - {id: bergson_1934_PM_s6_p8, grade: 2, by: agent, doubtful: true}
+    irrelevant:
+      [bergson_1888_EDIC_s2_p46, bergson_1922_DS_s6_p66]
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s4_p42, bergson_1896_MM_s1_p2, bergson_1896_MM_s5_p26, bergson_1896_MM_s5_p30,
+       bergson_1896_MM_s6_p5, bergson_1900_R_s3_p42, bergson_1907_EC_s5_p48, bergson_1907_EC_s5_p62,
+       bergson_1907_EC_s6_p103, bergson_1907_EC_s6_p115, bergson_1919_ES_s7_p20, bergson_1922_DS_s12_p20,
+       bergson_1934_PM_s2_p14, bergson_1934_PM_s2_p16, bergson_1934_PM_s3_p41]
     answer: "Dans Le Rire (1900), Bergson écrit que l'imagination poétique est une vision plus complète de la réalité : loin de composer des personnages avec des morceaux épars de réalité, les personnages imaginés sont le poète lui-même dans la mesure où ils approfondissent toutes les directions possibles que le poète aurait pu suivre dans sa vie, quoiqu'il n'en ait effectivement suivi qu'une seule."
   - id: Q005
     type: semantique
@@ -58,6 +91,9 @@ questions:
       - {id: bergson_1932_2S_s2_p47, grade: 2}
       - {id: bergson_1932_2S_s2_p48, grade: 2}
       - {id: bergson_1932_2S_s2_p49, grade: 2}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s2_p20, bergson_1896_MM_s2_p16, bergson_1896_MM_s4_p1, bergson_1907_EC_s3_p31,
+       bergson_1907_EC_s6_p115, bergson_1907_EC_s6_p63, bergson_1919_ES_s4_p29, bergson_1919_ES_s5_p32]
     answer: "Dans Les Deux Sources (1932), Bergson retranscrit l'expérience vécue par William James lors du tremblement de terre de 1906 à San Francisco. Face à un tel péril, la conscience humaine met en place un mécanisme de défense : en personnifiant cette catastrophe naturelle comme une \"entité permanente et individuelle\", \"l'intelligence, sous la poussée de l'instinct\", donne au dangereux événement une figure rassurante qui nous permet de ne pas être paralysés par la crainte."
   - id: Q006
     type: image
@@ -66,6 +102,14 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1934_PM_s5_p9, grade: 2}
+      - {id: bergson_1934_PM_s5_p16, grade: 1, by: agent, doubtful: true}
+    irrelevant:
+      [bergson_1934_PM_s11_p29, bergson_1934_PM_s5_p15]
+    irrelevant_by_agent:
+      [bergson_1896_MM_s5_p10, bergson_1907_EC_s4_p84, bergson_1907_EC_s6_p51, bergson_1907_EC_s6_p55,
+       bergson_1919_ES_s6_p4, bergson_1922_DS_s1_p1, bergson_1932_2S_s3_p30, bergson_1934_PM_s11_p4,
+       bergson_1934_PM_s11_p52, bergson_1934_PM_s11_p58, bergson_1934_PM_s11_p6, bergson_1934_PM_s3_p29,
+       bergson_1934_PM_s5_p6, bergson_1934_PM_s6_p1, bergson_1934_PM_s8_p30, bergson_1934_PM_s9_p6]
     answer: "Dans La Pensée et le Mouvant (1934), Bergson reconstitue la pensée du philosophe Berkeley (à l'exception de sa théorie de la vision) à la manière d'une salade : pour obtenir la doctrine de l'évêque philosophe, il suffirait de mélanger différents penseurs anciens et modernes (Duns Scot, Descartes, Malebranche, Locke, néo-platoniciens)."
   - id: Q007
     type: semantique
@@ -77,6 +121,17 @@ questions:
       - {id: bergson_1934_PM_s3_p21, grade: 2}
       - {id: bergson_1934_PM_s3_p36, grade: 2}
       - {id: bergson_1934_PM_s3_p44, grade: 2}
+      - {id: bergson_1888_EDIC_s1_p2, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s3_p68, grade: 1, by: agent}
+      - {id: bergson_1896_MM_s5_p9, grade: 2, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s2_p6, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s2_p19, grade: 2, by: agent}
+      - {id: bergson_1934_PM_s3_p49, grade: 1, by: agent}
+      - {id: bergson_1934_PM_s3_p6, grade: 2, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s5_p22, grade: 1, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1907_EC_s4_p77, bergson_1922_DS_s6_p66, bergson_1932_2S_s1_p11, bergson_1932_2S_s3_p36,
+       bergson_1934_PM_s11_p58, bergson_1934_PM_s5_p14, bergson_1934_PM_s5_p16, bergson_1934_PM_s5_p2]
     answer: "Dans l'avant-propos de l'Essai sur les données immédiates de la conscience (1888), Bergson expose la nature spatiale du langage : les mots que nous utilisons sont discontinus et juxtaposés les uns aux autres. Cette donnée fondamentale nous pousse à penser dans l'espace et à distinguer nos idées comme nous distinguons les mots ou les objets matériels. Cette assimilation est utile à la vie pratique et à la plupart des sciences, mais elle peut être source de difficultés insurmontables en philosophie lorsque les phénomènes que nous étudions n'occupent aucun espace (objets qualitatifs, inétendus)."
   - id: Q008
     type: image
@@ -99,6 +154,17 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1907_EC_s5_p92, grade: 2}
+      - {id: bergson_1907_EC_s3_p32, grade: 1}
+      - {id: bergson_1907_EC_s3_p60, grade: 1, by: agent}
+      - {id: bergson_1907_EC_s5_p76, grade: 1}
+      - {id: bergson_1919_ES_s1_p18, grade: 1, by: agent, doubtful: true}
+    irrelevant:
+      [bergson_1907_EC_s3_p29]
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s2_p2, bergson_1907_EC_s3_p102, bergson_1907_EC_s3_p23, bergson_1907_EC_s3_p33,
+       bergson_1907_EC_s3_p45, bergson_1907_EC_s3_p66, bergson_1907_EC_s4_p19, bergson_1907_EC_s4_p39,
+       bergson_1907_EC_s4_p49, bergson_1932_2S_s4_p30, bergson_1934_PM_s11_p37, bergson_1934_PM_s11_p42,
+       bergson_1934_PM_s3_p12, bergson_1934_PM_s7_p19]
     answer: "À la fin du troisième chapitre de l'Évolution créatrice (1907), Bergson décrit l'humanité comme une grande armée qui galope, illustrant ainsi sa thèse de la solidarité de l'univers entier. Dans ce mouvement, la conscience n'apparaît plus isolée du reste de l'humanité, pas plus que l'humanité n'est isolée de la nature. De même que l'animal s'appuie sur la plante, l'humanité s'appuie sur l'animal et, traversant la matérialité et la nécessité, perpétue la même poussée vitale, agissante et créatrice."
   - id: Q010
     type: image
@@ -107,6 +173,13 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1932_2S_s3_p11, grade: 2}
+    irrelevant:
+      [bergson_1900_R_s3_p45, bergson_1932_2S_s1_p52, bergson_1934_PM_s11_p45]
+    irrelevant_by_agent:
+      [bergson_1907_EC_s4_p22, bergson_1907_EC_s6_p55, bergson_1907_EC_s6_p66, bergson_1907_EC_s6_p67,
+       bergson_1907_EC_s6_p93, bergson_1919_ES_s6_p28, bergson_1934_PM_s11_p3, bergson_1934_PM_s11_p4,
+       bergson_1934_PM_s11_p51, bergson_1934_PM_s11_p52, bergson_1934_PM_s11_p56, bergson_1934_PM_s11_p6,
+       bergson_1934_PM_s3_p29, bergson_1934_PM_s3_p41, bergson_1934_PM_s8_p30]
     answer: "Dans Les Deux Sources (1932), Bergson emploie la métaphore géologique de la sédimentation pour comprendre le développement de la pensée grecque, dont il récuse la transformation graduelle interne (de dialectique en mystique). Selon Bergson, le développement de la pensée grecque est l'oeuvre de la seule raison, et la mystique est un processus parallèle. Néanmoins, de même que ce les poussées éruptives conditionnent invisiblement l'activité sédimentaire (seul phénomène observable), ce sont de rares individus, portés par la vision d'une réalité transcendante, qui ont successivement communiqué leur progrès mystique à la dialectique grecque."
   - id: Q011
     type: exacte
@@ -117,6 +190,12 @@ questions:
       - {id: bergson_1932_2S_s4_p19, grade: 2}
       - {id: bergson_1932_2S_s4_p20, grade: 2}
       - {id: bergson_1932_2S_s4_p21, grade: 2}
+      - {id: bergson_1932_2S_s4_p22, grade: 2}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s3_p17, bergson_1888_EDIC_s3_p19, bergson_1888_EDIC_s4_p29,
+       bergson_1896_MM_s3_p66, bergson_1896_MM_s4_p32, bergson_1907_EC_s1_p10, bergson_1907_EC_s4_p1,
+       bergson_1907_EC_s4_p41, bergson_1907_EC_s5_p88, bergson_1907_EC_s6_p37, bergson_1922_DS_s3_p22,
+       bergson_1932_2S_s2_p67]
     answer: "Dans Les Deux Sources (1932), à travers les images du pendule et du balancier, décrit le mouvement oscillatoire par lequel le progrès se réalise selon lui à travers la vie psychologique et l'histoire humaine : des tendances antagonistes, originellement indistinctes, se différencient (qu'il s'agisse de principes politiques ou d'inclinations individuelles) ; la même société, le même individu, alterne entre l'une et l'autre, revenant successivement chercher ce qui a été laissé en arrière pour poursuivre son développement. Il ne s'agit cependant pas d'un retour à l'état initial : entre deux passages du balancier à son point de départ, un progrès a été réalisé."
   - id: Q012
     type: exacte
@@ -127,6 +206,13 @@ questions:
       - {id: bergson_1907_EC_s4_p4, grade: 2}
       - {id: bergson_1907_EC_s4_p23, grade: 2}
       - {id: bergson_1932_2S_s4_p21, grade: 2}
+      - {id: bergson_1907_EC_s3_p32, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1907_EC_s4_p49, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1919_ES_s1_p12, grade: 1, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1896_MM_s5_p21, bergson_1907_EC_s1_p8, bergson_1907_EC_s3_p82, bergson_1907_EC_s3_p88,
+       bergson_1907_EC_s6_p5, bergson_1919_ES_s1_p17, bergson_1922_DS_s8_p40, bergson_1932_2S_s2_p10,
+       bergson_1934_PM_s2_p12, bergson_1934_PM_s3_p4, bergson_1934_PM_s4_p3]
     answer: "Dans l'Évolution Créatrice (1907) et Les Deux Sources (1932), à travers la métaphore de la gerbe, Bergson décrit la croissance de la vie (sur le plan de l'évolution biologique, mais aussi psychologique ou politique) l'élan vital se partage entre plusieurs tendances divergentes, originellement confondues dans une multiplicité indistinctes. Sur le plan de l'évolution biologique, ce processus se traduit par la différenciation de plusieurs espèces, tandis que sur le plan psychologique, il se traduit nécessairement par un sacrifice : l'individu choisit une route et abandonne toutes celles qu'il aurait pu suivre."
   - id: Q013
     type: exacte
@@ -136,6 +222,14 @@ questions:
     passages:
       - {id: bergson_1907_EC_s5_p46, grade: 2, quote: "parce qu'elle est lestée de géométrie"}
       - {id: bergson_1907_EC_s6_p120, grade: 2, quote: "la matière, avons-nous dit, est lestée de géométrie"}
+      - {id: bergson_1907_EC_s4_p80, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1907_EC_s5_p44, grade: 1, by: agent}
+      - {id: bergson_1919_ES_s1_p13, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s3_p8, grade: 1, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s4_p50, bergson_1896_MM_s1_p4, bergson_1907_EC_s3_p65, bergson_1907_EC_s5_p39,
+       bergson_1907_EC_s5_p6, bergson_1907_EC_s5_p8, bergson_1922_DS_s9_p9, bergson_1934_PM_s11_p30,
+       bergson_1934_PM_s11_p35, bergson_1934_PM_s3_p38, bergson_1934_PM_s5_p14, bergson_1934_PM_s8_p66]
     answer: "Dans L'Évolution créatrice : comme une poupée aux pieds de plomb se remet debout, la matière retombe toujours dans nos cadres mathématiques."
   - id: Q014
     type: semantique
@@ -144,6 +238,19 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1934_PM_s4_p9, grade: 2, quote: "la voilà réelle et par là même elle devient rétrospectivement ou rétroactivement possible"}
+      - {id: bergson_1907_EC_s3_p9, grade: 2, by: agent, doubtful: true}
+      - {id: bergson_1907_EC_s4_p9, grade: 1, by: agent}
+      - {id: bergson_1932_2S_s1_p56, grade: 2, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s4_p21, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s2_p14, grade: 2}
+      - {id: bergson_1934_PM_s2_p15, grade: 2, by: agent}
+      - {id: bergson_1934_PM_s2_p16, grade: 2}
+      - {id: bergson_1934_PM_s2_p17, grade: 1, by: agent}
+      - {id: bergson_1934_PM_s4_p10, grade: 2, by: agent}
+      - {id: bergson_1934_PM_s4_p11, grade: 2}
+      - {id: bergson_1934_PM_s4_p8, grade: 1}
+    irrelevant_by_agent:
+      [bergson_1919_ES_s1_p23, bergson_1932_2S_s1_p42]
     answer: "Non : l'œuvre ne devient possible qu'une fois réelle, rétroactivement. Le possible est le mirage du présent dans le passé."
   - id: Q015
     type: terminologique
@@ -152,6 +259,17 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1919_ES_s5_p33, grade: 2, quote: "C'est du passé quant à la forme et du présent quant à la matière"}
+      - {id: bergson_1896_MM_s4_p5, grade: 1}
+      - {id: bergson_1896_MM_s6_p17, grade: 1}
+      - {id: bergson_1919_ES_s5_p23, grade: 1}
+      - {id: bergson_1919_ES_s5_p39, grade: 2}
+      - {id: bergson_1919_ES_s5_p49, grade: 2, by: agent}
+    irrelevant:
+      [bergson_1896_MM_s6_p18]
+    irrelevant_by_agent:
+      [bergson_1896_MM_s4_p20, bergson_1896_MM_s4_p7, bergson_1896_MM_s4_p8, bergson_1896_MM_s4_p9,
+       bergson_1896_MM_s6_p16, bergson_1900_R_s3_p48, bergson_1900_R_s3_p56, bergson_1900_R_s3_p66,
+       bergson_1919_ES_s2_p19, bergson_1919_ES_s4_p18, bergson_1934_PM_s1_p2]
     answer: "Le souvenir qui se forme en même temps que la perception et la double : il porte la marque du passé, mais représente ce qui est en train d'être vécu."
   - id: Q016
     type: terminologique
@@ -200,6 +318,17 @@ questions:
     ground_truth: any
     passages:
       - {id: bergson_1896_MM_s4_p37, grade: 2, quote: "La tendance générale à s'associer demeure aussi obscure, dans cette doctrine, que les formes particulières de l'association"}
+      - {id: bergson_1888_EDIC_s4_p15, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s4_p3, grade: 2}
+      - {id: bergson_1896_MM_s4_p36, grade: 2, by: agent}
+      - {id: bergson_1896_MM_s4_p38, grade: 2, by: agent}
+      - {id: bergson_1896_MM_s4_p43, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s6_p20, grade: 2, by: agent}
+      - {id: bergson_1896_MM_s6_p21, grade: 2}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s4_p10, bergson_1888_EDIC_s4_p18, bergson_1896_MM_s3_p22, bergson_1896_MM_s3_p61,
+       bergson_1896_MM_s3_p69, bergson_1896_MM_s4_p5, bergson_1896_MM_s4_p50, bergson_1919_ES_s2_p16,
+       bergson_1934_PM_s7_p19]
     answer: "Pourquoi des images indépendantes s'attireraient. Pour Bergson, la dissociation est première : on perçoit la ressemblance et le tout avant les individus et les parties."
   - id: Q019
     type: multi_oeuvres
@@ -211,6 +340,12 @@ questions:
       - {id: bergson_1907_EC_s4_p54, grade: 2, quote: "nous ne dirions peut-être pas Homo sapiens, mais Homo faber"}
       - {id: bergson_1934_PM_s3_p45, grade: 2, quote: "Homo faber, telle est la définition que nous proposons"}
       - {id: bergson_1932_2S_s2_p55, grade: 1, quote: "homo faber ne se sent plus aucune prise"}
+      - {id: bergson_1932_2S_s4_p13, grade: 1, by: agent}
+    irrelevant_by_agent:
+      [bergson_1896_MM_s2_p11, bergson_1896_MM_s5_p41, bergson_1900_R_s2_p22, bergson_1919_ES_s6_p30,
+       bergson_1922_DS_s8_p2, bergson_1932_2S_s2_p20, bergson_1932_2S_s2_p3, bergson_1932_2S_s2_p33,
+       bergson_1932_2S_s2_p78, bergson_1932_2S_s2_p87, bergson_1932_2S_s3_p3, bergson_1932_2S_s3_p7,
+       bergson_1934_PM_s8_p21]
     answer: "EC définit l'intelligence par la fabrication d'outils ; PM reprend la définition, y ajoute la fabrication de soi et oppose à ces deux figures l'Homo loquax."
   - id: Q020
     type: multi_oeuvres
@@ -226,6 +361,14 @@ questions:
       - {id: bergson_1907_EC_s6_p31, grade: 2, quote: "un pseudo-problème soulevé autour d'une pseudo-idée"}
       - {id: bergson_1934_PM_s4_p5, grade: 2, quote: "Il ne se pose que si l'on se figure un néant qui précéderait l'être"}
       - {id: bergson_1934_PM_s3_p30, grade: 2, quote: "nous croyons nous figurer, que l'être est venu combler un vide"}
+      - {id: bergson_1907_EC_s5_p64, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1907_EC_s6_p30, grade: 2, by: agent}
+      - {id: bergson_1907_EC_s6_p4, grade: 1, by: agent}
+      - {id: bergson_1907_EC_s6_p7, grade: 1, by: agent}
+      - {id: bergson_1932_2S_s3_p44, grade: 1, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1907_EC_s5_p58, bergson_1919_ES_s3_p7, bergson_1922_DS_s6_p2, bergson_1932_2S_s2_p8,
+       bergson_1932_2S_s3_p30, bergson_1934_PM_s3_p21]
     answer: "La question suppose un néant que l'être viendrait remplir ; or supprimer une chose, c'est toujours lui en substituer une autre, et l'idée d'une abolition de tout se détruit elle-même."
   - id: Q021
     type: multi_oeuvres
@@ -239,6 +382,19 @@ questions:
       - {id: bergson_1896_MM_s5_p1, grade: 2, quote: "Il est par rapport aux représentations un instrument de sélection, et de sélection seulement"}
       - {id: bergson_1896_MM_s2_p28, grade: 1, quote: "Percevoir consciemment signifie choisir"}
       - {id: bergson_1896_MM_s2_p20, grade: 1, quote: "elle résulte de l'élimination de ce qui n'intéresse pas nos besoins"}
+      - {id: bergson_1896_MM_s2_p14, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s2_p16, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s2_p48, grade: 1, by: agent}
+      - {id: bergson_1896_MM_s2_p6, grade: 1}
+      - {id: bergson_1896_MM_s5_p30, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s6_p1, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s3_p42, grade: 1, by: agent, doubtful: true}
+    irrelevant:
+      [bergson_1888_EDIC_s4_p48]
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s2_p2, bergson_1888_EDIC_s2_p30, bergson_1896_MM_s2_p34, bergson_1896_MM_s2_p36,
+       bergson_1896_MM_s2_p49, bergson_1896_MM_s5_p25, bergson_1907_EC_s3_p1, bergson_1907_EC_s5_p68,
+       bergson_1919_ES_s2_p3, bergson_1934_PM_s3_p41]
     answer: "Le cerveau ne crée pas la représentation : il écarte, de l'ensemble des images, tout ce qui n'intéresse pas notre action."
   - id: Q022
     type: sans_reponse
@@ -262,6 +418,18 @@ questions:
     passages:
       - {id: bergson_1888_EDIC_s4_p23, grade: 2, quote: "Notre caractère, c'est encore nous"}
       - {id: bergson_1888_EDIC_s4_p19, grade: 1, quote: "c'est donc reconnaître qu'elle se détermine elle-même"}
+      - {id: bergson_1888_EDIC_s4_p20, grade: 1, by: agent}
+      - {id: bergson_1888_EDIC_s4_p32, grade: 1, by: agent}
+      - {id: bergson_1888_EDIC_s5_p15, grade: 1, by: agent}
+      - {id: bergson_1888_EDIC_s5_p22, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s4_p14, grade: 1, by: agent}
+      - {id: bergson_1896_MM_s4_p46, grade: 2, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s5_p11, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1907_EC_s3_p54, grade: 1}
+      - {id: bergson_1907_EC_s4_p4, grade: 1}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s4_p13, bergson_1888_EDIC_s4_p33, bergson_1888_EDIC_s4_p59,
+       bergson_1888_EDIC_s4_p7, bergson_1896_MM_s4_p44, bergson_1900_R_s3_p77, bergson_1919_ES_s1_p11]
     answer: "Oui : le caractère n'est pas une force étrangère qui pèse sur nous. Est libre l'acte qui émane de la personnalité entière."
   - id: Q025
     type: semantique
@@ -273,6 +441,13 @@ questions:
       - {id: bergson_1888_EDIC_s4_p20, grade: 2, quote: "les actes libres sont rares"}
       - {id: bergson_1888_EDIC_s4_p64, grade: 2, quote: "La liberté est donc un fait"}
       - {id: bergson_1888_EDIC_s4_p23, grade: 1, quote: "nous sommes libres quand nos actes émanent de notre personnalité entière"}
+      - {id: bergson_1888_EDIC_s4_p60, grade: 1, by: agent}
+      - {id: bergson_1888_EDIC_s5_p13, grade: 1, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s4_p1, bergson_1888_EDIC_s4_p32, bergson_1888_EDIC_s4_p48,
+       bergson_1888_EDIC_s4_p62, bergson_1888_EDIC_s4_p63, bergson_1888_EDIC_s4_p7,
+       bergson_1888_EDIC_s5_p19, bergson_1907_EC_s5_p18, bergson_1907_EC_s6_p22, bergson_1907_EC_s6_p91,
+       bergson_1932_2S_s1_p26, bergson_1932_2S_s3_p6, bergson_1934_PM_s10_p12, bergson_1934_PM_s4_p12]
     answer: "La liberté est un fait : est libre l'acte qui émane de la personnalité entière. Mais nous vivons le plus souvent à la surface de nous-mêmes, selon des habitudes et des idées figées par le langage et la vie sociale ; agir librement, c'est se replacer dans la durée."
   - id: Q026
     type: semantique
@@ -283,6 +458,15 @@ questions:
       - {id: bergson_1932_2S_s1_p39, grade: 2, quote: "Il y a des émotions qui sont génératrices de pensée"}
       - {id: bergson_1932_2S_s3_p37, grade: 2, quote: "l'autre supra-intellectuelle, qui précède l'idée et qui est plus qu'idée"}
       - {id: bergson_1932_2S_s1_p38, grade: 1, quote: "Rousseau a créé, à propos d'elle, une émotion neuve et originale"}
+      - {id: bergson_1919_ES_s6_p43, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s1_p41, grade: 2}
+      - {id: bergson_1932_2S_s1_p43, grade: 2, by: agent}
+      - {id: bergson_1932_2S_s1_p44, grade: 2}
+      - {id: bergson_1932_2S_s1_p64, grade: 1, by: agent}
+      - {id: bergson_1932_2S_s3_p38, grade: 2, by: agent}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s2_p22, bergson_1888_EDIC_s2_p6, bergson_1896_MM_s3_p68, bergson_1896_MM_s3_p74,
+       bergson_1919_ES_s2_p11, bergson_1919_ES_s5_p8, bergson_1932_2S_s2_p37, bergson_1934_PM_s10_p2]
     answer: "Oui : à côté de l'émotion qui suit une représentation, il en est une qui la précède et peut engendrer des idées."
   - id: Q027
     type: semantique
@@ -292,6 +476,17 @@ questions:
     passages:
       - {id: bergson_1932_2S_s4_p2, grade: 2, quote: "les rénovations morales seraient prévisibles"}
       - {id: bergson_1932_2S_s1_p56, grade: 2, quote: "lequel aurait alors virtuellement préexisté"}
+      - {id: bergson_1907_EC_s4_p11, grade: 1, by: agent}
+      - {id: bergson_1932_2S_s1_p28, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s1_p57, grade: 2}
+      - {id: bergson_1932_2S_s2_p67, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s4_p3, grade: 1, by: agent, doubtful: true}
+    irrelevant:
+      [bergson_1932_2S_s1_p45]
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s4_p30, bergson_1888_EDIC_s4_p31, bergson_1896_MM_s4_p3, bergson_1896_MM_s5_p18,
+       bergson_1907_EC_s5_p40, bergson_1907_EC_s6_p112, bergson_1932_2S_s1_p51, bergson_1932_2S_s1_p60,
+       bergson_1932_2S_s2_p19, bergson_1932_2S_s4_p19, bergson_1932_2S_s4_p4]
     answer: "Non : chaque rénovation morale est une création imprévisible. La direction commune n'apparaît qu'après coup, par une illusion rétrospective."
   - id: Q028
     type: semantique
@@ -301,6 +496,13 @@ questions:
     passages:
       - {id: bergson_1934_PM_s8_p16, grade: 2, quote: "l'image a du moins cet avantage qu'elle nous maintient dans le concret"}
       - {id: bergson_1934_PM_s5_p15, grade: 1, quote: "Nous n'avons que deux moyens d'expression, le concept et l'image"}
+      - {id: bergson_1934_PM_s8_p15, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s8_p45, grade: 1, by: agent}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s3_p15, bergson_1888_EDIC_s3_p17, bergson_1888_EDIC_s3_p4,
+       bergson_1888_EDIC_s4_p56, bergson_1888_EDIC_s5_p15, bergson_1896_MM_s3_p68, bergson_1896_MM_s5_p19,
+       bergson_1907_EC_s6_p58, bergson_1907_EC_s6_p63, bergson_1907_EC_s6_p92, bergson_1907_EC_s6_p96,
+       bergson_1922_DS_s5_p3, bergson_1922_DS_s8_p25, bergson_1922_DS_s8_p30, bergson_1934_PM_s2_p10]
     answer: "Aucune image ne remplace l'intuition, mais des images disparates peuvent y conduire par leur convergence ; le concept se substitue à l'objet et n'exige aucun effort."
   - id: Q029
     type: semantique
@@ -337,6 +539,15 @@ questions:
       - {id: bergson_1888_EDIC_s3_p26, grade: 2, quote: "il faudrait admettre deux espèces de multiplicité"}
       - {id: bergson_1888_EDIC_s5_p7, grade: 2, quote: "Une multiplicité qualitative, sans ressemblance avec le nombre"}
       - {id: bergson_1888_EDIC_s3_p8, grade: 1, quote: "il y a deux espèces bien différentes de multiplicité"}
+      - {id: bergson_1888_EDIC_s3_p10, grade: 1, by: agent}
+      - {id: bergson_1888_EDIC_s3_p27, grade: 2, by: agent}
+      - {id: bergson_1888_EDIC_s4_p17, grade: 2, by: agent}
+      - {id: bergson_1888_EDIC_s5_p4, grade: 1, by: agent}
+      - {id: bergson_1888_EDIC_s5_p5, grade: 2, by: agent}
+      - {id: bergson_1907_EC_s5_p80, grade: 1, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s2_p50, bergson_1896_MM_s4_p26, bergson_1896_MM_s5_p36, bergson_1896_MM_s6_p26,
+       bergson_1934_PM_s10_p6]
     answer: "Des états qui se pénètrent et s'organisent comme les notes d'une mélodie, sans se juxtaposer ni se compter."
   - id: Q031
     type: terminologique
@@ -347,6 +558,17 @@ questions:
       - {id: bergson_1932_2S_s3_p17, grade: 2, quote: "Celui-ci serait action, création, amour"}
       - {id: bergson_1932_2S_s3_p19, grade: 2, quote: "Le mysticisme complet est en effet celui des grands mystiques chrétiens"}
       - {id: bergson_1932_2S_s3_p12, grade: 2, quote: "l'aboutissement du mysticisme est une prise de contact"}
+      - {id: bergson_1932_2S_s3_p18, grade: 2, by: agent}
+      - {id: bergson_1932_2S_s3_p21, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s3_p22, grade: 2, by: agent}
+      - {id: bergson_1932_2S_s3_p29, grade: 2, by: agent}
+      - {id: bergson_1932_2S_s3_p37, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s3_p6, grade: 1, by: agent}
+      - {id: bergson_1932_2S_s4_p29, grade: 1}
+    irrelevant:
+      [bergson_1932_2S_s3_p28]
+    irrelevant_by_agent:
+      [bergson_1932_2S_s3_p16, bergson_1932_2S_s3_p26, bergson_1932_2S_s3_p32, bergson_1932_2S_s3_p5]
     answer: "Une coïncidence partielle avec l'effort créateur de la vie, qui ne s'arrête pas à l'extase et se prolonge en action."
   - id: Q032
     type: terminologique
@@ -357,6 +579,18 @@ questions:
       - {id: bergson_1922_DS_s6_p23, grade: 2, quote: "il y a un seul Temps réel, et les autres sont fictifs"}
       - {id: bergson_1922_DS_s6_p25, grade: 2, quote: "fictif ce qui est représenté dans la pensée du physicien réel comme mesuré par des physiciens fictifs"}
       - {id: bergson_1922_DS_s5_p22, grade: 2, quote: "savoir si nous avons affaire à un temps réel ou à un temps fictif"}
+      - {id: bergson_1922_DS_s11_p5, grade: 2}
+      - {id: bergson_1922_DS_s12_p23, grade: 2, by: agent}
+      - {id: bergson_1922_DS_s12_p26, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1922_DS_s5_p20, grade: 1, by: agent}
+      - {id: bergson_1922_DS_s6_p26, grade: 2, by: agent}
+      - {id: bergson_1922_DS_s6_p74, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1922_DS_s7_p11, grade: 2, by: agent}
+      - {id: bergson_1922_DS_s8_p35, grade: 2, by: agent}
+      - {id: bergson_1922_DS_s8_p36, grade: 1, by: agent}
+      - {id: bergson_1922_DS_s8_p43, grade: 1, by: agent}
+    irrelevant_by_agent:
+      [bergson_1922_DS_s5_p19, bergson_1922_DS_s6_p10, bergson_1922_DS_s6_p13, bergson_1922_DS_s7_p23]
     answer: "Un temps que personne ne vit ni ne pourrait vivre, seulement attribué par un observateur à un autre système."
   - id: Q033
     type: relationnelle
@@ -366,6 +600,14 @@ questions:
     passages:
       - {id: bergson_1888_EDIC_s5_p16, grade: 2, quote: "L'erreur de Kant a été de prendre le temps pour un milieu homogène"}
       - {id: bergson_1888_EDIC_s5_p18, grade: 1, quote: "C'est de quoi les Kantiens et même leurs adversaires ne paraissent pas s'être aperçus"}
+      - {id: bergson_1888_EDIC_s5_p17, grade: 2}
+      - {id: bergson_1888_EDIC_s5_p19, grade: 2}
+      - {id: bergson_1934_PM_s2_p20, grade: 1}
+    irrelevant_by_agent:
+      [bergson_1896_MM_s1_p4, bergson_1907_EC_s3_p42, bergson_1907_EC_s5_p32, bergson_1907_EC_s6_p102,
+       bergson_1907_EC_s6_p110, bergson_1907_EC_s6_p90, bergson_1907_EC_s6_p92, bergson_1922_DS_s5_p19,
+       bergson_1922_DS_s5_p20, bergson_1934_PM_s2_p4, bergson_1934_PM_s8_p29, bergson_1934_PM_s8_p45,
+       bergson_1934_PM_s8_p46, bergson_1934_PM_s8_p70]
     answer: "Pour Bergson, Kant fait du temps un milieu homogène et le confond ainsi avec l'espace ; la liberté devient alors incompréhensible et doit être reléguée hors de la durée."
   - id: Q034
     type: relationnelle
@@ -375,6 +617,17 @@ questions:
     passages:
       - {id: bergson_1934_PM_s6_p12, grade: 2, quote: "ayant prouvé que l'intuition serait seule capable de nous donner une métaphysique, il ajouta : cette intuition est impossible"}
       - {id: bergson_1934_PM_s6_p16, grade: 2, quote: "il jugea la métaphysique impossible sans une vision tout autre que celle des sens et de la conscience"}
+      - {id: bergson_1907_EC_s5_p32, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s5_p24, grade: 2, by: agent}
+      - {id: bergson_1934_PM_s6_p13, grade: 2, by: agent}
+      - {id: bergson_1934_PM_s6_p15, grade: 2, by: agent}
+      - {id: bergson_1934_PM_s8_p66, grade: 2, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s8_p67, grade: 2, by: agent}
+      - {id: bergson_1934_PM_s8_p68, grade: 1, by: agent}
+    irrelevant:
+      [bergson_1934_PM_s6_p14]
+    irrelevant_by_agent:
+      [bergson_1907_EC_s6_p102, bergson_1907_EC_s6_p92, bergson_1932_2S_s3_p30, bergson_1934_PM_s2_p15]
     answer: "Il a vu qu'elle exigeait une intuition, mais l'a refusée à l'homme, croyant que nos sens et notre conscience saisissent déjà le temps véritable."
   - id: Q035
     type: relationnelle
@@ -384,6 +637,15 @@ questions:
     passages:
       - {id: bergson_1932_2S_s1_p57, grade: 2, quote: "une différence radicale de nature, entre les deux idées de justice que nous avons distinguées, l'une close, l'autre ouverte"}
       - {id: bergson_1932_2S_s1_p56, grade: 2, quote: "la transition de la justice relative à la justice absolue"}
+      - {id: bergson_1932_2S_s1_p26, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s1_p28, grade: 1, by: agent}
+      - {id: bergson_1932_2S_s1_p51, grade: 1, by: agent}
+      - {id: bergson_1932_2S_s1_p53, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s4_p1, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1932_2S_s4_p2, grade: 1, by: agent}
+    irrelevant_by_agent:
+      [bergson_1900_R_s2_p52, bergson_1907_EC_s5_p18, bergson_1907_EC_s5_p85, bergson_1919_ES_s6_p47,
+       bergson_1932_2S_s4_p16, bergson_1932_2S_s4_p4]
     answer: "La justice close traduit l'équilibre automatique d'une société sortant des mains de la nature ; la justice ouverte procède de créations successives, issues du génie de l'homme. La différence est de nature, non de degré."
   - id: Q036
     type: relationnelle
@@ -395,6 +657,16 @@ questions:
       - {id: bergson_1896_MM_s5_p53, grade: 2, quote: "Le tort du dualisme vulgaire est de se placer au point de vue de l'espace"}
       - {id: bergson_1896_MM_s5_p55, grade: 2, quote: "la distinction subsiste, mais l'union devient possible"}
       - {id: bergson_1896_MM_s6_p1, grade: 1, quote: "nous indiquions le seul moyen possible de les rapprocher et de les unir"}
+      - {id: bergson_1896_MM_s1_p1, grade: 1}
+      - {id: bergson_1896_MM_s1_p8, grade: 1, by: agent}
+      - {id: bergson_1896_MM_s2_p62, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s5_p3, grade: 2, by: agent, doubtful: true}
+      - {id: bergson_1896_MM_s5_p4, grade: 1, by: agent}
+      - {id: bergson_1896_MM_s6_p2, grade: 1, by: agent}
+      - {id: bergson_1896_MM_s6_p23, grade: 2, by: agent}
+      - {id: bergson_1934_PM_s3_p41, grade: 1, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1888_EDIC_s2_p43, bergson_1896_MM_s4_p50, bergson_1932_2S_s3_p45]
     answer: "En distinguant l'esprit et la matière selon le temps et non selon l'espace : des degrés relient l'inétendu à l'étendu, et l'esprit touche la matière dans la perception pure."
   - id: Q037
     type: multi_oeuvres
@@ -407,6 +679,14 @@ questions:
       - {id: bergson_1900_R_s4_p17, grade: 2, quote: "la nature suscite des âmes plus détachées de la vie"}
       - {id: bergson_1934_PM_s6_p9, grade: 2, quote: "c'est parce que l'artiste songe moins à utiliser sa perception qu'il perçoit un plus grand nombre de choses"}
       - {id: bergson_1934_PM_s6_p7, grade: 1, quote: "voir et de nous faire voir ce que nous n'apercevons pas naturellement"}
+      - {id: bergson_1900_R_s4_p19, grade: 1, by: agent}
+      - {id: bergson_1900_R_s4_p20, grade: 1, by: agent}
+      - {id: bergson_1900_R_s4_p25, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1907_EC_s4_p99, grade: 1, by: agent, doubtful: true}
+      - {id: bergson_1934_PM_s6_p8, grade: 2, by: agent, doubtful: true}
+    irrelevant_by_agent:
+      [bergson_1907_EC_s3_p51, bergson_1907_EC_s6_p84, bergson_1919_ES_s1_p22, bergson_1919_ES_s3_p7,
+       bergson_1932_2S_s4_p7, bergson_1934_PM_s4_p11]
     answer: "Notre perception est rétrécie par les besoins de l'action ; l'artiste naît détaché, par un sens ou par la conscience, et perçoit pour percevoir."
   - id: Q038
     type: multi_oeuvres

@@ -60,6 +60,25 @@ def test_lists_two_read_only_tools():
     assert all(tool.annotations.read_only_hint for tool in tools)
 
 
+def test_texts_come_from_the_corpus_configuration():
+    async def run():
+        async with Client(main.server) as client:
+            return client.server_info, client.instructions, (await client.list_tools()).tools
+
+    server_info, instructions, tools = asyncio.run(run())
+    corpus = main.CORPUS
+    assert server_info.name == corpus.id
+    assert f"works of {corpus.author}, in {corpus.language}" in instructions
+    assert f"[{corpus.example_passage_id}]" in instructions
+    by_name = {tool.name: tool for tool in tools}
+    search_text = by_name["search"].description
+    assert search_text.startswith(f"Find the passages of {corpus.citation_author} ")
+    query = by_name["search"].input_schema["properties"]["query"]["description"]
+    assert query == f"Question or keywords, in {corpus.language}"
+    passage = by_name["read_span"].input_schema["properties"]["passage_id"]["description"]
+    assert passage.endswith(corpus.example_passage_id)
+
+
 def test_search_cuts_a_long_passage_to_its_beginning_with_citation():
     results = call("search", query="la durée du sucre", k=3).structured_content["results"]
     assert len(results) == 3

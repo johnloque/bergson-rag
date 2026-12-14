@@ -25,4 +25,4 @@ blocks:
 
 Decider: the user. Default hypothesis: Schema as proposed, Problem as a concept attribute.
 
-On 2026-12-08 the user agreed to receive a schema proposal with Problem as a type (task-propose-the-ontology-schema-with-a-problem-type).
+On 2026-12-08 the user agreed to receive a schema proposal with Problem as a type (task-propose-the-ontology-schema-with-a-problem-type, since 2026-12-14 part of task-two-level-ontology-core-and-philosophy).

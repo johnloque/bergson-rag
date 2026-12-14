@@ -108,6 +108,8 @@ under review.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.
 - **Phase 6.**
+  - Split the schema in two levels: a core level for any media library, and a philosophy extension
+    describing the history of thought in general, not Bergson; *Problem* is one of its entity types.
   - Validate the schema with the MATTER cycle (decided on 2026-12-04): written definitions, open labels
     mapped by embedding shortlist and definitions, kappa and confusion matrix, revision until stable.
   - Build the gazetteers; run extraction, the status rules and the review queue.
@@ -116,7 +118,6 @@ under review.
 - **Phase 7.** An `associate` tool: personalized PageRank over auto and validated relations, returning
   the evidence passages, optionally fused with `search`.
 - **Prerequisites.**
-  - Stable passage ids (phase 2).
   - The schema validated by the user.
   - A review budget.
 
@@ -133,5 +134,5 @@ punctuation or sentence length.
 
 ## Open questions
 
-Validation of the schema (a version with *Problem* as a type will be submitted before S4), and the
+Validation of the two-level schema (submitted before S4), and the
 weekly review budget.

@@ -353,7 +353,7 @@ generated: true
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
-- [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/todo`
+- [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/doing`
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`

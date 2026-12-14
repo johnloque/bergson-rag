@@ -34,7 +34,7 @@ from src.api.dependencies import (
     get_reranker,
     get_sparse_embedder,
 )
-from src.ids import CORPUS_ID
+from src.corpus import load_corpus
 from src.mcp_server.spans import Span, cut
 from src.retrieval.filtering import filtered_hybrid_search
 from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, rerank
@@ -45,12 +45,18 @@ MAX_RESULTS = 10
 # to the question kept the key sentence no more often than the beginning.
 MAX_WORDS = 800
 
+CORPUS = load_corpus()
+
 INSTRUCTIONS = (
-    "Passages from the works of Henri Bergson, in French. search returns whole passages, except "
-    "the long ones, cut after 800 words: read the rest with read_span when you rely on them. Quote "
-    "only text returned by these tools, word for word, and give the passage_id of every quote in "
-    "square brackets, e.g. [bergson_1907_EC_s3_p15]. If the passages do not answer the question, "
-    "say so."
+    f"Passages from the works of {CORPUS.author}, in {CORPUS.language}. search returns whole "
+    "passages, except the long ones, cut after 800 words: read the rest with read_span when you "
+    "rely on them. Quote only text returned by these tools, word for word, and give the passage_id "
+    f"of every quote in square brackets, e.g. [{CORPUS.example_passage_id}]. If the passages do "
+    "not answer the question, say so."
+)
+SEARCH_DESCRIPTION = (
+    f"Find the passages of {CORPUS.citation_author} most relevant to a question. A passage over "
+    "800 words is cut to its beginning (truncated is true); read_span gives the rest."
 )
 
 # One model call at a time, and no double loading between warm-up and a first call.
@@ -59,7 +65,7 @@ _log_lock = threading.Lock()
 _call_log: Path | None = None
 
 
-server = MCPServer("bergson", instructions=INSTRUCTIONS, log_level="WARNING")
+server = MCPServer(CORPUS.id, instructions=INSTRUCTIONS, log_level="WARNING")
 READ_ONLY = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
 
 
@@ -90,7 +96,7 @@ def log_call(
     line = {
         "time": datetime.now(UTC).isoformat(timespec="milliseconds"),
         "run": headers.get("x-run-id"),
-        "corpus_id": CORPUS_ID,
+        "corpus_id": CORPUS.id,
         "tool": tool,
         "arguments": arguments,
         "passage_ids": passage_ids,
@@ -109,20 +115,21 @@ def citation(work_id: str, passage_id: str, page_start: dict, page_end: dict) ->
     first, last = page_start["display"], page_end["display"]
     pages = f"p. {first}" if first == last else f"p. {first}-{last}"
     text = f"« {meta.text_title} » ({meta.text_year}), " if meta.text_title else ""
-    return f"Bergson, {text}{meta.work_title} ({meta.work_year}), {pages} [{passage_id}]"
+    work = f"{meta.work_title} ({meta.work_year})"
+    return f"{CORPUS.citation_author}, {text}{work}, {pages} [{passage_id}]"
 
 
-@server.tool(annotations=READ_ONLY)
+@server.tool(annotations=READ_ONLY, description=SEARCH_DESCRIPTION)
 def search(
-    query: Annotated[str, Field(min_length=1, description="Question or keywords, in French")],
+    query: Annotated[
+        str, Field(min_length=1, description=f"Question or keywords, in {CORPUS.language}")
+    ],
     k: Annotated[int, Field(ge=1, le=MAX_RESULTS, description="Number of passages")] = 5,
     work_ids: Annotated[
         list[str] | None, Field(description=f"Limit to these works: {', '.join(WORKS)}")
     ] = None,
     ctx: Context = None,
 ) -> SearchOut:
-    """Find the passages of Bergson most relevant to a question. A passage over 800 words is cut to
-    its beginning (truncated is true); read_span gives the rest."""
     started = time.perf_counter()
     unknown = sorted(set(work_ids or ()) - set(WORKS))
     if unknown:
@@ -154,7 +161,7 @@ def search(
 @server.tool(annotations=READ_ONLY)
 def read_span(
     passage_id: Annotated[
-        str, Field(description="As returned by search, e.g. bergson_1907_EC_s3_p15")
+        str, Field(description=f"As returned by search, e.g. {CORPUS.example_passage_id}")
     ],
     start_word: Annotated[int, Field(ge=0, description="First word to read")] = 0,
     ctx: Context = None,

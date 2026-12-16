@@ -51,6 +51,9 @@ These hold at every step.
   introduction, a preface to a collection) are themselves dated texts: they reinterpret earlier works,
   they do not replace them. When the question is about one image or one phrase, this rule does not
   apply.
+- **Images and style.** When the question bears on the author's images or way of writing, gather the
+  passages that hold them, sort the images by what each makes grasped, and analyse a few closely from
+  their quotes: what the image shows that the plain statement would not, and where it stops holding.
 - **Implicit interlocutors.** Authors often answer a doctrine, a school or a science of their time
   without naming it, or name it once and then argue with it for pages. Knowing whom they answer is
   often what makes a passage readable. Tell apart three cases: named in the passage (quote it); named

@@ -6,7 +6,7 @@ summary: PPR restarting from the question, with a fixed share of each step per l
   points for S6.
 status: active
 created: &id001 2026-12-08
-updated: 2026-12-09
+updated: 2026-12-16
 verified: unchecked
 entities:
 - brick-graph-channel
@@ -34,3 +34,7 @@ rejected_options:
 The shares and the number of neighbours are the agent's judgement, ordered by how far each link can be trusted, not measured. S6 tests few variants: 40 questions cannot tune many parameters.
 
 The score means "linked to", never "in agreement with": the link types followed are returned with the results. Completes dec-passage-nodes-ppr.
+
+2026-12-16 (dec-ontology-v2-terms-and-affinity): the share of `mentionne` (0.60) covers all of `mentionne`, computed mentions of terms included, that of suggested `apparente_a` (0.10) the suggested `affinite`.
+
+2026-12-16, agreed with the user: term to passage no longer by `log(1 + occurrences)`, which favours long passages, but by BM25 saturation, `tf * (k1 + 1) / (tf + k1 * (1 - b + b * length / mean length))`, length in content words, k1 = 1.2 and b = 0.75 as in dec-weight-of-a-lexical-field-in-a-passage (eval/scripts/lexical_kinship.py). Passage to term stays by rarity.

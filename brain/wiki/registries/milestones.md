@@ -59,11 +59,11 @@ entities:
   depends_on:
   - ms-phase4-mcp-server
 - id: ms-phase6-ontology
-  name: 'Phase 6: ontology extraction and review'
-  summary: Validated schema, gazetteers, extraction (agent allowed), status rules, review queue; EC and PM first.
+  name: 'Phase 6: ontology extraction'
+  summary: Validated schema, gazetteers, extraction (agent allowed), status rules; EC and PM first.
   status: upcoming
-  success_criterion: Auto precision >= 0.90 (Wilson low >= 0.85); no relation without verbatim quote; review queue
-    <= 300 for 2 works.
+  success_criterion: No relation without verbatim quote; attested lines found by two independent runs; no loss on the
+    lines already reviewed.
   effort_days: 8-12
   depends_on:
   - ms-phase2-stable-corpus

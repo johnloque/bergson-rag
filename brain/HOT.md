@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Hot context
@@ -11,9 +11,13 @@ updated: 2026-12-14
   eval.scripts.run_replay` (exp-s7-eval-tool), 40 questions (rule-read-replay-statistics).
 - Spikes done: S1 (Qdrant stays), S5, S7, S10, S11 (dissect v3, nDCG@10 0.867 vs 0.752). S8 waits for q-hardware.
 
-## In progress (branch feat/ontology-definitions, from feat/two-level-ontology)
-- Step 1 of dec-schema-canonicalisation-protocol validated: generic knowledge/schema.yaml (Version instead of
-  Expression, Distinction modes, `fondateur_de`), cues and verbatim examples in knowledge/bergson/annotation_guide.yaml.
+## In progress (branch feat/s4-extraction, from feat/ontology-definitions)
+- exp-s4-extraction: claude-1 reviewed (24 ok, 8 faux, mostly theses and arguments). New principle,
+  dec-the-ontology-holds-no-interpretation: no arguments, no theses of the author, abstain when in doubt.
+- Run claude-2: 20 ok, 1 faux on the 21 lines reviewed. The rest of its sheets is not to be reviewed (schema v1).
+- Schema v2 (dec-ontology-v2-terms-and-affinity) tested on passages 21-30: agreement 0.81 between two runs, 25 lines
+  right of 29 (0.86). Rules corrected since: short ends, no unidentified referent, one line per image.
+- The user reviews no more lines (dec-no-more-line-by-line-review-by-the-user): never ask for another sheet.
 - User grading eval/judgments_blind2.md (untracked copy in the main worktree; grades go back to PR #86).
 
 ## Other branches
@@ -24,9 +28,11 @@ updated: 2026-12-14
   bergson-rag-wt-s1-store) no longer match the shared Qdrant index.
 
 ## Next step
-- S4 on 40 passages in the evidence.jsonl format,
-  which also gives the double labelling of MATTER; full extraction (phase 6) only if S4 meets its criteria.
-  S9 after S4.
+- Agreed on 2026-12-16: attested = explicit cue and two agreeing runs; salient nouns become Termes (G2 >= 50, ratio >= 3);
+  lookup_terms for corpus words that are no Terme. Nothing of this is coded.
+- S9 pilot on C01, C02, C10 with sub-agents, when the user says go: follow the runbook in exp-s9-graph-queries. Three
+  blind comparisons for the user, nothing more. If the v2 graph does not beat co-occurrence, the latter is kept.
+- Public repository: never commit whole passages (q-corpus-license); S9 outputs keep ids and short quotes.
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.
@@ -36,9 +42,9 @@ updated: 2026-12-14
 
 ## Open questions
 - dec-opencode-providers to validate; q-claude-code-local-invocation; q-judge-value-with-agent;
-  q-ontology-schema-validation; q-review-budget; q-corpus-license; q-local-model-tool-loop;
+  q-corpus-license; q-local-model-tool-loop;
   q-lexical-resource-license.
 
 ## Read first
 - PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends,
-  dec-retrieval-first-eval, dec-stable-passage-ids, dec-vector-roles, dec-ppr-propagation.
+  dec-retrieval-first-eval, dec-ontology-v2-terms-and-affinity, dec-stable-passage-ids, dec-vector-roles, dec-ppr-propagation.

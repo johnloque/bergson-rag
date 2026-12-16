@@ -1,34 +1,59 @@
-# Ontology schema v1: written definitions (step 1 of the MATTER cycle).
-# Decision: brain/wiki/ontology/dec-two-level-ontology-v1-core-and-history-of-thought.md
+# Ontology schema v2: written definitions (step 1 of the MATTER cycle).
+# Decision: brain/wiki/ontology/dec-ontology-v2-terms-and-affinity.md
 # Protocol: brain/wiki/ontology/dec-schema-canonicalisation-protocol.md
 #
 # Generic: no author, no corpus, no language. Cue words, examples and counter-examples belong to each
 # corpus's annotation guide (knowledge/<corpus>/annotation_guide.yaml), checked against this file by
 # tests/test_schema.py.
 # `level`: core (any text of the media library) or history_of_thought.
-# `source`: text (extracted from passages) or metadata (from the corpus configuration, never extracted).
+# `source`: text (extracted from passages), metadata (corpus configuration) or computed (by a script).
 # "The author" is the author of the text the passage belongs to.
 
-version: 1
-status: validated
+version: 2
+status: draft
+
+# Guiding principle: what is fixed beforehand is the few operations a text performs, never its vocabulary.
+# The graph finds passages; the reader and the agent interpret them. When two types or relations are hard to
+# tell apart, they are merged: a vaguer graph is better than a wrong one.
+extraction_rules:
+  - Precision before recall. When in doubt, extract nothing; a passage with no line is a normal result.
+  - The extractor only highlights. Every end of a relation is made of words of the passage, copied exactly; it
+    names, rephrases and identifies nothing.
+  - An end is the shortest phrase of the passage that names the thing, without its relative clause or its
+    framing ("the climber", not "the climber who slips"). The quote keeps the rest.
+  - A phrase that points to something the passage and its neighbours do not identify ("the new conception") is no
+    end, so a relation that needs it is not extracted.
+  - Without an explicit cue in the passage, a line is at best suggested, never attested.
+  - Neighbouring passages may be read to resolve an anaphora ("the former"); the end keeps the words of the
+    passage, and `antecedent` the words they stand for, with their passage.
+  - Connectives (therefore, for, since) prove no inference; arguments and the author's own theses are not
+    extracted.
 
 evidence:
   # One line of evidence.jsonl per passage, relation and extraction run.
-  fields: [relation, from, to, passage, quote, locuteur, rapporte, indice, run, model, prompt_hash, confidence]
+  fields: [relation, mode, from, to, passage, quote, locuteur, rapporte, indice, run, model, prompt_hash]
+  ends: >-
+    `from` and `to` are {type, words}, plus `antecedent: {passage, words}` when needed, or {type: Passage} for
+    the passage itself. A script groups ends of the same type by lemma; the grouping is recomputed, so it is
+    always reversible.
   locuteur:
     auteur: The author asserts the content in their own name, including through a voice they stage to make
       their own point (an imagined speaker, a character).
-    rapporte: The author sets out someone else's view, named or anonymous. `rapporte` names the holder when the
-      text does; `indice` keeps the cue that settled the locuteur.
+    rapporte: The author sets out someone else's view, named or anonymous. `rapporte` copies the words that name
+      the holder, when the text does; `indice` keeps the cue.
   locuteur_rules:
     - Quotation marks do not settle the locuteur; cues of reported speech do.
-    - A reported view the author goes on to reject keeps `rapporte`; the rejection is a separate `critique` or
-      `objecte_a` with `auteur`.
-    - Mixed evidence on one relation (reported to be rejected in one passage, asserted in another) sends it to
-      review.
+    - A reported view the author goes on to reject keeps `rapporte`; the rejection is a separate `critique`
+      with `auteur`.
+    - An `attribue` line whose extract states the view keeps `rapporte`, since the view is the holder's.
+
+# Ends that are not entities: they have no identity beyond their passage and are never merged.
+ends:
+  Passage: The passage the line belongs to.
+  Extrait: Words of the passage (an image, a question, a view, a reference). Two extracts are brought together
+    only through the terms, persons and doctrines they share.
 
 types:
-  # --- core ---
   Oeuvre:
     level: core
     source: metadata
@@ -38,103 +63,44 @@ types:
   Version:
     level: core
     source: metadata
-    definition: The text of a work in one language and one state (LRMoo F2 Expression). A translation or a revised
-      text is another version of the same work. A passage is a fragment of a version.
-    not: A reprint with another pagination, which is another Édition of the same expression.
+    definition: The text of a work in one language and one state (LRMoo F2 Expression). A passage is a fragment of
+      a version.
+    not: A reprint with another pagination, which is another Édition of the same version.
   Edition:
     level: core
     source: metadata
     definition: A publication of a version, which fixes the pagination cited in answers.
     not: The text itself, which is the Version.
-  Personne:
-    level: core
-    source: text
-    definition: A real human individual named in the text (philosopher, scientist, writer, historical figure).
-    not: A fictional or legendary character, even one the author makes speak.
-  Organisation:
-    level: core
-    source: text
-    definition: An institution with members, a name and an existence of its own (society, academy, church,
-      university). It can author a work or be mentioned.
-    not: A group of thinkers without an institution, which is a Courant.
-  Concept:
-    level: core
-    source: text
-    definition: A notion the author thematises (defines, analyses, opposes, uses as a tool), as a meaning, not a
-      word. Created only with a `definit` or at least 3 passages; creation goes to review.
-    not: An ordinary use of a word that elsewhere names a concept; a trivial word (thing, fact, idea).
   Terme:
     level: core
     source: text
-    definition: A lexical form (lemma or fixed phrase) that can express one or more concepts; its sense is decided
-      passage by passage.
-    not: The notion itself, which is the Concept.
-
-  # --- history of thought ---
+    definition: A word or phrase that the corpus defines at least once, absolutely (`mentionne` in
+      mode definition) or relatively to another term (`affinite`), or a noun a script finds unusually frequent in one section
+      of the corpus (dec-ontology-v2-terms-and-affinity). It is a lexical form with its variants, not a meaning. Its senses are not told
+      apart; they show in its definitions and affinities, work by work.
+    not: A word that meets none of these conditions. It stays searchable, but is no node.
+  Personne:
+    level: core
+    source: text
+    definition: A real human individual named in the text.
+    not: A fictional or legendary character, even one the author makes speak.
   Doctrine:
     level: history_of_thought
     source: text
-    definition: A body of theses named by its content. Its identity is its content, whoever holds it. A name that
-      designates both the content and its followers gives a Doctrine and a Courant, linked by `soutient`.
-    not: The people who hold it, named as a group, which is a Courant.
-  Courant:
-    level: history_of_thought
-    source: text
-    definition: A historical movement or school, identified by its members. Attested only when the text names the
-      group; a label from secondary literature stays suggested. A field named as the holder of theses is a Courant
-      (its practitioners). A group named relative to the time of writing (contemporary, modern, current) is
-      anchored to the date of its evidence; the same words in texts of different periods name different Courants,
-      merged only in review.
-    not: A doctrine held by one person with no group named.
-  These:
-    level: history_of_thought
-    source: text
-    definition: A proposition held by someone (the author or another), normalised as one sentence that keeps its
-      polarity.
-    not: The positive counterpart of a negated or restricted statement.
-  Argument:
-    level: history_of_thought
-    source: text
-    definition: An inference from one or more theses (premises) to a thesis (conclusion), as in the AIF scheme
-      nodes. Created only on an explicit inference marker with premise and conclusion in the passage; goes to
-      review until S4 has measured precision.
-    not: A judgment that refers to reasons given in another passage.
-  Probleme:
-    level: history_of_thought
-    source: text
-    definition: A question that a doctrine, a thesis or the author sets out to answer, named as a problem or a
-      question. Whether it is a false problem is a `recuse`, not a property.
-    not: A question of exposition that the next sentences answer.
-  Distinction:
-    level: history_of_thought
-    source: text
-    definition: Two or more concepts the author differentiates explicitly. The distinction is a node so that it
-      has its own evidence and can have more than two poles. `mode` records the kind of difference when the text
-      states it.
-    attributes: {mode: [nature, degre, autre, non_precise]}
-    not: An opposition stated without a cue of distinction, which is `s_oppose_a`.
-  Illustration:
-    level: history_of_thought
-    source: text
-    definition: An example, metaphor, comparison or thought experiment that the author uses to make a concept or a
-      thesis grasped.
-    not: A technical term that sounds figurative, which is a Terme.
-  Discipline:
-    level: history_of_thought
-    source: text
-    definition: A field of knowledge or inquiry, whichever the text names (for instance metaphysics, psychology or
-      physics; the list is open).
-    not: A field named as the holder of theses, which is a Courant.
+    definition: A position named as such, or the group named as holding it (school, movement, followers, a field
+      speaking through its practitioners). The content and its holders are one node.
+    not: A state, a practice or a faculty that nobody holds as a position, which can only be a Terme; a thinker
+      named alone, who is a Personne.
 
 relations:
-  # --- core ---
+  # --- metadata ---
   auteur_de:
     level: core
     source: metadata
-    domain: [Personne, Organisation]
+    domain: [Personne]
     range: [Oeuvre]
-    definition: The agent created the work.
-    not: The editor of an edition, who is linked to the Édition.
+    definition: The person created the work.
+    not: The editor of an edition.
   partie_de:
     level: core
     source: metadata
@@ -156,174 +122,88 @@ relations:
     range: [Version]
     definition: The edition publishes the version and gives its pagination.
     not: A translation, which is another Version.
+
+  # --- computed, never extracted, never evidence ---
+  proche_de:
+    level: core
+    source: computed
+    domain: [Terme]
+    range: [Terme]
+    definition: Ordinary-language proximity, from word vectors.
+    not: A proximity stated in a passage, which is `affinite`.
+
+  # --- extracted ---
+  affinite:
+    level: core
+    source: text
+    domain: [Terme, Doctrine, Personne]
+    range: [Terme, Doctrine, Personne]
+    same_type: true
+    symmetric: true
+    attributes: {mode: [identite, analogie, parente, difference, opposition]}
+    definition: The passage defines two entities of the same type relatively to each other, with both present in it.
+      Neither needs to be known beforehand; the line is enough to create both terms.
+    modes:
+      identite: The text takes one for the other (in other words, that is to say, which amounts to the same).
+      analogie: The text likens them, or states a parallel between them, without taking one for the other.
+      parente: The text ties them (kinship, dependence of one on the other, common origin) without likening them.
+      difference: The text distinguishes them or denies their likeness. The default when it is not clear that they are
+        contraries. The kind of difference (of nature, of degree) is left to the quote.
+      opposition: The text makes them contraries, or forces or movements in opposite directions.
+    not: Two words that merely occur together; an image and what it makes grasped, which is `illustre`.
+  # Weights of the links: brain/wiki/ontology/dec-ppr-propagation.md
   mentionne:
     level: core
     source: text
     domain: [Passage]
-    range: [Personne, Organisation, Oeuvre, Concept, Doctrine, Courant]
-    attributes: {mode: [citation, mention, discussion]}
-    definition: The passage names the entity. `mode` says whether it quotes it, merely names it, or discusses it.
-      Can be pre-annotated without an LLM.
-    not: A name that does not refer to an entity of these types (a character).
-  definit:
-    level: core
-    source: text
-    domain: [Passage]
-    range: [Concept]
-    definition: The passage states what a concept is. The definition is the author's unless the locuteur is
-      `rapporte`.
-    not: A reference back to a definition given elsewhere.
-  exprime:
-    level: core
-    source: text
-    domain: [Terme]
-    range: [Concept]
-    definition: In this passage, the term carries this concept. Decided per passage; never automatic when the term
-      has several senses.
-    not: An occurrence of the term in another sense.
+    range: [Terme, Personne, Doctrine, Oeuvre]
+    attributes: {mode: [simple, definition]}
+    mode_range: {simple: [Personne, Doctrine, Oeuvre], definition: [Terme]}
+    definition: The passage names the entity.
+    modes:
+      simple: It names it, at whatever length. For a term, this is computed by a script from its forms and never
+        extracted; it says nothing of whether the passage is about the term.
+      definition: It states what the term means or what the thing it names is; the quote holds the words of the
+        definition. The line is enough to create the term.
+    not: As a definition, a reference back to one given elsewhere, or a property among others.
   renvoie_a:
     level: core
     source: text
     domain: [Passage]
-    range: [Passage, Oeuvre]
-    definition: The author sends the reader to another place for the point at hand. The target must not be later
-      than the source.
+    range: [Extrait, Oeuvre]
+    definition: The author sends the reader to another place for the point at hand. The extract keeps the words of the
+      reference; its target is resolved outside the extraction.
     not: An announcement of what follows in the same work.
-  apparente_a:
-    level: core
-    source: text
-    domain: [Concept]
-    range: [Concept]
-    definition: Two concepts are related without being the same. Attested on a cue; otherwise suggested from
-      vectors and co-occurrence.
-    not: A kinship the author reports in order to reject it.
-  proche_de:
-    level: core
-    source: metadata
-    domain: [Terme]
-    range: [Terme]
-    definition: Ordinary-language proximity between two terms, from word vectors. Never extracted, never evidence,
-      never reviewed.
-    not: A proximity read in a passage, which is `apparente_a` or `exprime`.
-
-  # --- history of thought ---
-  pole_de:
-    level: history_of_thought
-    source: text
-    domain: [Concept]
-    range: [Distinction]
-    definition: The concept is one of the terms the distinction separates.
-    not: The announcement of a distinction whose poles are not in the passage.
-  s_oppose_a:
-    level: history_of_thought
-    source: text
-    domain: [Concept]
-    range: [Concept]
-    definition: Two concepts are contraries or movements in opposite directions, stated in the text. Attested
-      only; never suggested (vectors put opposites close).
-    not: An explicit distinction, which is `pole_de` to a Distinction.
-  critique:
-    level: history_of_thought
-    source: text
-    domain: [Passage, These, Personne, Organisation]
-    range: [Doctrine, Courant, These, Personne, Organisation, Probleme]
-    definition: The source rejects or judges false the target. Polarity sensitive.
-    not: A partial approval, with no judgment of rejection.
-  attribue_a:
-    level: history_of_thought
-    source: text
-    domain: [These, Argument]
-    range: [Personne, Organisation, Doctrine, Courant]
-    definition: The text ascribes the thesis or argument to a named holder.
-    not: A thesis whose holders are not named.
-  implique:
-    level: history_of_thought
-    source: text
-    domain: [Doctrine]
-    range: [These, Concept]
-    definition: The doctrine is committed to the thesis or concept. Between two theses an inference is an
-      Argument, never `implique`.
-    not: A conclusion drawn from theses, which is an Argument.
   illustre:
     level: history_of_thought
     source: text
-    domain: [Illustration]
-    range: [Concept, These]
-    definition: The illustration makes the concept or thesis grasped.
-    not: A definition with a technical term.
-  pose:
+    domain: [Extrait]
+    range: [Terme]
+    definition: The extract is an example, metaphor, comparison or thought experiment the author uses to make the term
+      grasped. One line per image, a metaphor in passing included. The line creates no term; without a definition or affinity elsewhere, the target stays a plain word.
+    not: A parallel the author states as literally true; an image of an idea that no word of the passage names.
+  questionne:
     level: history_of_thought
     source: text
     domain: [Passage]
-    range: [Probleme]
-    definition: The passage states the problem as a question to work on.
-    not: A reference back to a problem posed earlier.
-  repond_a:
+    range: [Extrait]
+    attributes: {mode: [posee, recusee]}
+    definition: The passage poses a question or problem to work on, or declares it false, ill-posed or meaningless.
+      The extract holds the words of the question.
+    not: A question of exposition that the next sentences answer; a reference back to a problem posed earlier.
+  attribue:
     level: history_of_thought
     source: text
-    domain: [These, Doctrine]
-    range: [Probleme]
-    definition: The thesis or doctrine is offered as an answer to the problem, whether or not the author accepts it
-      (a rejection adds a `critique`).
-    not: A statement that someone answers no problem.
-  recuse:
+    domain: [Extrait, Doctrine]
+    range: [Personne, Doctrine]
+    definition: The author ascribes the view stated in the extract to a named holder, or ties a doctrine to a person
+      (who holds it, founded it or belongs to it; the quote says which).
+    not: A view whose holders are not named; a view of the author; a person and a doctrine merely named in the same
+      passage; a doctrine ascribed to another.
+  critique:
     level: history_of_thought
     source: text
     domain: [Passage]
-    range: [Probleme]
-    definition: The passage declares the problem false, ill-posed or meaningless.
-    not: A remark on false problems in general, with no specific problem.
-  membre_de:
-    level: history_of_thought
-    source: text
-    domain: [Personne, Organisation]
-    range: [Courant]
-    definition: The text places the agent in the movement.
-    not: A founder whose followers form the movement, unless the text says the founder belongs to it.
-  fondateur_de:
-    level: history_of_thought
-    source: text
-    domain: [Personne]
-    range: [Courant]
-    definition: The movement claims the person's thought as its origin; attested when the text links them,
-      including by naming the group after the person. The founder is not thereby a member.
-    not: A doctrine held by one person with no group named, which is `attribue_a`.
-  soutient:
-    level: history_of_thought
-    source: text
-    domain: [Courant]
-    range: [Doctrine, These]
-    definition: The movement holds the doctrine or thesis.
-    not: A doctrine held by a person, which is `attribue_a`.
-  premisse_de:
-    level: history_of_thought
-    source: text
-    domain: [These]
-    range: [Argument]
-    definition: The thesis is a premise of the argument.
-    not: A premise that is not in the passage.
-  conclut:
-    level: history_of_thought
-    source: text
-    domain: [Argument]
-    range: [These]
-    definition: The thesis is the conclusion of the argument.
-    not: A hypothesis the author endorses without inferring it.
-  objecte_a:
-    level: history_of_thought
-    source: text
-    domain: [Argument]
-    range: [These, Argument]
-    definition: The argument attacks the thesis or another argument (AIF conflict). Rebut and undercut are derived,
-      not extracted.
-    not: An objection made to the author, which keeps locuteur `rapporte`.
-  releve_de:
-    level: history_of_thought
-    source: text
-    domain: [Probleme, These, Concept, Doctrine]
-    range: [Discipline]
-    definition: The text places the item in the field.
-    not: A comparison of disciplines that places no item in either.
-
-excluded_for_now:
-  - Membership of an organisation (user's decision, 2026-12-14).
+    range: [Personne, Doctrine]
+    definition: The author rejects or judges false the position of a named target.
+    not: The rejection of a view whose holder is not named; a partial approval, with no judgment of rejection.

@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-14. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-16. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -11,56 +11,51 @@ under review.
 
 - **The passage is the anchor.** Every assertion points to at least one passage span with a verbatim
   quote. *Attested* relations can serve as evidence; *suggested* ones only guide exploration.
-- **Schema v1, two levels** (decided on 2026-12-14, replaces the 8 types of the audit).
-  - Core, for any text of the media library: Œuvre, Version, Édition, Personne, Organisation, Concept,
-    Terme; relations `auteur_de`, `partie_de`, `version_de`, `edition_de`, `mentionne`, `definit`, `exprime`,
-    `renvoie_a`, `apparente_a`, `proche_de`. A passage is a fragment of a Version.
-  - History of thought: Doctrine, Courant, Thèse, Argument, Problème, Distinction (mode: nature, degree, other),
-    Illustration, Discipline; relations `pole_de`, `s_oppose_a`, `critique`, `attribue_a`, `implique` (doctrine
-    only), `illustre`, `pose`, `repond_a`, `recuse`, `membre_de`, `fondateur_de`, `soutient`, `premisse_de`,
-    `conclut`, `objecte_a`, `releve_de`.
-  - A Courant named relative to the time of writing ("contemporary psychology") is anchored to the date of its
-    evidence; a name for both a content and its followers gives a Doctrine and a Courant.
-  - Grounded in AIF (arguments go through a scheme node), OntoClean (Courant and Doctrine have different
-    identity criteria; Agent is a role) and LRMoo (work, expression, manifestation). Bergson appears only in
-    the instances and in the language-specific cue lists.
-  - Each relation carries provenance: evidence, status, confidence, extraction run, model, prompt hash. Each
-    piece of evidence also carries its date and its `locuteur` (`auteur`, or `rapporte` with who). One relation
-    can gather both kinds; an author who reports a view to reject it and asserts it elsewhere sends the
-    relation to review.
+- **No interpretation** (decided on 2026-12-15). Only what the text makes indisputable is extracted: no
+  arguments, no theses of the author, abstention when in doubt. The agent interprets the passages found.
+- **Schema v2** (decided on 2026-12-16, replaces v1 of 2026-12-14; definitions in draft). The operations are
+  fixed beforehand, the vocabulary never is.
+  - Extracted entities: Terme, Personne, Doctrine. Œuvre, Version and Édition come from the metadata.
+  - A Terme is a word the corpus defines at least once, absolutely (`mentionne` in mode definition) or relatively to another
+    (`affinite`), or a noun unusually frequent in one section (log-likelihood of 50 or more, rate at least 3 times
+    that of the rest; computed, agreed on 2026-12-16). It is a form, not a meaning: its senses show in its passages, work by work.
+  - `affinite` links two entities of the same type, with a mode: identite, analogie, parente, difference or opposition.
+    The kind of difference (nature, degree) stays in the quote.
+  - Doctrine covers a position and the group that holds it (« le mécanisme », « les mécanistes »).
+  - `mentionne` is simple or a definition. `attribue` ties a quoted view or a Doctrine to its holder; `critique`
+    targets a named holder. Other relations: `illustre`, `questionne` (posed or rejected), `renvoie_a`.
+    Images, questions and views are extracts of the passage, not nodes.
+  - Computed, never extracted: simple mentions of terms (weights: see Propagation) and `proche_de`. These weights
+    measure rarity, not what a passage is about.
+  - The extractor copies words of the passage; a script groups them by lemma, reversibly. Without an explicit
+    cue, a line is at best suggested.
+  - Each line keeps its quote, cue, `locuteur` (`auteur`, or `rapporte` with who), run, model and prompt hash.
 - **Graduated validation.**
   - A relation is accepted automatically only if:
     - its quote is verbatim;
     - its ends have valid types and resolve to a single entity;
     - it carries an explicit cue or is attested in several passages;
-    - it comes out of at least 2 of 3 extractions;
+    - it comes out of two independent extractions (agreed on 2026-12-16);
     - it conflicts with no validated relation.
-  - The other cases go to a review queue, in batches of 20 sorted by impact.
-  - A random sample audit with Wilson bounds checks precision.
-  - Corrections are declarative patches.
+  - The other cases are only suggested. There is no review queue: the user reviews no more lines (decided on
+    2026-12-16). Lines already reviewed serve as a regression set.
+  - Corrections, when someone meets an error, are declarative patches.
 - **Proximity and distinction layer** (decided on 2026-12-03), so that traversal does not depend on
   a rigid terminology:
-  - equivalence: two terms expressing the same concept (`exprime`), extracted by the agent on explicit
-    cues ("c'est-à-dire", "ce que nous appelions"), with the sense decided passage by passage;
-  - `apparente_a` between concepts: attested when extracted with a cue, otherwise suggested from
-    candidates computed without an LLM (occurrence-level BGE-M3 similarity, co-occurrence), then
-    sampled for review; suggested edges only guide traversal. Comparisons are made occurrence by
-    occurrence (decided on 2026-12-04), not between mean profiles, so contextual vectors handle senses
-    without a sense inventory; a probe on *durée* and *image* shows they separate Bergson's sense from
-    everyday uses. A suggestion is
-    explained by its closest occurrence pairs and shared neighbouring words, not by attention weights;
+  - `affinite` in mode identite or parente: attested when extracted with a cue, otherwise suggested (parente
+    only) from candidates computed without an LLM (occurrence-level BGE-M3 similarity, co-occurrence), then
+    sampled for review; suggested edges only guide traversal. Comparisons are made occurrence by occurrence,
+    so contextual vectors handle senses without a sense inventory;
   - `proche_de` between terms: ordinary-language proximity, to link the user's wording to Bergson's
     terms; low weight, never evidence, no review. Since 2026-12-08 these links are the nearest neighbours of
     each lemma in pretrained fastText vectors, the same in every passage;
-  - antagonism, two typed relations traversed and labelled as contrasts, so a notion can be defined by
-    what it is opposed to: distinctions (`pole_de`, a difference of nature between two poles) and
-    `s_oppose_a` (concept to concept, contrary, attested only); Bergson against a rejected doctrine
-    stays `critique`, also traversed as a contrast. Proximity candidates exclude antagonistic pairs
-    (embeddings put opposites close together);
+  - `affinite` in mode difference or opposition, attested only, traversed and labelled as a contrast, so a notion can be
+    defined by what it is opposed to. Embeddings put opposites close together, so these modes are never suggested;
   - queries are linked before traversal by `lookup_terms` (revised on 2026-12-09): a corpus term named in the
     question is matched by its ColBERT vector there against its occurrences in Bergson's sense (best matches,
     date-weighted for a period), never by the question's sentence vector; a word absent from the corpus goes
-    through its fastText neighbours, low weight, pruned by the agent; the question's words are also matched
+    through its fastText neighbours, low weight, pruned by the agent; a corpus word that is no Terme returns both its own
+    passages and its nearest Termes (agreed on 2026-12-16); the question's words are also matched
     against labels, glosses and paraphrases. The matches are the term entry points of the propagation. An MCP
     `lookup_terms` tool shows them to the agent, which can restate the question in Bergson's vocabulary; they
     never expand the normal search.
@@ -85,9 +80,9 @@ under review.
     sentence vector is never compared with occurrence vectors. A question word absent from the corpus enters
     through its fastText neighbours, with a low weight, after the agent has removed off-topic ones. `a`: share that returns to them at each step,
     0.5 as in HippoRAG.
-  - `P`: fixed share per link type, `mentionne` 0.60, attested relations 0.25, suggested `apparente_a` 0.10,
+  - `P`: fixed share per link type, `mentionne` (computed mentions included) 0.60, attested relations 0.25, suggested `affinite` 0.10,
     `proche_de` 0.05; shares of absent types are redistributed.
-  - Inside a type: rarity of the term (passage to term), `log(1 + occurrences)` (term to passage), fastText
+  - Inside a type: rarity of the term (passage to term), BM25 saturation with passage length (term to passage, since 2026-12-16), fastText
     similarity over 20 neighbours (word to word).
   - These values are starting points to test in S6, not results. The score means "linked to", not "in agreement
     with", so the link types followed are returned too.
@@ -101,7 +96,7 @@ under review.
   - relations and their status are not stored: the index groups evidence by `(relation, from, to)` and
     the validation rules recompute the status; dates are derived from passage to work;
   - `patches.jsonl`: declarative human corrections keyed by `(passage, relation, from, to)`, overriding
-    the computed result.
+    the computed result (keyed by the words of the ends since schema v2).
 - **Extraction.** It may be done by the connected agent (decided on 2026-12-02) through a
   `propose_relations` tool that writes into the review queue under the same rules. `mentionne` and
   terms can be pre-annotated without an LLM.
@@ -109,13 +104,15 @@ under review.
 ## To implement
 
 - **Spikes.**
-  - S4: auto-acceptance rate and precision of extraction on 40 passages, including the polarity traps
+  - S4: precision of extraction (target 0.90) on 40 passages, including the polarity traps
     and the equivalence cues.
   - S6: personalized PageRank over a minimal graph built without an LLM, with and without proximity
     edges and distinction paths. Default graph (decided on 2026-12-04): passages are nodes linked to every
     term they mention and seeded by their dense score, with IDF-like node weighting; compared with PPR
     over concept relations only, and PPR itself compared with text-only and direct-neighbour baselines.
-  - S9, after S4: structured graph queries written by the agent (conditions on relations, works and counts), which
+  - S9, before any larger extraction (revised on 2026-12-16; search alone, with co-occurrence plus contrast
+    cues, with the v2 graph; ten complex questions,
+    `eval/s9/questions.yaml`): structured graph queries written by the agent (conditions on relations, works and counts), which
     complement the association by PageRank. Three research subjects, search alone against search plus graph, judged
     blind by the user. LadybugDB is the candidate tool, read-only, next to Qdrant.
   - S10: fastText neighbours as semantic fields, from an image and from a concept (*possible*, *virtuel*). Run on
@@ -126,25 +123,33 @@ under review.
   - GLiNER: LLM-free spotting of candidate terms in French, compared with the agent's extraction.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.
+  - S4 started on 2026-12-14: 40 passages drawn (`eval/s4/passages.yaml`); a first run by the agent on 10 of
+    them (33 lines, all valid) was reviewed on 2026-12-15: theses and arguments were the weak part, hence the
+    no-interpretation rule. On a second run, 20 of 21 reviewed lines were right. The 53 verdicts are carried
+    over to schema v2 in `eval/s4/verdicts_v2.jsonl`.
+  - First test of schema v2 on 2026-12-16: two independent runs on passages 21-30 (29 and 25 lines) agree at 0.81,
+    with no mode conflict on the 12 `affinite` pairs found by both. Same model and prompt, so this measures
+    repeatability, not precision. The user then judged 29 of the 32 distinct lines: 25 right (0.86, Wilson interval 0.69 to
+    0.95), 18 of 20 among those found by both runs (`eval/s4/score.py`). Rules corrected since: shortest phrase as
+    label, no phrase without an identified referent, one line per image.
 - **Phase 6.**
   - Validate the schema with the MATTER cycle (decided on 2026-12-04): written definitions, open labels
     mapped by embedding shortlist and definitions, kappa and confusion matrix, revision until stable.
-  - Build the gazetteers; run extraction, the status rules and the review queue.
+  - Build the gazetteers; run extraction and the status rules.
   - Start with *L'Évolution créatrice* and *La Pensée et le mouvant*.
-  - Target: auto precision ≥ 0.90 and a review queue of 300 items at most.
+  - Target: no relation without a verbatim quote, attested lines found by two runs, no loss on reviewed lines.
 - **Phase 7.** An `associate` tool: personalized PageRank over auto and validated relations, returning
   the evidence passages, optionally fused with `search`.
 - **Prerequisites.**
-  - Written definitions (step 1 of the MATTER cycle), validated on 2026-12-14: generic in
+  - Written definitions (step 1 of the MATTER cycle): v2 drafted and tested on ten passages. Generic in
     `knowledge/schema.yaml`, cues and examples in `knowledge/bergson/annotation_guide.yaml`.
-  - A review budget.
 
 **Out of scope for now** (decided on 2026-12-08): comparing the prose with other philosophers, and encoding
 punctuation or sentence length.
 
 ## Risks and limitations
 
-- **Polarity.** Negations and concessions (e.g. ES p. 117) must be sent to review.
+- **Polarity.** Negations and concessions (e.g. ES p. 117) are attested only with an explicit cue and two agreeing runs.
 - **Quotations not marked up.** A thesis Bergson reports can be attributed to him.
 - **Footnotes absent.** References to scholars are largely lost.
 - **Over-extraction** of trivial concepts.
@@ -152,4 +157,4 @@ punctuation or sentence length.
 
 ## Open questions
 
-The weekly review budget.
+- Whether the S9 pilot (three questions, judged by three blind comparisons) favours the graph over co-occurrence.

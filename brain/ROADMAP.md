@@ -44,9 +44,9 @@ generated: true
 - Waits for: ms-phase4-mcp-server
 - Open tasks: none yet
 
-## ms-phase6-ontology: Phase 6: ontology extraction and review [upcoming]
-- Scope: Validated schema, gazetteers, extraction (agent allowed), status rules, review queue; EC and PM first.
-- Success criterion: Auto precision >= 0.90 (Wilson low >= 0.85); no relation without verbatim quote; review queue <= 300 for 2 works.
+## ms-phase6-ontology: Phase 6: ontology extraction [upcoming]
+- Scope: Validated schema, gazetteers, extraction (agent allowed), status rules; EC and PM first.
+- Success criterion: No relation without verbatim quote; attested lines found by two independent runs; no loss on the lines already reviewed.
 - Effort (days): 8-12
 - Waits for: ms-phase0-spikes
 - Open tasks: none yet

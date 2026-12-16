@@ -3,9 +3,11 @@ id: q-review-budget
 type: question
 title: Review and annotation budget
 summary: How many hours per week, and how many items at most in the review queue?
-status: open
+status: resolved
+resolved_by:
+- dec-no-more-line-by-line-review-by-the-user
 created: &id001 2026-12-02
-updated: *id001
+updated: 2026-12-16
 verified: partial
 verified_on: *id001
 entities:
@@ -24,3 +26,5 @@ blocks:
 ---
 
 Decider: the user. Default hypothesis: 2 h per week; at most 300 queued items for 2 works.
+
+Answered by the user on 2026-12-16: none (dec-no-more-line-by-line-review-by-the-user).

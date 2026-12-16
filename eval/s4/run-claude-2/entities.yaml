@@ -1,0 +1,208 @@
+# Entities proposed by run claude-2 of spike S4 (passages 1-20). New entities go to review.
+concept:depersonnalisation:
+  type: Concept
+  label: dépersonnalisation
+concept:fausse-reconnaissance:
+  type: Concept
+  label: fausse reconnaissance
+concept:inclination:
+  type: Concept
+  label: inclination
+concept:plaisir:
+  type: Concept
+  label: plaisir
+concept:maladresse:
+  type: Concept
+  label: maladresse
+concept:cerveau-humain:
+  type: Concept
+  label: cerveau humain
+concept:conscience:
+  type: Concept
+  label: conscience
+concept:habitude-motrice:
+  type: Concept
+  label: habitude motrice
+concept:automatisme:
+  type: Concept
+  label: automatisme
+concept:mysticisme:
+  type: Concept
+  label: mysticisme
+concept:intuition:
+  type: Concept
+  label: intuition
+concept:analyse:
+  type: Concept
+  label: analyse
+concept:duree:
+  type: Concept
+  label: durée
+concept:memoire:
+  type: Concept
+  label: mémoire
+concept:mecanismes-moteurs:
+  type: Concept
+  label: mécanismes moteurs
+concept:images-souvenirs:
+  type: Concept
+  label: images-souvenirs
+concept:association-des-idees:
+  type: Concept
+  label: association des idées
+concept:fantaisie-comique:
+  type: Concept
+  label: fantaisie comique
+concept:fabrication:
+  type: Concept
+  label: fabrication
+concept:memoire-des-mots:
+  type: Concept
+  label: mémoire des mots
+concept:aphasie:
+  type: Concept
+  label: aphasie
+concept:souvenir:
+  type: Concept
+  label: souvenir
+concept:simultaneite:
+  type: Concept
+  label: simultanéité
+concept:superstition:
+  type: Concept
+  label: superstition
+concept:veine:
+  type: Concept
+  label: veine
+concept:intuition-intellectuelle:
+  type: Concept
+  label: intuition intellectuelle
+concept:entendement:
+  type: Concept
+  label: entendement
+concept:prevision:
+  type: Concept
+  label: prévision
+concept:avenir-de-l-univers-materiel:
+  type: Concept
+  label: avenir de l'univers matériel
+concept:avenir-d-un-etre-conscient:
+  type: Concept
+  label: avenir d'un être conscient
+concept:sensation:
+  type: Concept
+  label: sensation
+concept:etendue:
+  type: Concept
+  label: étendue
+concept:comique:
+  type: Concept
+  label: comique
+terme:elan:
+  type: Terme
+  label: élan
+terme:mobilite:
+  type: Terme
+  label: mobilité
+personne:lorentz:
+  type: Personne
+  label: Hendrik Antoon Lorentz
+personne:kant:
+  type: Personne
+  label: Emmanuel Kant
+personne:napoleon:
+  type: Personne
+  label: Napoléon
+personne:gourgaud:
+  type: Personne
+  label: baron Gourgaud
+courant:fervents-de-dionysos:
+  type: Courant
+  label: les fervents de Dionysos
+doctrine:parallelisme:
+  type: Doctrine
+  label: doctrine paralléliste
+doctrine:critique-kantienne:
+  type: Doctrine
+  label: critique kantienne
+oeuvre:journal-gourgaud:
+  type: Oeuvre
+  label: journal inédit du baron Gourgaud
+probleme:prediction-du-choix:
+  type: Probleme
+  label: prédire avec certitude le choix que Pierre a fait
+probleme:extension-des-sensations:
+  type: Probleme
+  label: Comment reçoivent-elles l'extension ?
+illustration:homme-qui-tombe:
+  type: Illustration
+  label: un homme qui courait dans la rue trébuche et tombe
+illustration:efflorescence:
+  type: Illustration
+  label: une immense efflorescence
+illustration:pietinement:
+  type: Illustration
+  label: le piétinement sur place
+illustration:enfant-glissade:
+  type: Illustration
+  label: l'enfant qui arrondit la fin de sa glissade
+illustration:pierre-et-paul:
+  type: Illustration
+  label: Pierre et le philosophe Paul
+illustration:harmoniques:
+  type: Illustration
+  label: les harmoniques du son fondamental
+illustration:machine:
+  type: Illustration
+  label: faire une machine
+illustration:cliches:
+  type: Illustration
+  label: clichés photographiques
+illustration:roulette:
+  type: Illustration
+  label: une somme d'argent sur un numéro de la roulette
+illustration:eclipses:
+  type: Illustration
+  label: les éclipses de soleil et de lune
+these:science-relative:
+  type: These
+  label: notre science est toute relative et notre métaphysique tout artificielle
+these:s-asseoir:
+  type: These
+  label: on passe de la tragédie à la comédie par le seul fait de s'asseoir
+concept:rire:
+  type: Concept
+  label: rire
+  forms:
+  - rient
+concept:cerveau-animal:
+  type: Concept
+  label: cerveau animal
+  forms:
+  - celui des animaux
+concept:elan-vital:
+  type: Concept
+  label: élan vital
+  forms:
+  - élan
+concept:creation:
+  type: Concept
+  label: création
+  forms:
+  - créer
+distinction:cerveau-homme-animal:
+  type: Distinction
+  label: cerveau de l'homme / cerveau des animaux
+  mode: nature
+distinction:intuition-analyse:
+  type: Distinction
+  label: intuition / analyse
+  mode: non_precise
+distinction:deux-formes-de-la-memoire:
+  type: Distinction
+  label: mécanismes moteurs / images-souvenirs
+  mode: non_precise
+distinction:avenirs:
+  type: Distinction
+  label: avenir de l'univers matériel / avenir d'un être conscient
+  mode: non_precise

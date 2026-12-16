@@ -4,10 +4,10 @@ type: decision
 title: 'Two-level ontology v1: core and history of thought'
 summary: 'A core for any media-library text and a history-of-thought level with Doctrine, Courant,
   Thesis, Argument, Problem and Discipline.'
-status: active
+status: superseded
 decided_on: 2026-12-14
 created: &id001 2026-12-14
-updated: *id001
+updated: 2026-12-16
 verified: unchecked
 entities:
 - brick-ontology-graph
@@ -44,10 +44,10 @@ Replaces the proposal dec-ontology-v1 (audit 02, 8 types, 9 relations), which as
 
 **History of thought (domain level).**
 - Types: Doctrine (a body of theses), Courant (a historical movement or school), Thèse, Argument, Problème, Distinction (with a `mode`: nature, degree, other, unstated), Illustration (example, metaphor, thought experiment), Discipline.
-- Relations: `pole_de` (Concept to Distinction), `s_oppose_a` (Concept to Concept, attested only), `critique` (Passage, Thèse or Agent to Doctrine, Courant, Thèse, Agent or Problème), `attribue_a` (Thèse or Argument to Agent, Doctrine or Courant), `implique` (Doctrine to Thèse or Concept), `illustre` (Illustration to Concept or Thèse), `pose` (Passage to Problème), `repond_a` (Thèse or Doctrine to Problème), `recuse` (Passage to Problème: declared false, ill-posed or insoluble), `membre_de` (Agent to Courant), `fondateur_de` (Personne to Courant, added on 2026-12-14; the founder is not thereby a member), `soutient` (Courant to Doctrine or Thèse), `premisse_de` (Thèse to Argument), `conclut` (Argument to Thèse), `objecte_a` (Argument to Thèse or Argument), `releve_de` (Problème, Thèse, Concept or Doctrine to Discipline).
+- Relations: `pole_de` (Concept to Distinction), `s_oppose_a` (Concept to Concept, attested only), `critique` (Passage, Thèse or Agent to Doctrine, Courant, Thèse, Agent or Problème), `attribue_a` (Thèse or Argument to Agent, Doctrine or Courant), `implique` (Doctrine to Thèse or Concept), `illustre` (Illustration to Concept, Thèse or Problème; Problème added on 2026-12-14), `porte_sur` (Thèse, Problème or Doctrine to Concept, added on 2026-12-14 from S4: without it an unargued thesis of the author is unreachable from its concepts), `pose` (Passage to Problème), `repond_a` (Thèse or Doctrine to Problème), `recuse` (Passage to Problème: declared false, ill-posed or insoluble), `membre_de` (Agent to Courant), `fondateur_de` (Personne to Courant, added on 2026-12-14; the founder is not thereby a member), `soutient` (Courant to Doctrine or Thèse), `premisse_de` (Thèse to Argument), `conclut` (Argument to Thèse), `objecte_a` (Argument to Thèse or Argument), `releve_de` (Problème, Thèse, Concept or Doctrine to Discipline).
 - "Agent" names the union of Personne and Organisation in relation domains; it is a role, not a type (src-guarino2002ontoclean).
 - Definitions, cues and examples: generic in knowledge/schema.yaml, per corpus in knowledge/<corpus>/annotation_guide.yaml.
-- Rules: a Courant is attested only when the text names a group ("les Kantiens", "l'école anglaise"); a label from secondary literature stays suggested. A field named as holder of theses is a Courant; a group named relative to the time of writing ("la psychologie contemporaine") is anchored to the date of its evidence, so the same words in different periods name different Courants. A name for both a content and its followers gives a Doctrine and a Courant linked by `soutient`. Membership of an organisation has no relation for now. An Argument is created only on an explicit marker (car, donc, puisque, objection) and goes to review until S4 has measured precision. Rebut and undercut are not extracted: they derive from `objecte_a` (src-chesnevar2006aif).
+- Rules: a Courant is attested only when the text names a group ("les Kantiens", "l'école anglaise"); a label from secondary literature stays suggested. A field named as holder of theses is a Courant; a group named relative to the time of writing ("la psychologie contemporaine") is anchored to the date of its evidence, so the same words in different periods name different Courants. A name for both a content and its followers gives a Doctrine and a Courant linked by `soutient`. Membership of an organisation has no relation for now; practices (rites, exercises) have no type for now; fictional and mythological names are not Personnes. An Argument is created only on an explicit marker (car, donc, puisque, objection) and goes to review until S4 has measured precision. Rebut and undercut are not extracted: they derive from `objecte_a` (src-chesnevar2006aif).
 
 **Storage (format for phase 6 and S4).**
 - `knowledge/<corpus>/evidence.jsonl` (per corpus since 2026-12-14, next to the corpus's annotation guide): one line per piece of evidence, i.e. per passage, relation and extraction run: `relation`, `from`, `to`, `passage` (stable passage id), `quote` (verbatim, checked again after any reingestion), `locuteur`, `rapporte` (an entity id, when reported), `indice` (the cue that settled the locuteur), `run`, `model`, `prompt_hash`, `confidence`. Append-only: an extraction never rewrites a line.
@@ -55,6 +55,8 @@ Replaces the proposal dec-ontology-v1 (audit 02, 8 types, 9 relations), which as
 - The date is not copied: it is derived passage → expression → work, with each text's own date inside the anthologies, from the corpus metadata.
 - `knowledge/<corpus>/patches.jsonl`: declarative human corrections (set the locuteur of a piece of evidence, reject a relation), keyed by `(passage, relation, from, to)` so they survive a new extraction; they override the computed result.
 - The derived graph index gives each edge its evidence counts per locuteur, its date range and its computed status, and sends mixed evidence to review.
+
+Amended on 2026-12-15 by dec-the-ontology-holds-no-interpretation: arguments no longer extracted, no These for the author's own theses, `porte_sur` also from a passage.
 
 ## Alternatives
 
@@ -69,3 +71,5 @@ Replaces the proposal dec-ontology-v1 (audit 02, 8 types, 9 relations), which as
 - Validated by the user on 2026-12-14, including the three changes drawn from the reading (src-user-direction-on-the-two-level-ontology); answers q-ontology-schema-validation. The protocol of dec-schema-canonicalisation-protocol may still revise types and relations before phase 6.
 - Against the subjects of exp-s9-graph-queries: possibility and virtuality, and metaphysical chimeras, are expressible; how Bergson writes is not (dec-form-analysis-out-of-scope).
 - Not read: src-grenon2011philo and src-garbacz2016challenges (no access); they may still amend this schema.
+
+2026-12-16: superseded by dec-ontology-v2-terms-and-affinity, which keeps the two levels and the evidence storage.

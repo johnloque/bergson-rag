@@ -200,14 +200,15 @@ entities:
   - brick-retrieval-service
 - id: brick-ontology-graph
   name: Ontology graph
-  summary: Passage-anchored entities and relations in knowledge/, extraction, status rules and review queue.
+  summary: Passage-anchored entities and relations in knowledge/, extraction and automatic status rules.
   status: planned
   depends_on:
   - brick-stable-passage-ids
 - id: brick-graph-channel
   name: Graph channel (associate)
-  summary: PPR over validated relations returning evidence passages, optionally fused with search.
-  status: planned
+  summary: PPR over validated relations returning evidence passages, optionally fused with search. Retired
+    2026-12-17 (dec-query-time-reasoning-graph).
+  status: retired
   depends_on:
   - brick-ontology-graph
   - brick-retrieval-service

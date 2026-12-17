@@ -28,3 +28,4 @@ entities:
 - Distinction must cover other modes of difference than nature, notably degree.
 - Discipline: the examples must not look exhaustive.
 - Validated the rest of the definitions.
+- After the first S4 batch: `porte_sur` (thesis to concept) is a capital relation; `illustre` must be able to target a Problème; no type for practices for now; fictional names are not Personnes.

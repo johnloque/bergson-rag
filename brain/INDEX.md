@@ -18,14 +18,14 @@ generated: true
 - `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Code removed 2026-12-04.
 - `brick-frontend` Web interface [operational]: React UI: filters, chunk rail with confidence gauge, chunk detail with neighbors, history.
 - `brick-generation-harness` Generation harness [planned]: App backends for generation, OpenCode (any allowed provider) or the user's own Claude Code; tools limited to the MCP server.
-- `brick-graph-channel` Graph channel (associate) [planned]: PPR over validated relations returning evidence passages, optionally fused with search.
+- `brick-graph-channel` Graph channel (associate) [retired]: PPR over validated relations returning evidence passages, optionally fused with search. Retired 2026-12-17 (dec-query-time-reasoning-graph).
 - `brick-http-api` HTTP API [operational]: FastAPI app with 10 routes for retrieval, confidence preview, chunk neighbors, rail state and history.
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
 - `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; trial with search and read_span, neighbors and list_works to come.
 - `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
-- `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction, status rules and review queue.
+- `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction and automatic status rules.
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
 - `brick-reranking` Cross-encoder reranking [operational]: bge-reranker-v2-m3 rescoring of 15 candidates after fusion.
 - `brick-retrieval-filters` Retrieval filters [operational]: Filters by work and by date (publication mode native in Qdrant, text mode post-filtered).
@@ -72,21 +72,22 @@ generated: true
 - `concept-attested-relation` Attested vs suggested relation [active]: Attested relations carry a verbatim excerpt and may serve as evidence; suggested ones only guide exploration.
 - `concept-citable-span` Citable span [active]: Verbatim text of a passage with word offsets, ready to quote; the whole passage up to 800 words.
 - `concept-config-hash` Config hash [active]: Hash of models, revisions, k, prompts and schema version identifying a replayed configuration.
-- `concept-graduated-validation` Graduated validation [active]: Schema validation, automatic acceptance rules, review queue, sample audit, evidence-only use.
+- `concept-graduated-validation` Graduated validation [active]: Schema validation, automatic acceptance rules, agreement between runs, evidence-only use.
 - `concept-mediatheque` Personal media library [active]: Long-term target: one retrieval engine over several sources; Bergson-RAG is its test bench.
 - `concept-passage` Passage [active]: Stable unit of the corpus (a paragraph) that anchors citations and every ontology assertion.
 - `concept-ppr` Personalized PageRank [active]: Graph propagation seeded by query entities (HippoRAG style), used by the graph channel.
 - `concept-question-set` Question set [active]: Gold questions with expected passages, typed by question class, replayed after every change.
 
-### milestones (10)
+### milestones (11)
 - `ms-phase0-spikes` Phase 0: feasibility spikes [in_progress]: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
 - `ms-phase1-eval-baseline` Phase 1: evaluation baseline [in_progress]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
 - `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [reached]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [upcoming]: MCP tools for the agent, Claude Code first; every call traced.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
-- `ms-phase6-ontology` Phase 6: ontology extraction and review [upcoming]: Validated schema, gazetteers, extraction (agent allowed), status rules, review queue; EC and PM first.
-- `ms-phase7-graph-channel` Phase 7: graph channel [upcoming]: associate tool: PPR over auto and validated relations, returns evidence passages.
+- `ms-phase6-ontology` Phase 6: ontology extraction [upcoming]: Validated schema, gazetteers, extraction (agent allowed), status rules; EC and PM first.
+- `ms-phase7-agent-harness` Phase 7: agent harness [upcoming]: Typology of queries, question tree and graph built at query time as the trace of the agent's reasoning; tools chosen by query type.
+- `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
 - `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
 - `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
 
@@ -166,31 +167,36 @@ generated: true
 - [q-local-model-tool-loop](wiki/generation/q-local-model-tool-loop.md) Which local model, on the available hardware, calls search/read_span correctly and cites returned passage ids? `question/open`
 
 ### ontology/
+- [dec-cooccurrence-candidate-tool](wiki/ontology/dec-cooccurrence-candidate-tool.md) S9: neither the v2 graph nor co-occurrence beat search alone; co-occurrence (inverted index, G2, no LLM) stays a candidate, to judge in a dialogue. `decision/active`
 - [dec-diachronic-weighting](wiki/ontology/dec-diachronic-weighting.md) Occurrence-level matches weighted by each occurrence's date; dated evidence on edges; no concept split. `decision/active`
 - [dec-extraction-recall-capture-recapture](wiki/ontology/dec-extraction-recall-capture-recapture.md) Recall estimated without human annotation: 3-4 independent heterogeneous extractors, Chao or log-linear estimate, plus an accumulation curve. `decision/active`
 - [dec-form-analysis-out-of-scope](wiki/ontology/dec-form-analysis-out-of-scope.md) No comparison with other philosophers and no encoding of punctuation or sentence length at this stage. `decision/active`
 - [dec-graduated-validation](wiki/ontology/dec-graduated-validation.md) Proposed: auto status only with verbatim quote, typed ends, unique entities, explicit cue, self-consistency. `decision/proposed`
 - [dec-graph-out-of-scope](wiki/ontology/dec-graph-out-of-scope.md) Legacy: transversal, comparative and recurring-image questions left to a separate graph-based project. `decision/superseded`
+- [dec-no-more-line-by-line-review-by-the-user](wiki/ontology/dec-no-more-line-by-line-review-by-the-user.md) The user's verdicts of 2026-12-16 are the last: validation rests on mechanical checks and agreement between runs, with no review queue. `decision/active`
 - [dec-ontology-v1](wiki/ontology/dec-ontology-v1.md) Proposed: 8 types (work, person, concept, term, distinction, doctrine, thesis, image), 9 relations, evidence required. `decision/abandoned`
-- [dec-passage-nodes-ppr](wiki/ontology/dec-passage-nodes-ppr.md) Default graph channel: passages are PPR nodes linked to every term they mention, seeded by dense score, with IDF-like node weighting. `decision/active`
-- [dec-ppr-modes](wiki/ontology/dec-ppr-modes.md) The user and the agent choose between close, balanced and exploratory, which only change the restart. `decision/active`
-- [dec-ppr-propagation](wiki/ontology/dec-ppr-propagation.md) PPR restarting from the question, with a fixed share of each step per link type; values are starting points for S6. `decision/active`
+- [dec-ontology-v2-terms-and-affinity](wiki/ontology/dec-ontology-v2-terms-and-affinity.md) Fixed operations, open vocabulary: one Terme type (defined words only), one affinite relation with a mode, Courant merged into Doctrine. `decision/active`
+- [dec-passage-nodes-ppr](wiki/ontology/dec-passage-nodes-ppr.md) Default graph channel: passages are PPR nodes linked to every term they mention, seeded by dense score, with IDF-like node weighting. `decision/abandoned`
+- [dec-ppr-modes](wiki/ontology/dec-ppr-modes.md) The user and the agent choose between close, balanced and exploratory, which only change the restart. `decision/abandoned`
+- [dec-ppr-propagation](wiki/ontology/dec-ppr-propagation.md) PPR restarting from the question, with a fixed share of each step per link type; values are starting points for S6. `decision/superseded`
+- [dec-query-time-reasoning-graph](wiki/ontology/dec-query-time-reasoning-graph.md) No graph over the whole corpus and no PPR: the agent builds a graph for each question, as the trace of its reasoning, next to a question tree. `decision/active`
 - [dec-schema-canonicalisation-protocol](wiki/ontology/dec-schema-canonicalisation-protocol.md) Defined closed schema, open extraction mapped by embedding shortlist plus definitions, kappa and confusion matrix, revise until stable. `decision/active`
 - [dec-semantic-proximity-layer](wiki/ontology/dec-semantic-proximity-layer.md) Concept kinship (apparente_a), ordinary-language term proximity (proche_de) and typed antagonism paths let traversal escape rigid terminology. `decision/active`
-- [dec-two-level-ontology-v1-core-and-history-of-thought](wiki/ontology/dec-two-level-ontology-v1-core-and-history-of-thought.md) A core for any media-library text and a history-of-thought level with Doctrine, Courant, Thesis, Argument, Problem and Discipline. `decision/active`
+- [dec-the-ontology-holds-no-interpretation](wiki/ontology/dec-the-ontology-holds-no-interpretation.md) Extract only what the text makes indisputable: no arguments, no reformulated theses of the author; precision before recall. `decision/active`
+- [dec-two-level-ontology-v1-core-and-history-of-thought](wiki/ontology/dec-two-level-ontology-v1-core-and-history-of-thought.md) A core for any media-library text and a history-of-thought level with Doctrine, Courant, Thesis, Argument, Problem and Discipline. `decision/superseded`
 - [dec-vector-roles](wiki/ontology/dec-vector-roles.md) BGE-M3 for meaning in context, fastText for general kinship; the graph keeps links drawn from vectors, never the vectors. `decision/active`
 - [dec-weight-of-a-lexical-field-in-a-passage](wiki/ontology/dec-weight-of-a-lexical-field-in-a-passage.md) A field counts each word by its similarity to the seed word times its idf; passages are ranked by BM25 over the field. `decision/active`
 - [exp-bge-m3-token-vectors-probe](wiki/ontology/exp-bge-m3-token-vectors-probe.md) Probe: last-layer and ColBERT token vectors of durée and image separate Bergson's sense from everyday uses, style controlled; ColBERT wider. `experiment/done`
 - [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/planned`
 - [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/done`
 - [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/planned`
-- [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/planned`
-- [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) On research subjects, does an agent writing graph queries bring better passages and links than search alone? `experiment/planned`
+- [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/done`
+- [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) Done: on C02 and C10, three repeats, neither the v2 graph nor co-occurrence beat search alone on the features looked at. `experiment/done`
 - [q-diachronic-graph](wiki/ontology/q-diachronic-graph.md) How should traversal take into account that Bergson's terms shift meaning between 1888 and 1934 (intuition before/after 1903, image, durée)? `question/resolved`
 - [q-lexical-resource-license](wiki/ontology/q-lexical-resource-license.md) Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche_de seeds: licence, coverage of everyday paraphrases, effort? `question/resolved`
 - [q-ontology-schema-validation](wiki/ontology/q-ontology-schema-validation.md) Accept, amend or reject the types and relations of audit 02; promote Problem to a type? `question/resolved`
-- [q-ppr-settings-exposed](wiki/ontology/q-ppr-settings-exposed.md) Which propagation settings are exposed, to whom, and how are they recorded? `question/resolved`
-- [q-review-budget](wiki/ontology/q-review-budget.md) How many hours per week, and how many items at most in the review queue? `question/open`
+- [q-ppr-settings-exposed](wiki/ontology/q-ppr-settings-exposed.md) Which propagation settings are exposed, to whom, and how are they recorded? `question/void`
+- [q-review-budget](wiki/ontology/q-review-budget.md) How many hours per week, and how many items at most in the review queue? `question/resolved`
 - [rule-how-to-read-the-field-over-representation-test](wiki/ontology/rule-how-to-read-the-field-over-representation-test.md) A field is over-represented around a concept if its weighted rate is higher in passages with the concept, by a permutation test on passages. `rule/active`
 
 ### retrieval/
@@ -320,14 +326,18 @@ generated: true
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
 - [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
 - [src-user-direction-on-a-reusable-engine-for-the-media](wiki/sources/src-user-direction-on-a-reusable-engine-for-the-media.md) Conversation of 2026-12-11: engine to become generic (kb-core), Bergson one corpus among others; five changes to make now. `user/conversation`
+- [src-user-direction-on-ending-line-by-line-review](wiki/sources/src-user-direction-on-ending-line-by-line-review.md) Conversation of 2026-12-16: the verdicts on claude-3 are the last; S9 must not ask for 30 gradings; short entity labels. `user/conversation`
 - [src-user-direction-on-entry-points-and-field-weighting](wiki/sources/src-user-direction-on-entry-points-and-field-weighting.md) Conversation of 2026-12-09: ColBERT term entry, fastText use at query time, field weighting by similarity and idf with BM25, permutation test. `user/conversation`
 - [src-user-direction-on-graph-queries](wiki/sources/src-user-direction-on-graph-queries.md) Conversation of 2026-12-08: the graph must answer complex structured queries; three research subjects given as tests. `user/conversation`
 - [src-user-direction-on-lexical-kinship](wiki/sources/src-user-direction-on-lexical-kinship.md) Conversation of 2026-12-08: general kinship between words from fastText, no review of occurrences or links, no token table. `user/conversation`
+- [src-user-direction-on-precision-before-interpretation](wiki/sources/src-user-direction-on-precision-before-interpretation.md) Review of S4 run claude-1 and agreement of 2026-12-15: extract only what the text makes indisputable. `user/conversation`
 - [src-user-direction-on-running-spike-s11](wiki/sources/src-user-direction-on-running-spike-s11.md) Conversation of 2026-12-10: isolated claude -p agents, Sonnet 5.5, call log in the MCP server, no blind judgement, run before the tool docs. `user/conversation`
 - [src-user-direction-on-simplifying-the-dissect-skill](wiki/sources/src-user-direction-on-simplifying-the-dissect-skill.md) Conversation of 2026-12-11: one pass of sub-questions, philosophical reading practices kept, no author named; non-regression run of D. `user/conversation`
+- [src-user-direction-on-simplifying-the-ontology](wiki/sources/src-user-direction-on-simplifying-the-ontology.md) Conversation of 2026-12-16: one Terme entity for defined words, one affinity relation with a mode, Courant and Doctrine merged. `user/conversation`
 - [src-user-direction-on-spike-s1-and-the-store](wiki/sources/src-user-direction-on-spike-s1-and-the-store.md) Conversation of 2026-12-08: Qdrant stays the store, isolated behind a Store interface in phase 3. `user/conversation`
 - [src-user-direction-on-spike-s5-and-the-mcp-tools](wiki/sources/src-user-direction-on-spike-s5-and-the-mcp-tools.md) Conversation of 2026-12-07: MCP trial built with Claude Code first, whole passages up to 800 words, OpenCode later on a Mac mini. `user/conversation`
 - [src-user-direction-on-spike-s7-results](wiki/sources/src-user-direction-on-spike-s7-results.md) Conversation of 2026-12-06: S7 outcome recorded, reranker batch size configurable with default 1. `user/conversation`
+- [src-user-direction-on-the-agent-harness-as-a-doctoral](wiki/sources/src-user-direction-on-the-agent-harness-as-a-doctoral.md) Conversation of 2026-12-17: graph built at query time as the trace of the agent's reasoning, question tree tied to the user's question, PPR dropped. `user/conversation`
 - [src-user-direction-on-the-dissect-skill-draft](wiki/sources/src-user-direction-on-the-dissect-skill-draft.md) Conversation of 2026-12-09: skill adapts to the tools present, no triage row for other authors, enriched with thesis practices. `user/conversation`
 - [src-user-direction-on-the-query-strategy-spike](wiki/sources/src-user-direction-on-the-query-strategy-spike.md) Conversation of 2026-12-09: the user asked for a spike on how the agent decomposes and restates questions. `user/conversation`
 - [src-user-direction-on-the-question-set-extension](wiki/sources/src-user-direction-on-the-question-set-extension.md) Conversation of 2026-12-06/07: 28 questions kept, questions.yaml as only reference, how to read intervals and p-values. `user/conversation`

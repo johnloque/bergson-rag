@@ -52,3 +52,11 @@ docs/audit/
 docs/legacy/
 # Spike S11 agent runs (eval/scripts/run_s11.py): transcripts, rerun from the report
 data/s11/
+
+# Whole passages of the corpus: not published while q-corpus-license is open
+eval/s4/input_*.md
+eval/s4/review_*.md
+eval/judgments_blind*.md
+eval/s9/input_*.md
+data/s9_calls.jsonl
+data/s9_agent_calls.jsonl

@@ -17,7 +17,7 @@ GUIDES = sorted(KNOWLEDGE.glob("*/annotation_guide.yaml"))
 PARAGRAPHS_DIR = ROOT / "data" / "processed" / "paragraphs"
 NOT_BUILT = not any(PARAGRAPHS_DIR.glob("*.json"))
 LEVELS = {"core", "history_of_thought"}
-SOURCES = {"text", "metadata"}
+SOURCES = {"text", "metadata", "computed"}
 KINDS = ("types", "relations")
 
 
@@ -35,10 +35,17 @@ def test_schema_entries_are_complete():
 
 
 def test_relation_ends_are_declared_types():
-    known = set(SCHEMA["types"]) | {"Passage"}
+    known = set(SCHEMA["types"]) | set(SCHEMA["ends"])
     for name, relation in SCHEMA["relations"].items():
         for end in relation["domain"] + relation["range"]:
             assert end in known, f"{name}: unknown type {end}"
+
+
+def test_modes_are_defined():
+    for name in ("affinite", "mentionne"):
+        relation = SCHEMA["relations"][name]
+        assert relation["modes"].keys() == set(relation["attributes"]["mode"]), name
+    assert SCHEMA["relations"]["affinite"]["domain"] == SCHEMA["relations"]["affinite"]["range"]
 
 
 def test_there_is_a_guide():
@@ -53,8 +60,9 @@ def test_guide_covers_the_schema(path):
     for kind in KINDS:
         assert guide[kind].keys() == SCHEMA[kind].keys(), kind
         for name, entry in guide[kind].items():
-            if SCHEMA[kind][name]["source"] == "metadata":
-                assert "metadata" in entry["example"], name
+            source = SCHEMA[kind][name]["source"]
+            if source != "text":
+                assert source in entry["example"], name
                 continue
             assert "passage" in entry["example"], name
             assert entry["counter_example"].get("why"), f"{name}: counter-example without a reason"

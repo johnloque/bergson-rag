@@ -44,18 +44,17 @@ generated: true
 - Waits for: ms-phase4-mcp-server
 - Open tasks: none yet
 
-## ms-phase6-ontology: Phase 6: ontology extraction and review [upcoming]
-- Scope: Validated schema, gazetteers, extraction (agent allowed), status rules, review queue; EC and PM first.
-- Success criterion: Auto precision >= 0.90 (Wilson low >= 0.85); no relation without verbatim quote; review queue <= 300 for 2 works.
+## ms-phase6-ontology: Phase 6: ontology extraction [upcoming]
+- Scope: Validated schema, gazetteers, extraction (agent allowed), status rules; EC and PM first.
+- Success criterion: No relation without verbatim quote; attested lines found by two independent runs; no loss on the lines already reviewed.
 - Effort (days): 8-12
 - Waits for: ms-phase0-spikes
 - Open tasks: none yet
 
-## ms-phase7-graph-channel: Phase 7: graph channel [upcoming]
-- Scope: associate tool: PPR over auto and validated relations, returns evidence passages.
-- Success criterion: +2 of 12 items on work coverage@10 and recall@10 for relational and multi-work questions, no loss elsewhere.
-- Effort (days): 4-6
-- Waits for: ms-phase6-ontology
+## ms-phase7-agent-harness: Phase 7: agent harness [upcoming]
+- Scope: Typology of queries, question tree and graph built at query time as the trace of the agent's reasoning; tools chosen by query type.
+- Success criterion: To set with the user before the run. Proposed: on a few complex questions, the user prefers the trace and answer to the dissect skill alone, blind; every textual link has its quote.
+- Waits for: ms-phase4-mcp-server
 - Open tasks:
   - `task-expose-the-grouping-of-words-around-a-concept-as-a` (p2, todo): Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
@@ -64,7 +63,7 @@ generated: true
 - Scope: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
 - Success criterion: A batch of 20 reviewed in 10 min or less; 200-node subgraph under 1 s; existing tests green.
 - Effort (days): 5-8
-- Waits for: ms-phase4-mcp-server, ms-phase7-graph-channel
+- Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks: none yet
 
 ## Tasks outside the open milestones
@@ -78,5 +77,3 @@ generated: true
 - `exp-s2-bm25-french`: Snowball stems, spaCy lemmas or raw tokens; effect of stopwords after stemming; exact phrase search.
 - `exp-s3-dense`: Test short spans, de-framed queries and Qwen3-Embedding against BGE-M3.
 - `exp-s4-extraction`: Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model).
-- `exp-s6-ppr`: Does propagation over a co-occurrence and mention graph help relational and multi-work questions?
-- `exp-s9-graph-queries`: On research subjects, does an agent writing graph queries bring better passages and links than search alone?

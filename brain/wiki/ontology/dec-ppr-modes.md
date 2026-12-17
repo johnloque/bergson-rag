@@ -4,9 +4,9 @@ type: decision
 title: Three propagation modes instead of free weights
 summary: The user and the agent choose between close, balanced and exploratory, which only change the
   restart.
-status: active
+status: abandoned
 created: &id001 2026-12-08
-updated: *id001
+updated: 2026-12-17
 verified: unchecked
 entities:
 - brick-graph-channel
@@ -23,3 +23,5 @@ rejected_options:
 - Three modes: close (high restart), balanced (0.5), exploratory (low restart). The values of the first and the last are set in S6.
 - Each result records its settings, so that it can be reproduced.
 - Comparing modes is informative: a passage found in all three is solid, one found only in exploratory mode is a lead to check.
+
+2026-12-17: abandoned with PPR (dec-query-time-reasoning-graph).

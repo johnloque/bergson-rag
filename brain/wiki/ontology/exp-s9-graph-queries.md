@@ -2,15 +2,16 @@
 id: exp-s9-graph-queries
 type: experiment
 title: 'Spike S9: structured graph queries by the agent'
-summary: On research subjects, does an agent writing graph queries bring better passages and links than
-  search alone?
-status: planned
+summary: 'Done: on C02 and C10, three repeats, neither the v2 graph nor co-occurrence beat search alone on the features
+  looked at.'
+status: done
 tests:
 - stack-ladybugdb
 - brick-graph-channel
 created: &id001 2026-12-08
-updated: 2026-12-16
-verified: unchecked
+updated: 2026-12-17
+verified: checked
+verified_on: 2026-12-17
 entities:
 - brick-graph-channel
 - brick-ontology-graph
@@ -21,50 +22,41 @@ sources:
 - src-user-direction-on-graph-queries
 - src-spike-s1-measurements
 - src-user-direction-on-ending-line-by-line-review
+- src-user-direction-on-the-agent-harness-as-a-doctoral
+verdict: 'Rule not met (3 of 3 for the graph, 1 of 3 at most elsewhere): no larger extraction; co-occurrence kept as a
+  candidate; the graph is built at query time.'
+decides:
+- dec-cooccurrence-candidate-tool
+- dec-query-time-reasoning-graph
 ---
 
 ## Question
 
-Two uses of the graph complement each other. Association (PPR in memory with scipy, exp-s6-ppr) ranks what surrounds a few passages. Structured queries (a pattern of relations, works and counts) return the cases that meet exact conditions. Can the agent write the second kind from a research subject, and does it help?
+On complex research questions, does an agent with a graph bring better splitting, groups and links than search alone? Three conditions: search alone; search plus co-occurrence (no LLM); search plus the v2 graph (dec-ontology-v2-terms-and-affinity), extracted only on the passages the questions need.
 
 ## Protocol
 
-Revised on 2026-12-16, to run before any larger extraction: 8 to 10 complex questions, the three subjects below included (only 5 of the 40 evaluation questions span several works). Three conditions: search alone; search plus a graph without an LLM (co-occurrence of two terms plus contrast cues); search plus the v2 graph, extracted only on the passages these questions need. If the v2 graph does not beat the second, the second is kept. Example of what it must improve on: intuition and intelligence occur together in 47 passages of 5 works, 28 of them with a contrast cue.
+Ten questions frozen in eval/s9/questions.yaml (expected axes, written by the user, only in questions_draft.md, read after judging). Pool of 40 passages per question (118 distinct) from search and co-occurrence: both link tools are limited to it, so the discovery of passages is not tested. Two independent extractions per question; found by both with a cue is attested. One sub-agent per question and condition, same dissect skill, 5 searches and 10 `links` calls. A sub-agent blind to the condition checks every group against its passages. Scripts and prompts in eval/s9/.
 
-Proposed on 2026-12-16, not yet agreed: ten questions drafted in eval/s9/questions_draft.md (three subjects below, doctoral theses on Bergson), each with expected axes written by the user before any result. Steps: (1) reliability of the schema, two independent extractions of S4 passages 21-30, agreement per relation and mode, then the user's verdicts; (2) pilot on three questions; (3) the rest. Passages to extract: the pool brought by search and by co-occurrence, so the test measures splitting and grouping, not the discovery of passages. Judged blind, see below.
+## Pilot, 2026-12-16 (C01, C02, C10)
 
-2026-12-16, the user corrected the questions (ten kept, C08 shortened; frozen without the axes in eval/s9/questions.yaml, the only file the tested agents read). The expected axes are an indication for comparison, not a gold standard, and four questions have none (C06, C08, C09, C10): the user finds their own knowledge of them too limited. So coverage of the axes is no criterion. Proposed instead: (a) checked against the passages, does each passage do what its group claims (opposes, likens, reports); (b) the user's blind preference between the three conditions, on the splitting and on the groups; (c) the axes, where given, read only after the judgement. The user also expects common patterns across works (C02, C09, C10).
+- Extraction agreement 0.80, 0.77, 0.74; 888 lines, 432 attested. Schema limits: a confusion the author denounces is coded `difference`; a short equation fits both `identite` and `definition`.
+- User's blind preferences (eval/s9/user_verdicts.yaml): C01 split, co-occurrence for splitting and answer, graph for groups; C02 slight for co-occurrence; C10 clear for the graph, whose page shares 10 of 12 passages with search alone. Blinding weakened for C01.
+- Automatic check: claims right 34/34, 33/35, 33/34, none wrong; all quotes verbatim.
+- Co-occurrence ranked partners by raw frequency, a handicap fixed before the rerun.
 
-Limits to watch: the graph can gather the images of C03 but not analyse their style (dec-form-analysis-out-of-scope); a mechanism such as the retrospective illusion (C02) is a node only if the corpus defines or relates the words that name it.
+## Rerun of C02 and C10, 2026-12-16
 
-Original protocol, its order replaced by the above: after S4 and the schema validation. Same agent, same subjects, with search alone, then with the graph; the user judges blind which passages and links are better. Candidate tool: LadybugDB, read-only, rebuilt from `knowledge/`, next to Qdrant, with a time limit per query. Success threshold to set with the user before the run.
+Plan and rule written before: eval/s9/rerun_plan.md. Three answers per question and condition (18), same pool and graph. Both tools take one to six words; co-occurrence ranks partners by G2 over the 21,621 sentences (at least 3 shared). Two blind raters, in full agreement:
 
-- « Possibilité et virtualité chez Bergson »: distinctions and their change across works; "possible" also has an everyday sense.
-- « À la traque des chimères métaphysiques »: the word is rare (6 passages), so the subject must be restated in Bergson's terms; linked problems, critiques and doctrines.
-- « Prose fluide pour une pensée mouvante »: what Bergson says of language and images, set against how he writes; needs close reading on top of every channel, without measuring form (dec-form-analysis-out-of-scope).
+| Feature | Search alone | Co-occurrence | Graph |
+|---|---|---|---|
+| C02: freedom is a fact, only its problem is false | 2 of 3 | 1 of 3 | 2 of 3 |
+| C10: splitting that crosses the three notions | 0 of 3 | 1 of 3 | 1 of 3 |
 
-Watch for queries that are valid but miss the meaning, and for conclusions drawn from an absent relation: extraction is never complete.
+- The pilot's differences are within the variation between repeats. `links` led to a passage search did not return in 1 of 6 pages (co-occurrence) and 3 of 6 (graph), one passage each time.
+- Limits: two questions, three repeats, features chosen from the pilot; discovery not tested; the model may know these passages; one-shot pages, not a dialogue.
 
-Speed on a synthetic ontology of 5,000 concepts and 100,000 relations, run on 2026-12-08, script not kept: 1 ms (median) for one relation counted over works, 0.3 s and up to 5 s for a three-step pattern.
+## Decision, 2026-12-17
 
-## Result
-
-Planned.
-
-## Judging, revised on 2026-12-16
-
-The user agreed to judge the exactness of the groups, but cannot grade 3 conditions on 10 questions. Proposed, not yet agreed: an agent that does not know the condition checks every group against its passages, on all questions; the user compares only co-occurrence and v2 graph, blind, on the three pilot questions (C01, C02, C10), one short page each. Three comparisons are an opinion, not a measure, and the checking agent may share the errors of the tested one. The axes are read afterwards, by idea and not by wording (C02: the retrospective illusion under any name). For C03 the agent sorts and analyses the images the graph gathers; the dissect skill now says so, in the same version for all conditions.
-
-## Pilot runbook (2026-12-16, nothing run yet)
-
-Agreed by the user: pilot on C01, C02, C10 with sub-agents; their part is three blind comparisons of one page. The details below are a plan, to adjust if needed. Launch when the user says so.
-
-1. Pool: for each question, passages from `search` (the question and its sub-questions, dissect skill) and from co-occurrence of its main words. Cap near 40 passages per question; say what was cut.
-2. Extraction: two sub-agents with separate contexts, from eval/s4/extract_prompt.md adapted to the new input file and ids (it names passages 21-30). Inputs give each passage with its two neighbours. Check with eval/s4/review.py (`--check-only`; it reads its passages from eval/s4/passages.yaml, so it needs the pool's list), merge with eval/s4/merge_runs.py. Found by both with a cue: attested; otherwise suggested. No review sheet.
-3. Graph of condition 3: a script groups ends by lemma, adds the salient nouns (dec-ontology-v2-terms-and-affinity, formula and thresholds) and the computed mentions, and answers simple queries: a term's links by mode and work, with quote, locuteur and status. No PPR, no LadybugDB in the pilot.
-4. Condition 2: same form of answers from the sentences holding both words and a contrast cue. Cues tried on intuition and intelligence: tandis que, au contraire, différence, différent, distinguer, distinct, opposer, inverse, contraire; add d'une part / d'autre part, which was missed. It must get a fair chance: do not tune only condition 3.
-5. Answers: one sub-agent per question and condition (nine), same skill version and same search budget, reading eval/s9/questions.yaml and never questions_draft.md nor brain/. Output of one page: the split into sub-questions, then groups of passages, each with its claim (opposes, likens, reports) and quotes.
-6. Check: a sub-agent that does not know the condition tests every claim of every group against its passage.
-7. User: conditions 2 and 3 for each question, blind, order drawn at random, key kept in a separate file. Then the axes of questions_draft.md, by idea and not by wording.
-
-Outputs under eval/s9/. The pool comes from search and co-occurrence, so the pilot tests splitting and grouping, not the discovery of passages.
+Agreed with the user: no larger extraction (dec-cooccurrence-candidate-tool). Their aim is the preliminary work of a doctoral student, where the graph traces the agent's reasoning, built at query time, without PPR (dec-query-time-reasoning-graph).

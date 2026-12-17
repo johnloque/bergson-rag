@@ -14,9 +14,9 @@ entities:
 - brick-frontend
 - stack-fasttext
 - stack-bge-m3
-- ms-phase7-graph-channel
+- ms-phase7-agent-harness
 milestone:
-- ms-phase7-graph-channel
+- ms-phase7-agent-harness
 ---
 
 

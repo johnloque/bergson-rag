@@ -4,9 +4,9 @@ type: decision
 title: Propagation formula of the graph association
 summary: PPR restarting from the question, with a fixed share of each step per link type; values are starting
   points for S6.
-status: active
+status: superseded
 created: &id001 2026-12-08
-updated: 2026-12-16
+updated: 2026-12-17
 verified: unchecked
 entities:
 - brick-graph-channel
@@ -38,3 +38,5 @@ The score means "linked to", never "in agreement with": the link types followed 
 2026-12-16 (dec-ontology-v2-terms-and-affinity): the share of `mentionne` (0.60) covers all of `mentionne`, computed mentions of terms included, that of suggested `apparente_a` (0.10) the suggested `affinite`.
 
 2026-12-16, agreed with the user: term to passage no longer by `log(1 + occurrences)`, which favours long passages, but by BM25 saturation, `tf * (k1 + 1) / (tf + k1 * (1 - b + b * length / mean length))`, length in content words, k1 = 1.2 and b = 0.75 as in dec-weight-of-a-lexical-field-in-a-passage (eval/scripts/lexical_kinship.py). Passage to term stays by rarity.
+
+2026-12-17: superseded by dec-query-time-reasoning-graph, PPR dropped.

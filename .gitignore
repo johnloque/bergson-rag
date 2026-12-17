@@ -57,3 +57,6 @@ data/s11/
 eval/s4/input_*.md
 eval/s4/review_*.md
 eval/judgments_blind*.md
+eval/s9/input_*.md
+data/s9_calls.jsonl
+data/s9_agent_calls.jsonl

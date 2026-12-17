@@ -206,8 +206,9 @@ entities:
   - brick-stable-passage-ids
 - id: brick-graph-channel
   name: Graph channel (associate)
-  summary: PPR over validated relations returning evidence passages, optionally fused with search.
-  status: planned
+  summary: PPR over validated relations returning evidence passages, optionally fused with search. Retired
+    2026-12-17 (dec-query-time-reasoning-graph).
+  status: retired
   depends_on:
   - brick-ontology-graph
   - brick-retrieval-service

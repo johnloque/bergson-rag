@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Hot context
@@ -9,7 +9,11 @@ updated: 2026-12-16
 - Phase 2 reached (dec-stable-passage-ids): passage ids bergson_1907_EC_s3_p15, two ingestions identical.
 - Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: `uv run --group eval python -m
   eval.scripts.run_replay` (exp-s7-eval-tool), 40 questions (rule-read-replay-statistics).
-- Spikes done: S1 (Qdrant stays), S5, S7, S10, S11 (dissect v3, nDCG@10 0.867 vs 0.752). S8 waits for q-hardware.
+- Spikes done: S1 (Qdrant stays), S5, S7, S9, S10, S11 (dissect v3, nDCG@10 0.867 vs 0.752). S6 not run. S8 waits
+  for q-hardware.
+- S9 (exp-s9-graph-queries): neither the v2 graph nor co-occurrence beat search alone. Decided 2026-12-17:
+  dec-cooccurrence-candidate-tool (no larger extraction) and dec-query-time-reasoning-graph (graph built for each
+  question as the trace of the agent's reasoning, question tree, no PPR; aim: a doctoral student's preliminary work).
 
 ## In progress (branch feat/s4-extraction, from feat/ontology-definitions)
 - exp-s4-extraction: claude-1 reviewed (24 ok, 8 faux, mostly theses and arguments). New principle,
@@ -28,10 +32,15 @@ updated: 2026-12-16
   bergson-rag-wt-s1-store) no longer match the shared Qdrant index.
 
 ## Next step
-- Agreed on 2026-12-16: attested = explicit cue and two agreeing runs; salient nouns become Termes (G2 >= 50, ratio >= 3);
-  lookup_terms for corpus words that are no Terme. Nothing of this is coded.
-- S9 pilot on C01, C02, C10 with sub-agents, when the user says go: follow the runbook in exp-s9-graph-queries. Three
-  blind comparisons for the user, nothing more. If the v2 graph does not beat co-occurrence, the latter is kept.
+- Phase 7 is now ms-phase7-agent-harness: draw up with the user a typology of queries (draft of seven types given on
+  2026-12-17: locate, define, evolution across works, relate two notions, reconstruct a problem, confront another
+  author, transpose) and map tools to types; then a stopping rule, a step that looks for what contradicts, and a
+  success criterion (judge the trace, not only the page).
+- Tools for the agent: search, read_span, lookup_terms, fastText kinship, lexical fields both ways (from an image,
+  from a concept: S10), co-occurrence with specificity (eval/s9/links.py), BGE-M3 token vectors. Only search and
+  read_span are served.
+- Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
+  (G2 >= 50, ratio >= 3); lookup_terms for corpus words that are no Terme.
 - Public repository: never commit whole passages (q-corpus-license); S9 outputs keep ids and short quotes.
 
 ## To check
@@ -47,4 +56,4 @@ updated: 2026-12-16
 
 ## Read first
 - PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends,
-  dec-retrieval-first-eval, dec-ontology-v2-terms-and-affinity, dec-stable-passage-ids, dec-vector-roles, dec-ppr-propagation.
+  dec-retrieval-first-eval, dec-ontology-v2-terms-and-affinity, dec-stable-passage-ids, dec-vector-roles, dec-query-time-reasoning-graph.

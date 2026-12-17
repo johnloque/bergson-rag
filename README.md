@@ -20,7 +20,7 @@ The new direction is set:
 - generation and interpretation move to the agent (Claude Code, or OpenCode for app users);
 - the repository holds no LLM code; local models remain an option through OpenCode;
 - the service becomes retrieval-only and gets an MCP server;
-- a passage-anchored ontology adds a graph channel.
+- the agent builds, for each question, a passage-anchored graph that traces its reasoning.
 
 The phases are in [`docs/ROADMAP.md`](docs/ROADMAP.md). A trial MCP server is
 the first piece of the new architecture.
@@ -52,7 +52,7 @@ the first piece of the new architecture.
 - **Editions.** The text comes from UQAC reprints while page numbers follow Gallica facsimiles; not yet
   checked against the facsimiles.
 - **Unsupported questions.** Questions that span several works or concern relations between concepts
-  are not well served yet; the graph channel targets them.
+  are not well served yet; the agent harness of phase 7 targets them.
 
 Details per component: [`docs/components/`](docs/components/).
 

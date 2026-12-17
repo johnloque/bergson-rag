@@ -10,7 +10,7 @@ generated: true
 | --- | --- | --- | --- | --- |
 | task-judge-the-unjudged-pooled-passages | p1 | todo | ms-phase1-eval-baseline | Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
-| task-expose-the-grouping-of-words-around-a-concept-as-a | p2 | todo | ms-phase7-graph-channel | Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. |
-| task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-graph-channel | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |
+| task-expose-the-grouping-of-words-around-a-concept-as-a | p2 | todo | ms-phase7-agent-harness | Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. |
+| task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-agent-harness | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |
 | task-corpus-id-in-the-retrieval-trace | p2 | todo |  | Every traced call records the corpus_id it searched. |
 | task-per-corpus-configuration-layer | p2 | todo |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |

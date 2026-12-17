@@ -4,10 +4,10 @@ type: decision
 title: Passage nodes and IDF weighting in the PPR graph
 summary: 'Default graph channel: passages are PPR nodes linked to every term they mention, seeded by dense
   score, with IDF-like node weighting.'
-status: active
+status: abandoned
 decided_on: 2026-12-04
 created: &id001 2026-12-04
-updated: *id001
+updated: 2026-12-17
 verified: unchecked
 entities:
 - brick-graph-channel
@@ -26,3 +26,5 @@ Amends brick-graph-channel. Default: passages are nodes of the PPR graph, linked
 The earlier plan (PPR over validated concept relations only, passages returned as evidence afterwards) stays as the comparison variant in spike S6 (exp-s6-ppr). PPR itself is tested against simple baselines (text only, direct neighbours), since some papers report no reliable gain.
 
 Formula and weights: dec-ppr-propagation.
+
+2026-12-17: abandoned with PPR (dec-query-time-reasoning-graph).

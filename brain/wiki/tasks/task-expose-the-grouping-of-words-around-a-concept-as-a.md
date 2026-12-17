@@ -12,9 +12,9 @@ entities:
 - stack-fasttext
 - brick-graph-channel
 - brick-ontology-graph
-- ms-phase7-graph-channel
+- ms-phase7-agent-harness
 milestone:
-- ms-phase7-graph-channel
+- ms-phase7-agent-harness
 ---
 
 Decided by the user on 2026-12-09 (src-user-direction-on-entry-points-and-field-weighting): the grouping is meant to become an agent tool. Example that convinced: around virtuel, groups of perception and body (Matière et mémoire), of obligation and society (Les Deux Sources), of real and actual; each group, with its mean vector as seed, becomes a field to locate per work and to test around possible.

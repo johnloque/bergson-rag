@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-16. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-17. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -9,6 +9,16 @@ under review.
 
 ## Proposed design
 
+- **Graph built at query time** (decided on 2026-12-17, after S9). No graph over the whole corpus and no
+  PageRank. The agent builds a graph for each question, from the passages it reads, as the trace of its reasoning:
+  relations the text states, each with its quote, kept apart from the agent's own moves (which question led to which
+  search, which passage raised which tension). A question tree, always tied to the user's question, goes with it.
+  Entry points come from search, `lookup_terms`, fastText kinship, lexical fields both ways (from an image and
+  from a concept, S10), co-occurrence and BGE-M3 token vectors. The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
+  this graph; what is said of traversal and propagation is kept as history.
+- **Co-occurrence with specificity** (decided on 2026-12-17): a candidate tool, sentences holding a list of words
+  with contrast or likeness cues, partners ranked by log-likelihood over the corpus's sentences; an inverted index
+  from lemma to sentences, no LLM. To judge in a dialogue.
 - **The passage is the anchor.** Every assertion points to at least one passage span with a verbatim
   quote. *Attested* relations can serve as evidence; *suggested* ones only guide exploration.
 - **No interpretation** (decided on 2026-12-15). Only what the text makes indisputable is extracted: no
@@ -74,20 +84,9 @@ under review.
   if its weighted rate, standardized by work, is higher in passages with the concept, by a permutation test on
   passages within each work, with a bootstrap interval and Benjamini-Hochberg correction.
   - Frequencies come from counts on the `mentionne` links, concordances from the lemma files.
-- **Propagation** (decided on 2026-12-08). `r = a·s + (1 − a)·Pᵀ·r`, repeated until stable.
-  - `s`, total 1 (revised on 2026-12-09): passages closest to the question by the BGE-M3 dense vector, and terms
-    named in the question whose ColBERT vector there is close to their occurrences in Bergson's sense. A
-    sentence vector is never compared with occurrence vectors. A question word absent from the corpus enters
-    through its fastText neighbours, with a low weight, after the agent has removed off-topic ones. `a`: share that returns to them at each step,
-    0.5 as in HippoRAG.
-  - `P`: fixed share per link type, `mentionne` (computed mentions included) 0.60, attested relations 0.25, suggested `affinite` 0.10,
-    `proche_de` 0.05; shares of absent types are redistributed.
-  - Inside a type: rarity of the term (passage to term), BM25 saturation with passage length (term to passage, since 2026-12-16), fastText
-    similarity over 20 neighbours (word to word).
-  - These values are starting points to test in S6, not results. The score means "linked to", not "in agreement
-    with", so the link types followed are returned too.
-  - Settings: one versioned file for all values; the user and the agent only choose a mode (close, balanced,
-    exploratory), which changes `a`. Each result records its settings.
+- **Propagation** (decided on 2026-12-08, abandoned on 2026-12-17): personalized PageRank restarting from the
+  question, with a fixed share per link type and named modes. Dropped with the graph over the whole corpus: on a
+  small graph built by the agent it mostly returns the seeds and confirms the agent's own links.
 - **Storage.** `knowledge/` is the versioned source of truth (YAML for entities); the graph index is
   derived from it. Format decided on 2026-12-14:
   - `knowledge/<corpus>/evidence.jsonl`, append-only, one line per passage, relation and extraction run: relation, ends,
@@ -106,15 +105,20 @@ under review.
 - **Spikes.**
   - S4: precision of extraction (target 0.90) on 40 passages, including the polarity traps
     and the equivalence cues.
-  - S6: personalized PageRank over a minimal graph built without an LLM, with and without proximity
-    edges and distinction paths. Default graph (decided on 2026-12-04): passages are nodes linked to every
-    term they mention and seeded by their dense score, with IDF-like node weighting; compared with PPR
-    over concept relations only, and PPR itself compared with text-only and direct-neighbour baselines.
+  - S6 (PageRank over a minimal graph): not run, PageRank dropped on 2026-12-17.
   - S9, before any larger extraction (revised on 2026-12-16; search alone, with co-occurrence plus contrast
     cues, with the v2 graph; ten complex questions,
     `eval/s9/questions.yaml`): structured graph queries written by the agent (conditions on relations, works and counts), which
     complement the association by PageRank. Three research subjects, search alone against search plus graph, judged
     blind by the user. LadybugDB is the candidate tool, read-only, next to Qdrant.
+    Pilot run on 2026-12-16 on C01, C02 and C10 (`eval/s9/`), without LadybugDB or PageRank: a pool of 118 passages,
+    two independent extractions (agreement 0.74 to 0.80; 888 distinct lines, 432 attested), nine answers checked by
+    agents that did not know the condition. Both link tools were limited to the pool, so the pilot
+    tests splitting and grouping, not the discovery of passages. The user's blind preferences: co-occurrence slightly on
+    C02, graph clearly on C10, shared on C01. The graph does not clearly beat co-occurrence.
+    A rerun of C02 and C10 (three repeats, partners ranked by specificity, lists of words) shows no advantage of either
+    link tool over search alone on the two features looked at. Decided on 2026-12-17: no larger extraction,
+    co-occurrence kept as a candidate, graph built at query time.
   - S10: fastText neighbours as semantic fields, from an image and from a concept (*possible*, *virtuel*). Run on
     2026-12-09, criterion met: the user judged the image lists 15 and 16 relevant of 20, the concept lists
     19 of 20 (*virtuel*) and very relevant (*possible*). Fields hold 20 neighbours, pruned by the agent. Weighted and standardized by work, the light field is
@@ -138,8 +142,11 @@ under review.
   - Build the gazetteers; run extraction and the status rules.
   - Start with *L'Évolution créatrice* and *La Pensée et le mouvant*.
   - Target: no relation without a verbatim quote, attested lines found by two runs, no loss on reviewed lines.
-- **Phase 7.** An `associate` tool: personalized PageRank over auto and validated relations, returning
-  the evidence passages, optionally fused with `search`.
+- **Phase 6.** Extraction over the whole corpus is on hold since S9; the schema and validation rules serve the
+  graph built at query time.
+- **Phase 7, agent harness** (replaces the `associate` tool, 2026-12-17): a typology of queries to choose the
+  tools, the question tree, the graph built at query time, a stopping rule for the loop and a step that looks for
+  what contradicts. Lexical fields both ways (S10) become agent tools. Success criterion to set with the user.
 - **Prerequisites.**
   - Written definitions (step 1 of the MATTER cycle): v2 drafted and tested on ten passages. Generic in
     `knowledge/schema.yaml`, cues and examples in `knowledge/bergson/annotation_guide.yaml`.
@@ -152,9 +159,13 @@ punctuation or sentence length.
 - **Polarity.** Negations and concessions (e.g. ES p. 117) are attested only with an explicit cue and two agreeing runs.
 - **Quotations not marked up.** A thesis Bergson reports can be attributed to him.
 - **Footnotes absent.** References to scholars are largely lost.
-- **Over-extraction** of trivial concepts.
+- **Over-extraction** of trivial concepts. The S9 pilot gives about 6 lines per passage, and the two runs agree least on
+  `illustre`.
+- **Denounced confusions.** When the author rejects a confusion of two notions, the line says `difference`; the
+  confusion itself shows only in the quote.
 - **Interpretive anachronism.**
 
 ## Open questions
 
-- Whether the S9 pilot (three questions, judged by three blind comparisons) favours the graph over co-occurrence.
+- The typology of queries, the stopping rule of the loop, and how to judge a trace rather than a page.
+- Whether a link tool helps in a dialogue, or to discover passages over the whole corpus: not tested by S9.

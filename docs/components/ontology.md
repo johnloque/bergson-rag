@@ -141,7 +141,9 @@ under review.
 - **Phase 6, terms and schema.** No extraction over the whole corpus (removed on 2026-12-17): relations are
   extracted only at query time. Remaining: the schema v2 definitions (MATTER cycle, decided on 2026-12-04), the
   computed Termes, the rule for attested lines, and multi-word terms (POS patterns, G2, C-value) linked to their
-  head word and their modifier by a computed relation, never evidence (agreed on 2026-12-17). Target: no relation without a verbatim quote, attested lines found
+  head word and their modifier by a computed relation, never evidence (agreed on 2026-12-17).
+  This inventory is computed once at ingestion, without an LLM; at query time it is matched in the query and in the
+  passages returned, and the matches are the harness's keywords. Target: no relation without a verbatim quote, attested lines found
   by two runs.
 - **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17 on the trial MCP server): a typology of queries to choose the
   tools, the question tree, the graph built at query time, a stopping rule for the loop and a step that looks for

@@ -22,7 +22,7 @@ rejected_options:
 
 Measures recall in spike S4 and phase 6; extraction recall matters because weak extraction collapses graph retrieval (src-gutierrez2024hipporag).
 
-- Run 3-4 independent, heterogeneous extractors on the same passages: two LLM families, two prompts, and one LLM-free extractor (explicit-cue patterns over GLiNER term spans, exp-gliner-term-spotting).
+- Run 3-4 independent, heterogeneous extractors on the same passages: two LLM families, two prompts, and one LLM-free extractor (explicit-cue patterns over GLiNER term spans, exp-gliner-term-spotting; GLiNER dropped on 2026-12-17, so another LLM-free extractor is needed).
 - A relation is a canonical triple (term, type, term) with its passage, after canonicalisation (dec-schema-canonicalisation-protocol).
 - From how many extractors find each relation, estimate the total with a Chao or log-linear estimator, which tolerates correlated extractors; each extractor's recall follows.
 - Complement: accumulation curve of distinct relations over repeated runs; saturation and a fitted asymptote give a second estimate.

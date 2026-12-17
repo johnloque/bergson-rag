@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-07. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-17. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -88,6 +88,11 @@ FastAPI.
 
 ## To implement
 
+- **Fronts** (decided on 2026-12-17). One retrieval service, two thin fronts that call the same functions: MCP for
+  agents (Claude Code, and the app's agent backend), HTTP `/v1` for the interface. The API generates nothing: the
+  interface calls the API, which starts the agent backend, which uses MCP. The agent writes its trace (graph and
+  question tree of each question) through one MCP tool, the only one that writes; the server checks each quote word
+  for word against its passage before storing it, and the API shows it.
 - **Phase 3, retrieval service.**
   - A package with no FastAPI and no conversation SQLite.
   - It is the only process that writes the index.
@@ -95,8 +100,8 @@ FastAPI.
   - The existing API delegates to it, so the interface does not change.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
-  - Start from the trial server; add `neighbors` and `list_works`. `neighbors` works in two steps (decided on
-    2026-12-04): relation types with counts first, then quotes for the types the agent picks (`types`).
+  - Start from the trial server; add `list_works`, the agent harness tools and the trace tool. `neighbors` over a
+    graph of the whole corpus has no object since 2026-12-17 (relations are extracted only at query time).
   - Stdio first; Claude Code is the primary client.
   - Every call traced in SQLite (`tool_calls`, latency per stage), with optional OpenTelemetry spans
     and no external export.

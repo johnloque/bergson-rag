@@ -1,6 +1,6 @@
 # Retrieval
 
-Status as of 2026-12-07. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
+Status as of 2026-12-17. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
 
 ## In place
 
@@ -14,6 +14,8 @@ Status as of 2026-12-07. Derived from `brain/wiki/retrieval/`; the memory is the
 - **Reranking.** `bge-reranker-v2-m3` rescores 15 candidates (`src/retrieval/reranking.py`), one pair at a
   time by default; `RERANK_BATCH_SIZE` changes the batch size.
 - **Query** used as typed: no reformulation, no expansion.
+- **One atomic tool** (decided on 2026-12-17). The agent searches only through this hybrid, reranked search;
+  there is no BM25-only tool. Other agent tools give words or sentences, not a second search engine.
 - **Models** run in a native ML service (`src/ml_service/`, MPS) or in process. Hugging Face
   revisions are pinned in `pyproject.toml`.
 - **Measured (exploratory, n = 10).**
@@ -46,7 +48,8 @@ Status as of 2026-12-07. Derived from `brain/wiki/retrieval/`; the memory is the
     rows, and its PageRank extension does not load on macOS arm64. Qdrant stays, behind a `Store` interface;
     LadybugDB is only a candidate for structured graph queries (S9, see `ontology.md`). Rerun with
     `uv run --group eval --with ladybug==0.23.1 python -m eval.scripts.compare_stores`.
-  - S2: BM25 tokenisation (stems, lemmas or raw tokens) and exact phrase search.
+  - S2: BM25 tokenisation (stems, lemmas or raw tokens) and exact phrase search; since 2026-12-17 it only tunes
+    the BM25 channel inside the hybrid, under phase 5, with no urgency.
   - S3: dense variants (short spans, query without framing words, Qwen3-Embedding).
 - **Phase 3.**
   - A `Store` protocol with Qdrant as reference implementation.

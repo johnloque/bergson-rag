@@ -43,8 +43,8 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 | 3 | Retrieval service and `Store` interface | 4–6 | 2, S1 | Replay Δ = 0 ± 1; interface unchanged; tests green; `search` p95 under 1.5 s with reranker |
 | 4 | MCP server and tracing | 3–4 | 3, S5 | Claude Code calls the tools and cites returned passage ids; MCP replay matches direct ranking; 100 % of calls traced |
 | 5 | Text retrieval improvements | 4–8 | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
-| 6 | Ontology: schema, extraction, review | 8–12 | 2, S4, schema validated | Auto precision ≥ 0.90 (Wilson lower bound ≥ 0.85); no relation without a verbatim quote; review queue ≤ 300 for 2 works |
-| 7 | Agent harness: query typology, question tree, graph built at query time (replaces the `associate` channel, 2026-12-17) | — | 4 | To set with the user before the run |
+| 6 | Terms and schema for query-time extraction (no extraction over the whole corpus, 2026-12-17) | — | 2, S4 | No relation without a verbatim quote; attested lines found by two independent runs |
+| 7 | Agent harness: query typology, question tree, graph built at query time (replaces the `associate` channel, 2026-12-17); started on the trial MCP server | — | — | To set with the user before the run |
 | 8 | Interface enrichment and generation backends (low priority) | 6–10 | 4, 7, S8 | A batch of 20 reviewed in 10 min or less; 200-node subgraph in under 1 s; existing tests green |
 | 9 | In-repo LLM pipeline removal and cleanup | 2–3 | 4 | `uv sync` pulls no ragas, langchain or litellm; CI faster; replay unchanged |
 
@@ -85,11 +85,13 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
   - Span indexing, the chosen BM25 variant plus exact phrase search, the chosen embedder.
   - Reranker length cut, diversification by work, calibrated abstention.
   - Filters by section type and anthology text.
-- **6. Ontology.**
-  - Validated schema v1, gazetteers.
-  - Extraction (the agent is allowed), status rules, review queue, sample audit.
-  - Start with EC and PM.
-- **7. Agent harness** (replaces the graph channel, 2026-12-17). A typology of queries to choose the tools;
+- **6. Terms and schema.** Relations are extracted only at query time (2026-12-17); no extraction over
+  the whole corpus.
+  - Schema v2 definitions, computed Termes (salient nouns), rule for attested lines.
+  - Multi-word terms (POS patterns, G2, C-value), each linked to its head word and its modifier by a computed
+    relation that shares a form, not a meaning.
+- **7. Agent harness** (replaces the graph channel, 2026-12-17; in progress, on the trial MCP server without
+  waiting for phases 3 and 4). A typology of queries to choose the tools;
   a question tree tied to the user's question; a graph built for each question as the trace of the agent's
   reasoning, without PageRank; lexical fields from an image and from a concept (S10) and co-occurrence with
   specificity as tools for the agent.

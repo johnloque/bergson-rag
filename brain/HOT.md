@@ -13,11 +13,12 @@ updated: 2026-12-17
 - S9 (exp-s9-graph-queries): no gain over search alone. Decided 2026-12-17: dec-cooccurrence-candidate-tool,
   dec-query-time-reasoning-graph (graph per question as the agent's reasoning trace, question tree, no PPR).
 
-## In progress (branch feat/agent-harness, from docs/roadmap-agent-harness): phase 7
-- ms-phase7-agent-harness: first task-typology-of-queries-and-tools-per-type; draft of 8 types sent to the user on
-  2026-12-17 (locate, define, across works, relate two notions, problem, other author, image, transpose), 3 questions open.
-- dec-term-inventory-matched-at-query-time: salient nouns and multi-word terms computed once, matched in the query
-  and the passages returned.
+## In progress (branch feat/query-typology, from feat/agent-harness): phase 7, typology
+- dec-query-typology-graph: nine query types, a dependency graph that shapes the question tree; the ten S9 trees
+  (eval/harness/typology_trees.md) judged very relevant by the user.
+- dec-tree-building-beta-then-planned: beta builds level by level, natural stop, hard limit 40 calls, counter-check
+  on demand (at least one per tree), data collected; production prunes an a priori tree under about 20 calls.
+- dec-term-inventory-matched-at-query-time (on feat/agent-harness): terms computed once, matched in query and passages.
 
 ## Branch docs/roadmap-agent-harness (pushed, no PR yet): roadmap after S9
 - dec-extraction-only-at-query-time, dec-hybrid-search-atomic-tool, dec-api-and-mcp-fronts; GLiNER dropped;
@@ -37,8 +38,7 @@ updated: 2026-12-17
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Phase 7: settle the typology with the user, then a stopping rule, a step that looks for what contradicts, and a
-  success criterion (judge the trace, not only the page).
+- Phase 7 next: task-trace-format-and-the-mcp-tool-that-writes-it, then task-dissect-v4-the-reasoning-loop.
 - Tools for the agent: search, read_span, lookup_terms, fastText kinship, lexical fields both ways (from an image,
   from a concept: S10), co-occurrence with specificity (eval/s9/links.py), BGE-M3 token vectors (after their test).
   Only search and read_span are served. API and MCP: two thin fronts over one retrieval service.

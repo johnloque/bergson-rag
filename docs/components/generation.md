@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-09. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-17. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -85,6 +85,17 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 
 ## To implement
 
+- Agent harness (phase 7, started on 2026-12-17). Queries get one of nine types: locate (a passage, a work or a
+  bibliographic fact), define, qualify a notion, follow a notion across works, relate two notions, follow an image,
+  reconstruct a problem, confront another author, transpose. A graph of dependencies between types gives the skeleton
+  of the question tree, which sets the depth of the loop and the budget; it opens a type only when the sub-question
+  needs it, never unfolds a type twice on one path, and the readings may reshape the tree. Only locating runs
+  without a loop. Trees of the ten S9 questions were unfolded on paper with proposed budgets for the user's
+  judgement (`eval/harness/typology_trees.md`); the user judged them very relevant. In the beta the tree is built
+  level by level, each level steered by the calls of the previous one, until a natural stop (no new cited passage,
+  no new question) or a hard limit of 40 calls; a counter-check can be inserted in any node, at least one per tree.
+  Tree structures, calls and a one-click satisfaction signal are kept, to plan production: an a priori tree pruned
+  by the agent under a budget of about 20 calls (decided on 2026-12-17). Then dissect v4.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

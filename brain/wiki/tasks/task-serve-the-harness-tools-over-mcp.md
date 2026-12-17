@@ -17,4 +17,4 @@ milestone:
 ---
 
 
-Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/lexical_kinship.py (fields both ways, exp-s10-lexical-kinship). Co-occurrence in production: an inverted index from lemma to sentences built at ingestion (dec-cooccurrence-candidate-tool). BGE-M3 token vectors only if exp-token-vectors-senses-of-a-word holds.
+Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/lexical_kinship.py (fields both ways, exp-s10-lexical-kinship). Co-occurrence in production: an inverted index from lemma to sentences built at ingestion (dec-cooccurrence-candidate-tool). BGE-M3 token vectors kept (exp-token-vectors-senses-of-a-word held): computed on demand for a term's occurrences, prototype eval/token_senses/run.py.

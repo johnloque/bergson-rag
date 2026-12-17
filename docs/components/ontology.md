@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-17. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-17 (roadmap after S9). Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -124,7 +124,9 @@ under review.
     19 of 20 (*virtuel*) and very relevant (*possible*). Fields hold 20 neighbours, pruned by the agent. Weighted and standardized by work, the light field is
     over-represented around no concept; groups of words read as fields separate *possible* from *virtuel*. The
     grouping is to become an agent tool.
-  - GLiNER: LLM-free spotting of candidate terms in French, compared with the agent's extraction.
+  - GLiNER: dropped on 2026-12-17 without being run; multi-word terms go to a statistical method.
+  - BGE-M3 token vectors (approved on 2026-12-17): computed on demand for the occurrences of *possible* in MM, EC
+    and PM, do their groups match senses the user recognises? If not, no occurrence collection is built.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.
   - S4 started on 2026-12-14: 40 passages drawn (`eval/s4/passages.yaml`); a first run by the agent on 10 of
@@ -136,15 +138,12 @@ under review.
     repeatability, not precision. The user then judged 29 of the 32 distinct lines: 25 right (0.86, Wilson interval 0.69 to
     0.95), 18 of 20 among those found by both runs (`eval/s4/score.py`). Rules corrected since: shortest phrase as
     label, no phrase without an identified referent, one line per image.
-- **Phase 6.**
-  - Validate the schema with the MATTER cycle (decided on 2026-12-04): written definitions, open labels
-    mapped by embedding shortlist and definitions, kappa and confusion matrix, revision until stable.
-  - Build the gazetteers; run extraction and the status rules.
-  - Start with *L'Évolution créatrice* and *La Pensée et le mouvant*.
-  - Target: no relation without a verbatim quote, attested lines found by two runs, no loss on reviewed lines.
-- **Phase 6.** Extraction over the whole corpus is on hold since S9; the schema and validation rules serve the
-  graph built at query time.
-- **Phase 7, agent harness** (replaces the `associate` tool, 2026-12-17): a typology of queries to choose the
+- **Phase 6, terms and schema.** No extraction over the whole corpus (removed on 2026-12-17): relations are
+  extracted only at query time. Remaining: the schema v2 definitions (MATTER cycle, decided on 2026-12-04), the
+  computed Termes, the rule for attested lines, and multi-word terms (POS patterns, G2, C-value) linked to their
+  head word and their modifier by a computed relation, never evidence (agreed on 2026-12-17). Target: no relation without a verbatim quote, attested lines found
+  by two runs.
+- **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17 on the trial MCP server): a typology of queries to choose the
   tools, the question tree, the graph built at query time, a stopping rule for the loop and a step that looks for
   what contradicts. Lexical fields both ways (S10) become agent tools. Success criterion to set with the user.
 - **Prerequisites.**

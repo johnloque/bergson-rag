@@ -44,7 +44,7 @@ generated: true
 - `stack-fastapi` FastAPI [selected]: HTTP API framework.
 - `stack-fastembed` FastEmbed [selected]: BM25 sparse embedding (stemmer disabled, text arrives stemmed).
 - `stack-fasttext` fastText French vectors [candidate]: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per lemma, for proche_de links.
-- `stack-gliner` GLiNER [candidate]: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; candidate for LLM-free term spotting.
+- `stack-gliner` GLiNER [rejected]: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; rejected 2026-12-17, spike not run.
 - `stack-ladybugdb` LadybugDB [candidate]: Kuzu fork: FTS, vectors and graph in one file; ranks like Qdrant, word index unsafe after a crash (S1).
 - `stack-langchain-community` langchain-community [retired]: Pinned for RAGAS compatibility; retired with it.
 - `stack-litellm` LiteLLM [retired]: Provider abstraction for LLM calls; retired with local generation.
@@ -85,8 +85,8 @@ generated: true
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [upcoming]: MCP tools for the agent, Claude Code first; every call traced.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
-- `ms-phase6-ontology` Phase 6: ontology extraction [upcoming]: Validated schema, gazetteers, extraction (agent allowed), status rules; EC and PM first.
-- `ms-phase7-agent-harness` Phase 7: agent harness [upcoming]: Typology of queries, question tree and graph built at query time as the trace of the agent's reasoning; tools chosen by query type.
+- `ms-phase6-ontology` Phase 6: terms and schema [upcoming]: Schema v2 definitions, computed Termes (salient nouns), rule for attested lines: what query-time extraction needs. No extraction over the whole corpus.
+- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology of queries, question tree and graph built at query time as the trace of the agent's reasoning; tools chosen by query type.
 - `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
 - `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
 - `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
@@ -100,6 +100,7 @@ generated: true
 - [rule-pr-workflow](wiki/rule-pr-workflow.md) Solo PR workflow: feat/fix/exp/docs/chore/refactor branches, conventional commits, squash merge into main. `rule/active`
 
 ### architecture/
+- [dec-api-and-mcp-fronts](wiki/architecture/dec-api-and-mcp-fronts.md) One LLM-free retrieval service; MCP for agents, HTTP /v1 for the interface; the agent writes its trace through one MCP tool that checks quotes. `decision/active`
 - [dec-corpus-to-hosted-agent](wiki/architecture/dec-corpus-to-hosted-agent.md) The service stays local, but excerpts go to the connected agent, including for relation extraction. `decision/active`
 - [dec-keep-frontend-low-priority](wiki/architecture/dec-keep-frontend-low-priority.md) The React UI stays and is enriched as phase 8 plans, generating through the agent if feasible; not a priority. `decision/active`
 - [dec-llm-free-retrieval-service](wiki/architecture/dec-llm-free-retrieval-service.md) Proposed: a local service that alone writes the index, exposes MCP and HTTP, and needs no LLM to run. `decision/proposed`
@@ -169,6 +170,7 @@ generated: true
 ### ontology/
 - [dec-cooccurrence-candidate-tool](wiki/ontology/dec-cooccurrence-candidate-tool.md) S9: neither the v2 graph nor co-occurrence beat search alone; co-occurrence (inverted index, G2, no LLM) stays a candidate, to judge in a dialogue. `decision/active`
 - [dec-diachronic-weighting](wiki/ontology/dec-diachronic-weighting.md) Occurrence-level matches weighted by each occurrence's date; dated evidence on edges; no concept split. `decision/active`
+- [dec-extraction-only-at-query-time](wiki/ontology/dec-extraction-only-at-query-time.md) No extraction over the whole corpus: relations are extracted only on the passages a question needs; phase 6 keeps the terms and the schema. `decision/active`
 - [dec-extraction-recall-capture-recapture](wiki/ontology/dec-extraction-recall-capture-recapture.md) Recall estimated without human annotation: 3-4 independent heterogeneous extractors, Chao or log-linear estimate, plus an accumulation curve. `decision/active`
 - [dec-form-analysis-out-of-scope](wiki/ontology/dec-form-analysis-out-of-scope.md) No comparison with other philosophers and no encoding of punctuation or sentence length at this stage. `decision/active`
 - [dec-graduated-validation](wiki/ontology/dec-graduated-validation.md) Proposed: auto status only with verbatim quote, typed ends, unique entities, explicit cue, self-consistency. `decision/proposed`
@@ -187,11 +189,12 @@ generated: true
 - [dec-vector-roles](wiki/ontology/dec-vector-roles.md) BGE-M3 for meaning in context, fastText for general kinship; the graph keeps links drawn from vectors, never the vectors. `decision/active`
 - [dec-weight-of-a-lexical-field-in-a-passage](wiki/ontology/dec-weight-of-a-lexical-field-in-a-passage.md) A field counts each word by its similarity to the seed word times its idf; passages are ranked by BM25 over the field. `decision/active`
 - [exp-bge-m3-token-vectors-probe](wiki/ontology/exp-bge-m3-token-vectors-probe.md) Probe: last-layer and ColBERT token vectors of durée and image separate Bergson's sense from everyday uses, style controlled; ColBERT wider. `experiment/done`
-- [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/planned`
+- [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/done`
 - [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/done`
 - [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/planned`
 - [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/done`
 - [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) Done: on C02 and C10, three repeats, neither the v2 graph nor co-occurrence beat search alone on the features looked at. `experiment/done`
+- [exp-token-vectors-senses-of-a-word](wiki/ontology/exp-token-vectors-senses-of-a-word.md) Computed on demand for one word (possible) in MM, EC and PM: do the groups of occurrences match senses the user recognises? `experiment/planned`
 - [q-diachronic-graph](wiki/ontology/q-diachronic-graph.md) How should traversal take into account that Bergson's terms shift meaning between 1888 and 1934 (intuition before/after 1903, image, durée)? `question/resolved`
 - [q-lexical-resource-license](wiki/ontology/q-lexical-resource-license.md) Are WOLF, DBnary (Wiktionary synonyms) or JeuxDeMots usable for proche_de seeds: licence, coverage of everyday paraphrases, effort? `question/resolved`
 - [q-ontology-schema-validation](wiki/ontology/q-ontology-schema-validation.md) Accept, amend or reject the types and relations of audit 02; promote Problem to a type? `question/resolved`
@@ -203,6 +206,7 @@ generated: true
 - [dec-always-on-reranker](wiki/retrieval/dec-always-on-reranker.md) bge-reranker-v2-m3 rescores 15 fused candidates on every query. `decision/active`
 - [dec-citable-spans](wiki/retrieval/dec-citable-spans.md) Superseded: hits return a passage id plus a short span with offsets; children spans indexed, parent read. `decision/superseded`
 - [dec-hybrid-retrieval](wiki/retrieval/dec-hybrid-retrieval.md) Retrieval fuses BM25 on French Snowball stems and BGE-M3 dense vectors with RRF (k=1) in Qdrant. `decision/active`
+- [dec-hybrid-search-atomic-tool](wiki/retrieval/dec-hybrid-search-atomic-tool.md) The agent's search is the hybrid (BGE-M3 dense plus BM25 on stems, fused, reranked); no BM25-only tool. `decision/active`
 - [dec-raw-query](wiki/retrieval/dec-raw-query.md) Queries are searched as typed: no LLM rewrite, synonym expansion or decomposition. `decision/active`
 - [dec-rerank-batch-size](wiki/retrieval/dec-rerank-batch-size.md) RERANK_BATCH_SIZE sets how many pairs the cross-encoder scores at once; 1 by default instead of 32. `decision/active`
 - [dec-store-interface](wiki/retrieval/dec-store-interface.md) Qdrant stays the text store, isolated behind a Store protocol in phase 3; LadybugDB only a candidate for the graph. `decision/active`
@@ -341,6 +345,7 @@ generated: true
 - [src-user-direction-on-the-dissect-skill-draft](wiki/sources/src-user-direction-on-the-dissect-skill-draft.md) Conversation of 2026-12-09: skill adapts to the tools present, no triage row for other authors, enriched with thesis practices. `user/conversation`
 - [src-user-direction-on-the-query-strategy-spike](wiki/sources/src-user-direction-on-the-query-strategy-spike.md) Conversation of 2026-12-09: the user asked for a spike on how the agent decomposes and restates questions. `user/conversation`
 - [src-user-direction-on-the-question-set-extension](wiki/sources/src-user-direction-on-the-question-set-extension.md) Conversation of 2026-12-06/07: 28 questions kept, questions.yaml as only reference, how to read intervals and p-values. `user/conversation`
+- [src-user-direction-on-the-roadmap-after-s9](wiki/sources/src-user-direction-on-the-roadmap-after-s9.md) Conversation of 2026-12-17: extraction over the whole corpus removed; hybrid search kept as one atomic tool, no BM25 alone. `user/conversation`
 - [src-user-direction-on-the-two-level-ontology](wiki/sources/src-user-direction-on-the-two-level-ontology.md) Conversation of 2026-12-14: second level is the history of thought; Courant, Discipline and Argument in; Problem a type; other candidates rejected. `user/conversation`
 - [src-wachowiak2023metaphors](wiki/sources/src-wachowiak2023metaphors.md) Tests whether generative LMs identify source and target domains of metaphors. `external/article`
 - [src-wachsmuth-2017-argument-quality](wiki/sources/src-wachsmuth-2017-argument-quality.md) Taxonomy of argument quality: logical (cogency), rhetorical (effectiveness), dialectical (reasonableness). `external/article`
@@ -359,17 +364,24 @@ generated: true
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
+- [task-compare-the-harness-with-dissect-v3](wiki/tasks/task-compare-the-harness-with-dissect-v3.md) A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. `p1/todo`
+- [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/todo`
+- [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/todo`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. `p2/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
+- [task-multi-word-terms-with-their-head-and-modifier-link](wiki/tasks/task-multi-word-terms-with-their-head-and-modifier-link.md) POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence. `p2/todo`
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/todo`
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
+- [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) list_works, co-occurrence with specificity (inverted index), lexical fields from an image and from a concept, lookup_terms. `p2/todo`
+- [task-trace-format-and-the-mcp-tool-that-writes-it](wiki/tasks/task-trace-format-and-the-mcp-tool-that-writes-it.md) Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing. `p1/todo`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
 - [task-two-level-ontology-core-and-philosophy](wiki/tasks/task-two-level-ontology-core-and-philosophy.md) A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. `p1/done`
+- [task-typology-of-queries-and-tools-per-type](wiki/tasks/task-typology-of-queries-and-tools-per-type.md) Draw up with the user the types of queries, from locating a passage to transposing, and which tools each type calls. `p1/todo`
 - [task-write-new-questions](wiki/tasks/task-write-new-questions.md) The user writes questions per the type quotas of audit 04 (exact, semantic, terminological, relational...). `p1/done`

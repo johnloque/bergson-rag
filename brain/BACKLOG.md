@@ -10,7 +10,14 @@ generated: true
 | --- | --- | --- | --- | --- |
 | task-judge-the-unjudged-pooled-passages | p1 | todo | ms-phase1-eval-baseline | Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
+| task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
+| task-compare-the-harness-with-dissect-v3 | p1 | todo | ms-phase7-agent-harness | A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. |
+| task-dissect-v4-the-reasoning-loop | p1 | todo | ms-phase7-agent-harness | Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. |
+| task-trace-format-and-the-mcp-tool-that-writes-it | p1 | todo | ms-phase7-agent-harness | Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing. |
+| task-typology-of-queries-and-tools-per-type | p1 | todo | ms-phase7-agent-harness | Draw up with the user the types of queries, from locating a passage to transposing, and which tools each type calls. |
+| task-multi-word-terms-with-their-head-and-modifier-link | p2 | todo | ms-phase6-ontology | POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence. |
 | task-expose-the-grouping-of-words-around-a-concept-as-a | p2 | todo | ms-phase7-agent-harness | Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. |
 | task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-agent-harness | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |
+| task-serve-the-harness-tools-over-mcp | p2 | todo | ms-phase7-agent-harness | list_works, co-occurrence with specificity (inverted index), lexical fields from an image and from a concept, lookup_terms. |
 | task-corpus-id-in-the-retrieval-trace | p2 | todo |  | Every traced call records the corpus_id it searched. |
 | task-per-corpus-configuration-layer | p2 | todo |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |

@@ -44,20 +44,25 @@ generated: true
 - Waits for: ms-phase4-mcp-server
 - Open tasks: none yet
 
-## ms-phase6-ontology: Phase 6: ontology extraction [upcoming]
-- Scope: Validated schema, gazetteers, extraction (agent allowed), status rules; EC and PM first.
+## ms-phase6-ontology: Phase 6: terms and schema [upcoming]
+- Scope: Schema v2 definitions, computed Termes (salient nouns), rule for attested lines: what query-time extraction needs. No extraction over the whole corpus.
 - Success criterion: No relation without verbatim quote; attested lines found by two independent runs; no loss on the lines already reviewed.
-- Effort (days): 8-12
 - Waits for: ms-phase0-spikes
-- Open tasks: none yet
+- Open tasks:
+  - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
+  - `task-multi-word-terms-with-their-head-and-modifier-link` (p2, todo): POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence.
 
-## ms-phase7-agent-harness: Phase 7: agent harness [upcoming]
+## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
 - Scope: Typology of queries, question tree and graph built at query time as the trace of the agent's reasoning; tools chosen by query type.
 - Success criterion: To set with the user before the run. Proposed: on a few complex questions, the user prefers the trace and answer to the dissect skill alone, blind; every textual link has its quote.
-- Waits for: ms-phase4-mcp-server
 - Open tasks:
+  - `task-compare-the-harness-with-dissect-v3` (p1, todo): A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review.
+  - `task-dissect-v4-the-reasoning-loop` (p1, todo): Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule.
+  - `task-trace-format-and-the-mcp-tool-that-writes-it` (p1, todo): Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing.
+  - `task-typology-of-queries-and-tools-per-type` (p1, todo): Draw up with the user the types of queries, from locating a passage to transposing, and which tools each type calls.
   - `task-expose-the-grouping-of-words-around-a-concept-as-a` (p2, todo): Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
+  - `task-serve-the-harness-tools-over-mcp` (p2, todo): list_works, co-occurrence with specificity (inverted index), lexical fields from an image and from a concept, lookup_terms.
 
 ## ms-phase8-interface: Phase 8: interface enrichment [upcoming]
 - Scope: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
@@ -73,7 +78,7 @@ generated: true
 
 ## Planned experiments
 
-- `exp-gliner-term-spotting`: Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed.
 - `exp-s2-bm25-french`: Snowball stems, spaCy lemmas or raw tokens; effect of stopwords after stemming; exact phrase search.
 - `exp-s3-dense`: Test short spans, de-framed queries and Qwen3-Embedding against BGE-M3.
 - `exp-s4-extraction`: Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model).
+- `exp-token-vectors-senses-of-a-word`: Computed on demand for one word (possible) in MM, EC and PM: do the groups of occurrences match senses the user recognises?

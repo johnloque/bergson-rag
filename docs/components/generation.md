@@ -95,7 +95,10 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   level by level, each level steered by the calls of the previous one, until a natural stop (no new cited passage,
   no new question) or a hard limit of 40 calls; a counter-check can be inserted in any node, at least one per tree.
   Tree structures, calls and a one-click satisfaction signal are kept, to plan production: an a priori tree pruned
-  by the agent under a budget of about 20 calls (decided on 2026-12-17). Then dissect v4.
+  by the agent under a budget of about 20 calls (decided on 2026-12-17). The trace is in place (decided on
+  2026-12-17, see `architecture.md`): the agent writes, through `write_trace`, the question tree rooted in the
+  user's question, the relations the passages state (each quote checked against a passage a traced call
+  returned) and its own moves, signed as interpretation; the server logs the calls itself. Then dissect v4.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

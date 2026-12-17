@@ -1,0 +1,297 @@
+"""Trace of the agent's reasoning (dec-trace-format): quote checks, tree rules,
+the two layers, calls logged by the server. Fake passages, no corpus needed."""
+
+from __future__ import annotations
+
+import pytest
+
+from src.trace.model import End, Evidence, Move, Question, Relation, Stop
+from src.trace.quotes import mismatch
+from src.trace.service import MAX_CALLS, TraceError, TraceService
+from src.trace.store import JsonTraceStore
+
+PASSAGES = {
+    "bergson_1934_PM_s4_p10": (
+        "Dans ce sens particulier, on appelle possible ce qui n’est pas impossible. Mais le "
+        "possible ainsi entendu n’est à aucun degré du virtuel, de l’idéalement préexistant."
+    ),
+    "bergson_1896_MM_s2_p6": "Elle mesure les actions virtuelles ou possibles de mon corps.",
+    "bergson_1896_MM_s6_p16": "Dans cet état virtuel consiste le souvenir pur.",
+}
+QUESTION = "Le virtuel est-il chez Bergson autre chose que le possible ?"
+
+
+@pytest.fixture
+def service(tmp_path):
+    return TraceService(JsonTraceStore(tmp_path), PASSAGES.get, "bergson")
+
+
+def opened(service: TraceService) -> str:
+    out = service.write(
+        question=QUESTION,
+        types=[5],
+        questions=[
+            Question(id="q1", parent="q0", type=2, text="Qu'est-ce que le possible ?"),
+            Question(id="q2", parent="q0", kind="counter_check", text="Interchangeables ?"),
+        ],
+    )
+    return out["trace_id"]
+
+
+def searched(service: TraceService, trace_id: str, question: str, *passages: str) -> str:
+    call_id = service.begin_call(trace_id, question, "search", {"query": "possible"})
+    service.end_call(trace_id, call_id, list(passages))
+    return call_id
+
+
+def difference(**changes) -> Relation:
+    fields = {
+        "id": "r1",
+        "relation": "affinite",
+        "mode": "difference",
+        "from": End(type="Terme", words="possible"),
+        "to": End(type="Terme", words="virtuel"),
+        "passage": "bergson_1934_PM_s4_p10",
+        "quote": "le possible ainsi entendu n'est à aucun degré du virtuel",
+        "cue": "n'est à aucun degré",
+        "locuteur": "auteur",
+        "question": "q1",
+    }
+    return Relation(**{**fields, **changes})
+
+
+def problems(service, trace_id, **items) -> str:
+    with pytest.raises(TraceError) as error:
+        service.write(trace_id, **items)
+    return str(error.value)
+
+
+# --- quotes ------------------------------------------------------------------
+
+
+def test_typography_is_forgiven_words_are_not():
+    text = "on appelle « possible » ce qui n’est pas impossible ; voilà"
+    assert mismatch('on appelle "possible" ce qui n\'est pas impossible; voilà', text) is None
+    assert mismatch("on appelle possible", text) == "the passage matches «on appelle» then differs"
+    assert mismatch("On appelle", text) == "«On appelle» is not in the passage"
+
+
+def test_gaps_split_the_quote_into_segments_in_order():
+    text = PASSAGES["bergson_1934_PM_s4_p10"]
+    assert mismatch("on appelle possible [...] de l'idéalement préexistant", text) is None
+    assert mismatch("de l'idéalement préexistant (…) on appelle possible", text) is not None
+
+
+# --- opening and the tree ------------------------------------------------------
+
+
+def test_opening_needs_the_question_and_its_types(service):
+    message = problems(service, None, question=" ", types=[10])
+    assert "user's question" in message and "query types" in message
+
+
+def test_the_user_question_is_the_root_q0(service):
+    trace = service.store.load(opened(service))
+    assert trace["questions"][0] == {"id": "q0", "text": QUESTION, "kind": "question",
+                                     "parent": None}  # fmt: skip
+    assert trace["types"] == [5] and trace["corpus_id"] == "bergson"
+
+
+def test_tree_rules(service):
+    trace_id = opened(service)
+    message = problems(
+        service,
+        trace_id,
+        questions=[
+            Question(id="q3", parent="q9", type=2, text="orphan"),
+            Question(id="q1", parent="q0", type=2, text="reused id"),
+            Question(id="q4", parent="q0", text="no type"),
+            Question(id="q5", parent="q0", type=6, origin="reading", text="raised by nothing"),
+        ],
+    )
+    assert "q3: parent q9 does not exist" in message
+    assert "q1: id already used" in message
+    assert "q4: a question needs its type" in message
+    assert "q5: raised by a reading" in message
+
+
+def test_depth_is_capped_below_q0(service):
+    trace_id = opened(service)
+    chain = [Question(id=f"q{n}", parent=f"q{n - 1}" if n > 3 else "q1", type=2, text="x")
+             for n in range(3, 6)]  # fmt: skip
+    assert "q5: depth 4 below q0, at most 3" in problems(service, trace_id, questions=chain)
+    service.write(trace_id, questions=chain[:2])
+
+
+# --- the text layer --------------------------------------------------------------
+
+
+def test_a_relation_with_a_verbatim_quote_is_stored_in_the_text_layer(service):
+    trace_id = opened(service)
+    call_id = searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    out = service.write(trace_id, relations=[difference(call=call_id)])
+    assert out["added"] == ["r1"]
+    [stored] = service.store.load(trace_id)["relations"]
+    assert stored["layer"] == "text" and stored["from"]["words"] == "possible"
+
+
+def test_one_bad_item_and_nothing_is_stored(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    message = problems(
+        service,
+        trace_id,
+        questions=[Question(id="q3", parent="q0", type=2, text="fine")],
+        relations=[difference(quote="le possible ainsi entendu est du virtuel")],
+    )
+    assert "quote not verbatim" in message and "«le possible ainsi entendu» then differs" in message
+    trace = service.store.load(trace_id)
+    assert [q["id"] for q in trace["questions"]] == ["q0", "q1", "q2"]
+    assert trace["relations"] == []
+
+
+def test_the_passage_must_come_from_a_call_of_the_trace(service):
+    trace_id = opened(service)
+    assert "returned by no call of this trace" in problems(
+        service, trace_id, relations=[difference()]
+    )
+    other = searched(service, trace_id, "q1", "bergson_1896_MM_s2_p6")
+    assert f"{other} did not return" in problems(
+        service, trace_id, relations=[difference(call=other)]
+    )
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({"cue": "aucunement"}, "cue «aucunement» is not in the quote"),
+        ({"mode": "contraste"}, "mode contraste of affinite"),
+        ({"to": End(type="Terme", words="actuel")}, "`to` is not made of words of the passage"),
+        ({"to": End(type="Personne", words="virtuel")}, "ends of different types"),
+        ({"quote": "le possible"}, "quote of 2 words"),
+        ({"question": "q7"}, "unknown question q7"),
+        (
+            {"relation": "mentionne", "mode": "simple", "from": None},
+            "mode simple of mentionne, expected one of ['definition']",
+        ),
+        ({"relation": "critique", "mode": None}, "Terme not allowed as `from` of critique"),
+    ],
+)
+def test_text_relations_follow_the_schema(service, changes, expected):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    assert expected in problems(service, trace_id, relations=[difference(**changes)])
+
+
+def test_a_definition_starts_from_the_passage_itself(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1896_MM_s6_p16")
+    definition = difference(
+        relation="mentionne",
+        mode="definition",
+        **{"from": None},
+        to=End(type="Terme", words="souvenir pur"),
+        passage="bergson_1896_MM_s6_p16",
+        quote="Dans cet état virtuel consiste le souvenir pur.",
+        cue="consiste",
+    )
+    service.write(trace_id, relations=[definition])
+
+
+# --- the agent layer -------------------------------------------------------------
+
+
+def test_moves_are_signed_and_their_quotes_checked_too(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q2", "bergson_1934_PM_s4_p10", "bergson_1896_MM_s2_p6")
+    evidence = Evidence(passage="bergson_1896_MM_s2_p6", quote="actions virtuelles ou possibles")
+    tension = Move(id="m1", kind="tension", question="q2", rests_on=["r1", evidence], note="?")
+    service.write(trace_id, relations=[difference()], moves=[tension])
+    assert service.store.load(trace_id)["moves"][0]["signed"] == "interpretation"
+
+    wrong = Evidence(passage="bergson_1896_MM_s2_p6", quote="les actions possibles ou virtuelles")
+    message = problems(
+        service,
+        trace_id,
+        moves=[Move(id="m2", kind="links", rests_on=[wrong, "r9"], note="x"),
+               Move(id="m3", kind="answers", rests_on=["r1"], note="x")],
+    )  # fmt: skip
+    assert "m2: quote not verbatim" in message and "m2: rests on unknown r9" in message
+    assert "m3: answers names its question" in message
+
+
+def test_a_reading_raises_a_question(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    service.write(
+        trace_id,
+        questions=[Question(id="q3", parent="q1", type=2, origin="reading", text="Deux sens ?")],
+        relations=[difference()],
+        moves=[Move(id="m1", kind="raises", creates="q3", rests_on=["r1"], note="Deux sens.")],
+    )
+
+
+def test_statuses_follow_the_moves(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    out = service.write(
+        trace_id,
+        questions=[Question(id="q3", parent="q0", type=2, text="Qu'est-ce que le virtuel ?")],
+        relations=[difference()],
+        moves=[
+            Move(id="m1", kind="answers", question="q1", rests_on=["r1"], note="Rétrospectif."),
+            Move(id="m2", kind="reshapes", action="merge", questions=["q3", "q1"], note="Même."),
+        ],
+    )
+    assert out["open_questions"] == ["q0", "q2"]
+    status = service.status(service.store.load(trace_id))
+    assert (status["q1"], status["q3"]) == ("resolved", "merged")
+
+
+# --- calls and stop ----------------------------------------------------------------
+
+
+def test_calls_are_logged_for_a_known_question_of_an_open_trace(service):
+    trace_id = opened(service)
+    with pytest.raises(TraceError, match="unknown question q8"):
+        service.begin_call(trace_id, "q8", "search", {})
+    with pytest.raises(TraceError, match="unknown trace_id"):
+        service.begin_call("t-20261217-00000000", "q1", "search", {})
+    call_id = searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    [call] = service.store.load(trace_id)["calls"]
+    assert call["id"] == call_id == "c1" and call["question"] == "q1"
+    assert call["returned"] == ["bergson_1934_PM_s4_p10"] and "ms" in call
+
+
+def test_the_hard_limit_counts_searches_not_reading_on(service):
+    trace_id = opened(service)
+    for _ in range(MAX_CALLS):
+        searched(service, trace_id, "q1")
+    read = service.begin_call(trace_id, "q1", "read_span", {})
+    service.end_call(trace_id, read, ["bergson_1934_PM_s4_p10"])
+    with pytest.raises(TraceError, match="write stop with reason limit"):
+        service.begin_call(trace_id, "q1", "search", {})
+    assert service.write(trace_id, stop=Stop(reason="limit", note="40."))["closed"]
+
+
+def test_stop_needs_a_counter_check_then_closes_the_trace(service):
+    out = service.write(question=QUESTION, types=[2])
+    trace_id = out["trace_id"]
+    message = problems(service, trace_id, stop=Stop(reason="limit", note="."))
+    assert "at least one counter_check" in message and "reason limit before 40" in message
+    service.write(
+        trace_id,
+        questions=[Question(id="q1", parent="q0", kind="counter_check", text="Contre ?")],
+        stop=Stop(reason="natural", note="Rien de neuf."),
+    )
+    assert service.store.load(trace_id)["stop"]["calls"] == 0
+    assert "is closed" in problems(service, trace_id, moves=[])
+    with pytest.raises(TraceError, match="is closed"):
+        service.begin_call(trace_id, "q1", "search", {})
+
+
+def test_store_refuses_ids_that_are_not_trace_ids(tmp_path):
+    store = JsonTraceStore(tmp_path)
+    with pytest.raises(KeyError):
+        store.load("../secrets")
+    assert not store.exists("../secrets")

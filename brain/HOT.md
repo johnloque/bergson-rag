@@ -12,16 +12,15 @@ updated: 2026-12-17
 - Spikes done: S1, S5, S7, S9, S10, S11 (dissect v3, nDCG@10 0.867). S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch exp/token-vectors-possible, from feat/query-typology), uncommitted until the user agrees
-- exp-token-vectors-senses-of-a-word done, success at the threshold: "possible raised to a concept" against the
-  "everyday possible, fixed phrases"; determiner control weak. dec-token-vectors-sort-the-uses-of-a-term: on demand.
+## In progress (branch feat/trace-tool, from exp/token-vectors-possible), uncommitted until the user agrees
+- task-trace-format-and-the-mcp-tool-that-writes-it done: dec-trace-format. src/trace/ (quotes, store, service),
+  `write_trace` in src/mcp_server/main.py; search and read_span take trace_id and question_id, logged by the server.
+- Text layer (not "attested": one run), agent layer signed as interpretation, tree rooted in q0; JSON in
+  data/traces/ in beta, SQLite later. Checked on C01 against the live index; 39 tests.
 
-## Branch feat/query-typology (pushed, no PR yet, from feat/agent-harness): phase 7, typology
-- dec-query-typology-graph: nine query types, a dependency graph that shapes the question tree; the ten S9 trees
-  (eval/harness/typology_trees.md) judged very relevant by the user.
-- dec-tree-building-beta-then-planned: beta builds level by level, natural stop, hard limit 40 calls, counter-check
-  on demand (at least one per tree), data collected; production prunes an a priori tree under about 20 calls.
-- dec-term-inventory-matched-at-query-time (on feat/agent-harness): terms computed once, matched in query and passages.
+## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
+- dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
+  dec-term-inventory-matched-at-query-time, dec-token-vectors-sort-the-uses-of-a-term.
 
 ## Branch docs/roadmap-agent-harness (pushed, no PR yet): roadmap after S9, GLiNER dropped
 - dec-extraction-only-at-query-time, dec-hybrid-search-atomic-tool, dec-api-and-mcp-fronts.
@@ -39,10 +38,10 @@ updated: 2026-12-17
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Phase 7 next: task-trace-format-and-the-mcp-tool-that-writes-it, then task-dissect-v4-the-reasoning-loop.
+- Phase 7 next: task-dissect-v4-the-reasoning-loop, writing its trace through write_trace.
 - Tools for the agent: search, read_span, lookup_terms, fastText kinship, lexical fields both ways (from an image,
   from a concept: S10), co-occurrence with specificity (eval/s9/links.py), BGE-M3 token vectors (kept, eval/token_senses/run.py).
-  Only search and read_span are served. API and MCP: two thin fronts over one retrieval service.
+  Only search, read_span and write_trace are served. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
   (G2 >= 50, ratio >= 3); lookup_terms for corpus words that are no Terme. Never commit whole passages (q-corpus-license).
 
@@ -57,4 +56,4 @@ updated: 2026-12-17
   q-corpus-license; q-local-model-tool-loop; q-lexical-resource-license.
 
 ## Read first
-- PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends, dec-retrieval-first-eval, dec-ontology-v2-terms-and-affinity, dec-stable-passage-ids, dec-vector-roles, dec-query-time-reasoning-graph.
+- PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends, dec-retrieval-first-eval, dec-ontology-v2-terms-and-affinity, dec-stable-passage-ids, dec-vector-roles, dec-query-time-reasoning-graph, dec-trace-format.

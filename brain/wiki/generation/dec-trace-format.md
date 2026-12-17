@@ -1,0 +1,40 @@
+---
+id: dec-trace-format
+type: decision
+title: 'Trace format: text layer, agent layer, question tree, calls logged by the server'
+summary: 'One trace per question: verified relations of the text apart from signed moves of the agent,
+  a tree rooted in q0, calls logged by the server; JSON in beta.'
+status: active
+created: &id001 2026-12-17
+updated: *id001
+decided_on: *id001
+verified: checked
+verified_on: *id001
+entities:
+- brick-mcp-server
+- brick-generation-harness
+- brick-retrieval-service
+sources:
+- src-user-direction-on-the-trace-format
+rejected_options:
+- calls declared by the agent (the trace would say what the agent believes it did, and the passage-to-call link could not be checked)
+- the API's SQLite in beta (the service would depend on the API's database, with migrations while the format still moves)
+- calling the first layer `attested` (one run is not the ontology's attestation)
+---
+
+## Context
+
+dec-query-time-reasoning-graph and dec-api-and-mcp-fronts ask for a trace in two layers, next to a question tree, written through one MCP tool that checks quotes.
+
+## Choice
+
+- One trace per question, append-only: a change of mind is a new move. Each write is atomic: one failing item and nothing is stored, every problem listed.
+- Question tree: q0 is the user's question word for word; each node has a parent, a type (dec-query-typology-graph) or the kind `counter_check`, and an origin `skeleton` or `reading`; depth at most 3 below q0.
+- Text layer: the relations knowledge/schema.yaml marks as extracted, ends made of words of the passage, a quote and its explicit cue, tied to a question. The server checks every quote word for word (typography forgiven, `[...]` for a gap) against a passage that a call of the trace returned.
+- Agent layer, signed as interpretation: `raises`, `tension`, `links`, `answers`, `reshapes`; each rests on relations, moves or quotes, which are checked too. Question statuses follow from the moves.
+- Calls are logged by the server: search and read_span take a trace_id and the question_id they serve. read_span is not counted; the 41st search is refused. Stop needs at least one counter-check (dec-tree-building-beta-then-planned).
+- Beta storage: one JSON file per trace in data/traces/, gitignored (q-corpus-license), behind a three-method store that SQLite can take over.
+
+## Consequences
+
+Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display through the API and the beta data (task-collect-beta-data-on-trees-calls-and-satisfaction) read these files.

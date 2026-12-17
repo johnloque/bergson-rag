@@ -14,6 +14,7 @@ pytest.importorskip("mcp")
 from mcp import Client  # noqa: E402
 
 from src.mcp_server import main  # noqa: E402
+from src.trace.store import JsonTraceStore  # noqa: E402
 
 TEXT = " ".join(f"mot{i}" for i in range(1000)) + "  la durée\nréelle du sucre."
 PAGE = {"number": 10, "display": "10"}
@@ -35,7 +36,9 @@ def call(tool: str, **arguments):
 
 
 @pytest.fixture(autouse=True)
-def engine(monkeypatch):
+def engine(monkeypatch, tmp_path):
+    monkeypatch.setattr(main.traces, "store", JsonTraceStore(tmp_path / "traces"))
+
     def scroll(_collection, scroll_filter, **_):
         wanted = scroll_filter.must[0].match.value
         found = wanted in PAYLOAD["paragraph_ids"]
@@ -50,14 +53,16 @@ def engine(monkeypatch):
     monkeypatch.setattr(main, "rerank", lambda _query, chunks, _reranker: chunks)
 
 
-def test_lists_two_read_only_tools():
+def test_only_write_trace_writes():
     async def run():
         async with Client(main.server) as client:
             return (await client.list_tools()).tools
 
-    tools = asyncio.run(run())
-    assert {tool.name for tool in tools} == {"search", "read_span"}
-    assert all(tool.annotations.read_only_hint for tool in tools)
+    tools = {tool.name: tool for tool in asyncio.run(run())}
+    assert set(tools) == {"search", "read_span", "write_trace"}
+    assert [name for name, tool in tools.items() if not tool.annotations.read_only_hint] == [
+        "write_trace"
+    ]
 
 
 def test_search_cuts_a_long_passage_to_its_beginning_with_citation():
@@ -128,3 +133,46 @@ def test_no_call_log_by_default(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     call("search", query="la durée")
     assert list(tmp_path.iterdir()) == []
+
+
+def test_traced_calls_feed_the_quote_check():
+    opened = call(
+        "write_trace",
+        question="Qu'est-ce que la durée ?",
+        types=[2],
+        questions=[{"id": "q1", "parent": "q0", "type": 2, "text": "Définir la durée"}],
+    ).structured_content
+    trace_id = opened["trace_id"]
+    relation = {
+        "id": "r1",
+        "relation": "mentionne",
+        "mode": "definition",
+        "to": {"type": "Terme", "words": "durée"},
+        "passage": "bergson_1907_EC_s3_p15",
+        "quote": "la durée réelle du sucre",
+        "cue": "réelle",
+        "locuteur": "auteur",
+        "question": "q1",
+    }
+    refused = call("write_trace", trace_id=trace_id, relations=[relation])
+    assert refused.is_error and "returned by no call of this trace" in refused.content[0].text
+
+    searched = call("search", query="durée", k=2, trace_id=trace_id, question_id="q1")
+    assert searched.structured_content["call_id"] == "c1"
+    stored = call("write_trace", trace_id=trace_id, relations=[{**relation, "call": "c1"}])
+    assert stored.structured_content["added"] == ["r1"]
+    trace = main.traces.store.load(trace_id)
+    assert trace["calls"][0]["returned"] == ["bergson_1907_EC_s3_p15"] * 2
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        ({"question_id": "q1"}, "question_id goes with a trace_id"),
+        ({"trace_id": "t-20261217-00000000"}, "names the question it serves"),
+        ({"trace_id": "t-20261217-00000000", "question_id": "q1"}, "unknown trace_id"),
+    ],
+)
+def test_traced_call_arguments(arguments, message):
+    result = call("search", query="durée", **arguments)
+    assert result.is_error and message in result.content[0].text

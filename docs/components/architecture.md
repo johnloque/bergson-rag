@@ -24,7 +24,7 @@ Two kinds of client:
 - **Native ML service** for the embedders and the reranker (`src/ml_service/`).
 - **Docker Compose stack**: Qdrant, API, frontend.
 - **CI**: ruff, fast pytest, oxlint, vitest, build.
-- **Trial MCP server** (`src/mcp_server/`, spike S5), described below.
+- **Trial MCP server** (`src/mcp_server/`, spike S5), with the trace tool, described below.
 
 The routes, tables, screens and services tied to local generation and LLM judges were removed on
 2026-12-04 (see `generation.md`). Tables `generations`, `evaluations` and `chunk_judgments` stay in an
@@ -32,12 +32,14 @@ existing dev database, unread.
 
 ## MCP trial server
 
-A read-only layer over the retrieval engine: same ranking, no LLM call, nothing stored. Two tools:
+A layer over the retrieval engine: same ranking, no LLM call. Two read-only tools, and one that writes
+the agent's trace:
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `search` | `query`, `k` (5 by default, 10 at most), `work_ids` (optional) | The best passages, each with its id, a ready-to-use reference and its verbatim text |
-| `read_span` | `passage_id`, `start_word` (0 by default) | Up to 800 words of one passage from that word |
+| `search` | `query`, `k` (5 by default, 10 at most), `work_ids` (optional), `trace_id` and `question_id` (optional) | The best passages, each with its id, a ready-to-use reference and its verbatim text |
+| `read_span` | `passage_id`, `start_word` (0 by default), `trace_id` and `question_id` (optional) | Up to 800 words of one passage from that word |
+| `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left and the open questions |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
 its beginning and marked `truncated`; `read_span` with `start_word` set to the returned `end_word` gives
@@ -47,6 +49,14 @@ the beginning (indicative: one sentence per passage, picked by the agent).
 
 The server also tells the agent to quote word for word, to give the passage id of every quote, and to say
 when the passages do not answer.
+
+**Trace of a reasoning** (`src/trace/`): one JSON file per question in `data/traces/` (`--traces` to
+change it), gitignored since it holds quotes. A search or read_span given a `trace_id` and a
+`question_id` is logged in that trace by the server. `write_trace` adds questions of the tree (rooted in
+the user's question, `q0`), relations the passages state and the agent's moves, signed as interpretation.
+Every quote is checked word for word against a passage that a call of the trace returned, relations
+against `knowledge/schema.yaml`, the tree against its rules; one failing item and nothing is stored.
+Search calls are capped at 40 per trace, and a trace closes with at least one counter-check.
 
 **Connect Claude Code** (Qdrant running, index built):
 

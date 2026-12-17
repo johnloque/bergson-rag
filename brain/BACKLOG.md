@@ -13,7 +13,6 @@ generated: true
 | task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
 | task-compare-the-harness-with-dissect-v3 | p1 | todo | ms-phase7-agent-harness | A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. |
 | task-dissect-v4-the-reasoning-loop | p1 | todo | ms-phase7-agent-harness | Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. |
-| task-trace-format-and-the-mcp-tool-that-writes-it | p1 | todo | ms-phase7-agent-harness | Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing. |
 | task-multi-word-terms-with-their-head-and-modifier-link | p2 | todo | ms-phase6-ontology | POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence. |
 | task-collect-beta-data-on-trees-calls-and-satisfaction | p2 | todo | ms-phase7-agent-harness | Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. |
 | task-expose-the-grouping-of-words-around-a-concept-as-a | p2 | todo | ms-phase7-agent-harness | Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. |

@@ -58,7 +58,6 @@ generated: true
 - Open tasks:
   - `task-compare-the-harness-with-dissect-v3` (p1, todo): A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review.
   - `task-dissect-v4-the-reasoning-loop` (p1, todo): Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule.
-  - `task-trace-format-and-the-mcp-tool-that-writes-it` (p1, todo): Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-expose-the-grouping-of-words-around-a-concept-as-a` (p2, todo): Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.

@@ -65,6 +65,18 @@ def locate(text: str, tokens: list[dict], where: str) -> list[tuple[int, int, in
     return out
 
 
+def corrected(tokens: list[dict]) -> list[dict]:
+    """spaCy reads « l'être vivant », « le corps vivant » as verbs: 181 times in the corpus,
+    of which fewer than ten are true participles."""
+    out = [dict(t) for t in tokens]
+    for i, token in enumerate(out):
+        if normal(token["text"]) == "vivant" and token["pos"] in ("VERB", "AUX"):
+            token.update(lemma="vivant", pos="ADJ")
+            if i and normal(out[i - 1]["text"]) == "être":
+                out[i - 1]["pos"] = "NOUN"
+    return out
+
+
 def build(processed: Path) -> Path:
     passages = load_passages(processed)
     lemmas = {
@@ -76,7 +88,7 @@ def build(processed: Path) -> Path:
     for number, p in enumerate(passages):
         if p["chunk"] not in lemmas:
             raise ValueError(f"{p['chunk']}: no lemmas, rerun scripts/build_index.py")
-        tokens = [t for t in lemmas[p["chunk"]] if _LETTER.search(t["text"])]  # no symbols
+        tokens = corrected([t for t in lemmas[p["chunk"]] if _LETTER.search(t["text"])])
         places = locate(p["text"], tokens, p["id"])
         for token, (start, end, sentence, follows) in zip(tokens, places, strict=True):
             words.append((normal(token["lemma"]), normal(token["text"]), token["pos"]))

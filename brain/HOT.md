@@ -13,9 +13,9 @@ updated: 2026-12-18
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/harness-tools, from feat/dissect-v4)
-- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): uses_by_work and cooccurrence served, from src/lexicon/ (index by
-  scripts/build_lexicon.py). Left, one step at a time with a real result shown: inventory of expressions
-  (task-multi-word-terms-with-their-head-and-modifier-link, p1), lexical_field, sort_uses (no validation step).
+- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): uses_by_work and cooccurrence served, inventory of 901 expressions
+  built, from src/lexicon/ (scripts/build_lexicon.py). Left, one step at a time with a real result shown:
+  lexical_field (next, in a fresh conversation), then sort_uses (no validation step).
   Default tool order for type 4: dec-query-typology-graph.
 - Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. Run on C01 over HTTP (the server is not
   registered in Claude Code): 7 searches, natural stop, trace t-20261217-99b78e13 in data/traces/.

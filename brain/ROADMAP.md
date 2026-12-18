@@ -50,7 +50,6 @@ generated: true
 - Waits for: ms-phase0-spikes
 - Open tasks:
   - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
-  - `task-multi-word-terms-with-their-head-and-modifier-link` (p1, todo): POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
 - Scope: Typology, trace and loop (dissect v4) in place. Left: tools beyond search, by query type, then comparison with dissect v3 and beta data.

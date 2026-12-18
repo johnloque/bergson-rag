@@ -29,3 +29,5 @@ Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/le
 2026-12-18, reading the C01 rerun: look first at whether the agent opens the works uses_by_work points to (Les Deux Sources above all), then at the three missed passages. Crossing virtuel and possible can bring back 2S_s4_p21 only: MM_s4_p3 has no possible, EC_s3_p58 no virtuel.
 
 2026-12-18, cooccurrence served (src/lexicon/cooccurrence.py). On virtuel: 183 sentences, réel 52 (expected 5.2, G2 162.5), action 39 (87.7), actuel 14 (38.0), as in the throwaway script; 28 partners pass the thresholds; 19 ms, 6,800 characters. Sentences are 21,584, not 21,621: 37 hold no word. G2 within a work corrects for its subject: rire and comique have 52.3 over the corpus, -3.5 within Le Rire. work_ids sets the base of the count, so it ranks the partners proper to one work.
+
+2026-12-18, inventory of expressions done (load() in src/lexicon/expressions.py); lexical_field is next.

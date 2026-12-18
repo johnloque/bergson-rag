@@ -16,9 +16,7 @@ The query typology, the trace and the reasoning loop (dissect v4) are in place. 
 search alone missed three useful passages, so the other tools come first. In order:
 
 1. **Serve the other tools over MCP** (p1), separate ones that the agent chooses by need (`uses_by_work` and `cooccurrence` are served):
-   - next, the **inventory of expressions** (p1, from phase 6), built at ingestion: noun and adjective patterns, G2,
-     C-value, each expression linked to its head and modifier; the user glances at the first 50;
-   - `lexical_field`: the words akin to a term, or the fields that form around a concept;
+   - `lexical_field`, next: the words akin to a term, or the fields that form around a concept;
    - `sort_uses`: the different types of use of a term, with an optional correction by form; the agent judges whether
      the groups are clear.
 
@@ -40,7 +38,7 @@ Success criterion: to set with the user before the comparison.
 
 | Phase | What remains | Waits for | Success criterion |
 |---|---|---|---|
-| 6. Terms and schema | Computed Termes from salient nouns (p1); multi-word terms (p1, done within phase 7); rule for attested lines (explicit cue and two agreeing runs) | none | No relation without a verbatim quote; attested lines found by two independent runs |
+| 6. Terms and schema | Computed Termes from salient nouns (p1); rule for attested lines (explicit cue and two agreeing runs) | none | No relation without a verbatim quote; attested lines found by two independent runs |
 | 1. Evaluation baseline | Grade the plausible passages among the 526 unjudged of the pooled top 10 (p1, grades optional) | none | Pooled top 10 graded |
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; existing API delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |

@@ -11,7 +11,6 @@ generated: true
 | task-judge-the-unjudged-pooled-passages | p1 | todo | ms-phase1-eval-baseline | Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
 | task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
-| task-multi-word-terms-with-their-head-and-modifier-link | p1 | todo | ms-phase6-ontology | POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence. |
 | task-compare-the-harness-with-dissect-v3 | p1 | todo | ms-phase7-agent-harness | A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. |
 | task-serve-the-harness-tools-over-mcp | p1 | doing | ms-phase7-agent-harness | uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; uses_by_work first. |
 | task-collect-beta-data-on-trees-calls-and-satisfaction | p2 | todo | ms-phase7-agent-harness | Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. |

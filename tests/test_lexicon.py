@@ -157,6 +157,15 @@ def test_lemmas_that_do_not_match_the_text_stop_the_build(processed):
         build(processed)
 
 
+def test_vivant_read_as_a_verb_is_an_adjective(tmp_path):
+    write(tmp_path, {"1907_EC": ["être/être/AUX vivant/vivre/VERB", "vivre/vivre/VERB"]})
+    build(tmp_path)
+    lexicon = Lexicon.load(tmp_path)
+    assert uses_by_work(lexicon, "vivre").occurrences == 1
+    assert uses_by_work(lexicon, "être vivant").occurrences == 1
+    assert lexicon.pos_of_lemma["vivant"] == "ADJ" and lexicon.pos_of_lemma["être"] == "NOUN"
+
+
 def test_sentences_are_numbered_across_the_corpus(lexicon):
     sentence, forms = lexicon.columns["sentence"], lexicon.columns["forms"]
     first = {str(forms[f]): int(s) for f, s in zip(lexicon.columns["form"], sentence, strict=True)}

@@ -76,6 +76,12 @@ in families: as a partner of *virtuel*, *réel* has 52 sentences; asked for as a
 where one term is counted in the other (*élan*, *élan vital*) is left out with a warning. The lead is the sentence
 where the two words are closest. On *virtuel*: 19 ms, 6,800 characters; a pair 5 ms, 3,100; four terms 9 ms, 9,700.
 
+The same script builds the **inventory of expressions** (`src/lexicon/expressions.py`, 901 of them, 0.1 s):
+noun + adjective, adjective + noun, noun + *de* + noun with or without an article, with 5 occurrences, G2 >= 10.8 among the pairs of the same
+pattern, and a C-value of 5 at least, which removes what lives only inside a longer expression. Each one is linked to
+its head and its modifier, a link of form and not of sense. *Vivant*, which spaCy
+often reads as a verb (*être vivant*, *corps vivant*), is corrected to the adjective when the index is built. No tool serves it yet: `lexical_field` will.
+
 **Connect Claude Code** (Qdrant running, index built):
 
 ```sh

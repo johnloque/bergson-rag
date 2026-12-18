@@ -50,3 +50,4 @@ Gaps between these questions and the prototypes, seen on 2026-12-18:
 - `lexical_field` has two entries, as in S10: from a term, its fastText neighbours (general French); from a concept, the words over-represented in its passages, grouped by fastText kinship. The user recalled on 2026-12-18 that both belong to this tool. `cooccurrence` works by sentence and gives words or pairs with their score.
 - `cooccurrence`: G2 is computed over the whole corpus, with a mere split of joint sentences by work; the sub-corpus question needs G2 within each work.
 - `sort_uses`: groups come unnamed, always two at least; tested on one word.
+- Multi-word terms: an expression is one term for `uses_by_work`, `cooccurrence` and `sort_uses` (consecutive lemmas); `lexical_field` from a concept brings expressions out once their inventory is built.

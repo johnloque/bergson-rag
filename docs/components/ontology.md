@@ -146,7 +146,7 @@ under review.
     0.95), 18 of 20 among those found by both runs (`eval/s4/score.py`). Rules corrected since: shortest phrase as
     label, no phrase without an identified referent, one line per image.
 - **Phase 6, terms and schema.** No extraction over the whole corpus (removed on 2026-12-17): relations are
-  extracted only at query time. The schema v2 definitions are in place. Remaining: the computed Termes, the rule for attested lines, and multi-word terms (POS patterns, G2, C-value) linked to their
+  extracted only at query time. The schema v2 definitions are in place. Remaining: the computed Termes, the rule for attested lines, and multi-word terms (p1 since 2026-12-18, before `lexical_field`; POS patterns, G2, C-value) linked to their
   head word and their modifier by a computed relation, never evidence (agreed on 2026-12-17).
   This inventory is computed once at ingestion, without an LLM; at query time it is matched in the query and in the
   passages returned, and the matches are the harness's keywords. Target: no relation without a verbatim quote, attested lines found

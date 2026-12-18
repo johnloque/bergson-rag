@@ -112,7 +112,7 @@ FastAPI.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
   - Start from the trial server, which has the trace tool; add four separate harness tools, chosen by the agent by need
-    (decided on 2026-12-18): `uses_by_work`, `cooccurrence`, `lexical_field`, `sort_uses`. They return
+    (decided on 2026-12-18): `uses_by_work`, `cooccurrence`, `lexical_field`, `sort_uses`. An expression such as *élan vital* counts as one term. They return
     leads, quotable only once read; no `list_works`. `neighbors` over a
     graph of the whole corpus has no object since 2026-12-17 (relations are extracted only at query time).
   - Stdio first; Claude Code is the primary client.

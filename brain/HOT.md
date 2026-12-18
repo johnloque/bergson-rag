@@ -13,7 +13,8 @@ updated: 2026-12-18
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/harness-tools, from feat/dissect-v4)
-- task-serve-the-harness-tools-over-mcp: dec-separate-harness-tools agreed; uses_by_work comes first, no code yet.
+- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools), no code yet. Order: uses_by_work, cooccurrence,
+  inventory of expressions (task-multi-word-terms-with-their-head-and-modifier-link, p1), lexical_field, sort_uses.
 - Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. Run on C01 over HTTP (the server is not
   registered in Claude Code): 7 searches, natural stop, trace t-20261217-99b78e13 in data/traces/.
 - Two rules of the user added after that run, not yet tried on a real one: type 4 opens one child per work where the
@@ -40,11 +41,10 @@ updated: 2026-12-18
 
 ## Next step
 - task-serve-the-harness-tools-over-mcp (p1), then rerun C01, not before; then task-compare-the-harness-with-dissect-v3.
-- Tools for the agent (dec-separate-harness-tools): uses_by_work, lexical_field both ways (from a term,
-  from a concept: S10), co-occurrence with specificity (eval/s9/links.py), BGE-M3 token vectors (kept, eval/token_senses/run.py).
-  Only search, read_span and write_trace are served. API and MCP: two thin fronts over one retrieval service.
+- Prototypes: eval/scripts/lexical_kinship.py (S10), eval/s9/links.py, eval/token_senses/run.py. Only search, read_span
+  and write_trace are served. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
-  (G2 >= 50, ratio >= 3); Never commit whole passages (q-corpus-license).
+  (G2 >= 50, ratio >= 3). Never commit whole passages (q-corpus-license).
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.

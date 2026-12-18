@@ -21,3 +21,5 @@ Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/le
 2026-12-18, p1 (src-user-direction-on-the-dissect-v4-run-on-c01): search alone missed three useful passages on C01: bergson_1896_MM_s4_p3, bergson_1907_EC_s3_p58, bergson_1932_2S_s4_p21. Once tools are served, rerun C01 and see whether they bring them back. The uses of a word by work tell a type 4 question which works to open.
 
 2026-12-18: scope and gaps with the prototypes in dec-separate-harness-tools.
+
+2026-12-18, order agreed with the user: uses_by_work, cooccurrence, the inventory of expressions (task-multi-word-terms-with-their-head-and-modifier-link), lexical_field, sort_uses. An expression such as élan vital counts as one term.

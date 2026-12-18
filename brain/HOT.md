@@ -11,9 +11,9 @@ updated: 2026-12-18
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/harness-tools, from feat/dissect-v4)
-- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): uses_by_work, cooccurrence and lexical_field
-  served (src/lexicon/, scripts/build_lexicon.py, scripts/build_vectors.py). Left, one step at a time, a real result
-  shown and the user's agreement awaited: sort_uses.
+- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): the four tools are served
+  (src/lexicon/, scripts/build_lexicon.py, scripts/build_vectors.py).
+- sort_uses agreed by the user (src/lexicon/groups.py); correction by form is an option, suggested when groups follow it.
 - lexical_field: vectors in data/processed/fasttext/ (vectors.npy, words.json; `make build-vectors`); the old
   kinship.npz is no longer read. Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
 - Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. C01 run over HTTP: 7 searches,
@@ -39,10 +39,10 @@ updated: 2026-12-18
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- sort_uses in a fresh conversation (prompt given to the user); then several queries per search, no repeated text, compact
+- One step at a time: several queries per search, no repeated text, compact
   answers for every tool, HTTP server kept running; rerun C01 only then, with the user's agreement; then task-compare-the-harness-with-dissect-v3.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
-  read_span, uses_by_work, cooccurrence, lexical_field, write_trace. API and MCP: two thin fronts over one retrieval service.
+  read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
   (G2 >= 50, ratio >= 3). Never commit whole passages (q-corpus-license).
 

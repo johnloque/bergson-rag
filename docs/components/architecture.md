@@ -42,6 +42,7 @@ tools, and one that writes the agent's trace:
 | `uses_by_work` | `term`, `work_ids` (optional), `family` (true by default), `leads_per_work` (2 by default, 24 at most in all), `trace_id` and `question_id` (optional) | Occurrences and rate per 10,000 words in each work, the forms counted, and leads: passage ids with a 20-word extract |
 | `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
 | `lexical_field` | `terms` (1 to 4, taken together), `mode` (`term` by default, or `concept`), `limit` (20 by default, 50 at most), `trace_id` and `question_id` (optional) | From a term, the nearest words of the corpus with similarity and total; from a concept, the words over-represented in its passages, grouped, with occurrences inside and expected, passages and total, and the expressions that stand out. No passage, nothing by work |
+| `sort_uses` | `term`, `work_ids` (optional), `correct_form` (false by default), `family` (false by default), `trace_id` and `question_id` (optional) | Occurrences grouped by context, 2 to 6 unnamed groups, each with its size, works, forms and 2 to 5 short contexts (leads); the silhouette beside that of a cloud without groups; the link of the groups with forms and works. Under 20 occurrences, contexts only |
 | `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions and the passages unaccounted for |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
@@ -98,6 +99,31 @@ Without it, or with lemmas that have changed, the tool says what to run and the 
 - On *virtuel*: 1,100 characters and 3 ms for a term, 3,000 and 25 ms for a concept; the first calls take 0.25 s and 0.15 s
   without warm-up, and the process grows by about 135 MB at its peak.
 
+`sort_uses` (`src/lexicon/groups.py`) computes one BGE-M3 **token vector** per occurrence on demand: 60 words of context
+on each side, ColBERT head at the pinned revision, mean over the word's sub-tokens (`DenseEmbedder.token_vectors`, on the
+model `search` already holds). Then k-means, 2 to 6 groups, the best silhouette kept, fixed seed.
+
+- k-means cuts anything. The same cut on five clouds of the same mean and spread, without groups, gives a landmark: at
+  or under it, the tool says the cut is no clearer, and still shows it.
+- The groups' link with forms and with works is Cramér's V, corrected for small samples; a warning from 0.4 (not validated).
+- `correct_form` subtracts the mean vector of each form (of all, for a form seen under 5 times). The vectors of the last
+  term are kept, so asking again with it takes under a second.
+- The family is left out by default, unlike the other tools: the groups would follow the lemma (26 of the 27
+  *virtualité(s)* together).
+- Over 500 occurrences, 500 spread evenly over the text are compared, and the answer says so.
+- The call holds the engine lock: a `search` waits for it. With `ML_SERVICE_URL` set, the remote model gives no token
+  vectors and the tool says so; it never loads a second model.
+
+| Term | Occurrences | Groups | Silhouette / without groups | Time | Characters |
+|---|---|---|---|---|---|
+| *virtuel* | 133 | 97, 36 (singular, plural) | 0.140 / 0.079 | 9 s | 2,500 |
+| the same, corrected | 133 | 41, 37, 28, 27 | 0.052 / 0.056 | 0.3 s | 4,000 |
+| *possible* in MM, EC, PM | 313 | 206, 107 | 0.103 / 0.096 | 15 s | 2,400 |
+| the same, corrected | 313 | 204, 109 | 0.070 / 0.074 | 0.6 s | 2,300 |
+| *durée* | 685, 500 compared | 257, 243 | 0.042 / 0.041 | 23 s | 2,300 |
+
+All models loaded, the process holds 5.3 GB of GPU memory, no more after these calls than before.
+
 **Connect Claude Code** (Qdrant running, index built):
 
 ```sh
@@ -150,8 +176,8 @@ FastAPI.
   - The existing API delegates to it, so the interface does not change.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
-  - Start from the trial server, which has the trace tool; add the remaining harness tools, chosen by the agent by need
-    (decided on 2026-12-18; `uses_by_work`, `cooccurrence` and `lexical_field` are served): `sort_uses`. An expression such as *élan vital* counts as one term. They return
+  - Start from the trial server, which has the trace tool and the four harness tools, chosen by the agent by need
+    (decided on 2026-12-18; `uses_by_work`, `cooccurrence`, `lexical_field` and `sort_uses`, all served). An expression such as *élan vital* counts as one term. They return
     leads, quotable only once read; no `list_works`. `neighbors` over a
     graph of the whole corpus has no object since 2026-12-17 (relations are extracted only at query time).
   - Stdio first; Claude Code is the primary client.

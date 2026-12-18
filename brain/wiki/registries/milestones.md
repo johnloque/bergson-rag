@@ -41,7 +41,7 @@ entities:
   - brick-retrieval-service
 - id: ms-phase4-mcp-server
   name: 'Phase 4: MCP server and tracing'
-  summary: 'MCP tools, every call traced. Served: search, read_span, uses_by_work, cooccurrence, write_trace. Left: trace metrics,
+  summary: 'MCP tools, every call traced. Served: search, read_span, the four harness tools, write_trace. Left: trace metrics,
     server over the phase 3 service.'
   status: in_progress
   success_criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct
@@ -108,7 +108,7 @@ entities:
   effort_days: 2-3
 - id: ms-phase7-agent-harness
   name: 'Phase 7: agent harness'
-  summary: 'Typology, trace, dissect v4, uses_by_work, cooccurrence and lexical_field in place. Left: sort_uses, then comparison with
+  summary: 'Typology, trace, dissect v4 and the four harness tools in place. Left: lighter calls, C01 again, comparison with
     dissect v3 and beta data.'
   status: in_progress
   success_criterion: 'To set with the user before the run. Proposed: on a few complex questions, the user prefers the

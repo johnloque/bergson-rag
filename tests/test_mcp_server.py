@@ -64,7 +64,8 @@ def test_only_write_trace_writes():
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
     assert set(tools) == {
-        "search", "read_span", "uses_by_work", "cooccurrence", "lexical_field", "write_trace"
+        "search", "read_span", "uses_by_work", "cooccurrence", "lexical_field", "sort_uses",
+        "write_trace",
     }  # fmt: skip
     assert [name for name, tool in tools.items() if not tool.annotations.read_only_hint] == [
         "write_trace"
@@ -242,6 +243,27 @@ def test_missing_vectors_reach_the_agent(lexicon, monkeypatch, tmp_path):
     main._load_fields.cache_clear()
     out = call("lexical_field", terms=["durée"])
     assert out.is_error and "make build-vectors" in out.content[0].text
+
+
+def test_sort_uses_is_compact_and_traced(lexicon, monkeypatch):
+    trace_id = call("write_trace", question="La durée ?", types=[2]).structured_content["trace_id"]
+    out = call("sort_uses", term="durée", trace_id=trace_id, question_id="q0")
+    found = out.structured_content
+    assert json.loads(out.content[0].text) == found
+    assert found["contexts"] == [{"passage_id": "bergson_1907_EC_s3_p15", "extract": "la durée"}]
+    assert found["call_id"] == "c1" and "groups" not in found
+    [logged] = main.traces.store.load(trace_id)["calls"]
+    assert (logged["returned"], logged["leads"]) == ([], ["bergson_1907_EC_s3_p15"])
+    assert not logged["counted"]
+
+
+def test_token_vectors_hold_the_engine_lock_and_refuse_a_remote_model(monkeypatch):
+    held = SimpleNamespace(token_vectors=lambda _: main._engine_lock.locked())
+    monkeypatch.setattr(main, "get_dense_embedder", lambda: held)
+    assert main.encode_tokens([]) and not main._engine_lock.locked()
+    monkeypatch.setattr(main, "get_dense_embedder", lambda: SimpleNamespace(embed=None))
+    with pytest.raises(LexiconError, match="ML_SERVICE_URL"):
+        main.encode_tokens([])
 
 
 def test_lexical_errors_reach_the_agent(monkeypatch):

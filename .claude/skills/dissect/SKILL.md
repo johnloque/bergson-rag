@@ -48,10 +48,20 @@ description says how to call it.
   occurrences in one or two passages are one page's subject, not a field of the concept. `expressions`
   are the set phrases that stand out, `holding_it` those that contain the term. A word you did not expect
   is worth a question: cross it with the concept (`cooccurrence`), then read.
-- `sort_uses`, when present: the types of use of one word. The table of types below says where each
-  tool helps.
+- `sort_uses`: the occurrences of one term, grouped by the likeness of their contexts. The groups have no
+  name: name each from its central contexts, then see whether the drawn ones fit that name; if they do
+  not, it is not a sense. Compare the forms and works of a group with those of the whole: it may follow
+  the number, a work, a set phrase or one page's subject instead of a use. When the groups follow the form,
+  ask again with `correct_form=true`, and compare both cuts. `silhouette` is read against
+  `silhouette_without_groups`, what the same cut gives on a cloud that has none; neither settles the
+  matter, the contexts do. No clear groups is a result: the word may have one use throughout, or uses that
+  shade into one another, and a definition should then say so rather than list senses. Two groups
+  that you can name are a question to put to the texts: does the author pass from one use to the other,
+  where, and do they remark on it? It is slow for a frequent word (up to half a minute).
 
-`uses_by_work` and `cooccurrence` return **leads**: passage ids with a short extract. A lead
+The table of types below says where each tool helps.
+
+`uses_by_work`, `cooccurrence` and `sort_uses` return **leads**: passage ids with a short extract. A lead
 is not a reading: open it with `read_span` before you quote it or rely on it. Leads you do not open need no
 account. Pass `trace_id` and `question_id` to all these tools too; they have a limit of their own, apart from
 the searches.

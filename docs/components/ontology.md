@@ -13,8 +13,8 @@ under review.
   PageRank. The agent builds a graph for each question, from the passages it reads, as the trace of its reasoning:
   relations the text states, each with its quote, kept apart from the agent's own moves (which question led to which
   search, which passage raised which tension). A question tree, always tied to the user's question, goes with it.
-  Entry points come from search and four tools (`uses_by_work`, `cooccurrence` and `lexical_field`, served;
-  `sort_uses`, to serve; decided on 2026-12-18): fastText kinship, lexical fields both ways (from a term and
+  Entry points come from search and four tools (`uses_by_work`, `cooccurrence`, `lexical_field` and
+  `sort_uses`, served; decided on 2026-12-18): fastText kinship, lexical fields both ways (from a term and
   from a concept, S10), co-occurrence and BGE-M3 token vectors (uncorrected, they sorted *virtuel* by number, not
   by sense: a correction by form is an option, and the agent judges the groups). The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
   this graph; what is said of traversal and propagation is kept as history.
@@ -135,7 +135,10 @@ under review.
     (`eval/token_senses/`), judged a success at the threshold: two groups, *possible* raised to a concept (6-7 of 8
     contexts fit) and the everyday *possible* of fixed phrases (5-6 of 8), a split finer than nominalisation. The
     determiner control (281/313 = 89.78 %) is weak: both groups are mostly adjectival. Kept as an agent tool that
-    sorts a term's uses in context, computed on demand (20 s for 313 occurrences); tested on one word only.
+    sorts a term's uses in context, computed on demand (20 s for 313 occurrences). Served
+    since 2026-12-18 as `sort_uses`; on *possible* too the groups partly follow number (57 of 71 plurals in the second). Corrected
+    by form, the smaller group gathers the *possible* set against the real and the predicate (*n'est possible que si*).
+    Neither corrected cut, on *virtuel* or *possible*, is clearer than a cloud without groups, though both can be read.
   - Recall by capture-recapture over 3-4 heterogeneous extractors was planned in S4 and not measured.
   - S4 started on 2026-12-14: 40 passages drawn (`eval/s4/passages.yaml`); a first run by the agent on 10 of
     them (33 lines, all valid) was reviewed on 2026-12-15: theses and arguments were the weak part, hence the

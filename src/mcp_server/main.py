@@ -30,6 +30,7 @@ from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal
 
+import numpy as np
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
@@ -50,6 +51,8 @@ from src.lexicon.cooccurrence import cooccurrence as find_cooccurrence
 from src.lexicon.field import MAX_WORDS as MAX_FIELD
 from src.lexicon.field import Fields, LexicalField
 from src.lexicon.field import lexical_field as find_field
+from src.lexicon.groups import SortedUses, TermVectors
+from src.lexicon.groups import sort_uses as find_groups
 from src.lexicon.index import Lexicon, LexiconError
 from src.lexicon.uses import MAX_LEADS, Uses
 from src.lexicon.uses import uses_by_work as find_uses
@@ -71,9 +74,9 @@ INSTRUCTIONS = (
     "the long ones, cut after 800 words: read the rest with read_span when you rely on them. Quote "
     "only text returned by these tools, word for word, and give the passage_id of every quote in "
     "square brackets, e.g. [bergson_1907_EC_s3_p15]. If the passages do not answer the question, "
-    "say so. uses_by_work and cooccurrence return counts and leads, passage ids with a short "
-    "extract: open a lead with read_span before you quote it or rely on it. lexical_field returns "
-    "words, not passages. Judge what any tool "
+    "say so. uses_by_work, cooccurrence and sort_uses return counts and leads, passage ids with a "
+    "short extract: open a lead with read_span before you quote it or rely on it. lexical_field "
+    "returns words, not passages. Judge what any tool "
     "returns: scores and counts are hints, and some of it is noise; let what surprises you raise "
     "the next question, and settle what a result is worth after reading. To keep the trace of a "
     "reasoning, open it with write_trace, then pass its trace_id "
@@ -135,6 +138,10 @@ class FieldOut(LexicalField):
     call_id: str | None = Field(default=None, description="Id of this call in the trace")
 
 
+class SortedUsesOut(SortedUses):
+    call_id: str | None = Field(default=None, description="Id of this call in the trace")
+
+
 class TraceOut(BaseModel):
     trace_id: str
     added: list[str] = Field(description="Ids stored by this call")
@@ -165,6 +172,21 @@ def _load_fields() -> Fields:
 def get_fields() -> Fields:
     with _fields_lock:
         return _load_fields()
+
+
+def encode_tokens(contexts: list[tuple[str, int, int]]) -> np.ndarray:
+    """Token vectors from the dense model that search already holds in memory."""
+    with _engine_lock:
+        embedder = get_dense_embedder()
+        if not hasattr(embedder, "token_vectors"):
+            raise LexiconError(
+                "sort_uses needs the dense model in this process, and ML_SERVICE_URL sends it to a "
+                "remote service that gives no token vectors: start the server without it"
+            )
+        return embedder.token_vectors(contexts)
+
+
+term_vectors = TermVectors(encode_tokens)
 
 
 def passage_payload(passage_id: str) -> dict | None:
@@ -484,6 +506,57 @@ def lexical_field(
         lambda _: [],
     )  # fmt: skip
     return compact(FieldOut(**out))
+
+
+@server.tool(annotations=READ_ONLY)
+def sort_uses(
+    term: Annotated[
+        str,
+        Field(min_length=1, description="A word, or an expression such as « élan vital »"),
+    ],
+    work_ids: Annotated[
+        list[str] | None, Field(description=f"Limit to these works: {', '.join(WORKS)}")
+    ] = None,
+    correct_form: Annotated[
+        bool,
+        Field(
+            description="Take out what each form (singular, plural, feminine) has of its own, when "
+            "groups follow the form"
+        ),
+    ] = False,
+    family: Annotated[
+        bool,
+        Field(
+            description="Add the family, virtualité to virtuel; groups then often follow the lemma"
+        ),
+    ] = False,
+    trace_id: TraceId = None,
+    question_id: QuestionId = None,
+    ctx: Context = None,
+) -> Annotated[CallToolResult, SortedUsesOut]:
+    """What are the different types of use of this term? Its occurrences, grouped by the likeness of
+    their contexts. The groups have no name: name them from their contexts, or say that they are
+    none. A group may follow the number, the work, a set phrase or one page's subject rather than a
+    sense: compare its forms and works with those of the whole, see whether the drawn contexts fit
+    the name the central ones suggest, and ask again with correct_form. The silhouette is a hint, to
+    read against silhouette_without_groups: a cut under it may still read well, one over it may mean
+    nothing. No clear groups is a result too: one use throughout, or uses that shade into one
+    another. Contexts are leads, to open with read_span before quoting. Up to half a minute for a
+    frequent word; asking again at once for the same term and works is quick. Empty fields are left
+    out."""
+    arguments = {
+        "term": term,
+        "work_ids": work_ids,
+        "correct_form": correct_form,
+        "family": family,
+    }
+    out = lexical_call(
+        ctx, "sort_uses", arguments, trace_id, question_id,
+        lambda lexicon: find_groups(lexicon, term_vectors, **arguments),
+        lambda found: [c.passage_id for g in found.groups for c in (*g.central, *g.drawn)]
+        + [c.passage_id for c in found.contexts],
+    )  # fmt: skip
+    return compact(SortedUsesOut(**out))
 
 
 @server.tool(annotations=WRITES)

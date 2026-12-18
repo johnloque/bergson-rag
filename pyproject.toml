@@ -22,6 +22,8 @@ dependencies = [
     "qdrant-client==1.19.0",
     # Imported by src/lexicon/field.py; already there through sentence-transformers,
     # same reason as httpx.
+    # Imported by src/lexicon/groups.py; same reason as scipy just below.
+    "scikit-learn==1.9.0",
     "scipy==1.18.0",
     "sentence-transformers==5.7.0",
     "snowballstemmer==3.1.1",

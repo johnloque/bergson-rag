@@ -30,7 +30,7 @@ generated: true
 - Open tasks: none yet
 
 ## ms-phase4-mcp-server: Phase 4: MCP server and tracing [in_progress]
-- Scope: MCP tools, every call traced. Served: search, read_span, uses_by_work, cooccurrence, write_trace. Left: trace metrics, server over the phase 3 service.
+- Scope: MCP tools, every call traced. Served: search, read_span, the four harness tools, write_trace. Left: trace metrics, server over the phase 3 service.
 - Success criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct ranking; 100% calls traced.
 - Effort (days): 3-4
 - Waits for: ms-phase3-retrieval-service
@@ -52,11 +52,11 @@ generated: true
   - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
-- Scope: Typology, trace, dissect v4, uses_by_work, cooccurrence and lexical_field in place. Left: sort_uses, then comparison with dissect v3 and beta data.
+- Scope: Typology, trace, dissect v4 and the four harness tools in place. Left: lighter calls, C01 again, comparison with dissect v3 and beta data.
 - Success criterion: To set with the user before the run. Proposed: on a few complex questions, the user prefers the trace and answer to the dissect skill alone, blind; every textual link has its quote.
 - Open tasks:
   - `task-compare-the-harness-with-dissect-v3` (p1, todo): A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review.
-  - `task-serve-the-harness-tools-over-mcp` (p1, doing): uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; all but sort_uses are served.
+  - `task-serve-the-harness-tools-over-mcp` (p1, doing): uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served; lighter calls are left.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
 

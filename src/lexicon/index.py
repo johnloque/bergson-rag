@@ -162,21 +162,37 @@ class Lexicon:
             return found
         return found[np.isin(self.work[found.first], [self.works.index(w) for w in works])]
 
-    def forms(self, found: Occurrences) -> Counter[str]:
+    def form_of_each(self, found: Occurrences) -> list[str]:
         forms, form = self.columns["forms"], self.columns["form"]
         if (found.first == found.last).all():
-            return Counter(forms[form[found.first]].tolist())
-        return Counter(
+            return forms[form[found.first]].tolist()
+        return [
             " ".join(forms[form[a : b + 1]]).replace("' ", "'")
             for a, b in zip(found.first, found.last, strict=True)
-        )
+        ]
 
-    def extract(self, first: int, last: int, words: int = 20) -> str:
-        """At most `words` words of the passage around one occurrence."""
+    def forms(self, found: Occurrences) -> Counter[str]:
+        return Counter(self.form_of_each(found))
+
+    def _words_around(self, first: int, last: int) -> tuple[str, list[tuple[int, int]], list[int]]:
+        """Text of the passage, the spans of its words, and which of them hold the occurrence."""
         text = self.passages[self.columns["passage"][first]]["text"]
         start, end = self.columns["start"][first], self.columns["end"][last]
         spans = [m.span() for m in _WORD.finditer(text)]
-        inside = [i for i, (a, b) in enumerate(spans) if b > start and a < end]
+        return text, spans, [i for i, (a, b) in enumerate(spans) if b > start and a < end]
+
+    def context(self, first: int, last: int, words: int) -> tuple[str, int, int]:
+        """The passage, `words` words on each side of one occurrence at most, and where the
+        occurrence starts and ends in that text."""
+        text, spans, inside = self._words_around(first, last)
+        low = spans[max(0, inside[0] - words)][0]
+        high = spans[min(len(spans) - 1, inside[-1] + words)][1]
+        start, end = int(self.columns["start"][first]), int(self.columns["end"][last])
+        return text[low:high], start - low, end - low
+
+    def extract(self, first: int, last: int, words: int = 20) -> str:
+        """At most `words` words of the passage around one occurrence."""
+        text, spans, inside = self._words_around(first, last)
         low = max(0, inside[0] - max(0, words - len(inside)) // 2)
         high = min(len(spans), low + words)
         low = max(0, high - words)

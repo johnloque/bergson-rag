@@ -2,7 +2,7 @@
 id: task-serve-the-harness-tools-over-mcp
 type: task
 title: Serve the harness tools over MCP
-summary: uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; all but sort_uses are served.
+summary: uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served; lighter calls are left.
 status: doing
 priority: p1
 created: &id001 2026-12-17
@@ -39,3 +39,7 @@ Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/le
 2026-12-18, next: sort_uses; then several queries per search, no repeated text, compact answers for every tool (lexical_field already answers without indentation nor empty fields), an HTTP server kept running; only then C01.
 
 2026-12-18, reading the C01 rerun for lexical_field: does a word of its lists raise a question the agent would not have asked, and open a passage that counts in the answer? Around virtuel, obligation comes first (63 occurrences, 20.3 expected, 11 passages). Groups are not tuned before that test.
+
+2026-12-18, sort_uses coded (src/lexicon/groups.py, DenseEmbedder.token_vectors), figures in docs/components/architecture.md. Landmarks found again: possible 206 / 107 at 0.103, the same cut as the prototype; virtuel 97 / 36 at 0.14, corrected 41 / 37 / 28 / 27 at 0.052. Possible has the number bias too, in part: 57 of 71 plurals in the group of set phrases, with 50 singulars; corrected, 204 / 109 and no link with the form.
+
+2026-12-18, reading the C01 rerun for sort_uses: does the agent name the groups from the contexts, use the correction when they follow the form, and draw a question from them, or does it take the cut for a list of senses?

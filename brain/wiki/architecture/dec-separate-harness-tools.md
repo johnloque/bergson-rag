@@ -59,6 +59,7 @@ Gaps between these questions and the prototypes, seen on 2026-12-18:
 - `cooccurrence`: no ranking under 10 sentences; a partner needs 3 shared sentences and G2 >= 10.8, and is marked fragile under 5.
 - `lexical_field(terms, mode, limit)`: neighbours need 3 occurrences; the concept is counted with its family; one total per word; no leads, since it returns words; words of one or two passages are flagged; the fastText matrix is prepared by scripts/build_vectors.py and read from disk.
 - `sort_uses` is served with no validation step: correction by form as an option, and the agent judges whether groups are clear; their absence is a signal (dec-token-vectors-sort-the-uses-of-a-term).
+- `sort_uses(term, work_ids, correct_form, family)`, agreed on 2026-12-18 before its code: one term per call; family left out by default, unlike the other tools, since groups then follow the lemma; 500 occurrences at most, spread evenly over the text; under 20, contexts only; the silhouette is shown beside that of the same cut on a cloud without groups, and a cut no clearer is said to be so but still shown (hiding it would have hidden the four groups of virtuel); with a remote model, an error, never a second model.
 - These calls do not count in the 40 searches; they have their own limit of 40 (dec-trace-format).
 
 ## What uses_by_work is for (user, 2026-12-18)

@@ -6,21 +6,19 @@ updated: 2026-12-18
 # Hot context
 
 ## Done
-- Phase 2 reached (dec-stable-passage-ids): passage ids bergson_1907_EC_s3_p15, two ingestions identical.
-- Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: `uv run --group eval python -m
-  eval.scripts.run_replay` (exp-s7-eval-tool), 40 questions (rule-read-replay-statistics).
+- Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
 - Spikes done: S1, S4, S5, S7, S9, S10, S11 (dissect v3, nDCG@10 0.867). S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/harness-tools, from feat/dissect-v4)
-- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): uses_by_work and cooccurrence served, inventory of 901 expressions
-  built, from src/lexicon/ (scripts/build_lexicon.py). Left, one step at a time with a real result shown:
-  lexical_field (next, in a fresh conversation), then sort_uses (no validation step).
-  Default tool order for type 4: dec-query-typology-graph.
-- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. Run on C01 over HTTP (the server is not
-  registered in Claude Code): 7 searches, natural stop, trace t-20261217-99b78e13 in data/traces/.
-- Two rules of the user added after that run, not yet tried on a real one: type 4 opens one child per work where the
-  notion appears; every returned passage is used or set aside with a reason (`sets_aside`, stop refused otherwise).
+- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): uses_by_work and cooccurrence served, 901
+  expressions built at ingestion (src/lexicon/, scripts/build_lexicon.py). Left, one step at a time, a real result
+  shown and the user's agreement awaited: lexical_field, then sort_uses.
+- lexical_field: its concept mode takes over the dropped grouping task; scipy is only in the eval group; vectors in
+  data/processed/fasttext/kinship.npz are written by the S10 prototype. Order for type 4: dec-query-typology-graph.
+- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. C01 run over HTTP: 7 searches,
+  trace t-20261217-99b78e13 in data/traces/ (the server is not registered in Claude Code).
+- Two rules not yet tried on a real run: one child per work (type 4); every returned passage used or set aside.
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
 - dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
@@ -41,7 +39,8 @@ updated: 2026-12-18
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- task-serve-the-harness-tools-over-mcp (p1), then rerun C01, not before; then task-compare-the-harness-with-dissect-v3.
+- lexical_field in a fresh conversation (prompt given to the user); sort_uses; compact answers; rerun C01 only then,
+  with the user's agreement; then task-compare-the-harness-with-dissect-v3.
 - Prototypes: eval/scripts/lexical_kinship.py (S10), eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
@@ -50,7 +49,8 @@ updated: 2026-12-18
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.
 - Search p95 with reranker is 4.1 s on 40 questions; phase 3 targets 1.5 s.
-- tests/test_indexing.py writes to the real Qdrant collection. One unidentified flaky frontend test (1 in 10 runs).
+- tests/test_indexing.py writes to the real Qdrant collection: always pass --ignore. One model-loading pytest at a time.
+- One unidentified flaky frontend test (1 in 10 runs).
 
 ## Open questions
 - dec-opencode-providers to validate; q-claude-code-local-invocation; q-judge-value-with-agent;

@@ -18,9 +18,9 @@ under review.
   from a concept, S10), co-occurrence and BGE-M3 token vectors (uncorrected, they sorted *virtuel* by number, not
   by sense: a correction by form is an option, and the agent judges the groups). The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
   this graph; what is said of traversal and propagation is kept as history.
-- **Co-occurrence with specificity** (decided on 2026-12-17): a candidate tool, sentences holding a list of words
-  with contrast or likeness cues, partners ranked by log-likelihood over the corpus's sentences; an inverted index
-  from lemma to sentences, no LLM. To judge in a dialogue.
+- **Co-occurrence with specificity** (decided on 2026-12-17): served since 2026-12-18 as `cooccurrence`, partners or
+  pairs scored by log-likelihood over the corpus's sentences and again within each work, no LLM (see
+  `architecture.md`). The contrast and likeness cues of S9 are not in it. To judge in a dialogue.
 - **The passage is the anchor.** Every assertion points to at least one passage span with a verbatim
   quote. *Attested* relations can serve as evidence; *suggested* ones only guide exploration.
 - **No interpretation** (decided on 2026-12-15). Only what the text makes indisputable is extracted: no
@@ -147,10 +147,10 @@ under review.
     0.95), 18 of 20 among those found by both runs (`eval/s4/score.py`). Rules corrected since: shortest phrase as
     label, no phrase without an identified referent, one line per image.
 - **Phase 6, terms and schema.** No extraction over the whole corpus (removed on 2026-12-17): relations are
-  extracted only at query time. The schema v2 definitions are in place. Remaining: the computed Termes, the rule for attested lines, and multi-word terms (p1 since 2026-12-18, before `lexical_field`; POS patterns, G2, C-value) linked to their
-  head word and their modifier by a computed relation, never evidence (agreed on 2026-12-17).
-  This inventory is computed once at ingestion, without an LLM; at query time it is matched in the query and in the
-  passages returned, and the matches are the harness's keywords. Target: no relation without a verbatim quote, attested lines found
+  extracted only at query time. The schema v2 definitions are in place. The multi-word terms are computed at ingestion
+  since 2026-12-18 (901 expressions, see `architecture.md`), each linked to its head word and its modifier by a
+  computed relation, never evidence. Remaining: the computed Termes, the rule for attested lines, and the matching of
+  this vocabulary in the query and in the passages returned, whose matches are the harness's keywords. Target: no relation without a verbatim quote, attested lines found
   by two runs.
 - **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17): the typology of queries, the
   trace (question tree and graph built at query time) and the reasoning loop with its counter-check and stopping rule

@@ -34,7 +34,7 @@ Status as of 2026-12-13. Derived from `brain/wiki/corpus/`; the memory is the so
   1907_EC apostrophes and the untyped divs of 1900_R and 1922_DS are fixed in the pinned corpus.
 - **Noise.** 39 chunks are under 20 words (headings encoded as paragraphs, e.g. "I", "II"). The spaCy
   lemmas feed the lexical index (`scripts/build_lexicon.py`), not search; some are wrong, so `uses_by_work`
-  shows the forms it counted.
+  shows the forms it counted. One error is corrected when that index is built: *vivant* read as a verb (181 times).
 
 ## To implement (phase 2, proposed)
 

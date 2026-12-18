@@ -83,10 +83,10 @@ generated: true
 - `ms-phase1-eval-baseline` Phase 1: evaluation baseline [in_progress]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
 - `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [reached]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
-- `ms-phase4-mcp-server` Phase 4: MCP server and tracing [in_progress]: MCP tools for the agent, every call traced. Served: search, read_span, write_trace. Left: trace metrics, server over the phase 3 service.
+- `ms-phase4-mcp-server` Phase 4: MCP server and tracing [in_progress]: MCP tools, every call traced. Served: search, read_span, uses_by_work, cooccurrence, write_trace. Left: trace metrics, server over the phase 3 service.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
-- `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: What query-time extraction needs; schema v2 in place. Left: computed Termes (nouns, multi-word terms), rule for attested lines.
-- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace and loop (dissect v4) in place. Left: tools beyond search, by query type, then comparison with dissect v3 and beta data.
+- `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule for attested lines.
+- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace, dissect v4, uses_by_work and cooccurrence in place. Left: lexical_field, sort_uses, then comparison with dissect v3 and beta data.
 - `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
 - `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
 - `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
@@ -380,7 +380,7 @@ generated: true
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/done`
 - [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/done`
-- [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/todo`
+- [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/dropped`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
@@ -390,7 +390,7 @@ generated: true
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
-- [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; uses_by_work first. `p1/doing`
+- [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; the first and third are served, lexical_field is next. `p1/doing`
 - [task-trace-format-and-the-mcp-tool-that-writes-it](wiki/tasks/task-trace-format-and-the-mcp-tool-that-writes-it.md) Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing. `p1/done`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
 - [task-two-level-ontology-core-and-philosophy](wiki/tasks/task-two-level-ontology-core-and-philosophy.md) A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. `p1/done`

@@ -19,3 +19,5 @@ milestone:
 Agreed on 2026-12-16 (dec-ontology-v2-terms-and-affinity): log-likelihood against the rest of the corpus, starting threshold 50 and rate ratio 3 (287 nouns then; 302 with the majority lemma table of eval/s9). Needed by lexical_field, which marks the author's Termes, and by the grouping of extracted ends.
 
 Computed once at ingestion; at query time matched in the query and the passages returned (dec-term-inventory-matched-at-query-time).
+
+2026-12-18: the expressions are computed (src/lexicon/expressions.py). Matching both vocabularies in the query and the passages returned is not coded.

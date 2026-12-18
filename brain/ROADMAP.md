@@ -30,7 +30,7 @@ generated: true
 - Open tasks: none yet
 
 ## ms-phase4-mcp-server: Phase 4: MCP server and tracing [in_progress]
-- Scope: MCP tools for the agent, every call traced. Served: search, read_span, write_trace. Left: trace metrics, server over the phase 3 service.
+- Scope: MCP tools, every call traced. Served: search, read_span, uses_by_work, cooccurrence, write_trace. Left: trace metrics, server over the phase 3 service.
 - Success criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct ranking; 100% calls traced.
 - Effort (days): 3-4
 - Waits for: ms-phase3-retrieval-service
@@ -45,20 +45,19 @@ generated: true
 - Open tasks: none yet
 
 ## ms-phase6-ontology: Phase 6: terms and schema [in_progress]
-- Scope: What query-time extraction needs; schema v2 in place. Left: computed Termes (nouns, multi-word terms), rule for attested lines.
+- Scope: Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule for attested lines.
 - Success criterion: No relation without verbatim quote; attested lines found by two independent runs; no loss on the lines already reviewed.
 - Waits for: ms-phase0-spikes
 - Open tasks:
   - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
-- Scope: Typology, trace and loop (dissect v4) in place. Left: tools beyond search, by query type, then comparison with dissect v3 and beta data.
+- Scope: Typology, trace, dissect v4, uses_by_work and cooccurrence in place. Left: lexical_field, sort_uses, then comparison with dissect v3 and beta data.
 - Success criterion: To set with the user before the run. Proposed: on a few complex questions, the user prefers the trace and answer to the dissect skill alone, blind; every textual link has its quote.
 - Open tasks:
   - `task-compare-the-harness-with-dissect-v3` (p1, todo): A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review.
-  - `task-serve-the-harness-tools-over-mcp` (p1, doing): uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; uses_by_work first.
+  - `task-serve-the-harness-tools-over-mcp` (p1, doing): uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; the first and third are served, lexical_field is next.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
-  - `task-expose-the-grouping-of-words-around-a-concept-as-a` (p2, todo): Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met).
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
 
 ## ms-phase8-interface: Phase 8: interface enrichment [upcoming]

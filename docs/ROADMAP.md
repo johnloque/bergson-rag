@@ -28,7 +28,7 @@ search alone missed three useful passages, so the other tools come first. In ord
    with a reason.
 3. **Compare with dissect v3** (p1) on a few complex questions, rule written before the run, trace and
    answer judged blind by the user.
-4. **Then** (p2): words around a concept grouped into fields, as a tool; tool docs that keep the path to each
+4. **Then** (p2): tool docs that keep the path to each
    passage and show a term's affinities across works; beta data on trees, calls and satisfaction, to plan
    production under about 20 calls.
 
@@ -38,7 +38,7 @@ Success criterion: to set with the user before the comparison.
 
 | Phase | What remains | Waits for | Success criterion |
 |---|---|---|---|
-| 6. Terms and schema | Computed Termes from salient nouns (p1); rule for attested lines (explicit cue and two agreeing runs) | none | No relation without a verbatim quote; attested lines found by two independent runs |
+| 6. Terms and schema | Computed Termes from salient nouns (p1); these and the expressions matched in the query and the passages returned; rule for attested lines (explicit cue and two agreeing runs) | none | No relation without a verbatim quote; attested lines found by two independent runs |
 | 1. Evaluation baseline | Grade the plausible passages among the 526 unjudged of the pooled top 10 (p1, grades optional) | none | Pooled top 10 graded |
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; existing API delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |

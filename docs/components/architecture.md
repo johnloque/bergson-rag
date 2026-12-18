@@ -32,7 +32,7 @@ existing dev database, unread.
 
 ## MCP trial server
 
-A layer over the retrieval engine and the lexical service: same ranking, no LLM call. Four read-only
+A layer over the retrieval engine and the lexical service: same ranking, no LLM call. Five read-only
 tools, and one that writes the agent's trace:
 
 | Tool | Arguments | Returns |
@@ -41,6 +41,7 @@ tools, and one that writes the agent's trace:
 | `read_span` | `passage_id`, `start_word` (0 by default), `trace_id` and `question_id` (optional) | Up to 800 words of one passage from that word |
 | `uses_by_work` | `term`, `work_ids` (optional), `family` (true by default), `leads_per_work` (2 by default, 24 at most in all), `trace_id` and `question_id` (optional) | Occurrences and rate per 10,000 words in each work, the forms counted, and leads: passage ids with a 20-word extract |
 | `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
+| `lexical_field` | `terms` (1 to 4, taken together), `mode` (`term` by default, or `concept`), `limit` (20 by default, 50 at most), `trace_id` and `question_id` (optional) | From a term, the nearest words of the corpus with similarity and total; from a concept, the words over-represented in its passages, grouped, with occurrences inside and expected, passages and total, and the expressions that stand out. No passage, nothing by work |
 | `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions and the passages unaccounted for |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
@@ -80,7 +81,22 @@ The same script builds the **inventory of expressions** (`src/lexicon/expression
 noun + adjective, adjective + noun, noun + *de* + noun with or without an article, with 5 occurrences, G2 >= 10.8 among the pairs of the same
 pattern, and a C-value of 5 at least, which removes what lives only inside a longer expression. Each one is linked to
 its head and its modifier, a link of form and not of sense. *Vivant*, which spaCy
-often reads as a verb (*être vivant*, *corps vivant*), is corrected to the adjective when the index is built. No tool serves it yet: `lexical_field` will.
+often reads as a verb (*être vivant*, *corps vivant*), is corrected to the adjective when the index is built. `lexical_field` serves it.
+
+`lexical_field` (`src/lexicon/field.py`) rests on **fastText vectors** (`src/lexicon/vectors.py`), pretrained on general
+French. `make build-vectors` downloads the source once (1.3 GB) and keeps the lemmas of the corpus and the 200,000 most
+frequent general words: 104 MB in `data/processed/fasttext/`, in 20 s. The matrix is read from disk on demand.
+Without it, or with lemmas that have changed, the tool says what to run and the others still work.
+
+- Mode `term`: nearest lemmas (noun, verb or adjective, 3 occurrences or more) to the vector of the word, or to the mean
+  for an expression or several terms; the mean of an expression is marked as vague. *Virtuel* gives *réel* 0.64 to
+  *invisible* 0.42 over 50 words.
+- Mode `concept`: log-odds with the corpus as prior, between the passages that hold the concept (with its family) and the
+  others of the same works; z >= 3 and at least 10 passages. `expected` is computed work by work, so a word that
+  only belongs to a work's subject shows a smaller gap. The first 60 words are grouped by average linkage (cosine
+  distance 0.6, not validated); those beyond `limit` are only named in their group. What rests on one or two passages is flagged.
+- On *virtuel*: 1,100 characters and 3 ms for a term, 3,000 and 25 ms for a concept; the first calls take 0.25 s and 0.15 s
+  without warm-up, and the process grows by about 135 MB at its peak.
 
 **Connect Claude Code** (Qdrant running, index built):
 
@@ -135,7 +151,7 @@ FastAPI.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
   - Start from the trial server, which has the trace tool; add the remaining harness tools, chosen by the agent by need
-    (decided on 2026-12-18; `uses_by_work` and `cooccurrence` are served): `lexical_field`, `sort_uses`. An expression such as *élan vital* counts as one term. They return
+    (decided on 2026-12-18; `uses_by_work`, `cooccurrence` and `lexical_field` are served): `sort_uses`. An expression such as *élan vital* counts as one term. They return
     leads, quotable only once read; no `list_works`. `neighbors` over a
     graph of the whole corpus has no object since 2026-12-17 (relations are extracted only at query time).
   - Stdio first; Claude Code is the primary client.

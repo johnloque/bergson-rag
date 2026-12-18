@@ -13,8 +13,8 @@ under review.
   PageRank. The agent builds a graph for each question, from the passages it reads, as the trace of its reasoning:
   relations the text states, each with its quote, kept apart from the agent's own moves (which question led to which
   search, which passage raised which tension). A question tree, always tied to the user's question, goes with it.
-  Entry points come from search and four tools (`uses_by_work` and `cooccurrence`, served;
-  `lexical_field` and `sort_uses`, to serve; decided on 2026-12-18): fastText kinship, lexical fields both ways (from a term and
+  Entry points come from search and four tools (`uses_by_work`, `cooccurrence` and `lexical_field`, served;
+  `sort_uses`, to serve; decided on 2026-12-18): fastText kinship, lexical fields both ways (from a term and
   from a concept, S10), co-occurrence and BGE-M3 token vectors (uncorrected, they sorted *virtuel* by number, not
   by sense: a correction by form is an option, and the agent judges the groups). The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
   this graph; what is said of traversal and propagation is kept as history.
@@ -127,7 +127,7 @@ under review.
     2026-12-09, criterion met: the user judged the image lists 15 and 16 relevant of 20, the concept lists
     19 of 20 (*virtuel*) and very relevant (*possible*). Fields hold 20 neighbours, pruned by the agent. Weighted and standardized by work, the light field is
     over-represented around no concept; groups of words read as fields separate *possible* from *virtuel*. The
-    grouping is to become an agent tool.
+    grouping is the concept mode of `lexical_field`, served since 2026-12-18.
   - GLiNER: dropped on 2026-12-17 without being run; multi-word terms go to a statistical method.
   - BGE-M3 token vectors (approved on 2026-12-17): computed on demand for the occurrences of *possible* in MM, EC
     and PM, do their groups match senses the user recognises? If not, no occurrence collection is built. Protocol and

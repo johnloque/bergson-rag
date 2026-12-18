@@ -2,7 +2,7 @@
 id: task-serve-the-harness-tools-over-mcp
 type: task
 title: Serve the harness tools over MCP
-summary: uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; the first and third are served, lexical_field is next.
+summary: uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; all but sort_uses are served.
 status: doing
 priority: p1
 created: &id001 2026-12-17
@@ -33,3 +33,9 @@ Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/le
 2026-12-18, inventory of expressions done (load() in src/lexicon/expressions.py); lexical_field is next.
 
 2026-12-18, lexical_field takes over task-expose-the-grouping-of-words-around-a-concept-as-a: its concept mode groups the words; the clustering threshold (0.6 cosine distance) is not validated and S10 gave many single-word groups.
+
+2026-12-18, lexical_field coded (src/lexicon/field.py, vectors.py; scripts/build_vectors.py), agreed by the user. S10 found again: the prototype's report run on the new vectors is the same; virtuel 0.64 to 0.42 and possible 0.71 to 0.51 over 50 neighbours; potentialité gives potentiel and possibilité; chimériquement has no vector. Differences with S10: the concept is counted with its family (virtuel 138 passages instead of 96, possible 377 instead of 346), totals count every part of speech, expected counts are standardized by work. Of the words judged in S10, dépôt, the only incongruous one, comes from a single passage: the tool flags such words. 1,100 characters in mode term, 3,000 in mode concept.
+
+2026-12-18, next: sort_uses; then several queries per search, no repeated text, compact answers for every tool (lexical_field already answers without indentation nor empty fields), an HTTP server kept running; only then C01.
+
+2026-12-18, reading the C01 rerun for lexical_field: does a word of its lists raise a question the agent would not have asked, and open a passage that counts in the answer? Around virtuel, obligation comes first (63 occurrences, 20.3 expected, 11 passages). Groups are not tuned before that test.

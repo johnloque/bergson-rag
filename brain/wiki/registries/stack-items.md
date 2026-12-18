@@ -189,9 +189,9 @@ entities:
   nature: model
 - id: stack-fasttext
   name: fastText French vectors
-  summary: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per lemma, for proche_de
-    links.
-  status: candidate
+  summary: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per word, behind
+    the lexical_field tool.
+  status: selected
   nature: model
   version: cc.fr.300
   license: CC BY-SA 3.0

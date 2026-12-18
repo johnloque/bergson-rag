@@ -108,7 +108,7 @@ entities:
   effort_days: 2-3
 - id: ms-phase7-agent-harness
   name: 'Phase 7: agent harness'
-  summary: 'Typology, trace, dissect v4, uses_by_work and cooccurrence in place. Left: lexical_field, sort_uses, then comparison with
+  summary: 'Typology, trace, dissect v4, uses_by_work, cooccurrence and lexical_field in place. Left: sort_uses, then comparison with
     dissect v3 and beta data.'
   status: in_progress
   success_criterion: 'To set with the user before the run. Proposed: on a few complex questions, the user prefers the

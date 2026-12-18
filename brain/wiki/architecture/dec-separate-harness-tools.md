@@ -57,6 +57,7 @@ Gaps between these questions and the prototypes, seen on 2026-12-18:
 - Code in `src/lexicon/` (no MCP, no LLM, no Qdrant); the MCP server only validates, traces and shapes. `scripts/build_lexicon.py` prepares one row per word (lemma, form, passage, sentence, position) at ingestion; counts and G2 are computed on demand. An index older than the chunks is refused.
 - A word is counted with its family by a suffix rule (-té and -ment to the adjective, short list of exceptions), each lemma counted apart; `family=false` undoes it. Only the term asked for is grouped, never its partners: in S9 merging réalité into réel raised virtuel-réel from 52 to 60 sentences. fastText cannot replace the exceptions (qualité-quel 0.29, actualité-actuel 0.28).
 - `cooccurrence`: no ranking under 10 sentences; a partner needs 3 shared sentences and G2 >= 10.8, and is marked fragile under 5.
+- `lexical_field(terms, mode, limit)`: neighbours need 3 occurrences; the concept is counted with its family; one total per word; no leads, since it returns words; words of one or two passages are flagged; the fastText matrix is prepared by scripts/build_vectors.py and read from disk.
 - `sort_uses` is served with no validation step: correction by form as an option, and the agent judges whether groups are clear; their absence is a signal (dec-token-vectors-sort-the-uses-of-a-term).
 - These calls do not count in the 40 searches; they have their own limit of 40 (dec-trace-format).
 

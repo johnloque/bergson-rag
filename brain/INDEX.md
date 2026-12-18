@@ -23,7 +23,7 @@ generated: true
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
-- `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; search, read_span, uses_by_work, cooccurrence and write_trace served; two harness tools to come.
+- `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; search, read_span, uses_by_work, cooccurrence, lexical_field and write_trace served; sort_uses to come.
 - `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
 - `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction and automatic status rules.
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
@@ -43,7 +43,7 @@ generated: true
 - `stack-cytoscape` Cytoscape.js [candidate]: Candidate graph view component for the /graph screen.
 - `stack-fastapi` FastAPI [selected]: HTTP API framework.
 - `stack-fastembed` FastEmbed [selected]: BM25 sparse embedding (stemmer disabled, text arrives stemmed).
-- `stack-fasttext` fastText French vectors [candidate]: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per lemma, for proche_de links.
+- `stack-fasttext` fastText French vectors [selected]: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per word, behind the lexical_field tool.
 - `stack-gliner` GLiNER [rejected]: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; rejected 2026-12-17, spike not run.
 - `stack-ladybugdb` LadybugDB [candidate]: Kuzu fork: FTS, vectors and graph in one file; ranks like Qdrant, word index unsafe after a crash (S1).
 - `stack-langchain-community` langchain-community [retired]: Pinned for RAGAS compatibility; retired with it.
@@ -86,7 +86,7 @@ generated: true
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [in_progress]: MCP tools, every call traced. Served: search, read_span, uses_by_work, cooccurrence, write_trace. Left: trace metrics, server over the phase 3 service.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
 - `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule for attested lines.
-- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace, dissect v4, uses_by_work and cooccurrence in place. Left: lexical_field, sort_uses, then comparison with dissect v3 and beta data.
+- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace, dissect v4, uses_by_work, cooccurrence and lexical_field in place. Left: sort_uses, then comparison with dissect v3 and beta data.
 - `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
 - `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
 - `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
@@ -390,7 +390,7 @@ generated: true
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
-- [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; the first and third are served, lexical_field is next. `p1/doing`
+- [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; all but sort_uses are served. `p1/doing`
 - [task-trace-format-and-the-mcp-tool-that-writes-it](wiki/tasks/task-trace-format-and-the-mcp-tool-that-writes-it.md) Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing. `p1/done`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
 - [task-two-level-ontology-core-and-philosophy](wiki/tasks/task-two-level-ontology-core-and-philosophy.md) A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. `p1/done`

@@ -76,6 +76,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pyyaml" },
     { name = "qdrant-client" },
+    { name = "scipy" },
     { name = "sentence-transformers" },
     { name = "snowballstemmer" },
     { name = "spacy" },
@@ -93,7 +94,6 @@ dev = [
 ]
 eval = [
     { name = "ranx" },
-    { name = "scipy" },
 ]
 mcp = [
     { name = "mcp" },
@@ -108,6 +108,7 @@ requires-dist = [
     { name = "numpy", specifier = "==2.5.2" },
     { name = "pyyaml", specifier = "==6.0.3" },
     { name = "qdrant-client", specifier = "==1.19.0" },
+    { name = "scipy", specifier = "==1.18.0" },
     { name = "sentence-transformers", specifier = "==5.7.0" },
     { name = "snowballstemmer", specifier = "==3.1.1" },
     { name = "spacy", specifier = "==3.8.15" },
@@ -123,10 +124,7 @@ dev = [
     { name = "pytest", specifier = ">=8.0" },
     { name = "ruff", specifier = "==0.6.9" },
 ]
-eval = [
-    { name = "ranx", specifier = "==0.3.21" },
-    { name = "scipy", specifier = ">=1.18.0" },
-]
+eval = [{ name = "ranx", specifier = "==0.3.21" }]
 mcp = [{ name = "mcp", specifier = "==2.3.0" }]
 
 [[package]]

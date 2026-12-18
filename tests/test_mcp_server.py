@@ -14,7 +14,9 @@ pytest.importorskip("mcp")
 
 from mcp import Client  # noqa: E402
 
+from src.lexicon.field import Fields  # noqa: E402
 from src.lexicon.index import Lexicon, LexiconError  # noqa: E402
+from src.lexicon.vectors import Vectors  # noqa: E402
 from src.mcp_server import main  # noqa: E402
 from src.trace.store import JsonTraceStore  # noqa: E402
 
@@ -61,7 +63,9 @@ def test_only_write_trace_writes():
             return (await client.list_tools()).tools
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
-    assert set(tools) == {"search", "read_span", "uses_by_work", "cooccurrence", "write_trace"}
+    assert set(tools) == {
+        "search", "read_span", "uses_by_work", "cooccurrence", "lexical_field", "write_trace"
+    }  # fmt: skip
     assert [name for name, tool in tools.items() if not tool.annotations.read_only_hint] == [
         "write_trace"
     ]
@@ -215,6 +219,29 @@ def test_cooccurrence_is_traced_as_leads(lexicon):
     assert not logged["counted"]
     assert call("cooccurrence", terms=[]).is_error
     assert call("cooccurrence", terms=list("abcde")).is_error
+
+
+def test_lexical_field_is_compact_and_traced(lexicon, monkeypatch):
+    vectors = Vectors({"durée": 0, "temps": 1}, np.array([[1, 0], [0.6, 0.8]]))
+    fields = Fields(main.get_lexicon(), vectors, [])
+    fields.counts[:] = 3
+    monkeypatch.setattr(main, "get_fields", lambda: fields)
+    trace_id = call("write_trace", question="Le temps ?", types=[9]).structured_content["trace_id"]
+    out = call("lexical_field", terms=["temps"], trace_id=trace_id, question_id="q0")
+    found = out.structured_content
+    assert json.loads(out.content[0].text) == found
+    assert found["neighbours"] == [{"word": "durée", "similarity": 0.6, "total": 1}]
+    assert found["call_id"] == "c1" and "groups" not in found  # empty fields are left out
+    [logged] = main.traces.store.load(trace_id)["calls"]
+    assert (logged["returned"], logged["leads"], logged["counted"]) == ([], [], False)
+    assert call("lexical_field", terms=["temps"], mode="image").is_error
+
+
+def test_missing_vectors_reach_the_agent(lexicon, monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "PROCESSED", tmp_path)
+    main._load_fields.cache_clear()
+    out = call("lexical_field", terms=["durée"])
+    assert out.is_error and "make build-vectors" in out.content[0].text
 
 
 def test_lexical_errors_reach_the_agent(monkeypatch):

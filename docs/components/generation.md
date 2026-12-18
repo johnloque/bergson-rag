@@ -38,8 +38,8 @@ Kept from the v0 code:
 Answer method (v4, 2026-12-17): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
 `eval/harness/dissect_v3.md` for the comparison. It names no author and calls only the corpus tools the
 agent has. Beside `search`, four tools are to be served (decided on 2026-12-18, see `architecture.md`): the type
-of each question tells the agent which of `uses_by_work`, `cooccurrence` (served), `lexical_field` and `sort_uses` (to come) helps.
-They return leads: not quotable until read, nothing to account for, and a limit of 40 calls apart from the searches. To follow a notion across
+of each question tells the agent which of `uses_by_work`, `cooccurrence`, `lexical_field` (served) and `sort_uses` (to come) helps.
+`lexical_field` returns words only. The others return leads: not quotable until read, nothing to account for, and a limit of 40 calls apart from the searches. To follow a notion across
 works, the default order is `lexical_field`, `uses_by_work`, `sort_uses` if needed, then `search` work by work. Steps: type the question (nine types, brain note dec-query-typology-graph), open the trace with
 `write_trace`, search the question as typed, frame it, unfold the skeleton one level at a time (each
 `search` carries the trace_id and the question it serves), extract at reading the relations the passages

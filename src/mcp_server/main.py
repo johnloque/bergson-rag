@@ -5,7 +5,8 @@ tool that writes (dec-trace-format). No LLM.
 Usage: uv run --group mcp python -m src.mcp_server.main [--http] [--port 8200] [--log calls.jsonl]
   [--traces data/traces]
 Requires Qdrant running with the built index, and the lexical index
-(scripts/build_lexicon.py) for the lexical tools. Over stdio, stdout carries the
+(scripts/build_lexicon.py) for the lexical tools, and the fastText vectors
+(scripts/build_vectors.py) for lexical_field. Over stdio, stdout carries the
 protocol: never print to it.
 
 --log appends one JSON line per tool call (spike S11): the tool, its arguments,
@@ -27,12 +28,12 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import ToolAnnotations
+from mcp.types import CallToolResult, TextContent, ToolAnnotations
 from pydantic import BaseModel, Field
 from qdrant_client import models
 
@@ -46,6 +47,9 @@ from src.api.dependencies import (
 from src.ids import CORPUS_ID
 from src.lexicon.cooccurrence import MAX_PARTNERS, MAX_TERMS, Cooccurrences
 from src.lexicon.cooccurrence import cooccurrence as find_cooccurrence
+from src.lexicon.field import MAX_WORDS as MAX_FIELD
+from src.lexicon.field import Fields, LexicalField
+from src.lexicon.field import lexical_field as find_field
 from src.lexicon.index import Lexicon, LexiconError
 from src.lexicon.uses import MAX_LEADS, Uses
 from src.lexicon.uses import uses_by_work as find_uses
@@ -68,7 +72,8 @@ INSTRUCTIONS = (
     "only text returned by these tools, word for word, and give the passage_id of every quote in "
     "square brackets, e.g. [bergson_1907_EC_s3_p15]. If the passages do not answer the question, "
     "say so. uses_by_work and cooccurrence return counts and leads, passage ids with a short "
-    "extract: open a lead with read_span before you quote it or rely on it. Judge what any tool "
+    "extract: open a lead with read_span before you quote it or rely on it. lexical_field returns "
+    "words, not passages. Judge what any tool "
     "returns: scores and counts are hints, and some of it is noise; let what surprises you raise "
     "the next question, and settle what a result is worth after reading. To keep the trace of a "
     "reasoning, open it with write_trace, then pass its trace_id "
@@ -82,6 +87,7 @@ PROCESSED = Path(__file__).resolve().parents[2] / "data" / "processed"
 _engine_lock = threading.Lock()
 _log_lock = threading.Lock()
 _lexicon_lock = threading.Lock()
+_fields_lock = threading.Lock()
 _call_log: Path | None = None
 
 
@@ -125,6 +131,10 @@ class CooccurrencesOut(Cooccurrences):
     call_id: str | None = Field(default=None, description="Id of this call in the trace")
 
 
+class FieldOut(LexicalField):
+    call_id: str | None = Field(default=None, description="Id of this call in the trace")
+
+
 class TraceOut(BaseModel):
     trace_id: str
     added: list[str] = Field(description="Ids stored by this call")
@@ -145,6 +155,16 @@ def _load_lexicon() -> Lexicon:
 def get_lexicon() -> Lexicon:
     with _lexicon_lock:  # no double loading between warm-up and a first call
         return _load_lexicon()
+
+
+@cache
+def _load_fields() -> Fields:
+    return Fields.load(get_lexicon(), PROCESSED)
+
+
+def get_fields() -> Fields:
+    with _fields_lock:
+        return _load_fields()
 
 
 def passage_payload(passage_id: str) -> dict | None:
@@ -245,6 +265,14 @@ def lexical_call(
             traces.end_call(trace_id, call_id, returned, leads)
     log_call(ctx, tool, arguments, [], started, leads)
     return {"call_id": call_id, **out.model_dump()}
+
+
+def compact(out: BaseModel) -> CallToolResult:
+    """Without indentation nor empty fields: half the size for a list of words."""
+    return CallToolResult(
+        content=[TextContent(type="text", text=out.model_dump_json(exclude_defaults=True))],
+        structured_content=out.model_dump(mode="json", exclude_defaults=True),
+    )
 
 
 def span_fields(span: Span) -> dict:
@@ -418,6 +446,46 @@ def cooccurrence(
     return CooccurrencesOut(**out)
 
 
+@server.tool(annotations=READ_ONLY)
+def lexical_field(
+    terms: Annotated[
+        list[str],
+        Field(
+            min_length=1,
+            max_length=MAX_TERMS,
+            description="A word, or an expression such as « élan vital »; several are taken "
+            "together, as one notion said in several words",
+        ),
+    ],
+    mode: Annotated[
+        Literal["term", "concept"],
+        Field(description="term: words akin to it. concept: fields that form around it"),
+    ] = "term",
+    limit: Annotated[int, Field(ge=1, le=MAX_FIELD, description="Words shown")] = 20,
+    trace_id: TraceId = None,
+    question_id: QuestionId = None,
+    ctx: Context = None,
+) -> Annotated[CallToolResult, FieldOut]:
+    """Which words of the corpus go with this term? Two questions.
+    mode="term": the words nearest to it in general French, even when the author never uses it.
+    Similarity is not the author's sense: it brings in modern or everyday neighbours and antonyms,
+    and marks no natural cut. Keep the few that say the notion.
+    mode="concept": the words its passages hold more often than the other passages of the same
+    works, grouped by kinship. Compare inside with expected, and look at passages: a word found in
+    one or two may owe its place to a single page. A word that stands out is near the concept, which
+    says nothing of their relation.
+    Totals help to prune: a word found everywhere tells little. Nothing is given by work
+    (uses_by_work) and no passage is returned: a surprising word is a question to put to
+    cooccurrence, search and reading. Empty fields are left out."""
+    arguments = {"terms": terms, "mode": mode, "limit": limit}
+    out = lexical_call(
+        ctx, "lexical_field", arguments, trace_id, question_id,
+        lambda _: find_field(get_fields(), **arguments),
+        lambda _: [],
+    )  # fmt: skip
+    return compact(FieldOut(**out))
+
+
 @server.tool(annotations=WRITES)
 def write_trace(
     trace_id: Annotated[
@@ -457,6 +525,7 @@ def warm_up() -> None:
     """Load the models without delaying the handshake, which clients time out."""
     try:
         get_lexicon()
+        _ = get_fields().candidates, get_fields().expression_rows
     except LexiconError:
         pass  # each lexical call says what is missing
     with _engine_lock:

@@ -39,13 +39,21 @@ description says how to call it.
   sentences. Meeting is not a relation: only reading says whether the author joins the two, opposes
   them or merely lists them. `work_ids` ranks the partners proper to one work. Partners are raw lemmas,
   sometimes wrong: the extract shows the real word.
-- Other tools, when present: `lexical_field`, from a term (words akin to it, even when the author never uses it) or from a concept
-  (fields that form around it); `sort_uses`
-  (the types of use of one word). The table of types below says where each helps.
+- `lexical_field`: words, not passages, in two modes. `term` gives the words of the corpus nearest to a
+  term in general French, even when the author never uses it. The similarity ignores the author's sense:
+  expect modern or everyday neighbours and antonyms, and keep the two to four that say the notion.
+  For an expression it is vague; prefer the other mode. `concept` gives the words that the concept's passages hold
+  more often than the other passages of the same works, grouped by that same general kinship: the groups
+  have no name and are not the author's. Compare `inside` with `expected`, then look at `passages`: many
+  occurrences in one or two passages are one page's subject, not a field of the concept. `expressions`
+  are the set phrases that stand out, `holding_it` those that contain the term. A word you did not expect
+  is worth a question: cross it with the concept (`cooccurrence`), then read.
+- `sort_uses`, when present: the types of use of one word. The table of types below says where each
+  tool helps.
 
-All but `search`, `read_span` and `write_trace` return **leads**: passage ids with a short extract. A lead
+`uses_by_work` and `cooccurrence` return **leads**: passage ids with a short extract. A lead
 is not a reading: open it with `read_span` before you quote it or rely on it. Leads you do not open need no
-account. Pass `trace_id` and `question_id` to these tools too; they have a limit of their own, apart from
+account. Pass `trace_id` and `question_id` to all these tools too; they have a limit of their own, apart from
 the searches.
 
 **Stay critical of what every tool returns**, `search` included. A tool computes; it does not know the

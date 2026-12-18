@@ -15,13 +15,13 @@ interprets: Claude Code, or OpenCode driven by the interface.
 The query typology, the trace and the reasoning loop (dissect v4) are in place. On a first question, C01,
 search alone missed three useful passages, so the other tools come first. In order:
 
-1. **Serve the other tools over MCP** (p1), separate ones that the agent chooses by need (`uses_by_work` and `cooccurrence` are served):
-   - `lexical_field`, next: the words akin to a term, or the fields that form around a concept;
-   - `sort_uses`: the different types of use of a term, with an optional correction by form; the agent judges whether
+1. **Serve the other tools over MCP** (p1), separate ones that the agent chooses by need (`uses_by_work`, `cooccurrence` and `lexical_field` are served):
+   - `sort_uses`, next: the different types of use of a term, with an optional correction by form; the agent judges whether
      the groups are clear.
 
    An expression such as *élan vital* counts as one term. The tools return leads, quotable only once read. Along with them: several queries per `search`, no repeated text
-   for a passage already returned, one HTTP server kept running.
+   for a passage already returned, more compact answers for every tool (`lexical_field` already answers without
+   indentation nor empty fields), one HTTP server kept running.
 2. **Rerun C01** with these tools: does the agent open the works it had left out (*Les Deux Sources*
    first), and do the missed passages come back? This is also the first real run of two
    rules: one sub-question per work where the notion appears, and every returned passage used or set aside

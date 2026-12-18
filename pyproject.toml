@@ -20,6 +20,9 @@ dependencies = [
     # Used by the brain/ memory hooks run through `uv run`.
     "pyyaml==6.0.3",
     "qdrant-client==1.19.0",
+    # Imported by src/lexicon/field.py; already there through sentence-transformers,
+    # same reason as httpx.
+    "scipy==1.18.0",
     "sentence-transformers==5.7.0",
     "snowballstemmer==3.1.1",
     "spacy==3.8.15",
@@ -42,7 +45,6 @@ dev = [
 ]
 eval = [
     "ranx==0.3.21",
-    "scipy>=1.18.0",
 ]
 mcp = [
     "mcp==2.3.0",

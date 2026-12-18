@@ -271,7 +271,8 @@ def test_the_hard_limit_counts_searches_not_reading_on(service):
     service.end_call(trace_id, read, ["bergson_1934_PM_s4_p10"])
     with pytest.raises(TraceError, match="write stop with reason limit"):
         service.begin_call(trace_id, "q1", "search", {})
-    assert service.write(trace_id, stop=Stop(reason="limit", note="40."))["closed"]
+    aside = Move(id="m1", kind="sets_aside", passages=["bergson_1934_PM_s4_p10"], note="Hors.")
+    assert service.write(trace_id, moves=[aside], stop=Stop(reason="limit", note="40."))["closed"]
 
 
 def test_stop_needs_a_counter_check_then_closes_the_trace(service):
@@ -288,6 +289,34 @@ def test_stop_needs_a_counter_check_then_closes_the_trace(service):
     assert "is closed" in problems(service, trace_id, moves=[])
     with pytest.raises(TraceError, match="is closed"):
         service.begin_call(trace_id, "q1", "search", {})
+
+
+def test_every_returned_passage_is_used_or_set_aside_before_stop(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10", "bergson_1896_MM_s2_p6",
+             "bergson_1896_MM_s6_p16")  # fmt: skip
+    out = service.write(trace_id, relations=[difference()])
+    assert out["unaccounted_passages"] == ["bergson_1896_MM_s2_p6", "bergson_1896_MM_s6_p16"]
+    message = problems(service, trace_id, stop=Stop(reason="natural", note="."))
+    assert "2 returned passages neither used nor set aside" in message
+
+    evidence = Evidence(passage="bergson_1896_MM_s2_p6", quote="actions virtuelles ou possibles")
+    message = problems(
+        service,
+        trace_id,
+        moves=[Move(id="m1", kind="sets_aside", passages=[], note="Rien."),
+               Move(id="m2", kind="sets_aside", passages=["bergson_1919_ES_s5_p32"], note="."),
+               Move(id="m3", kind="links", rests_on=["r1", evidence], passages=["x"], note=".")],
+    )  # fmt: skip
+    assert "m1: sets_aside names the passages" in message
+    assert "m2: bergson_1919_ES_s5_p32 was returned by no call" in message
+    assert "m3: passages belong to sets_aside" in message
+
+    aside = Move(id="m2", kind="sets_aside", passages=["bergson_1896_MM_s6_p16"],
+                 note="Souvenir pur : hors de la question du possible.")  # fmt: skip
+    used = Move(id="m1", kind="links", rests_on=["r1", evidence], note="Synonymes en 1896.")
+    out = service.write(trace_id, moves=[used, aside], stop=Stop(reason="natural", note="."))
+    assert out["closed"] and out["unaccounted_passages"] == []
 
 
 def test_store_refuses_ids_that_are_not_trace_ids(tmp_path):

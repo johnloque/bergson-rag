@@ -151,7 +151,9 @@ class TraceService:
                 f"{m.id}: {p}" for p in self._check_move(m, nodes, returned, relation_ids, move_ids)
             ]
         if stop:
-            problems += self._check_stop(trace, stop, nodes)
+            new_relations = [r.model_dump(by_alias=True) for r in relations]
+            new_moves = [m.model_dump() for m in moves]
+            problems += self._check_stop(trace, stop, nodes, new_relations, new_moves)
         if problems:
             raise TraceError(problems)
 
@@ -281,7 +283,8 @@ class TraceService:
         for ref in [m.question, m.creates, *m.questions]:
             if ref is not None and ref not in nodes:
                 problems.append(f"unknown question {ref}")
-        needs = {"raises": 1, "tension": 1, "links": 2, "answers": 1, "reshapes": 0}[m.kind]
+        needs = {"raises": 1, "tension": 1, "links": 2, "answers": 1, "reshapes": 0,
+                 "sets_aside": 0}[m.kind]  # fmt: skip
         if len(m.rests_on) < needs:
             problems.append(f"{m.kind} rests on at least {needs} relation, move or quote")
         if m.kind in ("tension", "answers") and m.question is None:
@@ -301,10 +304,29 @@ class TraceService:
             problems.append("action and questions belong to reshapes")
         if m.kind != "raises" and m.creates:
             problems.append("creates belongs to raises")
+        if m.kind == "sets_aside":
+            if not m.passages:
+                problems.append("sets_aside names the passages it leaves unused")
+            problems += [
+                f"{p} was returned by no call of this trace"
+                for p in m.passages
+                if p not in returned["all"]
+            ]
+        elif m.passages:
+            problems.append("passages belong to sets_aside")
         return problems
 
-    def _check_stop(self, trace: dict, stop: Stop, nodes: dict) -> list[str]:
+    def _check_stop(
+        self, trace: dict, stop: Stop, nodes: dict, relations: list[dict], moves: list[dict]
+    ) -> list[str]:
         problems = []
+        left = self.unaccounted({**trace, "relations": trace["relations"] + relations,
+                                 "moves": trace["moves"] + moves})  # fmt: skip
+        if left:
+            shown = ", ".join(left[:10]) + (f" and {len(left) - 10} more" if len(left) > 10 else "")
+            problems.append(
+                f"stop: {len(left)} returned passages neither used nor set aside: {shown}"
+            )
         if not any(q.get("kind") == "counter_check" for q in nodes.values()):
             problems.append("stop: the tree needs at least one counter_check")
         if stop.reason == "limit" and self._counted(trace) < MAX_CALLS:
@@ -358,6 +380,23 @@ class TraceService:
         by_call = {c["id"]: set(c["returned"] or ()) for c in trace["calls"]}
         return {"by_call": by_call, "all": set().union(*by_call.values())}
 
+    @classmethod
+    def unaccounted(cls, trace: dict) -> list[str]:
+        """Returned passages that no relation, quote or sets_aside move accounts for."""
+        used = set()
+        for r in trace["relations"]:
+            used.add(r["passage"])
+            for end in (r.get("from"), r.get("to")):
+                if end and end.get("antecedent"):
+                    used.add(end["antecedent"]["passage"])
+        for m in trace["moves"]:
+            used.update(e["passage"] for e in m.get("rests_on", ()) if isinstance(e, dict))
+            used.update(m.get("passages", ()))
+        returned = []
+        for call in trace["calls"]:
+            returned += [p for p in call["returned"] or () if p not in returned]
+        return [p for p in returned if p not in used]
+
     @staticmethod
     def status(trace: dict) -> dict[str, str]:
         """Each question's status, from the moves: open unless a move settled it."""
@@ -381,5 +420,6 @@ class TraceService:
             "calls": self._counted(trace),
             "calls_left": MAX_CALLS - self._counted(trace),
             "open_questions": [q for q, s in status.items() if s == "open"],
+            "unaccounted_passages": self.unaccounted(trace),
             "closed": trace["stop"] is not None,
         }

@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Hot context
@@ -9,14 +9,15 @@ updated: 2026-12-17
 - Phase 2 reached (dec-stable-passage-ids): passage ids bergson_1907_EC_s3_p15, two ingestions identical.
 - Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: `uv run --group eval python -m
   eval.scripts.run_replay` (exp-s7-eval-tool), 40 questions (rule-read-replay-statistics).
-- Spikes done: S1, S5, S7, S9, S10, S11 (dissect v3, nDCG@10 0.867). S6 not run; S8 waits for q-hardware.
+- Spikes done: S1, S4, S5, S7, S9, S10, S11 (dissect v3, nDCG@10 0.867). S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/trace-tool, from exp/token-vectors-possible), uncommitted until the user agrees
-- task-trace-format-and-the-mcp-tool-that-writes-it done: dec-trace-format. src/trace/ (quotes, store, service),
-  `write_trace` in src/mcp_server/main.py; search and read_span take trace_id and question_id, logged by the server.
-- Text layer (not "attested": one run), agent layer signed as interpretation, tree rooted in q0; JSON in
-  data/traces/ in beta, SQLite later. Checked on C01 against the live index; 39 tests.
+## In progress (branch feat/dissect-v4, from feat/trace-tool)
+- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. Run on C01 over HTTP (the server is not
+  registered in Claude Code): 7 searches, natural stop, trace t-20261217-99b78e13 in data/traces/.
+- Two rules of the user added after that run, not yet tried on a real one: type 4 opens one child per work where the
+  notion appears; every returned passage is used or set aside with a reason (`sets_aside`, stop refused otherwise).
+- Coverage of the S9 pages on C01: 14 of 17 passages returned, three missed: search alone does not suffice.
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
 - dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
@@ -38,7 +39,7 @@ updated: 2026-12-17
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Phase 7 next: task-dissect-v4-the-reasoning-loop, writing its trace through write_trace.
+- task-serve-the-harness-tools-over-mcp (p1), then rerun C01, not before; then task-compare-the-harness-with-dissect-v3.
 - Tools for the agent: search, read_span, lookup_terms, fastText kinship, lexical fields both ways (from an image,
   from a concept: S10), co-occurrence with specificity (eval/s9/links.py), BGE-M3 token vectors (kept, eval/token_senses/run.py).
   Only search, read_span and write_trace are served. API and MCP: two thin fronts over one retrieval service.

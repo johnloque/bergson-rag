@@ -35,19 +35,18 @@ Kept from the v0 code:
   exist, no fabricated title, no title/year mismatch. They form the basis of judge-free citation
   checks (see `evaluation.md`).
 
-Answer method (revised 2026-12-11 after S11): `.claude/skills/dissect/SKILL.md`. It names no author:
-the corpus tools give the author, the works and the language. It calls only the corpus tools the agent
-actually has: the skill says when a kind of tool helps, each tool's description
-says how, so later tools (lookup_terms, word grouping, graph) need no rewrite; today that means `search`
-and `read_span` only. Steps: triage setting the number of sub-questions, the raw question first, framing
-(problem, rejected framings, background, terms, history of each notion), one pass of 0 to 4
-sub-questions (5 searches at most, no second round), at most 10 passages ranked by how directly each
-answers and listed before the answer (which cites them in the order of its argument), admitting when
-the corpus is silent, then the answer. Reading rules
-from the history of philosophy: who speaks, place in the argument, notions read in order of publication,
-images sorted by what they make grasped (added on 2026-12-16, not measured), implicit interlocutors given as
-context and never as evidence, no anachronism, tensions stated. The
-answer ends with the ranked passage ids and the path that led to each one (which query, which notion).
+Answer method (v4, 2026-12-17): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
+`eval/harness/dissect_v3.md` for the comparison. It names no author and calls only the corpus tools the
+agent has. Steps: type the question (nine types, brain note dec-query-typology-graph), open the trace with
+`write_trace`, search the question as typed, frame it, unfold the skeleton one level at a time (each
+`search` carries the trace_id and the question it serves), extract at reading the relations the passages
+state under an explicit cue, write the agent's moves signed as interpretation, one `write_trace` per
+level, every returned passage used or set aside with a reason, at least one counter-check written
+against the answer that forms, natural stop or 40 calls, then
+the answer from the trace: ranked passages first, then problem, the author's reasons with verbatim
+quotes, tensions and what the counter-check found, silences and inferences marked as such. The reading
+rules of v3 stay, plus one: a distinction the question names may be the commentators' and not the
+author's. First run: C01, 7 calls, natural stop, every write accepted at first try.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -98,7 +97,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   by the agent under a budget of about 20 calls (decided on 2026-12-17). The trace is in place (decided on
   2026-12-17, see `architecture.md`): the agent writes, through `write_trace`, the question tree rooted in the
   user's question, the relations the passages state (each quote checked against a passage a traced call
-  returned) and its own moves, signed as interpretation; the server logs the calls itself. Then dissect v4.
+  returned) and its own moves, signed as interpretation; the server logs the calls itself. Dissect v4 runs
+  this loop (below).
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

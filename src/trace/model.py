@@ -72,7 +72,7 @@ class Move(BaseModel):
     """Agent layer: signed as interpretation."""
 
     id: str = Field(description="m1, m2, ...")
-    kind: Literal["raises", "tension", "links", "answers", "reshapes"]
+    kind: Literal["raises", "tension", "links", "answers", "reshapes", "sets_aside"]
     note: str = Field(min_length=1, description="The agent's own words")
     rests_on: list[str | Evidence] = Field(
         default_factory=list, description="Relation or move ids, or {passage, quote}"
@@ -87,6 +87,10 @@ class Move(BaseModel):
         "split [old, new1, new2...]; drop [q...]",
     )
     questions: list[str] = Field(default_factory=list, description="reshapes: questions concerned")
+    passages: list[str] = Field(
+        default_factory=list,
+        description="sets_aside: returned passages left unused; the note says why",
+    )
 
 
 class Stop(BaseModel):

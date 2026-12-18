@@ -108,6 +108,9 @@ class TraceOut(BaseModel):
     calls: int = Field(description="Search calls counted so far")
     calls_left: int
     open_questions: list[str] = Field(description="Questions no move has resolved or reshaped")
+    unaccounted_passages: list[str] = Field(
+        description="Returned passages not yet used in a relation or quote, nor set aside"
+    )
     closed: bool
 
 
@@ -293,8 +296,9 @@ def write_trace(
 ) -> TraceOut:
     """Write the trace of your reasoning on one question, one level at a time: questions of the
     tree, relations the passages state (each quote checked word for word against its passage, which
-    a traced call must have returned), and your own moves. Append-only; if one item fails, nothing
-    is stored and every problem is listed."""
+    a traced call must have returned), and your own moves. Before stop, every returned passage is
+    used, in a relation or a quote, or set aside by a `sets_aside` move that says why.
+    Append-only; if one item fails, nothing is stored and every problem is listed."""
     try:
         out = traces.write(trace_id, question, types, agent, questions, relations, moves, stop)
     except TraceError as error:

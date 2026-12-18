@@ -39,7 +39,7 @@ the agent's trace:
 |---|---|---|
 | `search` | `query`, `k` (5 by default, 10 at most), `work_ids` (optional), `trace_id` and `question_id` (optional) | The best passages, each with its id, a ready-to-use reference and its verbatim text |
 | `read_span` | `passage_id`, `start_word` (0 by default), `trace_id` and `question_id` (optional) | Up to 800 words of one passage from that word |
-| `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left and the open questions |
+| `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions and the passages unaccounted for |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
 its beginning and marked `truncated`; `read_span` with `start_word` set to the returned `end_word` gives
@@ -56,7 +56,8 @@ change it), gitignored since it holds quotes. A search or read_span given a `tra
 the user's question, `q0`), relations the passages state and the agent's moves, signed as interpretation.
 Every quote is checked word for word against a passage that a call of the trace returned, relations
 against `knowledge/schema.yaml`, the tree against its rules; one failing item and nothing is stored.
-Search calls are capped at 40 per trace, and a trace closes with at least one counter-check.
+Search calls are capped at 40 per trace. A trace closes with at least one counter-check, and only when
+every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why.
 
 **Connect Claude Code** (Qdrant running, index built):
 

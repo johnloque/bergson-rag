@@ -1,6 +1,6 @@
 # Documentation map
 
-- [`ROADMAP.md`](ROADMAP.md): the redesign phases from T = 0 (2026-12-02).
+- [`ROADMAP.md`](ROADMAP.md): what remains to do, as of now.
 - [`components/`](components/): one short status file per component, covering what is in place and
   what remains. They are derived from the project memory (`brain/wiki/<theme>/`), which stays the
   source of truth.

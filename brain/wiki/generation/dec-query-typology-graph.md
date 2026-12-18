@@ -26,14 +26,14 @@ rejected_options:
 | # | Type | Calls on | Main tools |
 |---|---|---|---|
 | 1 | Locate a passage, a work or a bibliographic fact | none | search, read_span, list_works |
-| 2 | Define a term | 1 | lookup_terms, search |
+| 2 | Define a term | 1 | sort_uses, search |
 | 3 | Qualify a notion (how Bergson renders it: images, attributes, neighbours) | 2, 6 | lexical field from a concept, search |
 | 4 | Follow a notion across works | 2, once per work | search by work, co-occurrence by work |
 | 5 | Relate two notions | 2 for each, 4 if the period matters | co-occurrence, lexical fields |
 | 6 | Follow an image | 1, 3 | lexical field from an image, co-occurrence |
 | 7 | Reconstruct a problem or an argument | 5, 2 | query-time extraction |
 | 8 | Confront another author or a doctrine | 7, 1 | search with names, `attribue` and `critique` |
-| 9 | Transpose | 2 through lookup_terms, 5, 7 | lookup_terms (fastText neighbours) |
+| 9 | Transpose | 2 through lexical_field, 5, 7 | lexical_field from a term (absorbs lookup_terms, 2026-12-18) |
 
 - Only type 1 runs without a loop; it reports an ambiguity when it sees one.
 - A question gets one or more types. Unfolding the graph from them gives the skeleton of the question tree (dec-query-time-reasoning-graph), with sub-questions proper to the question; its size sets the depth of the loop and the budget.

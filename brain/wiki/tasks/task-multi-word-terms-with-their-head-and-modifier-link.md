@@ -22,5 +22,5 @@ Agreed with the user on 2026-12-17 (src-user-direction-on-the-roadmap-after-s9),
 - Candidates: noun + adjective (élan vital, mémoire pure), noun + de + noun, adjective + noun (libre arbitre), on the spaCy lemmas.
 - Ranked by G2 with a minimum count; C-value lowers a candidate that mostly occurs inside a longer one.
 - Two computed links per expression: to its head word (mémoire pure to mémoire; often names one of its senses) and to its modifier (pur gathers perception, mémoire, souvenir, durée). They share a form, not a meaning: never `affinite`, never evidence; the agent judges.
-- First use: lookup_terms. The user glances at the top 50.
+- First use: lexical_field, which marks the author's Termes,. The user glances at the top 50.
 - Computed once at ingestion; at query time matched in the query and the passages returned (dec-term-inventory-matched-at-query-time).

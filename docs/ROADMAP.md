@@ -15,13 +15,14 @@ interprets: Claude Code, or OpenCode driven by the interface.
 The query typology, the trace and the reasoning loop (dissect v4) are in place. On a first question, C01,
 search alone missed three useful passages, so the other tools come first. In order:
 
-1. **Serve the other tools over MCP** (p1):
-   - `lookup_terms`: the author's terms for a word;
-   - the uses of a word work by work, which tell a question across works which ones to open;
-   - lexical fields, from an image and from a concept;
-   - co-occurrence with specificity, on an inverted index built at ingestion;
-   - token vectors that sort the uses of a term, to judge on a second term;
-   - `list_works`.
+1. **Serve the other tools over MCP** (p1), four separate ones that the agent chooses by need:
+   - `uses_by_work`, first: in which works the author uses a term;
+   - `cooccurrence`: the words a term is significantly associated with, and in which sub-corpus;
+   - `lexical_field`: the words akin to a term, or the fields that form around a concept;
+   - `sort_uses`: the different types of use of a term, to judge on a second term.
+
+   They return leads, quotable only once read. Along with them: several queries per `search`, no repeated text
+   for a passage already returned, one HTTP server kept running.
 2. **Rerun C01** with these tools: do the missed passages come back? This is also the first real run of two
    rules: one sub-question per work where the notion appears, and every returned passage used or set aside
    with a reason.

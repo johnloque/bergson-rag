@@ -111,7 +111,9 @@ FastAPI.
   - The existing API delegates to it, so the interface does not change.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
-  - Start from the trial server; add `list_works`, the agent harness tools and the trace tool. `neighbors` over a
+  - Start from the trial server, which has the trace tool; add four separate harness tools, chosen by the agent by need
+    (decided on 2026-12-18): `uses_by_work`, `cooccurrence`, `lexical_field`, `sort_uses`. They return
+    leads, quotable only once read; no `list_works`. `neighbors` over a
     graph of the whole corpus has no object since 2026-12-17 (relations are extracted only at query time).
   - Stdio first; Claude Code is the primary client.
   - Every call traced in SQLite (`tool_calls`, latency per stage), with optional OpenTelemetry spans

@@ -37,7 +37,8 @@ Kept from the v0 code:
 
 Answer method (v4, 2026-12-17): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
 `eval/harness/dissect_v3.md` for the comparison. It names no author and calls only the corpus tools the
-agent has. Steps: type the question (nine types, brain note dec-query-typology-graph), open the trace with
+agent has. Beside `search`, four tools are to be served (decided on 2026-12-18, see `architecture.md`): the type
+of each question tells the agent which of `uses_by_work`, `lexical_field`, `cooccurrence` and `sort_uses` helps. Steps: type the question (nine types, brain note dec-query-typology-graph), open the trace with
 `write_trace`, search the question as typed, frame it, unfold the skeleton one level at a time (each
 `search` carries the trace_id and the question it serves), extract at reading the relations the passages
 state under an explicit cue, write the agent's moves signed as interpretation, one `write_trace` per

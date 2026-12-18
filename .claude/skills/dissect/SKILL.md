@@ -29,9 +29,10 @@ description says how to call it.
   (the server checks every quote word for word) and your own moves. Once a trace is open, pass its
   `trace_id` and the `question_id` each call serves to `search` and `read_span`: the server logs the
   calls itself. Without `write_trace`, run the same loop and keep the tree in your notes.
-- Other tools, when present: a terms tool (`lookup_terms`) for the author's words for a notion; a tool
-  that shows a word's uses work by work (it tells which works a type 4 node must open); lexical fields
-  from an image or from a concept; co-occurrence. The table of types below says where each helps.
+- Other tools, when present: `uses_by_work` (it tells which works a type 4 node must open);
+  `lexical_field`, from a term (words akin to it, even when the author never uses it) or from a concept
+  (fields that form around it); `cooccurrence` (words it is associated with, by work); `sort_uses`
+  (the types of use of one word). The table of types below says where each helps.
 
 ## Reading rules
 
@@ -75,14 +76,14 @@ Give the question one or more of these types. Each type calls on others: that is
 | # | Type | Calls on | Tools that help |
 |---|---|---|---|
 | 1 | Locate a passage, a work or a bibliographic fact | none | search, read_span |
-| 2 | Define a term | 1 | lookup_terms, search |
-| 3 | Qualify a notion (how the author renders it: images, attributes, neighbours) | 2, 6 | lexical field from a concept, search |
-| 4 | Follow a notion across works | 2, once per work | search with `work_ids`, co-occurrence by work |
-| 5 | Relate two notions | 2 for each, 4 if the period matters | co-occurrence, lexical fields |
-| 6 | Follow an image | 1, 3 | lexical field from an image, co-occurrence |
+| 2 | Define a term | 1 | sort_uses, search |
+| 3 | Qualify a notion (how the author renders it: images, attributes, neighbours) | 2, 6 | lexical_field from a concept, search |
+| 4 | Follow a notion across works | 2, once per work | uses_by_work, search with `work_ids`, cooccurrence by work |
+| 5 | Relate two notions | 2 for each, 4 if the period matters | cooccurrence, lexical_field |
+| 6 | Follow an image | 1, 3 | lexical_field from a term, cooccurrence |
 | 7 | Reconstruct a problem or an argument | 5, 2 | search, reading |
 | 8 | Confront another author or a doctrine | 7, 1 | search with names |
-| 9 | Transpose (a notion of another field or period into the author's terms) | 2 through lookup_terms, 5, 7 | lookup_terms |
+| 9 | Transpose (a notion of another field or period into the author's terms) | 2 through lexical_field, 5, 7 | lexical_field from a term |
 
 A question of type 1 alone gets no tree: search, read, answer, and report an ambiguity if you see one.
 For any other question, open the trace with `write_trace(question=<the user's words, unchanged>,

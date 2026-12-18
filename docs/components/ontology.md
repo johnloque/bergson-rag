@@ -13,7 +13,8 @@ under review.
   PageRank. The agent builds a graph for each question, from the passages it reads, as the trace of its reasoning:
   relations the text states, each with its quote, kept apart from the agent's own moves (which question led to which
   search, which passage raised which tension). A question tree, always tied to the user's question, goes with it.
-  Entry points come from search, `lookup_terms`, fastText kinship, lexical fields both ways (from an image and
+  Entry points come from search and four tools to serve (`uses_by_work`, `lexical_field`, `cooccurrence`,
+  `sort_uses`, decided on 2026-12-18): fastText kinship, lexical fields both ways (from a term and
   from a concept, S10), co-occurrence and BGE-M3 token vectors. The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
   this graph; what is said of traversal and propagation is kept as history.
 - **Co-occurrence with specificity** (decided on 2026-12-17): a candidate tool, sentences holding a list of words
@@ -61,7 +62,8 @@ under review.
     each lemma in pretrained fastText vectors, the same in every passage;
   - `affinite` in mode difference or opposition, attested only, traversed and labelled as a contrast, so a notion can be
     defined by what it is opposed to. Embeddings put opposites close together, so these modes are never suggested;
-  - queries are linked before traversal by `lookup_terms` (revised on 2026-12-09): a corpus term named in the
+  - queries are linked before traversal by `lookup_terms` (revised on 2026-12-09; absorbed by `lexical_field` from a
+    term on 2026-12-18, what follows is the earlier design): a corpus term named in the
     question is matched by its ColBERT vector there against its occurrences in Bergson's sense (best matches,
     date-weighted for a period), never by the question's sentence vector; a word absent from the corpus goes
     through its fastText neighbours, low weight, pruned by the agent; a corpus word that is no Terme returns both its own

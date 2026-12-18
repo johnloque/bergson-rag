@@ -23,16 +23,29 @@ written years apart; a citation gives the date of the text itself.
 Look at the corpus tools you actually have before starting, and call only those. Each tool's own
 description says how to call it.
 
-- `search` (always there): finds passages for a query; the only way to get passages.
+- `search` (always there): finds passages for a query, and returns them to read.
 - `read_span` (always there): reads the rest of a truncated passage. It is not counted as a call.
 - `write_trace`: keeps the trace of your reasoning: the question tree, the relations the passages state
   (the server checks every quote word for word) and your own moves. Once a trace is open, pass its
   `trace_id` and the `question_id` each call serves to `search` and `read_span`: the server logs the
   calls itself. Without `write_trace`, run the same loop and keep the tree in your notes.
-- Other tools, when present: `uses_by_work` (it tells which works a type 4 node must open);
-  `lexical_field`, from a term (words akin to it, even when the author never uses it) or from a concept
+- `uses_by_work`: in which works the author uses a term, how often, with a few leads per work. It tells
+  which works a type 4 node must open; to see more passages of one work, name it in `work_ids` and raise
+  `leads_per_work`. Check the forms counted: a word comes with its family.
+- Other tools, when present: `lexical_field`, from a term (words akin to it, even when the author never uses it) or from a concept
   (fields that form around it); `cooccurrence` (words it is associated with, by work); `sort_uses`
   (the types of use of one word). The table of types below says where each helps.
+
+All but `search`, `read_span` and `write_trace` return **leads**: passage ids with a short extract. A lead
+is not a reading: open it with `read_span` before you quote it or rely on it. Leads you do not open need no
+account. Pass `trace_id` and `question_id` to these tools too; they have a limit of their own, apart from
+the searches.
+
+**Stay critical of what every tool returns**, `search` included. A tool computes; it does not know the
+question. A neighbour, a score, a count, a group or a rank is a hint, never a conclusion, and part of any
+answer is noise. Keep your own reasoning: use what seems useful to the question, leave the rest, and do
+not change course only because a tool put something first. Words, counts and leads left aside need no
+justification; passages returned whole still do (section 4).
 
 ## Reading rules
 
@@ -78,7 +91,7 @@ Give the question one or more of these types. Each type calls on others: that is
 | 1 | Locate a passage, a work or a bibliographic fact | none | search, read_span |
 | 2 | Define a term | 1 | sort_uses, search |
 | 3 | Qualify a notion (how the author renders it: images, attributes, neighbours) | 2, 6 | lexical_field from a concept, search |
-| 4 | Follow a notion across works | 2, once per work | uses_by_work, search with `work_ids`, cooccurrence by work |
+| 4 | Follow a notion across works | 2, once per work | lexical_field, uses_by_work, sort_uses, search with `work_ids` |
 | 5 | Relate two notions | 2 for each, 4 if the period matters | cooccurrence, lexical_field |
 | 6 | Follow an image | 1, 3 | lexical_field from a term, cooccurrence |
 | 7 | Reconstruct a problem or an argument | 5, 2 | search, reading |
@@ -108,9 +121,14 @@ Unfold the types into a tree of sub-questions proper to this question, not gener
   by a reading you already have, is not defined again.
 - A type already on the path is not unfolded again (the graph has cycles: 3 and 6, 2 and 5). Depth is
   at most 3 below q0.
+- For a type 4 node, the tools go in this order by default, skipping those you do not have:
+  `lexical_field` on the notion, of which you keep two to four words that say it (akin is not
+  equivalent, and a word found everywhere tells nothing); `uses_by_work` on each, to see which works to
+  open; `sort_uses` when a word seems to change sense between works; then `search` in each work kept.
+  When the question bears on one precise word, start at `uses_by_work`.
 - A type 4 node opens one child per work where the notion appears, in order of publication, not only
-  the works the question names. Find those works from the first reading, or from the tool that shows
-  a word's uses work by work when you have it. The node itself may be a hub with no call of its own.
+  the works the question names. Find those works with `uses_by_work`, or from the first reading
+  when you do not have it. The node itself may be a hub with no call of its own.
 
 Write only the first level now (`origin: "skeleton"`); deeper levels are written when you reach them,
 once the readings of the level above have shaped them.

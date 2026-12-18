@@ -19,3 +19,6 @@ entities:
 - Validated five separate tools, and leads (ids with short extracts) told apart from passages read.
 - Worded the question each tool answers (dec-separate-harness-tools).
 - Then merged `lookup_terms` into `lexical_field`, which keeps its two entries (term, concept), and validated the boundary with `uses_by_work`: a total count only, nothing by work.
+- Accepted the signatures, `src/lexicon/`, the grouping of the term asked for only, the thresholds and the separate limit; refused a validation step for `sort_uses`: optional correction by form, the agent judges, no clear groups being a signal in itself.
+- Recalled the purpose of `uses_by_work` (which works), and that `lexical_field` comes before it; agreed on the default order for type 4.
+- Asked that the agent stay critical of every tool's output: keep its own reasoning, use what seems useful, leave the noise.

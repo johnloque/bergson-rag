@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-17. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-18. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -32,13 +32,14 @@ existing dev database, unread.
 
 ## MCP trial server
 
-A layer over the retrieval engine: same ranking, no LLM call. Two read-only tools, and one that writes
-the agent's trace:
+A layer over the retrieval engine and the lexical service: same ranking, no LLM call. Three read-only
+tools, and one that writes the agent's trace:
 
 | Tool | Arguments | Returns |
 |---|---|---|
 | `search` | `query`, `k` (5 by default, 10 at most), `work_ids` (optional), `trace_id` and `question_id` (optional) | The best passages, each with its id, a ready-to-use reference and its verbatim text |
 | `read_span` | `passage_id`, `start_word` (0 by default), `trace_id` and `question_id` (optional) | Up to 800 words of one passage from that word |
+| `uses_by_work` | `term`, `work_ids` (optional), `family` (true by default), `leads_per_work` (2 by default, 24 at most in all), `trace_id` and `question_id` (optional) | Occurrences and rate per 10,000 words in each work, the forms counted, and leads: passage ids with a 20-word extract |
 | `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions and the passages unaccounted for |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
@@ -58,6 +59,14 @@ Every quote is checked word for word against a passage that a call of the trace 
 against `knowledge/schema.yaml`, the tree against its rules; one failing item and nothing is stored.
 Search calls are capped at 40 per trace. A trace closes with at least one counter-check, and only when
 every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why.
+
+**Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
+build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in
+`data/processed/lexicon/` (4.5 MB, 4 s); an index older than the chunks is refused. A word is counted with its
+family by a suffix rule (*virtualité* and *virtuellement* with *virtuel*), each lemma apart; an expression is
+consecutive lemmas with nothing between. Its passages are **leads**: logged apart in the trace, not quotable
+until `read_span` or `search` returns them, with nothing to account for. Lexical calls have their own limit of
+40. The agent stays critical of every output: it uses what serves the question and leaves the noise. On *virtuel*: 6 ms, 6,300 characters, 2,500 without leads (the first call takes 0.2 s).
 
 **Connect Claude Code** (Qdrant running, index built):
 
@@ -111,8 +120,8 @@ FastAPI.
   - The existing API delegates to it, so the interface does not change.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
-  - Start from the trial server, which has the trace tool; add four separate harness tools, chosen by the agent by need
-    (decided on 2026-12-18): `uses_by_work`, `cooccurrence`, `lexical_field`, `sort_uses`. An expression such as *élan vital* counts as one term. They return
+  - Start from the trial server, which has the trace tool; add the remaining harness tools, chosen by the agent by need
+    (decided on 2026-12-18; `uses_by_work` is served): `cooccurrence`, `lexical_field`, `sort_uses`. An expression such as *élan vital* counts as one term. They return
     leads, quotable only once read; no `list_works`. `neighbors` over a
     graph of the whole corpus has no object since 2026-12-17 (relations are extracted only at query time).
   - Stdio first; Claude Code is the primary client.

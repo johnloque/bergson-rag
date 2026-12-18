@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-17 (roadmap after S9). Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-18 (roadmap after S9). Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -13,9 +13,10 @@ under review.
   PageRank. The agent builds a graph for each question, from the passages it reads, as the trace of its reasoning:
   relations the text states, each with its quote, kept apart from the agent's own moves (which question led to which
   search, which passage raised which tension). A question tree, always tied to the user's question, goes with it.
-  Entry points come from search and four tools to serve (`uses_by_work`, `lexical_field`, `cooccurrence`,
-  `sort_uses`, decided on 2026-12-18): fastText kinship, lexical fields both ways (from a term and
-  from a concept, S10), co-occurrence and BGE-M3 token vectors. The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
+  Entry points come from search and four tools (`uses_by_work`, served; `lexical_field`, `cooccurrence`,
+  `sort_uses`, to serve; decided on 2026-12-18): fastText kinship, lexical fields both ways (from a term and
+  from a concept, S10), co-occurrence and BGE-M3 token vectors (uncorrected, they sorted *virtuel* by number, not
+  by sense: a correction by form is an option, and the agent judges the groups). The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
   this graph; what is said of traversal and propagation is kept as history.
 - **Co-occurrence with specificity** (decided on 2026-12-17): a candidate tool, sentences holding a list of words
   with contrast or likeness cues, partners ranked by log-likelihood over the corpus's sentences; an inverted index

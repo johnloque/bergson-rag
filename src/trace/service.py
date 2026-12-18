@@ -26,6 +26,9 @@ from src.trace.store import TraceStore
 SCHEMA = Path(__file__).resolve().parents[2] / "knowledge" / "schema.yaml"
 MAX_CALLS = 40  # dec-tree-building-beta-then-planned: only ensures the loop stops
 UNCOUNTED_TOOLS = {"read_span"}  # reading on is not a new call (eval/harness/typology_trees.md)
+# Lexical tools return leads, not passages read; they have a limit of their own.
+LEAD_TOOLS = {"uses_by_work", "cooccurrence", "lexical_field", "sort_uses"}
+MAX_LEAD_CALLS = 40
 MAX_DEPTH = 3  # below q0; a counter-check may hang one level lower
 QUOTE_WORDS = (3, 80)
 COMPUTED_MODES = {("mentionne", "simple")}
@@ -199,19 +202,25 @@ class TraceService:
             depth += 1
         return depth
 
-    def _check_quote(self, passage: str, quote: str, returned: set[str]) -> list[str]:
+    def _check_quote(self, passage: str, quote: str, returned: dict) -> list[str]:
         text = self.passage_text(passage)
         if text is None:
             return [f"unknown passage {passage}"]
         problems = []
-        if passage not in returned:
-            problems.append(f"{passage} was returned by no call of this trace")
+        if passage not in returned["all"]:
+            problems.append(self._not_returned(passage, returned))
         low, high = QUOTE_WORDS
         if not low <= word_count(quote) <= high:
             problems.append(f"quote of {word_count(quote)} words, {low} to {high} expected")
         if wrong := mismatch(quote, text):
             problems.append(f"quote not verbatim in {passage}: {wrong}")
         return problems
+
+    @staticmethod
+    def _not_returned(passage: str, returned: dict) -> str:
+        if passage in returned["leads"]:
+            return f"{passage} is only a lead: open it with read_span before relying on it"
+        return f"{passage} was returned by no call of this trace"
 
     def _check_relation(self, r: Relation, nodes: dict, returned: dict) -> list[str]:
         spec = text_relations()[r.relation]
@@ -229,7 +238,7 @@ class TraceService:
         if modes is not None and (r.mode not in modes or (r.relation, r.mode) in COMPUTED_MODES):
             allowed = [m for m in modes if (r.relation, m) not in COMPUTED_MODES]
             problems.append(f"mode {r.mode} of {r.relation}, expected one of {allowed}")
-        problems += self._check_quote(r.passage, r.quote, returned["all"])
+        problems += self._check_quote(r.passage, r.quote, returned)
         text = self.passage_text(r.passage)
         if text is None:
             return problems
@@ -255,18 +264,18 @@ class TraceService:
                 problems += [
                     f"antecedent of `{side}`: {p}"
                     for p in self._check_words(end.antecedent.passage, end.antecedent.words,
-                                               returned["all"])
+                                               returned)
                 ]  # fmt: skip
         if spec.get("same_type") and source.type != r.target.type:
             problems.append("ends of different types")
         return problems
 
-    def _check_words(self, passage: str, words: str, returned: set[str]) -> list[str]:
+    def _check_words(self, passage: str, words: str, returned: dict) -> list[str]:
         text = self.passage_text(passage)
         if text is None:
             return [f"unknown passage {passage}"]
-        if passage not in returned:
-            return [f"{passage} was returned by no call of this trace"]
+        if passage not in returned["all"]:
+            return [self._not_returned(passage, returned)]
         return [] if contains(text, words) else [f"«{words}» is not in {passage}"]
 
     def _check_move(
@@ -275,7 +284,7 @@ class TraceService:
         problems = []
         for ref in m.rests_on:
             if isinstance(ref, Evidence):
-                problems += self._check_quote(ref.passage, ref.quote, returned["all"])
+                problems += self._check_quote(ref.passage, ref.quote, returned)
             elif ref == m.id:
                 problems.append("a move cannot rest on itself")
             elif ref not in relation_ids | move_ids:
@@ -308,9 +317,7 @@ class TraceService:
             if not m.passages:
                 problems.append("sets_aside names the passages it leaves unused")
             problems += [
-                f"{p} was returned by no call of this trace"
-                for p in m.passages
-                if p not in returned["all"]
+                self._not_returned(p, returned) for p in m.passages if p not in returned["all"]
             ]
         elif m.passages:
             problems.append("passages belong to sets_aside")
@@ -345,7 +352,11 @@ class TraceService:
                 raise TraceError([f"trace {trace_id} is closed"])
             if question_id not in {q["id"] for q in trace["questions"]}:
                 raise TraceError([f"unknown question {question_id}: write it first"])
-            counted = tool not in UNCOUNTED_TOOLS
+            counted = tool not in UNCOUNTED_TOOLS | LEAD_TOOLS
+            if tool in LEAD_TOOLS and self._lead_calls(trace) >= MAX_LEAD_CALLS:
+                raise TraceError(
+                    [f"limit of {MAX_LEAD_CALLS} lexical calls reached: go on with search"]
+                )
             if counted and self._counted(trace) >= MAX_CALLS:
                 raise TraceError(
                     [f"limit of {MAX_CALLS} calls reached: write stop with reason limit"]
@@ -358,13 +369,22 @@ class TraceService:
             self.store.save(trace)
             return call_id
 
-    def end_call(self, trace_id: str, call_id: str, returned: list[str] | None) -> None:
-        """Record what the call returned; None if it failed."""
+    def end_call(
+        self,
+        trace_id: str,
+        call_id: str,
+        returned: list[str] | None,
+        leads: list[str] | None = None,
+    ) -> None:
+        """Record the passages the call returned whole, None if it failed, and its leads:
+        passages it only pointed to, neither quotable nor to account for."""
         with self._lock:
             trace = self.store.load(trace_id)
             call = next(c for c in trace["calls"] if c["id"] == call_id)
             call["ms"] = round((time.time() - call.pop("started")) * 1000)
             call["returned"] = returned if returned is not None else []
+            if leads is not None:
+                call["leads"] = leads
             if returned is None:
                 call["failed"] = True
             self.store.save(trace)
@@ -376,9 +396,14 @@ class TraceService:
         return sum(c["counted"] and not c.get("failed") for c in trace["calls"])
 
     @staticmethod
+    def _lead_calls(trace: dict) -> int:
+        return sum(c["tool"] in LEAD_TOOLS and not c.get("failed") for c in trace["calls"])
+
+    @staticmethod
     def _returned(trace: dict) -> dict:
         by_call = {c["id"]: set(c["returned"] or ()) for c in trace["calls"]}
-        return {"by_call": by_call, "all": set().union(*by_call.values())}
+        leads = set().union(*(c.get("leads", ()) for c in trace["calls"]))
+        return {"by_call": by_call, "all": set().union(*by_call.values()), "leads": leads}
 
     @classmethod
     def unaccounted(cls, trace: dict) -> list[str]:

@@ -1,9 +1,11 @@
-"""MCP server: `search` and `read_span` over the retrieval engine, and
-`write_trace`, the only tool that writes (dec-trace-format). No LLM.
+"""MCP server: `search` and `read_span` over the retrieval engine, the lexical
+tools over `src/lexicon/` (dec-separate-harness-tools), and `write_trace`, the only
+tool that writes (dec-trace-format). No LLM.
 
 Usage: uv run --group mcp python -m src.mcp_server.main [--http] [--port 8200] [--log calls.jsonl]
   [--traces data/traces]
-Requires Qdrant running with the built index. Over stdio, stdout carries the
+Requires Qdrant running with the built index, and the lexical index
+(scripts/build_lexicon.py) for the lexical tools. Over stdio, stdout carries the
 protocol: never print to it.
 
 --log appends one JSON line per tool call (spike S11): the tool, its arguments,
@@ -22,6 +24,7 @@ import json
 import threading
 import time
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 from typing import Annotated
 
@@ -40,11 +43,14 @@ from src.api.dependencies import (
     get_sparse_embedder,
 )
 from src.ids import CORPUS_ID
+from src.lexicon.index import Lexicon, LexiconError
+from src.lexicon.uses import MAX_LEADS, Uses
+from src.lexicon.uses import uses_by_work as find_uses
 from src.mcp_server.spans import Span, cut
 from src.retrieval.filtering import filtered_hybrid_search
 from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, rerank
 from src.trace.model import Move, Question, Relation, Stop
-from src.trace.service import MAX_CALLS, TraceError, TraceService
+from src.trace.service import MAX_CALLS, MAX_LEAD_CALLS, TraceError, TraceService
 from src.trace.store import JsonTraceStore
 from src.works import WORKS, resolve_paragraph_metadata
 
@@ -58,15 +64,20 @@ INSTRUCTIONS = (
     "the long ones, cut after 800 words: read the rest with read_span when you rely on them. Quote "
     "only text returned by these tools, word for word, and give the passage_id of every quote in "
     "square brackets, e.g. [bergson_1907_EC_s3_p15]. If the passages do not answer the question, "
-    "say so. To keep the trace of a reasoning, open it with write_trace, then pass its trace_id "
-    "and the question_id each call serves to search and read_span; the server logs those calls. "
-    f"At most {MAX_CALLS} search calls per trace."
+    "say so. uses_by_work returns counts and leads, passage ids with a short extract: open a lead "
+    "with read_span before you quote it or rely on it. Judge what any tool returns: scores and "
+    "counts are hints, and some of it is noise. To keep the trace of a reasoning, open it "
+    "with write_trace, then pass its trace_id "
+    "and the question_id each call serves to the other tools; the server logs those calls. "
+    f"At most {MAX_CALLS} search calls and {MAX_LEAD_CALLS} lexical calls per trace."
 )
 TRACES = Path("data/traces")
+PROCESSED = Path(__file__).resolve().parents[2] / "data" / "processed"
 
 # One model call at a time, and no double loading between warm-up and a first call.
 _engine_lock = threading.Lock()
 _log_lock = threading.Lock()
+_lexicon_lock = threading.Lock()
 _call_log: Path | None = None
 
 
@@ -102,6 +113,10 @@ class ReadSpanOut(SpanOut):
     call_id: str | None = Field(default=None, description="Id of this call in the trace")
 
 
+class UsesOut(Uses):
+    call_id: str | None = Field(default=None, description="Id of this call in the trace")
+
+
 class TraceOut(BaseModel):
     trace_id: str
     added: list[str] = Field(description="Ids stored by this call")
@@ -112,6 +127,16 @@ class TraceOut(BaseModel):
         description="Returned passages not yet used in a relation or quote, nor set aside"
     )
     closed: bool
+
+
+@cache
+def _load_lexicon() -> Lexicon:
+    return Lexicon.load(PROCESSED)
+
+
+def get_lexicon() -> Lexicon:
+    with _lexicon_lock:  # no double loading between warm-up and a first call
+        return _load_lexicon()
 
 
 def passage_payload(passage_id: str) -> dict | None:
@@ -153,7 +178,12 @@ def begin_traced(trace_id: str | None, question_id: str | None, tool: str, argum
 
 
 def log_call(
-    ctx: Context, tool: str, arguments: dict, passage_ids: list[str], started: float
+    ctx: Context,
+    tool: str,
+    arguments: dict,
+    passage_ids: list[str],
+    started: float,
+    leads: list[str] | None = None,
 ) -> None:
     """Append one line to the call log, if there is one. Never raises into the tool."""
     if _call_log is None:
@@ -171,6 +201,8 @@ def log_call(
         "passage_ids": passage_ids,
         "ms": round((time.perf_counter() - started) * 1000),
     }
+    if leads is not None:
+        line["leads"] = leads
     with _log_lock, _call_log.open("a", encoding="utf-8") as log:
         log.write(json.dumps(line, ensure_ascii=False) + "\n")
 
@@ -271,6 +303,56 @@ def read_span(
     )
 
 
+@server.tool(annotations=READ_ONLY)
+def uses_by_work(
+    term: Annotated[
+        str,
+        Field(min_length=1, description="A word, or an expression such as « élan vital »"),
+    ],
+    work_ids: Annotated[
+        list[str] | None, Field(description=f"Limit to these works: {', '.join(WORKS)}")
+    ] = None,
+    family: Annotated[
+        bool,
+        Field(
+            description="Count a word with its family, virtualité with virtuel; never for an "
+            "expression"
+        ),
+    ] = True,
+    leads_per_work: Annotated[
+        int, Field(ge=0, le=MAX_LEADS, description=f"Passages shown, {MAX_LEADS} at most in all")
+    ] = 2,
+    trace_id: TraceId = None,
+    question_id: QuestionId = None,
+    ctx: Context = None,
+) -> UsesOut:
+    """In which works does the author use this term? Occurrences and rate per 10,000 words in each
+    work of the corpus, the forms counted, and leads: passages to open with read_span before
+    quoting. To see more passages of one work, name it in work_ids and raise leads_per_work."""
+    started = time.perf_counter()
+    unknown = sorted(set(work_ids or ()) - set(WORKS))
+    if unknown:
+        raise ToolError(f"Unknown work_ids {unknown}. Known: {list(WORKS)}")
+    arguments = {
+        "term": term,
+        "work_ids": work_ids,
+        "family": family,
+        "leads_per_work": leads_per_work,
+    }
+    call_id = begin_traced(trace_id, question_id, "uses_by_work", arguments)
+    returned, leads = None, None
+    try:
+        uses = find_uses(get_lexicon(), term, work_ids, family, leads_per_work)
+        returned, leads = [], [lead.passage_id for w in uses.works for lead in w.leads]
+    except LexiconError as error:
+        raise ToolError(str(error)) from error
+    finally:
+        if call_id:
+            traces.end_call(trace_id, call_id, returned, leads)
+    log_call(ctx, "uses_by_work", arguments, [], started, leads)
+    return UsesOut(call_id=call_id, **uses.model_dump())
+
+
 @server.tool(annotations=WRITES)
 def write_trace(
     trace_id: Annotated[
@@ -308,6 +390,10 @@ def write_trace(
 
 def warm_up() -> None:
     """Load the models without delaying the handshake, which clients time out."""
+    try:
+        get_lexicon()
+    except LexiconError:
+        pass  # each lexical call says what is missing
     with _engine_lock:
         get_dense_embedder()
         get_sparse_embedder()

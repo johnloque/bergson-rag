@@ -3,7 +3,7 @@ id: task-serve-the-harness-tools-over-mcp
 type: task
 title: Serve the harness tools over MCP
 summary: uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools; uses_by_work first.
-status: todo
+status: doing
 priority: p1
 created: &id001 2026-12-17
 updated: 2026-12-18
@@ -23,3 +23,7 @@ Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/le
 2026-12-18: scope and gaps with the prototypes in dec-separate-harness-tools.
 
 2026-12-18, order agreed with the user: uses_by_work, cooccurrence, the inventory of expressions (task-multi-word-terms-with-their-head-and-modifier-link), lexical_field, sort_uses. An expression such as élan vital counts as one term.
+
+2026-12-18, uses_by_work served (src/lexicon/). On virtuel: 197 occurrences in 138 passages, all eight works, 6 ms, 6,300 characters (2,500 without leads; indented JSON, above the 4,000 aimed at). Passages are ranked by occurrences: of the three missed on C01, 2S_s4_p21 is first for possible; MM_s4_p3 (virtuel) comes 23rd of 33 and EC_s3_p58 (possible) 10th of 96 in their work, so they show only when the agent asks for more leads in one work.
+
+2026-12-18, reading the C01 rerun: look first at whether the agent opens the works uses_by_work points to (Les Deux Sources above all), then at the three missed passages. Crossing virtuel and possible can bring back 2S_s4_p21 only: MM_s4_p3 has no possible, EC_s3_p58 no virtuel.

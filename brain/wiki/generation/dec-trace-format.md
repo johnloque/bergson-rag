@@ -40,3 +40,5 @@ dec-query-time-reasoning-graph and dec-api-and-mcp-fronts ask for a trace in two
 ## Consequences
 
 Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display through the API and the beta data (task-collect-beta-data-on-trees-calls-and-satisfaction) read these files.
+
+2026-12-18: lexical tools (dec-separate-harness-tools) log their passages in the call's `leads`, with `returned` empty. A lead cannot be quoted nor set aside, and needs no account, until read_span or search returns it. Their calls are outside the 40 searches, with a limit of 40 of their own.

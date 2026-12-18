@@ -15,6 +15,8 @@ dependencies = [
     # a name only ever pulled in transitively isn't a dependency this
     # project's own pyproject.toml can rely on staying resolved.
     "httpx==0.28.1",
+    # Imported by src/lexicon/; same reason as httpx.
+    "numpy==2.5.2",
     # Used by the brain/ memory hooks run through `uv run`.
     "pyyaml==6.0.3",
     "qdrant-client==1.19.0",

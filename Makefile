@@ -14,6 +14,7 @@ build-index:
 	docker compose up -d qdrant
 	uv run python scripts/run_ingestion.py
 	uv run python scripts/build_index.py
+	uv run python scripts/build_lexicon.py
 
 # Native ml_service setup (docs/legacy/dockerization.md, feat/native-ml-service) --
 # the fast, default path for dense/sparse embedding and cross-encoder

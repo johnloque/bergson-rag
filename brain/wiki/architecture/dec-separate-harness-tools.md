@@ -51,3 +51,22 @@ Gaps between these questions and the prototypes, seen on 2026-12-18:
 - `cooccurrence`: G2 is computed over the whole corpus, with a mere split of joint sentences by work; the sub-corpus question needs G2 within each work.
 - `sort_uses`: groups come unnamed, always two at least; tested on one word.
 - Multi-word terms: an expression is one term for `uses_by_work`, `cooccurrence` and `sort_uses` (consecutive lemmas); `lexical_field` from a concept brings expressions out once their inventory is built.
+
+## Agreed on 2026-12-18, before the code
+
+- Code in `src/lexicon/` (no MCP, no LLM, no Qdrant); the MCP server only validates, traces and shapes. `scripts/build_lexicon.py` prepares one row per word (lemma, form, passage, sentence, position) at ingestion; counts and G2 are computed on demand. An index older than the chunks is refused.
+- A word is counted with its family by a suffix rule (-té and -ment to the adjective, short list of exceptions), each lemma counted apart; `family=false` undoes it. Only the term asked for is grouped, never its partners: in S9 merging réalité into réel raised virtuel-réel from 52 to 60 sentences. fastText cannot replace the exceptions (qualité-quel 0.29, actualité-actuel 0.28).
+- `cooccurrence`: no ranking under 10 sentences; a partner needs 3 shared sentences and G2 >= 10.8, and is marked fragile under 5.
+- `sort_uses` is served with no validation step: correction by form as an option, and the agent judges whether groups are clear; their absence is a signal (dec-token-vectors-sort-the-uses-of-a-term).
+- These calls do not count in the 40 searches; they have their own limit of 40 (dec-trace-format).
+
+## What uses_by_work is for (user, 2026-12-18)
+
+It tells which works to open, hence which branches of a type 4 tree; finding the passages is the work of `search`. Do not judge it, nor tune its leads, on the rank of known passages. On C01 the tree had no branch for Les Deux Sources, Durée et simultanéité or L'Énergie spirituelle, where virtuel occurs 33, 32 and 21 times.
+
+- It counts a word, not a notion. `lexical_field` before it helps when a notion is there without its word, in part: its words are akin, not equivalent; frequent ones (réel) are everywhere; the concept entry starts from passages that hold the word.
+- Whether one word has one sense across works is for `sort_uses` and reading.
+
+## The agent stays critical (user, 2026-12-18)
+
+For every tool, the agent keeps its own reasoning: it uses what seems useful to the question and leaves aside what is noise. So tools show what lets it judge (counts, forms, expected values, warnings) and never present a score as a conclusion. Words and leads left aside need no reason; passages returned whole keep the rule of dec-trace-format.

@@ -7,12 +7,14 @@ import asyncio
 import json
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 pytest.importorskip("mcp")
 
 from mcp import Client  # noqa: E402
 
+from src.lexicon.index import Lexicon, LexiconError  # noqa: E402
 from src.mcp_server import main  # noqa: E402
 from src.trace.store import JsonTraceStore  # noqa: E402
 
@@ -59,7 +61,7 @@ def test_only_write_trace_writes():
             return (await client.list_tools()).tools
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
-    assert set(tools) == {"search", "read_span", "write_trace"}
+    assert set(tools) == {"search", "read_span", "uses_by_work", "write_trace"}
     assert [name for name, tool in tools.items() if not tool.annotations.read_only_hint] == [
         "write_trace"
     ]
@@ -176,3 +178,37 @@ def test_traced_calls_feed_the_quote_check():
 def test_traced_call_arguments(arguments, message):
     result = call("search", query="durée", **arguments)
     assert result.is_error and message in result.content[0].text
+
+
+@pytest.fixture
+def lexicon(monkeypatch):
+    columns = {
+        "lemmas": np.array(["durée", "la"]), "forms": np.array(["durée", "la"]),
+        "poss": np.array(["DET", "NOUN"]), "lemma": np.array([1, 0]), "form": np.array([1, 0]),
+        "pos": np.array([0, 1]), "passage": np.array([0, 0]), "sentence": np.array([0, 0]),
+        "start": np.array([0, 3]), "end": np.array([2, 8]), "follows": np.array([0, 1]),
+    }  # fmt: skip
+    passages = [{"id": "bergson_1907_EC_s3_p15", "work": "1907_EC", "text": "la durée"}]
+    monkeypatch.setattr(main, "get_lexicon", lambda: Lexicon(passages, columns))
+
+
+def test_uses_by_work_is_traced_as_leads(lexicon, monkeypatch, tmp_path):
+    log = tmp_path / "calls.jsonl"
+    monkeypatch.setattr(main, "_call_log", log)
+    trace_id = call("write_trace", question="La durée ?", types=[4]).structured_content["trace_id"]
+    out = call("uses_by_work", term="la durée", trace_id=trace_id, question_id="q0")
+    uses = out.structured_content
+    assert (uses["call_id"], uses["term"], uses["occurrences"]) == ("c1", "durée", 1)
+    [logged] = main.traces.store.load(trace_id)["calls"]
+    assert (logged["returned"], logged["leads"]) == ([], ["bergson_1907_EC_s3_p15"])
+    assert not logged["counted"]
+    assert json.loads(log.read_text())["leads"] == ["bergson_1907_EC_s3_p15"]
+
+
+def test_lexical_errors_reach_the_agent(monkeypatch):
+    def missing():
+        raise LexiconError("no lexical index: run scripts/build_lexicon.py")
+
+    monkeypatch.setattr(main, "get_lexicon", missing)
+    assert "build_lexicon.py" in call("uses_by_work", term="durée").content[0].text
+    assert "Unknown work_ids" in call("uses_by_work", term="x", work_ids=["1907"]).content[0].text

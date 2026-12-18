@@ -70,3 +70,5 @@ It tells which works to open, hence which branches of a type 4 tree; finding the
 ## The agent stays critical (user, 2026-12-18)
 
 For every tool, the agent keeps its own reasoning: it uses what seems useful to the question and leaves aside what is noise. So tools show what lets it judge (counts, forms, expected values, warnings) and never present a score as a conclusion. Words and leads left aside need no reason; passages returned whole keep the rule of dec-trace-format.
+
+Added the same day: critical does not mean only trusting or rejecting what a tool brings back, passage or figure. The agent questions it, is surprised by it, uses it to steer its next questions, and settles afterwards what it was worth.

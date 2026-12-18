@@ -23,7 +23,7 @@ generated: true
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
-- `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; search, read_span, uses_by_work and write_trace served; three harness tools to come.
+- `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; search, read_span, uses_by_work, cooccurrence and write_trace served; two harness tools to come.
 - `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
 - `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction and automatic status rules.
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.

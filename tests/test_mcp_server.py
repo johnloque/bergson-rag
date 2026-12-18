@@ -61,7 +61,7 @@ def test_only_write_trace_writes():
             return (await client.list_tools()).tools
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
-    assert set(tools) == {"search", "read_span", "uses_by_work", "write_trace"}
+    assert set(tools) == {"search", "read_span", "uses_by_work", "cooccurrence", "write_trace"}
     assert [name for name, tool in tools.items() if not tool.annotations.read_only_hint] == [
         "write_trace"
     ]
@@ -203,6 +203,18 @@ def test_uses_by_work_is_traced_as_leads(lexicon, monkeypatch, tmp_path):
     assert (logged["returned"], logged["leads"]) == ([], ["bergson_1907_EC_s3_p15"])
     assert not logged["counted"]
     assert json.loads(log.read_text())["leads"] == ["bergson_1907_EC_s3_p15"]
+
+
+def test_cooccurrence_is_traced_as_leads(lexicon):
+    trace_id = call("write_trace", question="La durée ?", types=[5]).structured_content["trace_id"]
+    traced = {"trace_id": trace_id, "question_id": "q0"}
+    out = call("cooccurrence", terms=["la", "durée"], **traced).structured_content
+    assert (out["call_id"], out["pairs"][0]["shared"]) == ("c1", 1)
+    [logged] = main.traces.store.load(trace_id)["calls"]
+    assert (logged["returned"], logged["leads"]) == ([], ["bergson_1907_EC_s3_p15"])
+    assert not logged["counted"]
+    assert call("cooccurrence", terms=[]).is_error
+    assert call("cooccurrence", terms=list("abcde")).is_error
 
 
 def test_lexical_errors_reach_the_agent(monkeypatch):

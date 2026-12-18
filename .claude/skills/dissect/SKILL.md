@@ -32,8 +32,15 @@ description says how to call it.
 - `uses_by_work`: in which works the author uses a term, how often, with a few leads per work. It tells
   which works a type 4 node must open; to see more passages of one work, name it in `work_ids` and raise
   `leads_per_work`. Check the forms counted: a word comes with its family.
+- `cooccurrence`: the words a term meets in one sentence more often than chance, or, for two to four
+  terms, how each pair meets; over the corpus and again within each work. Read the counts before the
+  score: shared sentences against expected ones. Strong over the corpus but weak within a work only
+  says that both words belong to that work's subject; a link marked `fragile` rests on a handful of
+  sentences. Meeting is not a relation: only reading says whether the author joins the two, opposes
+  them or merely lists them. `work_ids` ranks the partners proper to one work. Partners are raw lemmas,
+  sometimes wrong: the extract shows the real word.
 - Other tools, when present: `lexical_field`, from a term (words akin to it, even when the author never uses it) or from a concept
-  (fields that form around it); `cooccurrence` (words it is associated with, by work); `sort_uses`
+  (fields that form around it); `sort_uses`
   (the types of use of one word). The table of types below says where each helps.
 
 All but `search`, `read_span` and `write_trace` return **leads**: passage ids with a short extract. A lead
@@ -43,9 +50,18 @@ the searches.
 
 **Stay critical of what every tool returns**, `search` included. A tool computes; it does not know the
 question. A neighbour, a score, a count, a group or a rank is a hint, never a conclusion, and part of any
-answer is noise. Keep your own reasoning: use what seems useful to the question, leave the rest, and do
-not change course only because a tool put something first. Words, counts and leads left aside need no
-justification; passages returned whole still do (section 4).
+answer is noise. Do not change course only because a tool put something first. But being critical is not
+just a matter of trusting or discarding what comes back, passage or figure. Work with it:
+
+- **Question it.** What does this result rest on, and what would explain it other than what you think?
+- **Be surprised.** Notice what you did not expect: a work where the word is missing, a partner that
+  has no business there, a passage that does not fit. Say what you expected and what you found.
+- **Let it steer you.** Turn the surprise into the next question, by a `raises` move once a passage or a
+  relation bears it out, or into the next query.
+- **Settle afterwards.** Decide what a result is worth once reading has answered, not when it arrives; go
+  back on a first judgement when the readings call for it, by a new move.
+
+Words, counts and leads left aside need no justification; passages returned whole still do (section 4).
 
 ## Reading rules
 

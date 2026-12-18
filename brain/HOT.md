@@ -13,8 +13,8 @@ updated: 2026-12-18
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/harness-tools, from feat/dissect-v4)
-- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): uses_by_work served, from src/lexicon/ (index by
-  scripts/build_lexicon.py). Left, one step at a time with a real result shown: cooccurrence, inventory of expressions
+- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): uses_by_work and cooccurrence served, from src/lexicon/ (index by
+  scripts/build_lexicon.py). Left, one step at a time with a real result shown: inventory of expressions
   (task-multi-word-terms-with-their-head-and-modifier-link, p1), lexical_field, sort_uses (no validation step).
   Default tool order for type 4: dec-query-typology-graph.
 - Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. Run on C01 over HTTP (the server is not
@@ -43,7 +43,7 @@ updated: 2026-12-18
 ## Next step
 - task-serve-the-harness-tools-over-mcp (p1), then rerun C01, not before; then task-compare-the-harness-with-dissect-v3.
 - Prototypes: eval/scripts/lexical_kinship.py (S10), eval/s9/links.py, eval/token_senses/run.py. Served: search,
-  read_span, uses_by_work, write_trace. API and MCP: two thin fronts over one retrieval service.
+  read_span, uses_by_work, cooccurrence, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
   (G2 >= 50, ratio >= 3). Never commit whole passages (q-corpus-license).
 

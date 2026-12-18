@@ -15,9 +15,8 @@ interprets: Claude Code, or OpenCode driven by the interface.
 The query typology, the trace and the reasoning loop (dissect v4) are in place. On a first question, C01,
 search alone missed three useful passages, so the other tools come first. In order:
 
-1. **Serve the other tools over MCP** (p1), separate ones that the agent chooses by need (`uses_by_work` is served):
-   - `cooccurrence`, next: the words a term is significantly associated with, and in which sub-corpus;
-   - then the **inventory of expressions** (p1, from phase 6), built at ingestion: noun and adjective patterns, G2,
+1. **Serve the other tools over MCP** (p1), separate ones that the agent chooses by need (`uses_by_work` and `cooccurrence` are served):
+   - next, the **inventory of expressions** (p1, from phase 6), built at ingestion: noun and adjective patterns, G2,
      C-value, each expression linked to its head and modifier; the user glances at the first 50;
    - `lexical_field`: the words akin to a term, or the fields that form around a concept;
    - `sort_uses`: the different types of use of a term, with an optional correction by form; the agent judges whether

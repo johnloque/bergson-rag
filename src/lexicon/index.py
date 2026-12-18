@@ -78,6 +78,20 @@ class Lexicon:
     def words_by_work(self) -> np.ndarray:
         return np.bincount(self.work, minlength=len(self.works))
 
+    @cached_property
+    def work_of_sentence(self) -> np.ndarray:
+        """Work of every sentence, -1 for the few that hold no word."""
+        works = np.full(int(self.columns["sentence"].max(initial=-1)) + 1, -1)
+        works[self.columns["sentence"]] = self.work
+        return works
+
+    @cached_property
+    def lemmas_of_sentences(self) -> tuple[np.ndarray, np.ndarray]:
+        """(sentence, lemma) of every lemma of every sentence, each counted once."""
+        size = len(self.columns["lemmas"])
+        pairs = np.unique(self.columns["sentence"].astype(np.int64) * size + self.columns["lemma"])
+        return pairs // size, pairs % size
+
     def _most_frequent(self, key: str, value: str) -> dict[str, str]:
         """For each `key` of the index, the `value` it most often goes with."""
         keys, values = self.columns[f"{key}s"], self.columns[f"{value}s"]

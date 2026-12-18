@@ -168,7 +168,7 @@ entities:
   - brick-stable-passage-ids
 - id: brick-mcp-server
   name: MCP server
-  summary: MCP tools over the retrieval engine; search, read_span, uses_by_work and write_trace served; three harness tools to come.
+  summary: MCP tools over the retrieval engine; search, read_span, uses_by_work, cooccurrence and write_trace served; two harness tools to come.
   status: in_progress
   code_paths:
   - src/mcp_server/

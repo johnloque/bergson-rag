@@ -23,6 +23,7 @@ import argparse
 import json
 import threading
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
@@ -43,6 +44,8 @@ from src.api.dependencies import (
     get_sparse_embedder,
 )
 from src.ids import CORPUS_ID
+from src.lexicon.cooccurrence import MAX_PARTNERS, MAX_TERMS, Cooccurrences
+from src.lexicon.cooccurrence import cooccurrence as find_cooccurrence
 from src.lexicon.index import Lexicon, LexiconError
 from src.lexicon.uses import MAX_LEADS, Uses
 from src.lexicon.uses import uses_by_work as find_uses
@@ -64,10 +67,11 @@ INSTRUCTIONS = (
     "the long ones, cut after 800 words: read the rest with read_span when you rely on them. Quote "
     "only text returned by these tools, word for word, and give the passage_id of every quote in "
     "square brackets, e.g. [bergson_1907_EC_s3_p15]. If the passages do not answer the question, "
-    "say so. uses_by_work returns counts and leads, passage ids with a short extract: open a lead "
-    "with read_span before you quote it or rely on it. Judge what any tool returns: scores and "
-    "counts are hints, and some of it is noise. To keep the trace of a reasoning, open it "
-    "with write_trace, then pass its trace_id "
+    "say so. uses_by_work and cooccurrence return counts and leads, passage ids with a short "
+    "extract: open a lead with read_span before you quote it or rely on it. Judge what any tool "
+    "returns: scores and counts are hints, and some of it is noise; let what surprises you raise "
+    "the next question, and settle what a result is worth after reading. To keep the trace of a "
+    "reasoning, open it with write_trace, then pass its trace_id "
     "and the question_id each call serves to the other tools; the server logs those calls. "
     f"At most {MAX_CALLS} search calls and {MAX_LEAD_CALLS} lexical calls per trace."
 )
@@ -114,6 +118,10 @@ class ReadSpanOut(SpanOut):
 
 
 class UsesOut(Uses):
+    call_id: str | None = Field(default=None, description="Id of this call in the trace")
+
+
+class CooccurrencesOut(Cooccurrences):
     call_id: str | None = Field(default=None, description="Id of this call in the trace")
 
 
@@ -207,6 +215,38 @@ def log_call(
         log.write(json.dumps(line, ensure_ascii=False) + "\n")
 
 
+def check_works(work_ids: list[str] | None) -> None:
+    unknown = sorted(set(work_ids or ()) - set(WORKS))
+    if unknown:
+        raise ToolError(f"Unknown work_ids {unknown}. Known: {list(WORKS)}")
+
+
+def lexical_call(
+    ctx: Context,
+    tool: str,
+    arguments: dict,
+    trace_id: str | None,
+    question_id: str | None,
+    answer: Callable[[Lexicon], BaseModel],
+    leads_of: Callable[[BaseModel], list[str]],
+) -> dict:
+    """Run a lexical tool, its leads logged apart from the passages returned whole."""
+    started = time.perf_counter()
+    check_works(arguments.get("work_ids"))
+    call_id = begin_traced(trace_id, question_id, tool, arguments)
+    returned, leads = None, None
+    try:
+        out = answer(get_lexicon())
+        returned, leads = [], list(dict.fromkeys(leads_of(out)))
+    except LexiconError as error:
+        raise ToolError(str(error)) from error
+    finally:
+        if call_id:
+            traces.end_call(trace_id, call_id, returned, leads)
+    log_call(ctx, tool, arguments, [], started, leads)
+    return {"call_id": call_id, **out.model_dump()}
+
+
 def span_fields(span: Span) -> dict:
     return {**vars(span), "truncated": span.end_word - span.start_word < span.total_words}
 
@@ -233,9 +273,7 @@ def search(
     """Find the passages of Bergson most relevant to a question. A passage over 800 words is cut to
     its beginning (truncated is true); read_span gives the rest."""
     started = time.perf_counter()
-    unknown = sorted(set(work_ids or ()) - set(WORKS))
-    if unknown:
-        raise ToolError(f"Unknown work_ids {unknown}. Known: {list(WORKS)}")
+    check_works(work_ids)
     arguments = {"query": query, "k": k, "work_ids": work_ids}
     call_id = begin_traced(trace_id, question_id, "search", arguments)
     passage_ids = None
@@ -329,28 +367,55 @@ def uses_by_work(
     """In which works does the author use this term? Occurrences and rate per 10,000 words in each
     work of the corpus, the forms counted, and leads: passages to open with read_span before
     quoting. To see more passages of one work, name it in work_ids and raise leads_per_work."""
-    started = time.perf_counter()
-    unknown = sorted(set(work_ids or ()) - set(WORKS))
-    if unknown:
-        raise ToolError(f"Unknown work_ids {unknown}. Known: {list(WORKS)}")
     arguments = {
         "term": term,
         "work_ids": work_ids,
         "family": family,
         "leads_per_work": leads_per_work,
     }
-    call_id = begin_traced(trace_id, question_id, "uses_by_work", arguments)
-    returned, leads = None, None
-    try:
-        uses = find_uses(get_lexicon(), term, work_ids, family, leads_per_work)
-        returned, leads = [], [lead.passage_id for w in uses.works for lead in w.leads]
-    except LexiconError as error:
-        raise ToolError(str(error)) from error
-    finally:
-        if call_id:
-            traces.end_call(trace_id, call_id, returned, leads)
-    log_call(ctx, "uses_by_work", arguments, [], started, leads)
-    return UsesOut(call_id=call_id, **uses.model_dump())
+    out = lexical_call(
+        ctx, "uses_by_work", arguments, trace_id, question_id,
+        lambda lexicon: find_uses(lexicon, **arguments),
+        lambda uses: [lead.passage_id for w in uses.works for lead in w.leads],
+    )  # fmt: skip
+    return UsesOut(**out)
+
+
+@server.tool(annotations=READ_ONLY)
+def cooccurrence(
+    terms: Annotated[
+        list[str],
+        Field(
+            min_length=1,
+            max_length=MAX_TERMS,
+            description="One term for its partners, several for every pair; a word, or an "
+            "expression such as « élan vital »",
+        ),
+    ],
+    work_ids: Annotated[
+        list[str] | None,
+        Field(description=f"Count in these works only: {', '.join(WORKS)}"),
+    ] = None,
+    limit: Annotated[
+        int, Field(ge=1, le=MAX_PARTNERS, description="Partners shown, for one term")
+    ] = 10,
+    trace_id: TraceId = None,
+    question_id: QuestionId = None,
+    ctx: Context = None,
+) -> CooccurrencesOut:
+    """With which words is this term significantly associated, and in which works? Counted by
+    sentence: shared sentences, those chance would give, and G2, over the works searched and again
+    within each work. A link strong over the corpus and weak within a work only says that both words
+    belong to that work's subject. Terms asked for are counted with their family (virtualité with
+    virtuel), partners are not. Leads are to open with read_span before quoting."""
+    arguments = {"terms": terms, "work_ids": work_ids, "limit": limit}
+    out = lexical_call(
+        ctx, "cooccurrence", arguments, trace_id, question_id,
+        lambda lexicon: find_cooccurrence(lexicon, **arguments),
+        lambda found: [p.lead.passage_id for p in found.partners]
+        + [lead.passage_id for p in found.pairs for lead in p.leads],
+    )  # fmt: skip
+    return CooccurrencesOut(**out)
 
 
 @server.tool(annotations=WRITES)

@@ -22,3 +22,5 @@ entities:
 - Accepted the signatures, `src/lexicon/`, the grouping of the term asked for only, the thresholds and the separate limit; refused a validation step for `sort_uses`: optional correction by form, the agent judges, no clear groups being a signal in itself.
 - Recalled the purpose of `uses_by_work` (which works), and that `lexical_field` comes before it; agreed on the default order for type 4.
 - Asked that the agent stay critical of every tool's output: keep its own reasoning, use what seems useful, leave the noise.
+
+2026-12-18, after cooccurrence was served: whatever the tool, the agent must not just lean on a passage or statistics with its eyes shut, or reject them; it must question itself, be surprised, use them to orient its new questions, and arbitrate a posteriori.

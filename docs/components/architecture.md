@@ -37,7 +37,7 @@ tools, and one that writes the agent's trace:
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `search` | `queries` (1 to 4, each with its `query`, and optional `work_ids` and `question_id`), `k` per query (5 by default, 10 at most), `trace_id` (optional) | The best passages of each query, each passage once, with its id, a ready-to-use reference, its verbatim text and its rank in each search that found it |
+| `search` | `queries` (1 to 4, each with its `query`, and optional `work_ids` and `question_id`), `k` per query (5 by default, 10 at most), `trace_id` (optional) | The best passages of each query, each passage once, with its id, a ready-to-use reference, its verbatim text (or `text_in`, see below) and its rank in each search that found it |
 | `read_span` | `passage_id`, `start_word` (0 by default), `trace_id` and `question_id` (optional) | Up to 800 words of one passage from that word |
 | `uses_by_work` | `term`, `work_ids` (optional), `family` (true by default), `leads_per_work` (2 by default, 24 at most in all), `trace_id` and `question_id` (optional) | Occurrences and rate per 10,000 words in each work, the forms counted, and leads: passage ids with a 20-word extract |
 | `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
@@ -50,6 +50,11 @@ its beginning and marked `truncated`; `read_span` with `start_word` set to the r
 the rest. The audit plan asked for 80-word excerpts; whole passages keep Bergson's argument in view. On 54
 long passages, choosing the part closest to the question kept the key sentence no more often than taking
 the beginning (indicative: one sentence per passage, picked by the agent).
+
+In a trace, a passage whose beginning an earlier call gave (a `search`, or a `read_span` from word 0) comes
+back without its text: `text_in` names that call. It still counts as returned by the new call, and
+`read_span` gives the text again, outside the 40 searches. On the seven C01 queries sent in three calls, 7
+texts of 63 are left out: 136,840 characters instead of 149,624 (-9 %), same rankings, same time.
 
 The server also tells the agent to quote word for word, to give the passage id of every quote, and to say
 when the passages do not answer.

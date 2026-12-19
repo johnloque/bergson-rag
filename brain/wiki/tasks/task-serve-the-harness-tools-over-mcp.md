@@ -45,3 +45,5 @@ Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/le
 2026-12-18, reading the C01 rerun for sort_uses: does the agent name the groups from the contexts, use the correction when they follow the form, and draw a question from them, or does it take the cut for a list of senses?
 
 2026-12-19, several queries per search coded (rules in dec-trace-format). Measured over HTTP on the C01 queries, k=10: c2 to c5 together 7.7 to 8.4 s and 72,697 characters for 34 passages, against 7.8 s and 85,901 characters for 40 apart; c6 and c7, 51,431 characters against 56,167. Rankings identical to separate calls and to the C01 trace. No time is saved by the server, only repeats and round trips. Next: no repeated text for a passage an earlier call returned.
+
+2026-12-19, no repeated text coded (rules in dec-trace-format). Measured over HTTP on the C01 queries, k=10, in three calls: 7 texts of 63 left out, 136,840 characters against 149,624 (-9 %; about -17 % expected with seven separate calls); 15 to 16 s in all, rankings identical to the C01 trace; read_span gives a text again in 25 ms. Next: compact answers for every tool.

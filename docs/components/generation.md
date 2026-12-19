@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-18. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-19. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -42,7 +42,9 @@ of each question tells the agent which of `uses_by_work`, `cooccurrence`, `lexic
 `lexical_field` returns words only. The others return leads: not quotable until read, nothing to account for, and a limit of 40 calls apart from the searches. To follow a notion across
 works, the default order is `lexical_field`, `uses_by_work`, `sort_uses` if needed, then `search` work by work. Steps: type the question (nine types, brain note dec-query-typology-graph), open the trace with
 `write_trace`, search the question as typed, frame it, unfold the skeleton one level at a time (each
-`search` carries the trace_id and up to four queries, each with the question it serves), extract at reading the relations the passages
+`search` carries the trace_id and up to four queries, each with the question it serves; a
+passage whose text an earlier call of the trace gave comes back without it, `text_in` naming that call, and
+`read_span` gives it again if it is no longer in context), extract at reading the relations the passages
 state under an explicit cue, write the agent's moves signed as interpretation, one `write_trace` per
 level, every returned passage used or set aside with a reason, at least one counter-check written
 against the answer that forms, natural stop or 40 searches, then

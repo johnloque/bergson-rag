@@ -288,6 +288,22 @@ def test_searches_are_reserved_together_or_not_at_all(service):
     assert service.begin_calls(trace_id, "search", [("q1", {})] * 2) == last
 
 
+def test_leads_failed_running_and_later_calls_give_no_text(service):
+    passage = "bergson_1934_PM_s4_p10"
+    trace_id = opened(service)
+    lead = service.begin_call(trace_id, "q1", "uses_by_work", {})
+    service.end_call(trace_id, lead, [], leads=[passage])
+    failed = service.begin_call(trace_id, "q1", "search", {})
+    service.end_call(trace_id, failed, None)
+    running = service.begin_call(trace_id, "q1", "search", {})
+    together = searched(service, trace_id, "q1", passage)
+    assert service.texts_given(trace_id, before=together) == {}
+    service.end_call(trace_id, running, [passage])
+    assert service.texts_given(trace_id, before=running) == {}
+    last = searched(service, trace_id, "q1", passage)
+    assert service.texts_given(trace_id, before=last) == {passage: running}
+
+
 def test_stop_needs_a_counter_check_then_closes_the_trace(service):
     out = service.write(question=QUESTION, types=[2])
     trace_id = out["trace_id"]

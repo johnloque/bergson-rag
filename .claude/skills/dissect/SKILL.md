@@ -25,7 +25,9 @@ description says how to call it.
 
 - `search` (always there): finds passages for one to four queries, each ranked on its own, and returns them
   to read. A passage that several queries find is given once; its `ranks` say which searches found it.
-- `read_span` (always there): reads the rest of a truncated passage. It is not counted as a call.
+  In a trace, a passage whose text an earlier call gave comes back without it: `text_in` names that call.
+  Reread that text with the new question in mind; if it is no longer in your context, ask `read_span` for it.
+- `read_span` (always there): reads the rest of a truncated passage, or a passage again. It is not counted as a call.
 - `write_trace`: keeps the trace of your reasoning: the question tree, the relations the passages state
   (the server checks every quote word for word) and your own moves. Once a trace is open, pass its
   `trace_id` and the `question_id` each call serves to `search` (one `question_id` per query) and

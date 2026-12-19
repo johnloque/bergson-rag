@@ -138,9 +138,18 @@ class PassageOut(SpanOut):
     ranks: dict[str, int] = Field(description="Its rank in each search that found it, by id")
 
 
+class PassageSeen(BaseModel):
+    """A passage whose text an earlier call of the trace gave."""
+
+    passage_id: str
+    citation: str
+    ranks: dict[str, int]
+    text_in: str = Field(description="Id of the call that gave its text; read_span gives it again")
+
+
 class SearchOut(BaseModel):
     searches: list[SearchDone] = Field(description="One per query, in the order asked")
-    passages: list[PassageOut] = Field(
+    passages: list[PassageOut | PassageSeen] = Field(
         description="Each passage once, under the first search that found it, best first"
     )
 
@@ -379,8 +388,10 @@ def search(
 ) -> SearchOut:
     """Find the passages of Bergson most relevant to each query. Passages come query by query, best
     first; one that several queries find is given once, its ranks saying which. A passage over 800
-    words is cut to its beginning (truncated is true); read_span gives the rest. Each query takes
-    a few seconds and counts as one search."""
+    words is cut to its beginning (truncated is true); read_span gives the rest. In a trace, a
+    passage whose text an earlier call gave comes without it: text_in names that call, and read_span
+    gives the text again if you no longer have it. Each query takes a few seconds and counts as one
+    search."""
     check_works([work for q in queries for work in q.work_ids or ()])
     arguments = [{"query": q.query, "k": k, "work_ids": q.work_ids} for q in queries]
     call_ids = begin_searches(trace_id, queries, arguments)
@@ -398,7 +409,8 @@ def search(
             ids = [c.paragraph_ids[0] for c in ranked[i]] if done else None
             ms = round((times[i][1] - times[i][0]) * 1000) if done else None
             traces.end_call(trace_id, call_id, ids, ms=ms)
-    passages: dict[str, PassageOut] = {}
+    given = traces.texts_given(trace_id, before=call_ids[0]) if call_ids else {}
+    passages: dict[str, PassageOut | PassageSeen] = {}
     for label, chunks, asked, (started, ended) in zip(
         labels, ranked, arguments, times, strict=True
     ):
@@ -406,12 +418,16 @@ def search(
         for rank, c in enumerate(chunks, 1):
             passage_id = c.paragraph_ids[0]
             if passage_id not in passages:
-                passages[passage_id] = PassageOut(
-                    passage_id=passage_id,
-                    citation=citation(c.work_id, passage_id, c.page_start, c.page_end),
-                    **span_fields(cut(c.text, 0, MAX_WORDS)),
-                    ranks={},
-                )
+                known = {
+                    "passage_id": passage_id,
+                    "citation": citation(c.work_id, passage_id, c.page_start, c.page_end),
+                    "ranks": {},
+                }
+                if passage_id in given:
+                    passages[passage_id] = PassageSeen(**known, text_in=given[passage_id])
+                else:
+                    span = span_fields(cut(c.text, 0, MAX_WORDS))
+                    passages[passage_id] = PassageOut(**known, **span)
             passages[passage_id].ranks.setdefault(label, rank)
     return SearchOut(
         searches=[

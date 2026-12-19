@@ -241,6 +241,53 @@ def test_several_queries_give_each_passage_once(monkeypatch, tmp_path):
     assert [line["passage_ids"] for line in lines] == [[P1, P2], [P3, P1], []]
 
 
+def search_in(trace_id: str | None, query: str) -> list[dict]:
+    asked = {"query": query, "question_id": "q1" if trace_id else None}
+    out = call("search", queries=[asked], trace_id=trace_id)
+    assert not out.is_error, out.content[0].text
+    return out.structured_content["passages"]
+
+
+def test_a_text_already_given_in_the_trace_is_not_repeated(monkeypatch):
+    chunks_by_query(monkeypatch, {"a": [P1, P2], "b": [P3, P1]})
+    trace_id = open_trace()
+    search_in(trace_id, "a")
+    new, seen = search_in(trace_id, "b")
+    assert new["passage_id"] == P3 and new["text"]
+    assert seen == {
+        "passage_id": P1,
+        "citation": f"Bergson, L'Évolution créatrice (1907), p. 10-11 [{P1}]",
+        "ranks": {"c2": 2},
+        "text_in": "c1",
+    }
+    assert all(p["text_in"] == "c1" for p in search_in(trace_id, "a"))
+    # The call that gave no text still returned the passage, and read_span gives it again.
+    assert main.traces.store.load(trace_id)["calls"][1]["returned"] == [P3, P1]
+    traced = {"trace_id": trace_id, "question_id": "q1"}
+    again = call("read_span", passage_id=P1, **traced).structured_content
+    assert TEXT.startswith(again["text"])
+    quote = {"passage": P1, "quote": "la durée réelle du sucre"}
+    answer = {"id": "m1", "kind": "answers", "question": "q1", "note": ".", "rests_on": [quote]}
+    stored = call("write_trace", trace_id=trace_id, moves=[answer])
+    assert not stored.is_error, stored.content[0].text
+
+
+def test_texts_are_repeated_without_a_trace_and_in_another_one(monkeypatch):
+    chunks_by_query(monkeypatch, {"a": [P1]})
+    for trace_id in (None, None, open_trace(), open_trace()):
+        assert search_in(trace_id, "a")[0]["text"]
+
+
+@pytest.mark.parametrize(("start_word", "seen"), [(0, True), (800, False)])
+def test_read_span_counts_as_seen_only_from_the_beginning(monkeypatch, start_word, seen):
+    chunks_by_query(monkeypatch, {"a": [P1]})
+    trace_id = open_trace()
+    traced = {"trace_id": trace_id, "question_id": "q1"}
+    call("read_span", passage_id=P1, start_word=start_word, **traced)
+    [passage] = search_in(trace_id, "a")
+    assert (passage.get("text_in"), "text" in passage) == (("c1", False) if seen else (None, True))
+
+
 def test_a_failed_query_leaves_no_search_counted(monkeypatch):
     chunks_by_query(monkeypatch, {"a": [P1]})
     trace_id = open_trace()

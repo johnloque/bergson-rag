@@ -406,6 +406,22 @@ class TraceService:
 
     # --- reading -------------------------------------------------------------
 
+    def texts_given(self, trace_id: str, before: str) -> dict[str, str]:
+        """Passages whose beginning a call earlier than `before` already gave, with the first such
+        call. A read_span opened further on does not count, nor do leads, nor a call still running.
+        Later calls are left out: two searches run together would each send back to the other."""
+        with self._lock:
+            calls = self._load(trace_id)["calls"]
+        given: dict[str, str] = {}
+        for call in calls:
+            if call["id"] == before:
+                break
+            if call["tool"] == "read_span" and call["arguments"].get("start_word", 0) > 0:
+                continue
+            for passage in call["returned"] or ():
+                given.setdefault(passage, call["id"])
+        return given
+
     @staticmethod
     def _counted(trace: dict) -> int:
         return sum(c["counted"] and not c.get("failed") for c in trace["calls"])

@@ -58,7 +58,9 @@ texts of 63 are left out: 136,840 characters instead of 149,624 (-9 %), same ran
 
 Every tool answers in JSON without indentation: 4 % less for `search` (130,978 characters on the same calls,
 about 85 % of them passage text), about 30 to 40 % less for `uses_by_work` and `cooccurrence`. A null, a zero or an empty list that tells
-something stays (`g2`, `absent_from`, `truncated`); `call_id` is left out when there is no trace.
+something stays (`g2`, `absent_from`, `truncated`); `call_id` is left out when there is no trace. This serves
+clients that read the text version. Claude Code (2.1.353) gives its model the structured version, which it
+compacts itself: there, only the texts left out make an answer shorter.
 
 The server also tells the agent to quote word for word, to give the passage id of every quote, and to say
 when the passages do not answer.
@@ -134,14 +136,19 @@ model `search` already holds). Then k-means, 2 to 6 groups, the best silhouette 
 
 All models loaded, the process holds 5.3 GB of GPU memory, no more after these calls than before.
 
-**Connect Claude Code** (Qdrant running, index built):
+**Connect Claude Code** (index built): `make mcp`, then approve the `bergson` server when Claude Code asks, in this
+project; `.mcp.json` points to `http://127.0.0.1:8200/mcp`. If the server is off, its tools are missing.
 
-```sh
-claude mcp add bergson -- uv run --directory /path/to/bergson-rag --group mcp python -m src.mcp_server.main
-```
+- `make mcp` (`scripts/serve_mcp.py`) starts Qdrant, then one server in the background for all sessions, and
+  returns once a search has answered (about 20 s). Run it again after a code change or `make build-index`: it
+  replaces the server it started before. `make mcp-stop` ends it. Neither touches a program that holds the port
+  without having been started this way. Log and pid: `data/mcp/`, gitignored.
+- The server holds 6.3 GB at rest, 7.5 GB at most during `sort_uses`, out of 16: one copy per session would not fit.
+- Searches pass one at a time: with two clients at once, 2.3 s and 5.7 s instead of about 2 s each;
+  `uses_by_work` answers meanwhile.
 
-Add `--http` to the server command for local streamable HTTP, at `http://127.0.0.1:8200/mcp`.
-Add `--log calls.jsonl` to append one JSON line per tool call: tool, arguments, passage ids returned,
+Over stdio, without `make mcp`: `claude mcp add bergson -- uv run --directory /path/to/bergson-rag --group mcp
+python -m src.mcp_server.main`. In the server command, add `--log calls.jsonl` to append one JSON line per tool call: tool, arguments, passage ids returned,
 time taken, and over HTTP the client's `X-Run-Id` header (used by spike S11). Failed calls are not logged.
 
 **Check it without an LLM**: `uv run --group mcp python -m eval.scripts.check_mcp` compares its rankings

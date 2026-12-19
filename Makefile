@@ -1,4 +1,4 @@
-.PHONY: fetch-data build-index build-vectors setup-ml-service run quickstart test-connectivity test-frontend-arg smoke-test
+.PHONY: fetch-data build-index build-vectors setup-ml-service mcp mcp-stop run quickstart test-connectivity test-frontend-arg smoke-test
 
 # Fetches the paragraph-level XML corpus (scripts/fetch_corpus.sh). First
 # step, no other dependency.
@@ -35,6 +35,15 @@ build-vectors:
 # docker-compose.yml. See scripts/setup_ml_service.sh.
 setup-ml-service:
 	./scripts/setup_ml_service.sh
+
+# One MCP server in the background for every Claude Code session (.mcp.json points to it):
+# 6.3 GB once instead of per session. Run it again after a code change or build-index.
+mcp:
+	docker compose up -d --wait qdrant
+	uv run --group mcp python -m scripts.serve_mcp start
+
+mcp-stop:
+	uv run --group mcp python -m scripts.serve_mcp stop
 
 # Brings up qdrant, api, and frontend, building any image that's missing
 # or stale. api talks to native ml_service via ML_SERVICE_URL, which

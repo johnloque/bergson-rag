@@ -56,7 +56,7 @@ generated: true
 - Success criterion: To set with the user before the run. Proposed: on a few complex questions, the user prefers the trace and answer to the dissect skill alone, blind; every textual link has its quote.
 - Open tasks:
   - `task-compare-the-harness-with-dissect-v3` (p1, todo): A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review.
-  - `task-serve-the-harness-tools-over-mcp` (p1, doing): uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served; lighter calls are left.
+  - `task-serve-the-harness-tools-over-mcp` (p1, doing): uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served, with lighter calls; the C01 rerun is left.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
 

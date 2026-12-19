@@ -60,9 +60,9 @@ async def search(queries: list[str]) -> list[list[str]]:
     out = []
     async with Client(URL) as client:
         for query in queries:
-            result = await client.call_tool("search", {"query": query, "k": 10})
+            result = await client.call_tool("search", {"queries": [{"query": query}], "k": 10})
             assert not result.is_error, result.content
-            out.append([r["passage_id"] for r in result.structured_content["results"]])
+            out.append([r["passage_id"] for r in result.structured_content["passages"]])
     return out
 
 

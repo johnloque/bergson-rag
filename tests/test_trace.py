@@ -7,7 +7,7 @@ import pytest
 
 from src.trace.model import End, Evidence, Move, Question, Relation, Stop
 from src.trace.quotes import mismatch
-from src.trace.service import MAX_CALLS, TraceError, TraceService
+from src.trace.service import MAX_CALLS, MAX_LEAD_CALLS, TraceError, TraceService
 from src.trace.store import JsonTraceStore
 
 PASSAGES = {
@@ -275,6 +275,35 @@ def test_the_hard_limit_counts_searches_not_reading_on(service):
     assert service.write(trace_id, moves=[aside], stop=Stop(reason="limit", note="40."))["closed"]
 
 
+def test_searches_are_reserved_together_or_not_at_all(service):
+    trace_id = opened(service)
+    for _ in range(MAX_CALLS - 2):
+        searched(service, trace_id, "q1")
+    with pytest.raises(TraceError, match="3 searches asked, 2 left"):
+        service.begin_calls(trace_id, "search", [("q1", {})] * 3)
+    with pytest.raises(TraceError, match="unknown question q8"):
+        service.begin_calls(trace_id, "search", [("q1", {}), ("q8", {})])
+    assert len(service.store.load(trace_id)["calls"]) == MAX_CALLS - 2
+    last = [f"c{MAX_CALLS - 1}", f"c{MAX_CALLS}"]
+    assert service.begin_calls(trace_id, "search", [("q1", {})] * 2) == last
+
+
+def test_leads_failed_running_and_later_calls_give_no_text(service):
+    passage = "bergson_1934_PM_s4_p10"
+    trace_id = opened(service)
+    lead = service.begin_call(trace_id, "q1", "uses_by_work", {})
+    service.end_call(trace_id, lead, [], leads=[passage])
+    failed = service.begin_call(trace_id, "q1", "search", {})
+    service.end_call(trace_id, failed, None)
+    running = service.begin_call(trace_id, "q1", "search", {})
+    together = searched(service, trace_id, "q1", passage)
+    assert service.texts_given(trace_id, before=together) == {}
+    service.end_call(trace_id, running, [passage])
+    assert service.texts_given(trace_id, before=running) == {}
+    last = searched(service, trace_id, "q1", passage)
+    assert service.texts_given(trace_id, before=last) == {passage: running}
+
+
 def test_stop_needs_a_counter_check_then_closes_the_trace(service):
     out = service.write(question=QUESTION, types=[2])
     trace_id = out["trace_id"]
@@ -324,3 +353,38 @@ def test_store_refuses_ids_that_are_not_trace_ids(tmp_path):
     with pytest.raises(KeyError):
         store.load("../secrets")
     assert not store.exists("../secrets")
+
+
+# --- leads of the lexical tools ------------------------------------------------
+
+
+def led(service: TraceService, trace_id: str, *passages: str) -> str:
+    call_id = service.begin_call(trace_id, "q1", "uses_by_work", {"term": "possible"})
+    service.end_call(trace_id, call_id, [], leads=list(passages))
+    return call_id
+
+
+def test_a_lead_is_quotable_only_once_read(service):
+    trace_id = opened(service)
+    led(service, trace_id, "bergson_1934_PM_s4_p10")
+    message = problems(service, trace_id, relations=[difference()])
+    assert "only a lead: open it with read_span" in message
+    read = service.begin_call(trace_id, "q1", "read_span", {})
+    service.end_call(trace_id, read, ["bergson_1934_PM_s4_p10"])
+    assert service.write(trace_id, relations=[difference()])["added"] == ["r1"]
+
+
+def test_leads_need_no_account_and_do_not_use_up_searches(service):
+    trace_id = opened(service)
+    led(service, trace_id, "bergson_1934_PM_s4_p10")
+    out = service.write(trace_id)
+    assert (out["calls"], out["unaccounted_passages"]) == (0, [])
+
+
+def test_lexical_calls_have_their_own_limit(service):
+    trace_id = opened(service)
+    for _ in range(MAX_LEAD_CALLS):
+        led(service, trace_id)
+    with pytest.raises(TraceError, match="lexical calls reached"):
+        led(service, trace_id)
+    searched(service, trace_id, "q1")  # search still open

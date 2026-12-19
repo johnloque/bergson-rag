@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-17. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-19. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -37,12 +37,17 @@ Kept from the v0 code:
 
 Answer method (v4, 2026-12-17): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
 `eval/harness/dissect_v3.md` for the comparison. It names no author and calls only the corpus tools the
-agent has. Steps: type the question (nine types, brain note dec-query-typology-graph), open the trace with
+agent has. Beside `search`, four tools are served (decided on 2026-12-18, see `architecture.md`): the type
+of each question tells the agent which of `uses_by_work`, `cooccurrence`, `lexical_field` and `sort_uses` helps.
+`lexical_field` returns words only. The others return leads: not quotable until read, nothing to account for, and a limit of 40 calls apart from the searches. To follow a notion across
+works, the default order is `lexical_field`, `uses_by_work`, `sort_uses` if needed, then `search` work by work. Steps: type the question (nine types, brain note dec-query-typology-graph), open the trace with
 `write_trace`, search the question as typed, frame it, unfold the skeleton one level at a time (each
-`search` carries the trace_id and the question it serves), extract at reading the relations the passages
+`search` carries the trace_id and up to four queries, each with the question it serves; a
+passage whose text an earlier call of the trace gave comes back without it, `text_in` naming that call, and
+`read_span` gives it again if it is no longer in context), extract at reading the relations the passages
 state under an explicit cue, write the agent's moves signed as interpretation, one `write_trace` per
 level, every returned passage used or set aside with a reason, at least one counter-check written
-against the answer that forms, natural stop or 40 calls, then
+against the answer that forms, natural stop or 40 searches, then
 the answer from the trace: ranked passages first, then problem, the author's reasons with verbatim
 quotes, tensions and what the counter-check found, silences and inferences marked as such. The reading
 rules of v3 stay, plus one: a distinction the question names may be the commentators' and not the
@@ -92,7 +97,7 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   without a loop. Trees of the ten S9 questions were unfolded on paper with proposed budgets for the user's
   judgement (`eval/harness/typology_trees.md`); the user judged them very relevant. In the beta the tree is built
   level by level, each level steered by the calls of the previous one, until a natural stop (no new cited passage,
-  no new question) or a hard limit of 40 calls; a counter-check can be inserted in any node, at least one per tree.
+  no new question) or a hard limit of 40 searches, one per query (a `search` takes up to four); a counter-check can be inserted in any node, at least one per tree.
   Tree structures, calls and a one-click satisfaction signal are kept, to plan production: an a priori tree pruned
   by the agent under a budget of about 20 calls (decided on 2026-12-17). The trace is in place (decided on
   2026-12-17, see `architecture.md`): the agent writes, through `write_trace`, the question tree rooted in the

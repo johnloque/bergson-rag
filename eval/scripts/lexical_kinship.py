@@ -1,28 +1,20 @@
 #!/usr/bin/env python3
 """Spike S10: kinship between words with fastText (exp-s10-lexical-kinship).
 
-Two steps:
-
-  build   reads the pretrained French vectors (cc.fr.300.vec.gz) once and keeps, at
-          half precision, the corpus lemmas plus the most frequent general words,
-          in data/processed/fasttext/kinship.npz (outside git).
-  report  writes a Markdown report for the user to judge: the field of an image and
-          its passages, words over-represented around a concept and their groups, each
-          group read as a field, the length control on the light field, and entry
-          points for query words absent from the corpus.
+Writes a Markdown report for the user to judge: the field of an image and its passages,
+words over-represented around a concept and their groups, each group read as a field, the
+length control on the light field, and entry points for query words absent from the corpus.
+The vectors are prepared by scripts/build_vectors.py (src/lexicon/vectors.py); the two modes
+shown to the agent are served by src/lexicon/field.py.
 
 Field weights follow dec-weight-of-a-lexical-field-in-a-passage; the test follows
 rule-how-to-read-the-field-over-representation-test.
 
-Usage:
-  uv run --group eval python -m eval.scripts.lexical_kinship build
-  uv run --group eval python -m eval.scripts.lexical_kinship report
+Usage: uv run --group eval python -m eval.scripts.lexical_kinship
 """
 
 from __future__ import annotations
 
-import argparse
-import gzip
 import json
 import math
 from collections import Counter, defaultdict
@@ -33,11 +25,13 @@ from pathlib import Path
 import numpy as np
 from scipy.cluster.hierarchy import fcluster, linkage
 
+from src.lexicon.index import Lexicon
+from src.lexicon.vectors import Vectors
+
 ROOT = Path(__file__).resolve().parents[2]
+PROCESSED = ROOT / "data/processed"
 LEMMAS = ROOT / "data/processed/lemmas"
 CHUNKS = ROOT / "data/processed/chunks"
-VECTORS = ROOT / "models_cache/fasttext/cc.fr.300.vec.gz"
-STORE = ROOT / "data/processed/fasttext/kinship.npz"
 RESULTS = ROOT / "eval/results"
 
 CONTENT_POS = ("NOUN", "VERB", "ADJ")
@@ -131,35 +125,6 @@ class Corpus:
 # --- vectors ----------------------------------------------------------------
 
 
-def build(corpus: Corpus) -> None:
-    lemmas = set(corpus.counts)
-    words, rows, in_corpus = [], [], []
-    seen: set[str] = set()
-    with gzip.open(VECTORS, "rt", encoding="utf-8", errors="replace") as f:
-        next(f)  # header: count and dimension
-        for rank, line in enumerate(f):
-            word, _, rest = line.partition(" ")
-            general = rank < GENERAL_TOP and word.isalpha()
-            if word in seen or not (word in lemmas or general):
-                continue
-            seen.add(word)
-            vec = np.asarray(rest.split(), dtype=np.float32)
-            vec /= np.linalg.norm(vec) or 1.0
-            words.append(word)
-            rows.append(vec.astype(np.float16))
-            in_corpus.append(word in lemmas)
-    STORE.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        STORE, words=np.array(words), vectors=np.stack(rows), in_corpus=np.array(in_corpus)
-    )
-    frequent = [w for w, c in corpus.counts.items() if c >= MIN_COUNT]
-    print(f"{len(words)} vectors kept, {sum(in_corpus)} of {len(lemmas)} corpus lemmas")
-    print(
-        f"lemmas with >= {MIN_COUNT} occurrences: "
-        f"{sum(w in seen for w in frequent)} of {len(frequent)} have a vector"
-    )
-
-
 @dataclass
 class Kinship:
     words: list[str]
@@ -169,11 +134,10 @@ class Kinship:
 
     @classmethod
     def load(cls, counts: Counter) -> Kinship:
-        data = np.load(STORE)
-        words = data["words"].tolist()
-        index = {w: i for i, w in enumerate(words)}
+        store = Vectors.load(Lexicon.load(PROCESSED), PROCESSED)
+        words, index = list(store.row), store.row
         cand = np.array([i for i, w in enumerate(words) if counts[w] >= MIN_COUNT])
-        return cls(words, data["vectors"].astype(np.float32), index, cand)
+        return cls(words, np.asarray(store.matrix, dtype=np.float32), index, cand)
 
     def vector(self, words: list[str]) -> np.ndarray | None:
         rows = [self.vectors[self.index[w]] for w in words if w in self.index]
@@ -558,16 +522,7 @@ def report(corpus: Corpus) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    parser.add_argument("step", choices=("build", "report"))
-    args = parser.parse_args()
-    corpus = Corpus.load()
-    if args.step == "build":
-        build(corpus)
-    else:
-        print(report(corpus))
+    print(report(Corpus.load()))
 
 
 if __name__ == "__main__":

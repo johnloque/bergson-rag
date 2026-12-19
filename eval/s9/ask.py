@@ -54,9 +54,9 @@ def main() -> None:
     if args.tool in BUDGET and used(args.run, args.tool) >= BUDGET[args.tool]:
         sys.exit(f"budget spent: {BUDGET[args.tool]} calls of {args.tool}")
     if args.tool == "search":
-        query = " ".join(args.words)
-        out = asyncio.run(call("search", {"query": query, "k": 10, "work_ids": args.works}))
-        ids = [r["passage_id"] for r in out["results"]]
+        query = {"query": " ".join(args.words), "work_ids": args.works}
+        out = asyncio.run(call("search", {"queries": [query], "k": 10}))
+        ids = [r["passage_id"] for r in out["passages"]]
     elif args.tool == "read_span":
         span = {"passage_id": args.words[0], "start_word": args.start}
         out, ids = asyncio.run(call("read_span", span)), args.words[:1]

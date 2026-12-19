@@ -29,6 +29,9 @@ data/app.db-shm
 # Retrieval replay history (eval/scripts/run_replay.py); reports are versioned
 data/eval.db*
 
+# Background MCP server (make mcp): log and pid
+data/mcp/
+
 # Notebooks
 .ipynb_checkpoints/
 

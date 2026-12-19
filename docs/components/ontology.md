@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-17 (roadmap after S9). Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-18 (roadmap after S9). Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -13,12 +13,14 @@ under review.
   PageRank. The agent builds a graph for each question, from the passages it reads, as the trace of its reasoning:
   relations the text states, each with its quote, kept apart from the agent's own moves (which question led to which
   search, which passage raised which tension). A question tree, always tied to the user's question, goes with it.
-  Entry points come from search, `lookup_terms`, fastText kinship, lexical fields both ways (from an image and
-  from a concept, S10), co-occurrence and BGE-M3 token vectors. The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
+  Entry points come from search and four tools (`uses_by_work`, `cooccurrence`, `lexical_field` and
+  `sort_uses`, served; decided on 2026-12-18): fastText kinship, lexical fields both ways (from a term and
+  from a concept, S10), co-occurrence and BGE-M3 token vectors (uncorrected, they sorted *virtuel* by number, not
+  by sense: a correction by form is an option, and the agent judges the groups). The aim is the preliminary work of a doctoral student. The schema, validation and vector items below now apply to
   this graph; what is said of traversal and propagation is kept as history.
-- **Co-occurrence with specificity** (decided on 2026-12-17): a candidate tool, sentences holding a list of words
-  with contrast or likeness cues, partners ranked by log-likelihood over the corpus's sentences; an inverted index
-  from lemma to sentences, no LLM. To judge in a dialogue.
+- **Co-occurrence with specificity** (decided on 2026-12-17): served since 2026-12-18 as `cooccurrence`, partners or
+  pairs scored by log-likelihood over the corpus's sentences and again within each work, no LLM (see
+  `architecture.md`). The contrast and likeness cues of S9 are not in it. To judge in a dialogue.
 - **The passage is the anchor.** Every assertion points to at least one passage span with a verbatim
   quote. *Attested* relations can serve as evidence; *suggested* ones only guide exploration.
 - **No interpretation** (decided on 2026-12-15). Only what the text makes indisputable is extracted: no
@@ -61,7 +63,8 @@ under review.
     each lemma in pretrained fastText vectors, the same in every passage;
   - `affinite` in mode difference or opposition, attested only, traversed and labelled as a contrast, so a notion can be
     defined by what it is opposed to. Embeddings put opposites close together, so these modes are never suggested;
-  - queries are linked before traversal by `lookup_terms` (revised on 2026-12-09): a corpus term named in the
+  - queries are linked before traversal by `lookup_terms` (revised on 2026-12-09; absorbed by `lexical_field` from a
+    term on 2026-12-18, what follows is the earlier design): a corpus term named in the
     question is matched by its ColBERT vector there against its occurrences in Bergson's sense (best matches,
     date-weighted for a period), never by the question's sentence vector; a word absent from the corpus goes
     through its fastText neighbours, low weight, pruned by the agent; a corpus word that is no Terme returns both its own
@@ -124,7 +127,7 @@ under review.
     2026-12-09, criterion met: the user judged the image lists 15 and 16 relevant of 20, the concept lists
     19 of 20 (*virtuel*) and very relevant (*possible*). Fields hold 20 neighbours, pruned by the agent. Weighted and standardized by work, the light field is
     over-represented around no concept; groups of words read as fields separate *possible* from *virtuel*. The
-    grouping is to become an agent tool.
+    grouping is the concept mode of `lexical_field`, served since 2026-12-18.
   - GLiNER: dropped on 2026-12-17 without being run; multi-word terms go to a statistical method.
   - BGE-M3 token vectors (approved on 2026-12-17): computed on demand for the occurrences of *possible* in MM, EC
     and PM, do their groups match senses the user recognises? If not, no occurrence collection is built. Protocol and
@@ -132,7 +135,10 @@ under review.
     (`eval/token_senses/`), judged a success at the threshold: two groups, *possible* raised to a concept (6-7 of 8
     contexts fit) and the everyday *possible* of fixed phrases (5-6 of 8), a split finer than nominalisation. The
     determiner control (281/313 = 89.78 %) is weak: both groups are mostly adjectival. Kept as an agent tool that
-    sorts a term's uses in context, computed on demand (20 s for 313 occurrences); tested on one word only.
+    sorts a term's uses in context, computed on demand (20 s for 313 occurrences). Served
+    since 2026-12-18 as `sort_uses`; on *possible* too the groups partly follow number (57 of 71 plurals in the second). Corrected
+    by form, the smaller group gathers the *possible* set against the real and the predicate (*n'est possible que si*).
+    Neither corrected cut, on *virtuel* or *possible*, is clearer than a cloud without groups, though both can be read.
   - Recall by capture-recapture over 3-4 heterogeneous extractors was planned in S4 and not measured.
   - S4 started on 2026-12-14: 40 passages drawn (`eval/s4/passages.yaml`); a first run by the agent on 10 of
     them (33 lines, all valid) was reviewed on 2026-12-15: theses and arguments were the weak part, hence the
@@ -144,10 +150,10 @@ under review.
     0.95), 18 of 20 among those found by both runs (`eval/s4/score.py`). Rules corrected since: shortest phrase as
     label, no phrase without an identified referent, one line per image.
 - **Phase 6, terms and schema.** No extraction over the whole corpus (removed on 2026-12-17): relations are
-  extracted only at query time. The schema v2 definitions are in place. Remaining: the computed Termes, the rule for attested lines, and multi-word terms (POS patterns, G2, C-value) linked to their
-  head word and their modifier by a computed relation, never evidence (agreed on 2026-12-17).
-  This inventory is computed once at ingestion, without an LLM; at query time it is matched in the query and in the
-  passages returned, and the matches are the harness's keywords. Target: no relation without a verbatim quote, attested lines found
+  extracted only at query time. The schema v2 definitions are in place. The multi-word terms are computed at ingestion
+  since 2026-12-18 (901 expressions, see `architecture.md`), each linked to its head word and its modifier by a
+  computed relation, never evidence. Remaining: the computed Termes, the rule for attested lines, and the matching of
+  this vocabulary in the query and in the passages returned, whose matches are the harness's keywords. Target: no relation without a verbatim quote, attested lines found
   by two runs.
 - **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17): the typology of queries, the
   trace (question tree and graph built at query time) and the reasoning loop with its counter-check and stopping rule

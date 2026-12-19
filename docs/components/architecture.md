@@ -56,6 +56,10 @@ back without its text: `text_in` names that call. It still counts as returned by
 `read_span` gives the text again, outside the 40 searches. On the seven C01 queries sent in three calls, 7
 texts of 63 are left out: 136,840 characters instead of 149,624 (-9 %), same rankings, same time.
 
+Every tool answers in JSON without indentation: 4 % less for `search` (130,978 characters on the same calls,
+about 85 % of them passage text), about 30 to 40 % less for `uses_by_work` and `cooccurrence`. A null, a zero or an empty list that tells
+something stays (`g2`, `absent_from`, `truncated`); `call_id` is left out when there is no trace.
+
 The server also tells the agent to quote word for word, to give the passage id of every quote, and to say
 when the passages do not answer.
 
@@ -75,14 +79,14 @@ build-index`, writes one row per word of the corpus (lemma, form, passage, sente
 family by a suffix rule (*virtualité* and *virtuellement* with *virtuel*), each lemma apart; an expression is
 consecutive lemmas with nothing between. Its passages are **leads**: logged apart in the trace, not quotable
 until `read_span` or `search` returns them, with nothing to account for. Lexical calls have their own limit of
-40. The agent stays critical of every output: it uses what serves the question and leaves the noise. On *virtuel*: 6 ms, 6,300 characters, 2,500 without leads (the first call takes 0.2 s).
+40. The agent stays critical of every output: it uses what serves the question and leaves the noise. On *virtuel*: 6 ms, 4,500 characters, 1,500 without leads (the first call takes 0.2 s).
 
 `cooccurrence` counts by sentence (21,584 hold a word). G2 is computed over the works searched and again within
 each work. Nothing is ranked or scored for a term under 10 sentences; a partner (noun, adjective, verb or proper
 noun) needs 3 shared sentences and G2 >= 10.8, and is marked fragile under 5. Only the terms asked for are grouped
 in families: as a partner of *virtuel*, *réel* has 52 sentences; asked for as a pair, 63, with *réalité*. A pair
 where one term is counted in the other (*élan*, *élan vital*) is left out with a warning. The lead is the sentence
-where the two words are closest. On *virtuel*: 19 ms, 6,800 characters; a pair 5 ms, 3,100; four terms 9 ms, 9,700.
+where the two words are closest. On *virtuel*: 19 ms, 4,200 characters; a pair 5 ms, 1,800 (*virtuel* and *possible*); four terms 9 ms.
 
 The same script builds the **inventory of expressions** (`src/lexicon/expressions.py`, 901 of them, 0.1 s):
 noun + adjective, adjective + noun, noun + *de* + noun with or without an article, with 5 occurrences, G2 >= 10.8 among the pairs of the same

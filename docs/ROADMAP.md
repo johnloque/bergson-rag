@@ -15,10 +15,8 @@ interprets: Claude Code, or OpenCode driven by the interface.
 The query typology, the trace and the reasoning loop (dissect v4) are in place. On a first question, C01,
 search alone missed three useful passages, so four other tools were added. In order:
 
-1. **Lighten the calls** (p1), now that the four tools are served (`uses_by_work`, `cooccurrence`,
-   `lexical_field`, `sort_uses`) and `search` takes several queries and
-   repeats no text within a trace, in this order: more compact answers for every tool (`lexical_field` and `sort_uses` already
-   answer without indentation nor empty fields); one HTTP server kept running.
+1. **One HTTP server kept running** (p1), registered in Claude Code, so that the models are not loaded
+   again at each session. Check there which version of an answer, text or structured, reaches the model.
 2. **Rerun C01** with these tools: does the agent open the works it had left out (*Les Deux Sources*
    first), and do the missed passages come back? This is also the first real run of two
    rules: one sub-question per work where the notion appears, and every returned passage used or set aside

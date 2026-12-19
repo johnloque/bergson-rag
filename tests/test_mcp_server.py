@@ -386,3 +386,31 @@ def test_lexical_errors_reach_the_agent(monkeypatch):
     monkeypatch.setattr(main, "get_lexicon", missing)
     assert "build_lexicon.py" in call("uses_by_work", term="durée").content[0].text
     assert "Unknown work_ids" in call("uses_by_work", term="x", work_ids=["1907"]).content[0].text
+
+
+def test_answers_are_compact_and_keep_the_empty_values_that_tell_something(lexicon):
+    asked = {
+        "search": {"queries": [{"query": "durée"}]},
+        "read_span": {"passage_id": P1},
+        "uses_by_work": {"term": "durée"},
+        "cooccurrence": {"terms": ["la", "durée"]},
+        "write_trace": {"question": "La durée ?", "types": [2]},
+    }
+    out = {}
+    for tool, arguments in asked.items():
+        result = call(tool, **arguments)
+        text, out[tool] = result.content[0].text, result.structured_content
+        assert text == json.dumps(out[tool], ensure_ascii=False, separators=(",", ":"))
+        assert "call_id" not in out[tool]  # no trace
+    assert out["search"]["passages"][0]["start_word"] == 0
+    assert out["read_span"]["truncated"] is True
+    assert out["uses_by_work"]["absent_from"] == []
+    assert out["cooccurrence"]["pairs"][0]["g2"] is None  # under 10 sentences
+    assert out["cooccurrence"]["partners"] == []
+    assert (out["write_trace"]["calls"], out["write_trace"]["closed"]) == (0, False)
+
+
+def test_a_passage_given_whole_says_so(monkeypatch):
+    chunk = SimpleNamespace(**{**PAYLOAD, "text": "Le temps est invention."})
+    monkeypatch.setattr(main, "filtered_hybrid_search", lambda *_, **__: [chunk])
+    assert '"truncated":false' in call("search", queries=[{"query": "a"}]).content[0].text

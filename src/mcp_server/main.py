@@ -340,7 +340,9 @@ def lexical_call(
 
 
 def compact(out: BaseModel) -> CallToolResult:
-    """Without indentation nor empty fields: half the size for a list of words."""
+    """Without indentation, which makes up to 40% of a list of counts. Only fields that have a
+    default are left out when empty: give none to a field whose null, zero or empty list tells
+    something (g2, absent_from, truncated)."""
     return CallToolResult(
         content=[TextContent(type="text", text=out.model_dump_json(exclude_defaults=True))],
         structured_content=out.model_dump(mode="json", exclude_defaults=True),
@@ -385,7 +387,7 @@ def search(
     k: Annotated[int, Field(ge=1, le=MAX_RESULTS, description="Passages per query")] = 5,
     trace_id: TraceId = None,
     ctx: Context = None,
-) -> SearchOut:
+) -> Annotated[CallToolResult, SearchOut]:
     """Find the passages of Bergson most relevant to each query. Passages come query by query, best
     first; one that several queries find is given once, its ranks saying which. A passage over 800
     words is cut to its beginning (truncated is true); read_span gives the rest. In a trace, a
@@ -429,13 +431,11 @@ def search(
                     span = span_fields(cut(c.text, 0, MAX_WORDS))
                     passages[passage_id] = PassageOut(**known, **span)
             passages[passage_id].ranks.setdefault(label, rank)
-    return SearchOut(
-        searches=[
-            SearchDone(id=label, question_id=q.question_id, found=len(chunks))
-            for label, q, chunks in zip(labels, queries, ranked, strict=True)
-        ],
-        passages=list(passages.values()),
-    )
+    searches = [
+        SearchDone(id=label, question_id=q.question_id, found=len(chunks))
+        for label, q, chunks in zip(labels, queries, ranked, strict=True)
+    ]
+    return compact(SearchOut(searches=searches, passages=list(passages.values())))
 
 
 @server.tool(annotations=READ_ONLY)
@@ -447,7 +447,7 @@ def read_span(
     trace_id: TraceId = None,
     question_id: QuestionId = None,
     ctx: Context = None,
-) -> ReadSpanOut:
+) -> Annotated[CallToolResult, ReadSpanOut]:
     """Read a passage, at most 800 words at a time. If end_word is below total_words, call again
     with start_word set to end_word."""
     started = time.perf_counter()
@@ -463,13 +463,9 @@ def read_span(
     if call_id:
         traces.end_call(trace_id, call_id, [passage_id])
     log_call(ctx, "read_span", arguments, [passage_id], started)
-    return ReadSpanOut(
-        call_id=call_id,
-        passage_id=passage_id,
-        citation=citation(
-            payload["work_id"], passage_id, payload["page_start"], payload["page_end"]
-        ),
-        **span_fields(span),
+    reference = citation(payload["work_id"], passage_id, payload["page_start"], payload["page_end"])
+    return compact(
+        ReadSpanOut(call_id=call_id, passage_id=passage_id, citation=reference, **span_fields(span))
     )
 
 
@@ -495,7 +491,7 @@ def uses_by_work(
     trace_id: TraceId = None,
     question_id: QuestionId = None,
     ctx: Context = None,
-) -> UsesOut:
+) -> Annotated[CallToolResult, UsesOut]:
     """In which works does the author use this term? Occurrences and rate per 10,000 words in each
     work of the corpus, the forms counted, and leads: passages to open with read_span before
     quoting. To see more passages of one work, name it in work_ids and raise leads_per_work."""
@@ -510,7 +506,7 @@ def uses_by_work(
         lambda lexicon: find_uses(lexicon, **arguments),
         lambda uses: [lead.passage_id for w in uses.works for lead in w.leads],
     )  # fmt: skip
-    return UsesOut(**out)
+    return compact(UsesOut(**out))
 
 
 @server.tool(annotations=READ_ONLY)
@@ -534,7 +530,7 @@ def cooccurrence(
     trace_id: TraceId = None,
     question_id: QuestionId = None,
     ctx: Context = None,
-) -> CooccurrencesOut:
+) -> Annotated[CallToolResult, CooccurrencesOut]:
     """With which words is this term significantly associated, and in which works? Counted by
     sentence: shared sentences, those chance would give, and G2, over the works searched and again
     within each work. A link strong over the corpus and weak within a work only says that both words
@@ -547,7 +543,7 @@ def cooccurrence(
         lambda found: [p.lead.passage_id for p in found.partners]
         + [lead.passage_id for p in found.pairs for lead in p.leads],
     )  # fmt: skip
-    return CooccurrencesOut(**out)
+    return compact(CooccurrencesOut(**out))
 
 
 @server.tool(annotations=READ_ONLY)
@@ -663,7 +659,7 @@ def write_trace(
         list[Move], Field(description="Agent layer: your moves, signed as interpretation")
     ] = [],  # noqa: B006
     stop: Annotated[Stop | None, Field(description="Close the trace; nothing can follow")] = None,
-) -> TraceOut:
+) -> Annotated[CallToolResult, TraceOut]:
     """Write the trace of your reasoning on one question, one level at a time: questions of the
     tree, relations the passages state (each quote checked word for word against its passage, which
     a traced call must have returned), and your own moves. Before stop, every returned passage is
@@ -673,7 +669,7 @@ def write_trace(
         out = traces.write(trace_id, question, types, agent, questions, relations, moves, stop)
     except TraceError as error:
         raise ToolError("Nothing stored. " + " | ".join(error.problems)) from error
-    return TraceOut(**out)
+    return compact(TraceOut(**out))
 
 
 def warm_up() -> None:

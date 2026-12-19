@@ -39,8 +39,8 @@ updated: 2026-12-19
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Several queries per search, and no repeated text in a trace (`text_in`): done (dec-trace-format). One step at
-  a time, each with the user's agreement: compact answers for every tool, HTTP server kept running; rerun C01 only then, with the user's agreement; then task-compare-the-harness-with-dissect-v3.
+- Several queries per search, no repeated text in a trace (dec-trace-format), compact answers for every tool: done.
+  One step at a time, each with the user's agreement: HTTP server kept running, registered in Claude Code; rerun C01 only then, with the user's agreement; then task-compare-the-harness-with-dissect-v3.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes

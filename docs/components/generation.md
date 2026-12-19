@@ -51,7 +51,9 @@ against the answer that forms, natural stop or 40 searches, then
 the answer from the trace: ranked passages first, then problem, the author's reasons with verbatim
 quotes, tensions and what the counter-check found, silences and inferences marked as such. The reading
 rules of v3 stay, plus one: a distinction the question names may be the commentators' and not the
-author's. First run: C01, 7 calls, natural stop, every write accepted at first try.
+author's. First run: C01, 7 calls, natural stop, every write accepted at first try. Second run, in an
+isolated session with the harness tools: 10 searches, the three passages missed the first time cited, but
+`lexical_field` and `sort_uses` not called, and a search of four queries cut to a preview by Claude Code.
 
 ## Providers (proposed, terms as of 2026-12-03)
 

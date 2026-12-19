@@ -2,8 +2,9 @@
 id: task-serve-the-harness-tools-over-mcp
 type: task
 title: Serve the harness tools over MCP
-summary: uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served, with lighter calls; the C01 rerun is left.
-status: doing
+summary: uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served, with lighter calls; C01 rerun with them.
+status: done
+done_on: 2026-12-19
 priority: p1
 created: &id001 2026-12-17
 updated: 2026-12-19
@@ -53,3 +54,5 @@ Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/le
 2026-12-19, HTTP server kept running, agreed with the user: `make mcp` and `make mcp-stop` (scripts/serve_mcp.py), started by hand rather than at login since it holds 6.3 GB of 16 (7.5 at most during sort_uses), with no automatic stop; `.mcp.json` registers it for this project, to approve once in Claude Code. Ready in about 20 s. Two clients at once: 2.3 and 5.7 s, searches pass one at a time.
 
 2026-12-19, checked with `claude -p` (2.1.353): the model gets the structured version, compacted by Claude Code itself (6.0 arrives as 6). So removing the indentation saves nothing there, only for clients that read the text; text_in does save. Next: rerun C01 in a fresh conversation.
+
+2026-12-19, closed: C01 rerun in an isolated session (exp-c01-rerun-with-the-harness-tools). The three missed passages are cited; lexical_field and sort_uses were not called (task-try-lexical-field-and-sort-uses-on-a-question-that).

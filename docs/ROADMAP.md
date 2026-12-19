@@ -12,18 +12,16 @@ interprets: Claude Code, or OpenCode driven by the interface.
 
 ## Now: phase 7, agent harness
 
-The query typology, the trace and the reasoning loop (dissect v4) are in place. On a first question, C01,
-search alone missed three useful passages, so four other tools were added. In order:
+The query typology, the trace, the reasoning loop (dissect v4) and the four harness tools are in place and
+tried on a first question, C01. In order:
 
-1. **Rerun C01** (p1) with these tools, served by `make mcp`: does the agent open the works it had left out (*Les Deux Sources*
-   first), and do the missed passages come back? This is also the first real run of two
-   rules: one sub-question per work where the notion appears, and every returned passage used or set aside
-   with a reason.
+1. **Keep large search answers readable** (p1): Claude Code cuts a search of four queries to a short preview,
+   so the agent has to reopen the passages one by one.
 2. **Compare with dissect v3** (p1) on a few complex questions, rule written before the run, trace and
    answer judged blind by the user.
-3. **Then** (p2): tool docs that keep the path to each
-   passage and show a term's affinities across works; beta data on trees, calls and satisfaction, to plan
-   production under about 20 calls.
+3. **Then** (p2): `lexical_field` and `sort_uses`, not called on C01, tried on a question that calls for
+   them; tool docs that keep the path to each passage and show a term's affinities across works; beta data
+   on trees, calls and satisfaction, to plan production under about 20 calls.
 
 Success criterion: to set with the user before the comparison.
 

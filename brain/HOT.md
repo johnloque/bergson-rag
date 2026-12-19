@@ -11,14 +11,14 @@ updated: 2026-12-19
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/harness-tools, from feat/dissect-v4)
-- task-serve-the-harness-tools-over-mcp (dec-separate-harness-tools): the four tools are served
+- task-serve-the-harness-tools-over-mcp closed (dec-separate-harness-tools): the four tools are served
   (src/lexicon/, scripts/build_lexicon.py, scripts/build_vectors.py).
 - sort_uses agreed by the user (src/lexicon/groups.py); correction by form is an option, suggested when groups follow it.
 - lexical_field: vectors in data/processed/fasttext/ (vectors.npy, words.json; `make build-vectors`); the old
   kinship.npz is no longer read. Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
-- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. C01 run over HTTP: 7 searches,
-  trace t-20261217-99b78e13 in data/traces/ (since then: `make mcp`, `.mcp.json`).
-- Two rules not yet tried on a real run: one child per work (type 4); every returned passage used or set aside.
+- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. First C01 trace: t-20261217-99b78e13.
+- C01 rerun, isolated (exp-c01-rerun-with-the-harness-tools): three missed passages cited, Les Deux Sources opened;
+  lexical_field and sort_uses never called; one child per work and the loop by level followed only in part.
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
 - dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
@@ -39,8 +39,8 @@ updated: 2026-12-19
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Several queries per search, no repeated text in a trace (dec-trace-format), compact answers, HTTP server kept
-  running (`make mcp`, `make mcp-stop`; 6.3 GB): done. Now, in a fresh conversation: rerun C01 only then, with the user's agreement; then task-compare-the-harness-with-dissect-v3.
+- task-keep-large-search-answers-readable-in-claude-code (four queries, 56.9 KB, cut to a 2 KB preview), without
+  rerunning C01; then task-compare-the-harness-with-dissect-v3. Server: `make mcp`, `make mcp-stop` (6.3 GB).
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes

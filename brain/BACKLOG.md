@@ -12,7 +12,8 @@ generated: true
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
 | task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
 | task-compare-the-harness-with-dissect-v3 | p1 | todo | ms-phase7-agent-harness | A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. |
-| task-serve-the-harness-tools-over-mcp | p1 | doing | ms-phase7-agent-harness | uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served, with lighter calls; the C01 rerun is left. |
+| task-keep-large-search-answers-readable-in-claude-code | p1 | todo | ms-phase7-agent-harness | A search of four queries (56.9 KB) reached the isolated agent as a 2 KB preview; fix it before the comparison with dissect v3. |
 | task-collect-beta-data-on-trees-calls-and-satisfaction | p2 | todo | ms-phase7-agent-harness | Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. |
 | task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-agent-harness | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |
+| task-try-lexical-field-and-sort-uses-on-a-question-that | p2 | todo | ms-phase7-agent-harness | Neither was called on C01; try a question of type 3 or 9 rather than force them there. |
 | task-per-corpus-configuration-layer | p2 | todo |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |

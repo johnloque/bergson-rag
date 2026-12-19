@@ -126,7 +126,12 @@ under review.
     grouping is to become an agent tool.
   - GLiNER: dropped on 2026-12-17 without being run; multi-word terms go to a statistical method.
   - BGE-M3 token vectors (approved on 2026-12-17): computed on demand for the occurrences of *possible* in MM, EC
-    and PM, do their groups match senses the user recognises? If not, no occurrence collection is built.
+    and PM, do their groups match senses the user recognises? If not, no occurrence collection is built. Protocol and
+    success rule fixed before the run (313 occurrences, k-means, control by a determiner rule). Run on 2026-12-17
+    (`eval/token_senses/`), judged a success at the threshold: two groups, *possible* raised to a concept (6-7 of 8
+    contexts fit) and the everyday *possible* of fixed phrases (5-6 of 8), a split finer than nominalisation. The
+    determiner control (281/313 = 89.78 %) is weak: both groups are mostly adjectival. Kept as an agent tool that
+    sorts a term's uses in context, computed on demand (20 s for 313 occurrences); tested on one word only.
   - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
     human annotation.
   - S4 started on 2026-12-14: 40 passages drawn (`eval/s4/passages.yaml`); a first run by the agent on 10 of
@@ -147,7 +152,9 @@ under review.
   by two runs.
 - **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17 on the trial MCP server): a typology of queries to choose the
   tools, the question tree, the graph built at query time, a stopping rule for the loop and a step that looks for
-  what contradicts. Lexical fields both ways (S10) become agent tools. Success criterion to set with the user.
+  what contradicts. Lexical fields both ways (S10) become agent tools, and so do BGE-M3 token vectors, which sort a term's
+  uses in context on demand (decided on 2026-12-17; prototype `eval/token_senses/run.py`). Success criterion to set
+  with the user.
 - **Prerequisites.**
   - Written definitions (step 1 of the MATTER cycle): v2 drafted and tested on ten passages. Generic in
     `knowledge/schema.yaml`, cues and examples in `knowledge/bergson/annotation_guide.yaml`.
@@ -165,8 +172,11 @@ punctuation or sentence length.
 - **Denounced confusions.** When the author rejects a confusion of two notions, the line says `difference`; the
   confusion itself shows only in the quote.
 - **Interpretive anachronism.**
+- **Token vectors tested on one word.** The groups for *possible* held at the threshold, with weak structure
+  (silhouette 0.103) and a weak determiner control.
 
 ## Open questions
 
 - The typology of queries, the stopping rule of the loop, and how to judge a trace rather than a page.
+- Whether token vectors hold on a second term, and whether to precompute an occurrence collection.
 - Whether a link tool helps in a dialogue, or to discover passages over the whole corpus: not tested by S9.

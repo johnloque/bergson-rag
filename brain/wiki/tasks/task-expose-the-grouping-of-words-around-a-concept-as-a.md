@@ -3,11 +3,11 @@ id: task-expose-the-grouping-of-words-around-a-concept-as-a
 type: task
 title: Expose the grouping of words around a concept as an agent tool
 summary: Over-represented words around a concept, grouped by fastText kinship, each group usable as a
-  field; after S10 is judged.
+  field (S10 judged and met).
 status: todo
 priority: p2
 created: &id001 2026-12-09
-updated: *id001
+updated: 2026-12-18
 entities:
 - stack-fasttext
 - brick-graph-channel

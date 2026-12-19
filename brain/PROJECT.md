@@ -17,5 +17,5 @@ Test bench for a local, LLM-free retrieval engine over Bergson's works (hybrid s
   provider) or their own Claude Code (dec-opencode-generation-harness, dec-two-generation-backends); no LLM code in the repo. The audit documents (src-audit-01..05)
   are proposals: their plan is the milestone list in ROADMAP.md, phases 0 to 9.
 - Current capabilities and planned ones: `wiki/registries/bricks.md`; tools and versions: `stack-items.md`.
-- Legacy docs (README, docs/ROADMAP.md) are superseded: see src-legacy-roadmap for what still holds.
+- The v0 roadmap (docs/legacy/ROADMAP.md) is superseded by docs/ROADMAP.md: see src-legacy-roadmap for what still holds.
 - Conventions: rule-pr-workflow, rule-measured-experiments, rule-fast-tests-no-processed-data.

@@ -3,9 +3,15 @@ id: exp-s4-extraction
 type: experiment
 title: 'Spike S4: entity and relation extraction'
 summary: Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model).
-status: planned
+status: done
+verdict: 'Precision 0.86 (25 of 29, Wilson 0.69 to 0.95), under the 0.90 target, which the sample cannot settle; agreement
+  between two runs 0.81. No further extraction: relations are extracted at query time.'
+decides:
+- dec-the-ontology-holds-no-interpretation
+- dec-ontology-v2-terms-and-affinity
+- dec-extraction-only-at-query-time
 created: &id001 2026-12-02
-updated: 2026-12-16
+updated: 2026-12-18
 verified: partial
 verified_on: *id001
 entities:
@@ -50,3 +56,5 @@ Since 2026-12-04 also estimates recall by multi-extractor capture-recapture, wit
 2026-12-16: the Wilson interval above takes the lines as independent. A bootstrap over the 7 passages with judged lines gives 0.67 to 0.97 (over lines: 0.72 to 0.97).
 
 The repository is public and q-corpus-license is open: the review sheets and extraction inputs hold whole passages, so they are ignored by git and stay on the user's machine. The verdicts and notes on claude-3 are versioned in eval/s4/verdicts_claude-3.jsonl, the earlier ones in verdicts_v2.jsonl. Same rule for the outputs of S9: ids and short quotes only.
+
+2026-12-18: closed. The user gives no more verdicts (dec-no-more-line-by-line-review-by-the-user) and the corpus is no longer extracted as a whole (dec-extraction-only-at-query-time), so passages 31-40 are not run.

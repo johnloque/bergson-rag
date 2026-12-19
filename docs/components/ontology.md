@@ -103,8 +103,9 @@ under review.
 ## To implement
 
 - **Spikes.**
-  - S4: precision of extraction (target 0.90) on 40 passages, including the polarity traps
-    and the equivalence cues.
+  - S4, closed on 2026-12-18: precision 0.86 (25 of 29 lines, Wilson 0.69 to 0.95), under the 0.90 target, on a
+    sample too small to settle it. Passages 31-40 were not run: the user gives no more verdicts and the corpus is no
+    longer extracted as a whole. Details below.
   - S6 (PageRank over a minimal graph): not run, PageRank dropped on 2026-12-17.
   - S9, before any larger extraction (revised on 2026-12-16; search alone, with co-occurrence plus contrast
     cues, with the v2 graph; ten complex questions,
@@ -132,8 +133,7 @@ under review.
     contexts fit) and the everyday *possible* of fixed phrases (5-6 of 8), a split finer than nominalisation. The
     determiner control (281/313 = 89.78 %) is weak: both groups are mostly adjectival. Kept as an agent tool that
     sorts a term's uses in context, computed on demand (20 s for 313 occurrences); tested on one word only.
-  - S4 also estimates extraction recall by capture-recapture over 3-4 heterogeneous extractors, without
-    human annotation.
+  - Recall by capture-recapture over 3-4 heterogeneous extractors was planned in S4 and not measured.
   - S4 started on 2026-12-14: 40 passages drawn (`eval/s4/passages.yaml`); a first run by the agent on 10 of
     them (33 lines, all valid) was reviewed on 2026-12-15: theses and arguments were the weak part, hence the
     no-interpretation rule. On a second run, 20 of 21 reviewed lines were right. The 53 verdicts are carried
@@ -144,15 +144,15 @@ under review.
     0.95), 18 of 20 among those found by both runs (`eval/s4/score.py`). Rules corrected since: shortest phrase as
     label, no phrase without an identified referent, one line per image.
 - **Phase 6, terms and schema.** No extraction over the whole corpus (removed on 2026-12-17): relations are
-  extracted only at query time. Remaining: the schema v2 definitions (MATTER cycle, decided on 2026-12-04), the
-  computed Termes, the rule for attested lines, and multi-word terms (POS patterns, G2, C-value) linked to their
+  extracted only at query time. The schema v2 definitions are in place. Remaining: the computed Termes, the rule for attested lines, and multi-word terms (POS patterns, G2, C-value) linked to their
   head word and their modifier by a computed relation, never evidence (agreed on 2026-12-17).
   This inventory is computed once at ingestion, without an LLM; at query time it is matched in the query and in the
   passages returned, and the matches are the harness's keywords. Target: no relation without a verbatim quote, attested lines found
   by two runs.
-- **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17 on the trial MCP server): a typology of queries to choose the
-  tools, the question tree, the graph built at query time, a stopping rule for the loop and a step that looks for
-  what contradicts. Lexical fields both ways (S10) become agent tools, and so do BGE-M3 token vectors, which sort a term's
+- **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17): the typology of queries, the
+  trace (question tree and graph built at query time) and the reasoning loop with its counter-check and stopping rule
+  are in place (see `generation.md`). Remaining first: serve the tools beyond search, which alone missed three useful
+  passages on C01. Lexical fields both ways (S10) become agent tools, and so do BGE-M3 token vectors, which sort a term's
   uses in context on demand (decided on 2026-12-17; prototype `eval/token_senses/run.py`). Success criterion to set
   with the user.
 - **Prerequisites.**

@@ -15,6 +15,7 @@ entities:
 - brick-mcp-server
 sources:
 - src-user-direction-on-the-typology-of-queries
+- src-user-direction-on-the-dissect-v4-run-on-c01
 rejected_options:
 - a budget left to the agent's judgement (agents misjudge effort, src-anthropic-2025-multi-agent-research-system)
 - a fixed tree per type, never reshaped by the readings
@@ -37,6 +38,7 @@ rejected_options:
 - Only type 1 runs without a loop; it reports an ambiguity when it sees one.
 - A question gets one or more types. Unfolding the graph from them gives the skeleton of the question tree (dec-query-time-reasoning-graph), with sub-questions proper to the question; its size sets the depth of the loop and the budget.
 - The graph says which types a node may open, not that it must open them all: the agent opens a child only when the sub-question needs it. A notion already defined elsewhere in the tree is not defined again.
+- A type 4 node opens one child per work where the notion appears, not only the works the question names, found from the first reading or from a word-uses-by-work tool (user, 2026-12-17, after C01 missed Les Deux Sources).
 - The graph has cycles (3 and 6; 2 and 5): a type already on a path is not unfolded again, and depth is capped.
 - The skeleton is a start: readings may redirect, merge or split questions, within a limit; each change is written in the trace.
 - The chosen types head the trace, so that the user can correct them.

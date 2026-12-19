@@ -168,7 +168,7 @@ entities:
   - brick-stable-passage-ids
 - id: brick-mcp-server
   name: MCP server
-  summary: MCP tools over the retrieval engine; trial with search and read_span, neighbors and list_works to come.
+  summary: MCP tools over the retrieval engine; search, read_span and write_trace served; harness tools to come.
   status: in_progress
   code_paths:
   - src/mcp_server/
@@ -194,8 +194,8 @@ entities:
   - brick-stable-passage-ids
 - id: brick-call-tracing
   name: Call tracing
-  summary: tool_calls table in SQLite plus OpenTelemetry spans, latency per stage, no external export.
-  status: planned
+  summary: Calls logged in the reasoning traces (JSON) and an optional JSONL log; metrics to come, SQLite later.
+  status: in_progress
   depends_on:
   - brick-retrieval-service
 - id: brick-ontology-graph

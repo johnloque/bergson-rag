@@ -10,7 +10,7 @@ generated: true
 > experiments are left out.
 
 ## ms-phase0-spikes: Phase 0: feasibility spikes [in_progress]
-- Scope: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
+- Scope: Spikes on exp/ branches, each with a verdict note and numbers. Left: S2, S3, and S8 (OpenCode, waits for q-hardware).
 - Success criterion: Eight spike notes and a store decision record; S1 capped at 3 days.
 - Effort (days): 6-9
 - Open tasks: none yet
@@ -29,8 +29,8 @@ generated: true
 - Effort (days): 4-6
 - Open tasks: none yet
 
-## ms-phase4-mcp-server: Phase 4: MCP server and tracing [upcoming]
-- Scope: MCP tools for the agent, Claude Code first; every call traced.
+## ms-phase4-mcp-server: Phase 4: MCP server and tracing [in_progress]
+- Scope: MCP tools for the agent, every call traced. Served: search, read_span, write_trace. Left: trace metrics, server over the phase 3 service.
 - Success criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct ranking; 100% calls traced.
 - Effort (days): 3-4
 - Waits for: ms-phase3-retrieval-service
@@ -44,8 +44,8 @@ generated: true
 - Waits for: ms-phase4-mcp-server
 - Open tasks: none yet
 
-## ms-phase6-ontology: Phase 6: terms and schema [upcoming]
-- Scope: Schema v2 definitions, computed Termes (salient nouns), rule for attested lines: what query-time extraction needs. No extraction over the whole corpus.
+## ms-phase6-ontology: Phase 6: terms and schema [in_progress]
+- Scope: What query-time extraction needs; schema v2 in place. Left: computed Termes (nouns, multi-word terms), rule for attested lines.
 - Success criterion: No relation without verbatim quote; attested lines found by two independent runs; no loss on the lines already reviewed.
 - Waits for: ms-phase0-spikes
 - Open tasks:
@@ -53,31 +53,27 @@ generated: true
   - `task-multi-word-terms-with-their-head-and-modifier-link` (p2, todo): POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
-- Scope: Typology of queries, question tree and graph built at query time as the trace of the agent's reasoning; tools chosen by query type.
+- Scope: Typology, trace and loop (dissect v4) in place. Left: tools beyond search, by query type, then comparison with dissect v3 and beta data.
 - Success criterion: To set with the user before the run. Proposed: on a few complex questions, the user prefers the trace and answer to the dissect skill alone, blind; every textual link has its quote.
 - Open tasks:
   - `task-compare-the-harness-with-dissect-v3` (p1, todo): A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review.
-  - `task-dissect-v4-the-reasoning-loop` (p1, todo): Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule.
-  - `task-trace-format-and-the-mcp-tool-that-writes-it` (p1, todo): Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing.
+  - `task-serve-the-harness-tools-over-mcp` (p1, todo): lookup_terms, uses of a word by work, lexical fields both ways, co-occurrence with specificity, token vectors sorting a term's uses, list_works.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
-  - `task-expose-the-grouping-of-words-around-a-concept-as-a` (p2, todo): Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged.
+  - `task-expose-the-grouping-of-words-around-a-concept-as-a` (p2, todo): Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met).
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
-  - `task-serve-the-harness-tools-over-mcp` (p2, todo): list_works, co-occurrence with specificity (inverted index), lexical fields from an image and from a concept, lookup_terms.
 
 ## ms-phase8-interface: Phase 8: interface enrichment [upcoming]
-- Scope: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
-- Success criterion: A batch of 20 reviewed in 10 min or less; 200-node subgraph under 1 s; existing tests green.
+- Scope: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
+- Success criterion: The graphical display of the traces succeeds (user, 2026-12-18); existing tests green.
 - Effort (days): 5-8
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks: none yet
 
 ## Tasks outside the open milestones
 
-- `task-corpus-id-in-the-retrieval-trace` (p2, todo): Every traced call records the corpus_id it searched.
 - `task-per-corpus-configuration-layer` (p2, todo): One configuration per corpus: language, linguistic tools, segmentation rules, reference format.
 
 ## Planned experiments
 
 - `exp-s2-bm25-french`: Snowball stems, spaCy lemmas or raw tokens; effect of stopwords after stemming; exact phrase search.
 - `exp-s3-dense`: Test short spans, de-framed queries and Qwen3-Embedding against BGE-M3.
-- `exp-s4-extraction`: Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model).

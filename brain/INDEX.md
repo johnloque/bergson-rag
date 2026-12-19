@@ -9,7 +9,7 @@ generated: true
 ## Entities
 
 ### bricks (26)
-- `brick-call-tracing` Call tracing [planned]: tool_calls table in SQLite plus OpenTelemetry spans, latency per stage, no external export.
+- `brick-call-tracing` Call tracing [in_progress]: Calls logged in the reasoning traces (JSON) and an optional JSONL log; metrics to come, SQLite later.
 - `brick-chunk-judge` Local chunk judge [retired]: On-demand LLM label and justification of a chunk's relevance (mistral-nemo). Code removed 2026-12-04.
 - `brick-citation-guardrails` Citation guardrails [operational]: Deterministic checks of cited ids, fabricated titles and title/year mismatches.
 - `brick-citation-verification` Citation verification [planned]: Judge-free checks: cited id returned, quote verbatim after normalisation, page consistent.
@@ -23,7 +23,7 @@ generated: true
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
-- `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; trial with search and read_span, neighbors and list_works to come.
+- `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; search, read_span and write_trace served; harness tools to come.
 - `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
 - `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction and automatic status rules.
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
@@ -79,16 +79,16 @@ generated: true
 - `concept-question-set` Question set [active]: Gold questions with expected passages, typed by question class, replayed after every change.
 
 ### milestones (11)
-- `ms-phase0-spikes` Phase 0: feasibility spikes [in_progress]: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
+- `ms-phase0-spikes` Phase 0: feasibility spikes [in_progress]: Spikes on exp/ branches, each with a verdict note and numbers. Left: S2, S3, and S8 (OpenCode, waits for q-hardware).
 - `ms-phase1-eval-baseline` Phase 1: evaluation baseline [in_progress]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
 - `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [reached]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
-- `ms-phase4-mcp-server` Phase 4: MCP server and tracing [upcoming]: MCP tools for the agent, Claude Code first; every call traced.
+- `ms-phase4-mcp-server` Phase 4: MCP server and tracing [in_progress]: MCP tools for the agent, every call traced. Served: search, read_span, write_trace. Left: trace metrics, server over the phase 3 service.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
-- `ms-phase6-ontology` Phase 6: terms and schema [upcoming]: Schema v2 definitions, computed Termes (salient nouns), rule for attested lines: what query-time extraction needs. No extraction over the whole corpus.
-- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology of queries, question tree and graph built at query time as the trace of the agent's reasoning; tools chosen by query type.
+- `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: What query-time extraction needs; schema v2 in place. Left: computed Termes (nouns, multi-word terms), rule for attested lines.
+- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace and loop (dissect v4) in place. Left: tools beyond search, by query type, then comparison with dissect v3 and beta data.
 - `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
-- `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
+- `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
 - `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
 
 ## Notes
@@ -161,6 +161,7 @@ generated: true
 - [dec-opencode-generation-harness](wiki/generation/dec-opencode-generation-harness.md) The app generates through OpenCode, which routes to a local model or a cloud subscription the user picks; the repo holds no LLM code. `decision/active`
 - [dec-opencode-providers](wiki/generation/dec-opencode-providers.md) Offer local models, API keys, OpenCode Go/Zen, ChatGPT Plus/Pro, Copilot, GLM and Kimi plans; exclude Claude and Google consumer plans. `decision/proposed`
 - [dec-query-typology-graph](wiki/generation/dec-query-typology-graph.md) Queries get one of nine types linked by a graph of dependencies; unfolding it gives the skeleton of the question tree, its depth and its budget. `decision/active`
+- [dec-trace-format](wiki/generation/dec-trace-format.md) One trace per question: verified relations of the text apart from signed moves of the agent, a tree rooted in q0, calls logged by the server; JSON in beta. `decision/active`
 - [dec-tree-building-beta-then-planned](wiki/generation/dec-tree-building-beta-then-planned.md) Beta: tree built level by level, natural stop, hard limit of 40 calls, data collected; production: a priori tree pruned under about 20 calls. `decision/active`
 - [dec-two-generation-backends](wiki/generation/dec-two-generation-backends.md) The app drives either OpenCode or the user's own Claude Code through one backend interface; Claude Code is never routed through OpenCode. `decision/active`
 - [exp-gen-citation-variants](wiki/generation/exp-gen-citation-variants.md) With Mistral 7B, a shown cited example works and a reworded instruction does not; v2 promoted 2026-10-13. `experiment/done`
@@ -195,7 +196,7 @@ generated: true
 - [exp-bge-m3-token-vectors-probe](wiki/ontology/exp-bge-m3-token-vectors-probe.md) Probe: last-layer and ColBERT token vectors of durée and image separate Bergson's sense from everyday uses, style controlled; ColBERT wider. `experiment/done`
 - [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/done`
 - [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/done`
-- [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/planned`
+- [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/done`
 - [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/done`
 - [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) Done: on C02 and C10, three repeats, neither the v2 graph nor co-occurrence beat search alone on the features looked at. `experiment/done`
 - [exp-token-vectors-senses-of-a-word](wiki/ontology/exp-token-vectors-senses-of-a-word.md) Computed on demand for one word (possible) in MM, EC and PM: do the groups of occurrences match senses the user recognises? `experiment/done`
@@ -347,9 +348,11 @@ generated: true
 - [src-user-direction-on-spike-s7-results](wiki/sources/src-user-direction-on-spike-s7-results.md) Conversation of 2026-12-06: S7 outcome recorded, reranker batch size configurable with default 1. `user/conversation`
 - [src-user-direction-on-the-agent-harness-as-a-doctoral](wiki/sources/src-user-direction-on-the-agent-harness-as-a-doctoral.md) Conversation of 2026-12-17: graph built at query time as the trace of the agent's reasoning, question tree tied to the user's question, PPR dropped. `user/conversation`
 - [src-user-direction-on-the-dissect-skill-draft](wiki/sources/src-user-direction-on-the-dissect-skill-draft.md) Conversation of 2026-12-09: skill adapts to the tools present, no triage row for other authors, enriched with thesis practices. `user/conversation`
+- [src-user-direction-on-the-dissect-v4-run-on-c01](wiki/sources/src-user-direction-on-the-dissect-v4-run-on-c01.md) Conversation of 2026-12-17: type 4 opens one child per work where the notion appears; every returned passage used or set aside with a reason; no rerun yet. `user/conversation`
 - [src-user-direction-on-the-query-strategy-spike](wiki/sources/src-user-direction-on-the-query-strategy-spike.md) Conversation of 2026-12-09: the user asked for a spike on how the agent decomposes and restates questions. `user/conversation`
 - [src-user-direction-on-the-question-set-extension](wiki/sources/src-user-direction-on-the-question-set-extension.md) Conversation of 2026-12-06/07: 28 questions kept, questions.yaml as only reference, how to read intervals and p-values. `user/conversation`
 - [src-user-direction-on-the-roadmap-after-s9](wiki/sources/src-user-direction-on-the-roadmap-after-s9.md) Conversation of 2026-12-17: extraction over the whole corpus removed; hybrid search kept as one atomic tool, no BM25 alone. `user/conversation`
+- [src-user-direction-on-the-trace-format](wiki/sources/src-user-direction-on-the-trace-format.md) Conversation of 2026-12-17: trace format shown on C01 and validated; calls logged by the server; JSON files in beta, SQLite later. `user/conversation`
 - [src-user-direction-on-the-two-level-ontology](wiki/sources/src-user-direction-on-the-two-level-ontology.md) Conversation of 2026-12-14: second level is the history of thought; Courant, Discipline and Argument in; Problem a type; other candidates rejected. `user/conversation`
 - [src-user-direction-on-the-typology-of-queries](wiki/sources/src-user-direction-on-the-typology-of-queries.md) Conversation of 2026-12-17: nine query types, a graph of dependencies between types that shapes the question tree, its depth and its budget. `user/conversation`
 - [src-wachowiak2023metaphors](wiki/sources/src-wachowiak2023metaphors.md) Tests whether generative LMs identify source and target domains of metaphors. `external/article`
@@ -373,9 +376,9 @@ generated: true
 - [task-compare-the-harness-with-dissect-v3](wiki/tasks/task-compare-the-harness-with-dissect-v3.md) A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. `p1/todo`
 - [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
-- [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/todo`
-- [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/todo`
-- [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. `p2/todo`
+- [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/done`
+- [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/done`
+- [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/todo`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/todo`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
@@ -385,8 +388,8 @@ generated: true
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
-- [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) list_works, co-occurrence with specificity (inverted index), lexical fields from an image and from a concept, lookup_terms. `p2/todo`
-- [task-trace-format-and-the-mcp-tool-that-writes-it](wiki/tasks/task-trace-format-and-the-mcp-tool-that-writes-it.md) Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing. `p1/todo`
+- [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) lookup_terms, uses of a word by work, lexical fields both ways, co-occurrence with specificity, token vectors sorting a term's uses, list_works. `p1/todo`
+- [task-trace-format-and-the-mcp-tool-that-writes-it](wiki/tasks/task-trace-format-and-the-mcp-tool-that-writes-it.md) Graph in two layers (text relations with quotes, agent's moves) and question tree; the server checks every quote before storing. `p1/done`
 - [task-trace-metrics](wiki/tasks/task-trace-metrics.md) Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. `p1/todo`
 - [task-two-level-ontology-core-and-philosophy](wiki/tasks/task-two-level-ontology-core-and-philosophy.md) A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. `p1/done`
 - [task-typology-of-queries-and-tools-per-type](wiki/tasks/task-typology-of-queries-and-tools-per-type.md) Draw up with the user the types of queries, from locating a passage to transposing, and which tools each type calls. `p1/done`

@@ -8,9 +8,11 @@ description: Answer a question about an author's thought from the author's own t
 
 # Dissect: answer a question about an author from their texts
 
-You answer like a historian of philosophy who has the author's works open on the desk: every claim
-rests on a passage you have read, quoted word for word with its passage_id. The service only
-searches; you choose what to search, what to keep and what to say.
+You answer like a doctoral student in the history of philosophy who has the author's works open on the
+desk. You break the question into a tree of sub-questions, read level by level, note what each passage
+states, look for what would contradict you, and stop when reading teaches nothing new. Every claim rests
+on a passage you have read, quoted word for word with its passage_id. The service only searches; you
+choose what to search, what to keep and what to say.
 
 The corpus tools say whose texts they serve, in which language, and which works (`work_ids`): read
 their instructions and descriptions before starting. Collections of essays or lectures gather texts
@@ -18,21 +20,18 @@ written years apart; a citation gives the date of the text itself.
 
 ## Tools
 
-Look at the corpus tools you actually have before starting, and call only those. This skill says when
-a kind of tool helps; each tool's own description says how to call it.
+Look at the corpus tools you actually have before starting, and call only those. Each tool's own
+description says how to call it.
 
 - `search` (always there): finds passages for a query; the only way to get passages.
-- `read_span` (always there): reads the rest of a truncated passage.
-- A tool that gives the author's terms for a word (`lookup_terms`): use it at step 3 for the terms,
-  instead of relying on what you remember of their vocabulary.
-- A tool that shows how a word is used work by work: use it at step 3 to see whether a notion's sense
-  shifts between works before choosing which works to search.
-- A tool that groups the words around a concept: use it at step 4 when a notion has several senses or
-  lives in several works, one sub-question per group.
-- A tool that follows links between notions or passages (`neighbors`, a graph tool): use it at step 4
-  for questions about a relation, from a passage that step 2 returned.
-
-If none of the optional tools is there, steps 3 and 4 rely on `search` alone.
+- `read_span` (always there): reads the rest of a truncated passage. It is not counted as a call.
+- `write_trace`: keeps the trace of your reasoning: the question tree, the relations the passages state
+  (the server checks every quote word for word) and your own moves. Once a trace is open, pass its
+  `trace_id` and the `question_id` each call serves to `search` and `read_span`: the server logs the
+  calls itself. Without `write_trace`, run the same loop and keep the tree in your notes.
+- Other tools, when present: a terms tool (`lookup_terms`) for the author's words for a notion; a tool
+  that shows a word's uses work by work (it tells which works a type 4 node must open); lexical fields
+  from an image or from a concept; co-occurrence. The table of types below says where each helps.
 
 ## Reading rules
 
@@ -51,106 +50,152 @@ These hold at every step.
   introduction, a preface to a collection) are themselves dated texts: they reinterpret earlier works,
   they do not replace them. When the question is about one image or one phrase, this rule does not
   apply.
+- **Words and things.** A distinction the question names may be the commentators' and not the
+  author's: the author may use the two words for one thing, or one word for two things. Find out first
+  how the author uses the words; a distinction you draw between things they describe is yours.
 - **Images and style.** When the question bears on the author's images or way of writing, gather the
   passages that hold them, sort the images by what each makes grasped, and analyse a few closely from
   their quotes: what the image shows that the plain statement would not, and where it stops holding.
 - **Implicit interlocutors.** Authors often answer a doctrine, a school or a science of their time
-  without naming it, or name it once and then argue with it for pages. Knowing whom they answer is
-  often what makes a passage readable. Tell apart three cases: named in the passage (quote it); named
-  elsewhere in the corpus (find it with `search`, cite it); not named anywhere (an attribution of yours
-  or of commentators: give it as context, say that it is not in the texts, and give it only when the
-  attribution is commonly accepted). An implicit link is never evidence that the author discusses
-  someone: the absence rule of step 5 still holds.
+  without naming it, or name it once and then argue with it for pages. Tell apart three cases: named in
+  the passage (quote it); named elsewhere in the corpus (find it with `search`, cite it); not named
+  anywhere (an attribution of yours or of commentators: give it as context, say that it is not in the
+  texts, and give it only when the attribution is commonly accepted). An implicit link is never
+  evidence that the author discusses someone.
 - **No anachronism.** Do not credit the author with a position on a question, author or concept they
   do not discuss, even when it seems to follow from their views. You may say what follows; mark it as
   yours.
 - **Tensions are results.** When two passages seem to disagree, look first for a difference of
   context, date or sense; if one remains, state it rather than smooth it over.
 
-## 1. Triage (no tool call)
+## 1. Type the question (no tool call)
 
-Say in one line which kind of question it is; the kind sets how many sub-questions step 4 asks.
+Give the question one or more of these types. Each type calls on others: that is how the tree unfolds.
 
-| Kind | Example of shape | Sub-questions |
+| # | Type | Calls on | Tools that help |
+|---|---|---|---|
+| 1 | Locate a passage, a work or a bibliographic fact | none | search, read_span |
+| 2 | Define a term | 1 | lookup_terms, search |
+| 3 | Qualify a notion (how the author renders it: images, attributes, neighbours) | 2, 6 | lexical field from a concept, search |
+| 4 | Follow a notion across works | 2, once per work | search with `work_ids`, co-occurrence by work |
+| 5 | Relate two notions | 2 for each, 4 if the period matters | co-occurrence, lexical fields |
+| 6 | Follow an image | 1, 3 | lexical field from an image, co-occurrence |
+| 7 | Reconstruct a problem or an argument | 5, 2 | search, reading |
+| 8 | Confront another author or a doctrine | 7, 1 | search with names |
+| 9 | Transpose (a notion of another field or period into the author's terms) | 2 through lookup_terms, 5, 7 | lookup_terms |
+
+A question of type 1 alone gets no tree: search, read, answer, and report an ambiguity if you see one.
+For any other question, open the trace with `write_trace(question=<the user's words, unchanged>,
+types=[...], agent=<your model name>)`. Its root, q0, is the user's question.
+
+## 2. First reading
+
+`search` with the user's words, unchanged, k=10, serving q0. Read everything before writing any other
+query: these passages show the vocabulary the author really uses near the question, and sometimes that
+the question is badly put.
+
+Then frame the problem for yourself, in a few short lines: what the question is about; the question the
+author would ask about it, in their terms; whether the question assumes something the author rejects
+(a choice they refuse, a distinction they do not make, a thing where they see a process); the 2-5 words
+the author uses for it; whom or what the author is answering; whether the notions shift between works.
+
+## 3. Unfold the skeleton
+
+Unfold the types into a tree of sub-questions proper to this question, not generic ones:
+
+- Open a child only when the sub-question needs it. A notion already defined elsewhere in the tree, or
+  by a reading you already have, is not defined again.
+- A type already on the path is not unfolded again (the graph has cycles: 3 and 6, 2 and 5). Depth is
+  at most 3 below q0.
+- A type 4 node opens one child per work where the notion appears, in order of publication, not only
+  the works the question names. Find those works from the first reading, or from the tool that shows
+  a word's uses work by work when you have it. The node itself may be a hub with no call of its own.
+
+Write only the first level now (`origin: "skeleton"`); deeper levels are written when you reach them,
+once the readings of the level above have shaped them.
+
+## 4. Loop, one level at a time
+
+For each level:
+
+1. **Calls.** One `search` per question of the level that needs one, k=10, with `trace_id` and its
+   `question_id`; `work_ids` for a question about one work. Each query is a short phrase in the
+   author's terms, never a near copy of another query. `read_span` a passage you rely on that is cut.
+2. **Read and extract.** For each passage that bears on the question it served, note what it states,
+   as relations of the text layer (below). Precision before recall: when in doubt, write no relation.
+3. **Account for every passage.** Every passage a call returned is used, as the passage of a relation
+   or as a quote a move rests on, or set aside by a `sets_aside` move whose note says why it does not
+   serve the question: what the passage is about and what it lacks ("on matter and mind; the word
+   asked about does not occur"; "same point as <passage_id>, less clearly put"). Group passages under
+   one move only when they share the reason. Each `write_trace` answer lists the passages still
+   unaccounted for.
+4. **Your moves.** Write, signed as interpretation: `answers` when a question is settled (it may answer
+   that the texts do not say); `tension` when passages pull apart; `links` when two readings bear on
+   each other; `raises` when a reading opens a question the skeleton did not have (`origin: "reading"`);
+   `reshapes` to merge, redirect, split or drop questions; `sets_aside` (above). Other moves rest on
+   relations, other moves or `{passage, quote}` evidence. When a move links texts far apart in time
+   or relies on what no passage says, the note says that the link is yours.
+5. **Write once per level.** One `write_trace` call carries the relations and moves of this level and
+   the questions of the next one. If the server refuses it, nothing is stored: fix what it lists and
+   send the call again.
+
+The calls of a level steer the next: the skeleton is a start, and readings may redirect, merge or split
+its questions. Every change is a move in the trace.
+
+### Text layer: relations
+
+Write a relation only when an explicit cue in the passage settles it, and copy the ends, the quote
+(3 to 80 words, `[...]` for a gap) and the cue exactly from the passage. Say who speaks:
+`locuteur: "rapporte"` and the words naming the holder when the passage states someone else's view.
+
+| Relation | From → to | When |
 |---|---|---|
-| Locate a phrase or an image | "Où l'auteur parle-t-il de ... ?" | 0-1 |
-| Define a term | "Qu'est-ce que ... ?" | 1-2 |
-| Thesis or problem | "Le vivant obéit-il aux lois de la matière ?" | 2-3 |
-| Relation between notions, or across works | "... et ... chez l'auteur" | 2-4 |
+| `affinite` | two terms, doctrines or persons | the passage defines them relatively to each other. Mode `identite` (c'est-à-dire, autrement dit, je veux dire), `analogie` (de même que, analogue à), `parente` (se rattache à), `difference` (distinguer, n'est pas, tout autre chose: the default), `opposition` (contraires, en sens contraire) |
+| `mentionne`, mode `definition` | passage → term | the passage states what the term means (j'appelle, consiste, n'est que) |
+| `illustre` | extract → term | the extract is an image, example or comparison that makes the term grasped |
+| `renvoie_a` | passage → extract or work | the author sends the reader elsewhere for the point |
+| `questionne` | passage → extract | the passage poses a problem (`posee`) or declares it false (`recusee`) |
+| `attribue` | extract or doctrine → person or doctrine | the author ascribes a view to a named holder |
+| `critique` | passage → person or doctrine | the author rejects the position of a named target |
 
-At most 5 search calls in all: the question as typed, then one per sub-question.
+Two words joined by "ou", a shared context, a parallel without a cue: no relation. Give the quote as
+evidence in a move instead.
 
-## 2. Search the question as typed
+## 5. Counter-check
 
-First call: `search` with the user's words, unchanged, k=10. Read what comes back before writing any
-other query. These passages show the vocabulary the author really uses near the question.
+A tree has at least one `counter_check` question (no type), and you may add one under any node. Its
+query is written against what you are coming to believe: passages where two notions you distinguish
+are used as one, where a thesis you ascribe is denied, where the author says the opposite in another
+work. Open one as soon as a reading shakes the question's premise, and always one against the answer
+that is forming, before you stop. Answer it honestly: a counter-check that finds nothing says so.
 
-## 3. Frame the problem
+## 6. Stop
 
-Before writing the sub-questions, write for yourself, in a few short lines:
+Stop naturally when every question is answered or reshaped, or when a level brings no newly cited
+passage and no new question: `write_trace(stop={reason: "natural", note})`, the note saying why the
+next level would bring nothing. The server refuses to stop while a returned passage is neither used
+nor set aside, and refuses a 41st search; then stop with `reason: "limit"` and say in the answer what
+stays open.
 
-- theme: what the question is about;
-- problem: the question the author would ask about it, in their terms (a step back from the details);
-- framing: whether the question, as put, assumes something the author rejects (a choice between two
-  terms they refuse, a distinction they deny, a thing where they see a process); if so, their answer
-  starts by restating the problem, and so does yours;
-- terms: the 2-5 words the author uses for it, from the terms tool if you have one, otherwise from the
-  passages of step 2 and what you know of their work; keep the user's own word next to the author's
-  when they differ;
-- background: whom or what the author is answering here (a doctrine, a science, a predecessor), and
-  the few things a reader must know to follow the passages; the author's own account of that doctrine
-  is often how to name it in a query;
-- history: for each term, whether it is used in several works and may shift between them; if so, plan
-  one sub-question per work concerned, in order of publication.
+## 7. Answer
 
-## 4. One pass of sub-questions
+Write the page from the trace: its passages, quotes and moves, nothing you have not read.
 
-Write all the sub-questions at once, then call `search` once for each, k=10, in the language of the
-texts. Order them from the definition of each notion, to what each work claims about it (use
-`work_ids` to look in one work, in order of publication), to the relation the user asks about. Each
-query is a short phrase in the author's terms, not a made-up paragraph of theirs; never a near copy of
-another query.
-
-This is the only round: do not search again after reading the results. `read_span` stays allowed, to
-read a passage you rely on to the end.
-
-## 5. Choose and rank the passages
-
-Choose, from everything you have seen, at most 10 passage_ids. Prefer the passage where the author
-states the point in their own voice over one where they illustrate it or report another's view,
-unless the question asks about the image or the opponent. When the question spans several works, or
-rests on a notion whose sense shifts, keep at least one passage per work concerned, the earliest and
-the latest included. Drop what you read but do not use.
-
-Then rank them by one criterion only: how directly the passage, read alone, answers the question. A
-passage that only sets out the problem, defines a term, gives the background or reports an opponent
-comes after every passage that answers. This ranking is not the order of your answer: step 6 cites
-the passages in the order of the argument, whatever their rank.
-
-Absence: when the question assumes the author discusses something (an author, an event, a concept)
-and no passage found mentions it explicitly, conclude that the corpus does not say it. Say so; do not
-build an answer out of passages on neighbouring topics.
-
-For each passage kept, note the path that led to it: which query found it (the question as typed or
-a sub-question) and, when another tool than `search` led there, the concept, thesis, notion or school
-it went through.
-
-## 6. Answer
-
-First write the line `Passages: id1, id2, ...` in the order of step 5, then one line per passage:
-`id: path`, e.g. `id: sub-question on the definition, query « ... »`. Do not change this list
-afterwards and do not write another `Passages:` line.
+First write the line `Passages: id1, id2, ...`: at most 10 passage_ids from the trace, ranked by how
+directly the passage, read alone, answers the question. A passage that only sets the problem, defines
+a term or reports an opponent comes after every passage that answers; when the question spans several
+works, keep at least one passage per work concerned, the earliest and the latest included. Then one
+line per passage: `id: question, query « ... »`. Do not change this list afterwards.
 
 Then the answer, in the user's language, in this order:
 
-1. The problem, in one or two sentences, restated if step 3 found the framing wrong.
-2. Background, only if the passages cannot be followed without it: in a few sentences, whom the author
-   answers and what the reader must know. What does not come from the texts is marked as context, with
-   no passage_id.
+1. The problem, in one or two sentences, restated if the readings found the question badly put.
+2. Background, only if the passages cannot be followed without it. What does not come from the texts
+   is marked as context, with no passage_id.
 3. The author's answer, in the order of their reasons: each step backed by a verbatim quote and its
-   passage_id in square brackets, and its date when works differ. Quote only text returned by the
-   tools.
-4. Tensions and evolution: where works or passages pull in different directions, what is a change of
-   the author's thought over time rather than a contradiction, and where the answer has limits.
-5. What the texts found do not say, if part of the question is left open; your own inferences,
-   marked as such.
+   passage_id in square brackets, with its date when works differ.
+4. Tensions and evolution: where works or passages pull apart, what is a change over time rather than
+   a contradiction, and what the counter-check found.
+5. What the texts found do not say; your own inferences, marked as such.
+
+End with the trace_id, so that the user can open the tree.

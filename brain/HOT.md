@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # Hot context
@@ -39,7 +39,7 @@ updated: 2026-12-18
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- One step at a time: several queries per search, no repeated text, compact
+- Several queries per search: done (dec-trace-format). One step at a time: no repeated text, compact
   answers for every tool, HTTP server kept running; rerun C01 only then, with the user's agreement; then task-compare-the-harness-with-dissect-v3.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

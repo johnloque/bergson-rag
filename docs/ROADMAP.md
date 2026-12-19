@@ -16,7 +16,7 @@ The query typology, the trace and the reasoning loop (dissect v4) are in place. 
 search alone missed three useful passages, so four other tools were added. In order:
 
 1. **Lighten the calls** (p1), now that the four tools are served (`uses_by_work`, `cooccurrence`,
-   `lexical_field`, `sort_uses`), in this order: several queries per `search`; no repeated text for a
+   `lexical_field`, `sort_uses`) and `search` takes several queries, in this order: no repeated text for a
    passage already returned; more compact answers for every tool (`lexical_field` and `sort_uses` already
    answer without indentation nor empty fields); one HTTP server kept running.
 2. **Rerun C01** with these tools: does the agent open the works it had left out (*Les Deux Sources*

@@ -9,9 +9,9 @@ Requires Qdrant running with the built index, and the lexical index
 (scripts/build_vectors.py) for lexical_field. Over stdio, stdout carries the
 protocol: never print to it.
 
---log appends one JSON line per tool call (spike S11): the tool, its arguments,
-the passage ids returned and the time taken. Over HTTP, an X-Run-Id request
-header tags each line with the run that made the call.
+--log appends one JSON line per tool call, one per query for search (spike
+S11): the tool, its arguments, the passage ids returned and the time taken. Over
+HTTP, an X-Run-Id request header tags each line with the run that made the call.
 
 Given a trace_id and a question_id, search and read_span are logged in that
 trace by the server itself, so the trace says which question led to which call
@@ -58,13 +58,15 @@ from src.lexicon.uses import MAX_LEADS, Uses
 from src.lexicon.uses import uses_by_work as find_uses
 from src.mcp_server.spans import Span, cut
 from src.retrieval.filtering import filtered_hybrid_search
-from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, rerank
+from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, RerankedChunk, rerank
 from src.trace.model import Move, Question, Relation, Stop
 from src.trace.service import MAX_CALLS, MAX_LEAD_CALLS, TraceError, TraceService
 from src.trace.store import JsonTraceStore
 from src.works import WORKS, resolve_paragraph_metadata
 
 MAX_RESULTS = 10
+# 4 queries of 10 passages come to about 80,000 characters, and to some 11 s of reranking.
+MAX_QUERIES = 4
 # 97% of the passages are shorter and come back whole. Picking the window closest
 # to the question kept the key sentence no more often than the beginning.
 MAX_WORDS = 800
@@ -80,8 +82,9 @@ INSTRUCTIONS = (
     "returns: scores and counts are hints, and some of it is noise; let what surprises you raise "
     "the next question, and settle what a result is worth after reading. To keep the trace of a "
     "reasoning, open it with write_trace, then pass its trace_id "
-    "and the question_id each call serves to the other tools; the server logs those calls. "
-    f"At most {MAX_CALLS} search calls and {MAX_LEAD_CALLS} lexical calls per trace."
+    "and the question_id each call serves to the other tools (in search, one per query); the "
+    "server logs those calls. "
+    f"At most {MAX_CALLS} searches, one per query, and {MAX_LEAD_CALLS} lexical calls per trace."
 )
 TRACES = Path("data/traces")
 PROCESSED = Path(__file__).resolve().parents[2] / "data" / "processed"
@@ -117,9 +120,29 @@ class SpanOut(BaseModel):
     truncated: bool = Field(description="True if the passage has more text before or after")
 
 
+class SearchQuery(BaseModel):
+    query: str = Field(min_length=1, description="Question or keywords, in French")
+    question_id: QuestionId = None
+    work_ids: list[str] | None = Field(
+        default=None, description=f"Limit to these works: {', '.join(WORKS)}"
+    )
+
+
+class SearchDone(BaseModel):
+    id: str = Field(description="Id of this search: its call id in the trace, if there is one")
+    question_id: str | None = None
+    found: int = Field(description="Number of passages found")
+
+
+class PassageOut(SpanOut):
+    ranks: dict[str, int] = Field(description="Its rank in each search that found it, by id")
+
+
 class SearchOut(BaseModel):
-    results: list[SpanOut] = Field(description="Best passage first")
-    call_id: str | None = Field(default=None, description="Id of this call in the trace")
+    searches: list[SearchDone] = Field(description="One per query, in the order asked")
+    passages: list[PassageOut] = Field(
+        description="Each passage once, under the first search that found it, best first"
+    )
 
 
 class ReadSpanOut(SpanOut):
@@ -145,7 +168,7 @@ class SortedUsesOut(SortedUses):
 class TraceOut(BaseModel):
     trace_id: str
     added: list[str] = Field(description="Ids stored by this call")
-    calls: int = Field(description="Search calls counted so far")
+    calls: int = Field(description="Searches counted so far, one per query")
     calls_left: int
     open_questions: list[str] = Field(description="Questions no move has resolved or reshaped")
     unaccounted_passages: list[str] = Field(
@@ -227,6 +250,23 @@ def begin_traced(trace_id: str | None, question_id: str | None, tool: str, argum
         raise ToolError(str(error)) from error
 
 
+def begin_searches(
+    trace_id: str | None, queries: list[SearchQuery], arguments: list[dict]
+) -> list[str]:
+    """Reserve one call per query, all or none; returns their ids, none without a trace."""
+    if trace_id is None:
+        if any(q.question_id is not None for q in queries):
+            raise ToolError("question_id goes with a trace_id")
+        return []
+    if any(q.question_id is None for q in queries):
+        raise ToolError("in a traced search, each query names the question it serves (question_id)")
+    asked = [(q.question_id, a) for q, a in zip(queries, arguments, strict=True)]
+    try:
+        return traces.begin_calls(trace_id, "search", asked)
+    except TraceError as error:
+        raise ToolError(" | ".join(error.problems)) from error
+
+
 def log_call(
     ctx: Context,
     tool: str,
@@ -234,6 +274,7 @@ def log_call(
     passage_ids: list[str],
     started: float,
     leads: list[str] | None = None,
+    ended: float | None = None,
 ) -> None:
     """Append one line to the call log, if there is one. Never raises into the tool."""
     if _call_log is None:
@@ -249,7 +290,7 @@ def log_call(
         "tool": tool,
         "arguments": arguments,
         "passage_ids": passage_ids,
-        "ms": round((time.perf_counter() - started) * 1000),
+        "ms": round(((ended or time.perf_counter()) - started) * 1000),
     }
     if leads is not None:
         line["leads"] = leads
@@ -309,50 +350,75 @@ def citation(work_id: str, passage_id: str, page_start: dict, page_end: dict) ->
     return f"Bergson, {text}{meta.work_title} ({meta.work_year}), {pages} [{passage_id}]"
 
 
+def ranking(query: str, k: int, work_ids: list[str] | None) -> list[RerankedChunk]:
+    with _engine_lock:
+        candidates = filtered_hybrid_search(
+            get_qdrant_client(),
+            query,
+            dense_embedder=get_dense_embedder(),
+            sparse_embedder=get_sparse_embedder(),
+            limit=DEFAULT_RERANK_CANDIDATES,
+            work_ids=work_ids or None,
+        )
+        return rerank(query, candidates, get_reranker())[:k]
+
+
 @server.tool(annotations=READ_ONLY)
 def search(
-    query: Annotated[str, Field(min_length=1, description="Question or keywords, in French")],
-    k: Annotated[int, Field(ge=1, le=MAX_RESULTS, description="Number of passages")] = 5,
-    work_ids: Annotated[
-        list[str] | None, Field(description=f"Limit to these works: {', '.join(WORKS)}")
-    ] = None,
+    queries: Annotated[
+        list[SearchQuery],
+        Field(
+            min_length=1,
+            max_length=MAX_QUERIES,
+            description="Independent searches, each ranked on its own",
+        ),
+    ],
+    k: Annotated[int, Field(ge=1, le=MAX_RESULTS, description="Passages per query")] = 5,
     trace_id: TraceId = None,
-    question_id: QuestionId = None,
     ctx: Context = None,
 ) -> SearchOut:
-    """Find the passages of Bergson most relevant to a question. A passage over 800 words is cut to
-    its beginning (truncated is true); read_span gives the rest."""
-    started = time.perf_counter()
-    check_works(work_ids)
-    arguments = {"query": query, "k": k, "work_ids": work_ids}
-    call_id = begin_traced(trace_id, question_id, "search", arguments)
-    passage_ids = None
+    """Find the passages of Bergson most relevant to each query. Passages come query by query, best
+    first; one that several queries find is given once, its ranks saying which. A passage over 800
+    words is cut to its beginning (truncated is true); read_span gives the rest. Each query takes
+    a few seconds and counts as one search."""
+    check_works([work for q in queries for work in q.work_ids or ()])
+    arguments = [{"query": q.query, "k": k, "work_ids": q.work_ids} for q in queries]
+    call_ids = begin_searches(trace_id, queries, arguments)
+    labels = call_ids or [f"s{number}" for number in range(1, len(queries) + 1)]
+    ranked, times = [], []
     try:
-        with _engine_lock:
-            candidates = filtered_hybrid_search(
-                get_qdrant_client(),
-                query,
-                dense_embedder=get_dense_embedder(),
-                sparse_embedder=get_sparse_embedder(),
-                limit=DEFAULT_RERANK_CANDIDATES,
-                work_ids=work_ids or None,
-            )
-            ranked = rerank(query, candidates, get_reranker())[:k]
-        passage_ids = [c.paragraph_ids[0] for c in ranked]
+        for q in queries:
+            started = time.perf_counter()
+            ranked.append(ranking(q.query, k, q.work_ids))
+            times.append((started, time.perf_counter()))
     finally:
-        if call_id:
-            traces.end_call(trace_id, call_id, passage_ids)
-    log_call(ctx, "search", arguments, passage_ids, started)
+        # One failure and the agent gets nothing: then no search of the call counts.
+        done = len(times) == len(queries)
+        for i, call_id in enumerate(call_ids):
+            ids = [c.paragraph_ids[0] for c in ranked[i]] if done else None
+            ms = round((times[i][1] - times[i][0]) * 1000) if done else None
+            traces.end_call(trace_id, call_id, ids, ms=ms)
+    passages: dict[str, PassageOut] = {}
+    for label, chunks, asked, (started, ended) in zip(
+        labels, ranked, arguments, times, strict=True
+    ):
+        log_call(ctx, "search", asked, [c.paragraph_ids[0] for c in chunks], started, ended=ended)
+        for rank, c in enumerate(chunks, 1):
+            passage_id = c.paragraph_ids[0]
+            if passage_id not in passages:
+                passages[passage_id] = PassageOut(
+                    passage_id=passage_id,
+                    citation=citation(c.work_id, passage_id, c.page_start, c.page_end),
+                    **span_fields(cut(c.text, 0, MAX_WORDS)),
+                    ranks={},
+                )
+            passages[passage_id].ranks.setdefault(label, rank)
     return SearchOut(
-        call_id=call_id,
-        results=[
-            SpanOut(
-                passage_id=c.paragraph_ids[0],
-                citation=citation(c.work_id, c.paragraph_ids[0], c.page_start, c.page_end),
-                **span_fields(cut(c.text, 0, MAX_WORDS)),
-            )
-            for c in ranked
+        searches=[
+            SearchDone(id=label, question_id=q.question_id, found=len(chunks))
+            for label, q, chunks in zip(labels, queries, ranked, strict=True)
         ],
+        passages=list(passages.values()),
     )
 
 

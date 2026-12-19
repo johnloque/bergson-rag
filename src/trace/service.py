@@ -346,28 +346,40 @@ class TraceService:
 
     def begin_call(self, trace_id: str, question_id: str, tool: str, arguments: dict) -> str:
         """Reserve a call in the trace before running the tool; returns its id."""
+        return self.begin_calls(trace_id, tool, [(question_id, arguments)])[0]
+
+    def begin_calls(self, trace_id: str, tool: str, asked: list[tuple[str, dict]]) -> list[str]:
+        """Reserve one call per (question_id, arguments), all or none; returns their ids."""
         with self._lock:
             trace = self._load(trace_id)
             if trace["stop"]:
                 raise TraceError([f"trace {trace_id} is closed"])
-            if question_id not in {q["id"] for q in trace["questions"]}:
-                raise TraceError([f"unknown question {question_id}: write it first"])
+            known = {q["id"] for q in trace["questions"]}
+            if unknown := [q for q, _ in asked if q not in known]:
+                raise TraceError([f"unknown question {q}: write it first" for q in unknown])
             counted = tool not in UNCOUNTED_TOOLS | LEAD_TOOLS
             if tool in LEAD_TOOLS and self._lead_calls(trace) >= MAX_LEAD_CALLS:
                 raise TraceError(
                     [f"limit of {MAX_LEAD_CALLS} lexical calls reached: go on with search"]
                 )
-            if counted and self._counted(trace) >= MAX_CALLS:
+            left = MAX_CALLS - self._counted(trace)
+            if counted and left <= 0:
                 raise TraceError(
-                    [f"limit of {MAX_CALLS} calls reached: write stop with reason limit"]
+                    [f"limit of {MAX_CALLS} searches reached: write stop with reason limit"]
                 )
-            call_id = f"c{len(trace['calls']) + 1}"
-            trace["calls"].append({
-                "id": call_id, "question": question_id, "tool": tool, "arguments": arguments,
-                "counted": counted, "time": now(), "returned": None, "started": time.time(),
-            })  # fmt: skip
+            if counted and len(asked) > left:
+                raise TraceError(
+                    [f"{len(asked)} searches asked, {left} left of {MAX_CALLS}: none was run"]
+                )
+            first = len(trace["calls"]) + 1
+            for number, (question_id, arguments) in enumerate(asked, first):
+                trace["calls"].append({
+                    "id": f"c{number}", "question": question_id, "tool": tool,
+                    "arguments": arguments, "counted": counted, "time": now(), "returned": None,
+                    "started": time.time(),
+                })  # fmt: skip
             self.store.save(trace)
-            return call_id
+            return [f"c{number}" for number in range(first, first + len(asked))]
 
     def end_call(
         self,
@@ -375,13 +387,16 @@ class TraceService:
         call_id: str,
         returned: list[str] | None,
         leads: list[str] | None = None,
+        ms: int | None = None,
     ) -> None:
         """Record the passages the call returned whole, None if it failed, and its leads:
-        passages it only pointed to, neither quotable nor to account for."""
+        passages it only pointed to, neither quotable nor to account for. `ms` is the time of
+        this call alone, when it was reserved with others."""
         with self._lock:
             trace = self.store.load(trace_id)
             call = next(c for c in trace["calls"] if c["id"] == call_id)
-            call["ms"] = round((time.time() - call.pop("started")) * 1000)
+            elapsed = round((time.time() - call.pop("started")) * 1000)
+            call["ms"] = elapsed if ms is None else ms
             call["returned"] = returned if returned is not None else []
             if leads is not None:
                 call["leads"] = leads

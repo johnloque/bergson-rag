@@ -37,7 +37,7 @@ tools, and one that writes the agent's trace:
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `search` | `query`, `k` (5 by default, 10 at most), `work_ids` (optional), `trace_id` and `question_id` (optional) | The best passages, each with its id, a ready-to-use reference and its verbatim text |
+| `search` | `queries` (1 to 4, each with its `query`, and optional `work_ids` and `question_id`), `k` per query (5 by default, 10 at most), `trace_id` (optional) | The best passages of each query, each passage once, with its id, a ready-to-use reference, its verbatim text and its rank in each search that found it |
 | `read_span` | `passage_id`, `start_word` (0 by default), `trace_id` and `question_id` (optional) | Up to 800 words of one passage from that word |
 | `uses_by_work` | `term`, `work_ids` (optional), `family` (true by default), `leads_per_work` (2 by default, 24 at most in all), `trace_id` and `question_id` (optional) | Occurrences and rate per 10,000 words in each work, the forms counted, and leads: passage ids with a 20-word extract |
 | `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
@@ -56,11 +56,12 @@ when the passages do not answer.
 
 **Trace of a reasoning** (`src/trace/`): one JSON file per question in `data/traces/` (`--traces` to
 change it), gitignored since it holds quotes. A search or read_span given a `trace_id` and a
-`question_id` is logged in that trace by the server. `write_trace` adds questions of the tree (rooted in
+`question_id` is logged in that trace by the server, each query of a `search` as a call of its own.
+`write_trace` adds questions of the tree (rooted in
 the user's question, `q0`), relations the passages state and the agent's moves, signed as interpretation.
 Every quote is checked word for word against a passage that a call of the trace returned, relations
 against `knowledge/schema.yaml`, the tree against its rules; one failing item and nothing is stored.
-Search calls are capped at 40 per trace. A trace closes with at least one counter-check, and only when
+Searches are capped at 40 per trace, one per query; a `search` asking for more than what is left runs none. A trace closes with at least one counter-check, and only when
 every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why.
 
 **Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make

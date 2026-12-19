@@ -23,12 +23,13 @@ written years apart; a citation gives the date of the text itself.
 Look at the corpus tools you actually have before starting, and call only those. Each tool's own
 description says how to call it.
 
-- `search` (always there): finds passages for a query, and returns them to read.
+- `search` (always there): finds passages for one to four queries, each ranked on its own, and returns them
+  to read. A passage that several queries find is given once; its `ranks` say which searches found it.
 - `read_span` (always there): reads the rest of a truncated passage. It is not counted as a call.
 - `write_trace`: keeps the trace of your reasoning: the question tree, the relations the passages state
   (the server checks every quote word for word) and your own moves. Once a trace is open, pass its
-  `trace_id` and the `question_id` each call serves to `search` and `read_span`: the server logs the
-  calls itself. Without `write_trace`, run the same loop and keep the tree in your notes.
+  `trace_id` and the `question_id` each call serves to `search` (one `question_id` per query) and
+  `read_span`: the server logs the calls itself, each query of a `search` as a call of its own. Without `write_trace`, run the same loop and keep the tree in your notes.
 - `uses_by_work`: in which works the author uses a term, how often, with a few leads per work. It tells
   which works a type 4 node must open; to see more passages of one work, name it in `work_ids` and raise
   `leads_per_work`. Check the forms counted: a word comes with its family.
@@ -171,8 +172,9 @@ once the readings of the level above have shaped them.
 
 For each level:
 
-1. **Calls.** One `search` per question of the level that needs one, k=10, with `trace_id` and its
-   `question_id`; `work_ids` for a question about one work. Each query is a short phrase in the
+1. **Calls.** One query per question of the level that needs one, sent together in one `search` (four at
+   most, then a second call), k=10, with `trace_id`; each query has its `question_id`, and `work_ids`
+   for a question about one work. Each query counts as one search. Each query is a short phrase in the
    author's terms, never a near copy of another query. `read_span` a passage you rely on that is cut.
 2. **Read and extract.** For each passage that bears on the question it served, note what it states,
    as relations of the text layer (below). Precision before recall: when in doubt, write no relation.

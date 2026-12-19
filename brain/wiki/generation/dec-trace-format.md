@@ -42,3 +42,5 @@ dec-query-time-reasoning-graph and dec-api-and-mcp-fronts ask for a trace in two
 Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display through the API and the beta data (task-collect-beta-data-on-trees-calls-and-satisfaction) read these files.
 
 2026-12-18: lexical tools (dec-separate-harness-tools) log their passages in the call's `leads`, with `returned` empty. A lead cannot be quoted nor set aside, and needs no account, until read_span or search returns it. Their calls are outside the 40 searches, with a limit of 40 of their own.
+
+2026-12-19, several queries per search, agreed with the user: one `search` takes one to four queries, each with its own `question_id` and `work_ids`, and each logged as a call of its own, so a question still leads to its passages. The limit of 40 counts queries, not `search` calls, since time and reading come with the query. Reservation is all or none, and one query that fails leaves none of them counted. A passage found by several queries is given once, with its rank in each, and is accounted for once.

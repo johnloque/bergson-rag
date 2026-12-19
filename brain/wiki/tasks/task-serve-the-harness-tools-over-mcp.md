@@ -6,7 +6,7 @@ summary: uses_by_work, lexical_field, cooccurrence and sort_uses, as four separa
 status: doing
 priority: p1
 created: &id001 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-19
 entities:
 - brick-mcp-server
 - stack-fasttext
@@ -43,3 +43,5 @@ Prototypes: eval/s9/links.py (co-occurrence, G2 over sentences), eval/scripts/le
 2026-12-18, sort_uses coded (src/lexicon/groups.py, DenseEmbedder.token_vectors), figures in docs/components/architecture.md. Landmarks found again: possible 206 / 107 at 0.103, the same cut as the prototype; virtuel 97 / 36 at 0.14, corrected 41 / 37 / 28 / 27 at 0.052. Possible has the number bias too, in part: 57 of 71 plurals in the group of set phrases, with 50 singulars; corrected, 204 / 109 and no link with the form.
 
 2026-12-18, reading the C01 rerun for sort_uses: does the agent name the groups from the contexts, use the correction when they follow the form, and draw a question from them, or does it take the cut for a list of senses?
+
+2026-12-19, several queries per search coded (rules in dec-trace-format). Measured over HTTP on the C01 queries, k=10: c2 to c5 together 7.7 to 8.4 s and 72,697 characters for 34 passages, against 7.8 s and 85,901 characters for 40 apart; c6 and c7, 51,431 characters against 56,167. Rankings identical to separate calls and to the C01 trace. No time is saved by the server, only repeats and round trips. Next: no repeated text for a passage an earlier call returned.

@@ -275,6 +275,19 @@ def test_the_hard_limit_counts_searches_not_reading_on(service):
     assert service.write(trace_id, moves=[aside], stop=Stop(reason="limit", note="40."))["closed"]
 
 
+def test_searches_are_reserved_together_or_not_at_all(service):
+    trace_id = opened(service)
+    for _ in range(MAX_CALLS - 2):
+        searched(service, trace_id, "q1")
+    with pytest.raises(TraceError, match="3 searches asked, 2 left"):
+        service.begin_calls(trace_id, "search", [("q1", {})] * 3)
+    with pytest.raises(TraceError, match="unknown question q8"):
+        service.begin_calls(trace_id, "search", [("q1", {}), ("q8", {})])
+    assert len(service.store.load(trace_id)["calls"]) == MAX_CALLS - 2
+    last = [f"c{MAX_CALLS - 1}", f"c{MAX_CALLS}"]
+    assert service.begin_calls(trace_id, "search", [("q1", {})] * 2) == last
+
+
 def test_stop_needs_a_counter_check_then_closes_the_trace(service):
     out = service.write(question=QUESTION, types=[2])
     trace_id = out["trace_id"]

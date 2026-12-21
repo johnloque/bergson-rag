@@ -89,3 +89,27 @@ def test_a_blind_page_hides_list_and_trace():
     assert h.page(answer) == f"### Le problème\n\nLa vie [{P1}]."
     assert h.tells("Il garde « la trace » du passé.") == []
     assert len(h.tells("La contre-épreuve ne trouve rien.")) == 1
+
+
+def test_what_lexical_field_may_have_brought():
+    field = {"groups": [{"words": [{"word": "veille"}], "also": ["sommeil"]}]}
+    calls = [
+        {"tool": "search", "input": {"queries": [{"query": "le rêve"}]}, "text": P1},
+        {"tool": "lexical_field", "input": {"terms": ["rêve"]}, "text": json.dumps(field)},
+        {"tool": "search", "input": {"queries": [{"query": "l'état de veille"}]},
+         "text": f"{P1} {P2}"},
+    ]  # fmt: skip
+    # P1 was met before; « sommeil » was never asked for
+    assert h.through_fields(calls, "Qu'est-ce que le rêve ?") == ({"veille"}, {P2})
+    # a word of the user's question owes nothing to the tool
+    assert h.through_fields(calls, "Le rêve et la veille ?") == (set(), set())
+
+
+def test_a_copy_is_a_run_of_the_texts_not_grammar_nor_the_question():
+    runs = {("la", "duree", "toute", "pure"), ("est", "ce", "que", "le")}
+    asked = "Qu'est-ce que le temps ?"
+    assert h.copied("Qu'est-ce que la durée toute pure ?", asked, runs, 4) == [
+        "la duree toute pure"
+    ]
+    assert h.copied("Est-ce que le moi change ?", asked, runs, 4) == []
+    assert h.copied("La durée toute pure ?", "La durée toute pure ?", runs, 4) == []

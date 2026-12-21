@@ -12,17 +12,15 @@ interprets: Claude Code, or OpenCode driven by the interface.
 
 ## Now: phase 7, agent harness
 
-Dissect v4 is the project's skill, kept for its trace and coverage after a blind comparison with v3 that did not
-settle which answers are better. What remains, in order:
+Dissect v5 is written: it starts from the problem, notes what it expects before reading and what astonishes it after.
+v4, frozen in `eval/harness/dissect_v4.md`, is its point of comparison. What remains, in order:
 
-1. **A more philosophical dissect** (p1), direction agreed: a report of astonishment at each level of the tree,
-   which may redirect the questions; a tree that starts from the problem; sub-questions in general philosophical
-   terms; `lexical_field` for the sense of terms and the author's style; an answer carried by a thesis. Then a test
-   against the present version on questions not used so far (C05, C07 or C09).
+1. **Test dissect v5 against v4** (p1), blind, on two questions not used so far (C07, C05): rule agreed in
+   `eval/harness/comparison_plan_v5.md`. It also measures whether `lexical_field` is used and what it brings.
 2. **Then** (p2): tool docs that keep the path to each passage and show a term's affinities across works; beta data
    on trees, calls and satisfaction, to plan production under about 20 calls.
 
-Success criterion for the improved skill: to set with the user before its test.
+Success criterion: the rule of that plan.
 
 ## Next
 

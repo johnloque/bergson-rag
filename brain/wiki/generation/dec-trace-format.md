@@ -17,6 +17,7 @@ entities:
 sources:
 - src-user-direction-on-the-trace-format
 - src-user-direction-on-the-dissect-v4-run-on-c01
+- src-user-direction-on-the-two-modes-of-lexical-field
 rejected_options:
 - calls declared by the agent (the trace would say what the agent believes it did, and the passage-to-call link could not be checked)
 - the API's SQLite in beta (the service would depend on the API's database, with migrations while the format still moves)
@@ -50,3 +51,5 @@ Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display throug
 2026-12-21, agreed with the user after exp-c01-rerun-with-the-harness-tools, where rules the server checks were followed and the others bent: a `sets_aside` move holds five passages at most; in a tree with a type 4 question, stop is refused while a work where uses_by_work found a term has neither a question of its own (`work`, one per question) nor a `sets_aside` move naming it in `works`. A marginal work can thus be left out, but not silently. Not checked: the quality of a reason, writing level by level, and works when uses_by_work was not called.
 
 2026-12-21, agreed with the user: a natural stop is also refused while a question is open (neither answered nor reshaped, q0 and counter-checks included), or while a question about one `work` is answered and no passage of that work was read in the trace (a lead does not count). A stop for reason limit may leave questions open. The server cannot make an agent close its trace, since it does not see the final answer: in our runs an unclosed trace is a failed run (task-compare-the-harness-with-dissect-v3); an end-of-session hook in Claude Code only if the case occurs.
+
+2026-12-21, report of astonishment, agreed with the user (dec-more-philosophical-dissect): a question, q0 included, may carry `expects`, what the agent expects and what would deny it. Since a call is refused for a question not yet written and the trace is append-only, it is older than every call for that question, though not than every reading. A move `astonishment` reports on a level and rests on at least one relation or quote; `raises` and `reshapes` may rest on it. No existing move could hold an expectation, nor a "nothing changes". Neither is required by the server: the test counts what is missing before any refusal is added.

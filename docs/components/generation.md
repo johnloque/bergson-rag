@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-19. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-21. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -35,7 +35,7 @@ Kept from the v0 code:
   exist, no fabricated title, no title/year mismatch. They form the basis of judge-free citation
   checks (see `evaluation.md`).
 
-Answer method (v4, 2026-12-17): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
+Answer method, as of v4 (2026-12-17; v5 below): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
 `eval/harness/dissect_v3.md` as the point of comparison. It names no author and calls only the corpus tools the
 agent has. Beside `search`, four tools are served (decided on 2026-12-18, see `architecture.md`): the type
 of each question tells the agent which of `uses_by_work`, `cooccurrence`, `lexical_field` and `sort_uses` helps.
@@ -60,7 +60,19 @@ open at a natural stop, and five passages at most per reason to set aside.
 These checks held on their first real runs, the comparison with v3 (2026-12-21, three questions, blind reading by
 the user, rule in `eval/harness/comparison_plan.md`, runner `eval/scripts/run_harness.py`): undecided on the
 answers (one clear preference for v4, one slight for v3, one tie); v4 is kept for its trace and its coverage (47
-passages cited against 28), at 2.4 times the cost. `lexical_field` has still never been called.
+passages cited against 28), at 2.4 times the cost. `lexical_field` was never called.
+
+**Dissect v5** (2026-12-21, brain note dec-more-philosophical-dissect, not tested yet) replaces v4 as the skill in use;
+v4 is frozen in `eval/harness/dissect_v4.md`. What changes:
+
+- before reading, the agent notes with each question what it expects and what would deny it (`expects`); after each
+  level, a report of astonishment (move `astonishment`) says what surprised it and what becomes of the questions;
+- the tree starts from the problem, in general philosophical questions; questions per work come below;
+- `lexical_field` from a term is the way into the corpus, through the everyday synonyms of the question's words; from a
+  concept, it characterises the author's actual use by the words around it. `sort_uses` then tells uses apart;
+- a query is never a sentence remembered from the texts; the author's writing is attended to on every question;
+- the answer is carried by a thesis: problem, decisive distinction, consequences, difficulty left, with two or three
+  quotes analysed.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -111,14 +123,9 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   by the agent under a budget of about 20 calls (decided on 2026-12-17). The trace is in place (decided on
   2026-12-17, see `architecture.md`): the agent writes, through `write_trace`, the question tree rooted in the
   user's question, the relations the passages state (each quote checked against a passage a traced call
-  returned) and its own moves, signed as interpretation; the server logs the calls itself. Dissect v4 runs
-  this loop (below).
-- A more philosophical dissect (direction agreed on 2026-12-21, brain note dec-more-philosophical-dissect, not in the
-  skill yet): at each level of the tree, a report of astonishment, expectations noted before reading, which may
-  redirect the questions; a tree that starts from the problem, questions per work below it; sub-questions in general
-  philosophical terms, not in expressions copied from the texts; `lexical_field` as soon as the sense of a term is in
-  question, and as a lead on the author's style; an answer carried by a thesis. Still open: where the trace holds the
-  report, and the division of work between `lexical_field` and `sort_uses`. To be tested against v4 on new questions.
+  returned) and its own moves, signed as interpretation; the server logs the calls itself. Dissect runs
+  this loop (above).
+- Test of dissect v5 against v4 (`eval/harness/comparison_plan_v5.md`), rule agreed, not run yet.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

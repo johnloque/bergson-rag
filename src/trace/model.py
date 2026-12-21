@@ -26,6 +26,12 @@ class Question(BaseModel):
         description="skeleton: unfolded from the types; reading: raised by a reading, then a "
         "`raises` move of the same call must create it",
     )
+    expects: str | None = Field(
+        default=None,
+        min_length=1,
+        description="Before any call for this question: what you expect the texts to say, and what "
+        "would deny it",
+    )
 
 
 class Antecedent(BaseModel):
@@ -77,7 +83,12 @@ class Move(BaseModel):
     """Agent layer: signed as interpretation."""
 
     id: str = Field(description="m1, m2, ...")
-    kind: Literal["raises", "tension", "links", "answers", "reshapes", "sets_aside"]
+    kind: Literal[
+        "astonishment", "raises", "tension", "links", "answers", "reshapes", "sets_aside"
+    ] = Field(
+        description="astonishment: the report on a level just read, against what was expected; it "
+        "rests on at least one relation or quote"
+    )
     note: str = Field(min_length=1, description="The agent's own words")
     rests_on: list[str | Evidence] = Field(
         default_factory=list, description="Relation or move ids, or {passage, quote}"

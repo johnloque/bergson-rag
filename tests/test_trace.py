@@ -229,6 +229,34 @@ def test_moves_are_signed_and_their_quotes_checked_too(service):
     assert "m3: answers names its question" in message
 
 
+def test_an_expectation_is_noted_with_its_question(service):
+    out = service.write(question=QUESTION, types=[5], expects="Deux notions distinctes.")
+    trace_id = out["trace_id"]
+    question = Question(id="q1", parent="q0", type=2, text="Qu'est-ce ?", expects="Un manque.")
+    service.write(trace_id, questions=[question])
+    stored = service.store.load(trace_id)["questions"]
+    assert [q["expects"] for q in stored] == ["Deux notions distinctes.", "Un manque."]
+    assert "only when opening" in problems(service, trace_id, expects="Autre chose.")
+
+
+def test_astonishment_rests_on_a_reading_and_carries_a_new_question(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    question = Question(id="q3", parent="q0", type=2, text="Pourquoi ?", origin="reading")
+    raises = Move(id="m2", kind="raises", creates="q3", rests_on=["m1"], note="À reprendre.")
+
+    def report(*rests_on):
+        return Move(id="m1", kind="astonishment", rests_on=rests_on, note="Je les croyais unis.")
+
+    assert "rests on at least 1" in problems(service, trace_id, moves=[report()])
+    circular = problems(service, trace_id, questions=[question], moves=[report("m2"), raises])
+    assert "astonishment rests on a reading" in circular
+    service.write(
+        trace_id, questions=[question], relations=[difference()], moves=[report("r1"), raises]
+    )
+    assert service.store.load(trace_id)["moves"][0]["kind"] == "astonishment"
+
+
 def test_a_reading_raises_a_question(service):
     trace_id = opened(service)
     searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")

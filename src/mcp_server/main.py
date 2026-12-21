@@ -669,17 +669,28 @@ def write_trace(
         list[Move], Field(description="Agent layer: your moves, signed as interpretation")
     ] = [],  # noqa: B006
     stop: Annotated[Stop | None, Field(description="Close the trace; nothing can follow")] = None,
+    expects: Annotated[
+        str | None,
+        Field(
+            min_length=1,
+            description="Opening only: what you expect the texts to answer, and what would deny it",
+        ),
+    ] = None,
 ) -> Annotated[CallToolResult, TraceOut]:
     """Write the trace of your reasoning on one question, one level at a time: questions of the
     tree, relations the passages state (each quote checked word for word against its passage, which
-    a traced call must have returned), and your own moves. Before stop, every returned passage is
+    a traced call must have returned), and your own moves. Note what you expect of a question with
+    the question, before reading for it; report what surprised you in an `astonishment` move, on
+    which `raises` and `reshapes` may rest. Before stop, every returned passage is
     used, in a relation or a quote, or set aside by a `sets_aside` move that says why, a few
     passages at a time; in a tree with a type 4 question, every work where uses_by_work found a
     term has a question of its own (`work`) or is set aside too. A natural stop also needs every
     question answered or reshaped, and a passage read in each work a question answers for.
     Append-only; if one item fails, nothing is stored and every problem is listed."""
     try:
-        out = traces.write(trace_id, question, types, agent, questions, relations, moves, stop)
+        out = traces.write(
+            trace_id, question, types, agent, questions, relations, moves, stop, expects
+        )
     except TraceError as error:
         raise ToolError("Nothing stored. " + " | ".join(error.problems)) from error
     return compact(TraceOut(**out))

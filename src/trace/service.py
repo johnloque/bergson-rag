@@ -86,22 +86,34 @@ class TraceService:
         relations: Iterable[Relation] = (),
         moves: Iterable[Move] = (),
         stop: Stop | None = None,
+        expects: str | None = None,
     ) -> dict:
         """Open a trace (no trace_id) or append to one. Returns a summary."""
         with self._lock:
             if trace_id is None:
-                trace = self._new(question, types, agent)
+                trace = self._new(question, types, agent, expects)
             else:
                 trace = self._load(trace_id)
-                if question or types or agent:
-                    raise TraceError(["question, types and agent are given only when opening"])
+                if question or types or agent or expects:
+                    raise TraceError(
+                        [
+                            "question, types, agent and expects are given only when opening; a new "
+                            "question has its own expects"
+                        ]
+                    )
             if trace["stop"]:
                 raise TraceError([f"trace {trace['trace_id']} is closed"])
             added = self._append(trace, list(questions), list(relations), list(moves), stop)
             self.store.save(trace)
             return {**self.summary(trace), "added": added}
 
-    def _new(self, question: str | None, types: list[int] | None, agent: str | None) -> dict:
+    def _new(
+        self,
+        question: str | None,
+        types: list[int] | None,
+        agent: str | None,
+        expects: str | None,
+    ) -> dict:
         problems = []
         if not question or not question.strip():
             problems.append("opening a trace needs the user's question, word for word")
@@ -109,6 +121,9 @@ class TraceService:
             problems.append("opening a trace needs its query types, each from 1 to 9")
         if problems:
             raise TraceError(problems)
+        root = {"id": "q0", "text": question, "kind": "question", "parent": None}
+        if expects:
+            root["expects"] = expects
         return {
             "trace_id": f"t-{datetime.now(UTC):%Y%m%d}-{uuid4().hex[:8]}",
             "question": question,
@@ -116,7 +131,7 @@ class TraceService:
             "corpus_id": self.corpus_id,
             "agent": agent,
             "created": now(),
-            "questions": [{"id": "q0", "text": question, "kind": "question", "parent": None}],
+            "questions": [root],
             "calls": [],
             "relations": [],
             "moves": [],
@@ -304,10 +319,14 @@ class TraceService:
         for ref in [m.question, m.creates, *m.questions]:
             if ref is not None and ref not in nodes:
                 problems.append(f"unknown question {ref}")
-        needs = {"raises": 1, "tension": 1, "links": 2, "answers": 1, "reshapes": 0,
-                 "sets_aside": 0}[m.kind]  # fmt: skip
+        needs = {"astonishment": 1, "raises": 1, "tension": 1, "links": 2, "answers": 1,
+                 "reshapes": 0, "sets_aside": 0}[m.kind]  # fmt: skip
         if len(m.rests_on) < needs:
             problems.append(f"{m.kind} rests on at least {needs} relation, move or quote")
+        elif m.kind == "astonishment" and not any(
+            isinstance(ref, Evidence) or ref in relation_ids for ref in m.rests_on
+        ):
+            problems.append("astonishment rests on a reading: a relation or a {passage, quote}")
         if m.kind in ("tension", "answers") and m.question is None:
             problems.append(f"{m.kind} names its question")
         if m.kind == "raises" and (m.creates is None or nodes.get(m.creates, {}).get("origin")

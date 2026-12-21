@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Dissect v4 with the harness tools against dissect v3 (rule: eval/harness/comparison_plan.md).
+"""Two versions of dissect compared, a pair at a time.
+
+v4 with the harness tools against v3: rule in eval/harness/comparison_plan.md, done. v5, the skill
+in use, against v4: rule in eval/harness/comparison_plan_v5.md. v4 runs on the server it was written
+for, which knows neither `expects` nor `astonishment`: `run` checks which server answers.
 
 Each session is a fresh `claude -p` from an empty folder outside the repo, with a copy of its
 skill, no built-in tool and only the bergson MCP server that `make mcp` started.
 
 Usage:
-  uv run python -m eval.scripts.run_harness run --questions C04
-  uv run python -m eval.scripts.run_harness blind --questions C04
-  uv run python -m eval.scripts.run_harness trace --questions C04 C03 C08
+  uv run --group mcp python -m eval.scripts.run_harness run --questions C07 --versions v5
+  uv run python -m eval.scripts.run_harness blind --questions C07 --versions v4 v5
+  uv run python -m eval.scripts.run_harness trace --questions C07 C05 --version v5
   uv run python -m eval.scripts.run_harness report [--reveal]
 `run` skips a session already saved, a failed one included; a technical incident is kept apart and
 can be run again. `report` holds back what would tell the versions apart, until --reveal.
@@ -16,6 +20,7 @@ can be run again. `report` holds back what would tell the versions apart, until 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import hashlib
 import json
 import random
@@ -24,6 +29,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -32,21 +38,26 @@ import yaml
 from eval.scripts.provenance import git_info
 from src.trace.quotes import mismatch
 from src.trace.store import TRACE_ID
+from src.works import WORKS
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 QUESTIONS = REPO_ROOT / "eval" / "s9" / "questions.yaml"
 RUNS = REPO_ROOT / "data" / "harness"
 TRACES = REPO_ROOT / "data" / "traces"
+PARAGRAPHS = REPO_ROOT / "data" / "processed" / "paragraphs"
+COPIED = 4  # words in a row that make a copy of the texts
 URL = "http://127.0.0.1:8200/mcp"
 MODEL, EFFORT = "claude-opus-5-5", "medium"
 BUDGET_USD, TIMEOUT_S = 5, 20 * 60
 SKILLS = {
     "v3": REPO_ROOT / "eval" / "harness" / "dissect_v3.md",
-    "v4": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
+    "v4": REPO_ROOT / "eval" / "harness" / "dissect_v4.md",
+    "v5": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
 }
 READING = ["search", "read_span"]
 HARNESS = ["uses_by_work", "cooccurrence", "lexical_field", "sort_uses", "write_trace"]
-TOOLS = {"v3": READING, "v4": READING + HARNESS}
+TOOLS = {"v3": READING, "v4": READING + HARNESS, "v5": READING + HARNESS}
+TRACED = ("v4", "v5")
 LENGTH = (
     "The answer itself, what follows the `Passages:` line and its one line per passage, is at "
     "most 500 words."
@@ -56,7 +67,8 @@ PASSAGE_ID = re.compile(r"bergson_\d{4}_\w+?_s\d+_p\d+")
 TELLS = re.compile(
     r"\btraces?\b|contre-épreuve|\bq\d\b|requête|recherche|sous-question|outil|cooccurrence|"
     r"occurrence|groupe|regroupe|champ lexical|sort_uses|lexical_field|uses_by_work|serveur|"
-    r"passages (?:lus|ouverts|trouvés)|automatique|\btri\b|statisti|partagent|même phrase|cherché",
+    r"passages (?:lus|ouverts|trouvés)|automatique|\btri\b|statisti|partagent|même phrase|cherché|"
+    r"étonn|surpris|attendais|attendait|attente",
     re.I,
 )
 
@@ -171,7 +183,7 @@ def verdict(version: str, messages: list[dict], timed_out: bool) -> tuple[str, s
         return "failed", result["subtype"]
     if not result or result.get("is_error"):
         return "incident", f"session error: {str(result.get('result'))[:120]}"
-    if version == "v4":
+    if version in TRACED:
         trace = trace_of(calls)
         if not trace or not trace.get("stop"):
             return "failed", "trace not closed"
@@ -239,6 +251,20 @@ def path_of(question_id: str, version: str) -> Path:
     return RUNS / "sessions" / f"{question_id}-{version}.json"
 
 
+async def _trace_fields() -> set[str]:
+    from mcp import Client
+
+    async with Client(URL) as client:
+        tools = (await client.list_tools()).tools
+    return set(next(t for t in tools if t.name == "write_trace").input_schema["properties"])
+
+
+def check_server(version: str) -> None:
+    """The new trace fields show in the tool descriptions: v4 must not see them, v5 must."""
+    if version in TRACED and ("expects" in asyncio.run(_trace_fields())) != (version == "v5"):
+        raise SystemExit(f"The server at {URL} is not the one {version} was written for.")
+
+
 def run(args: argparse.Namespace) -> None:
     questions = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))["questions"]
     for question in (q for q in questions if q["id"] in args.questions):
@@ -247,6 +273,7 @@ def run(args: argparse.Namespace) -> None:
             if path.exists():
                 print(f"{path.stem}: already saved, skipped")
                 continue
+            check_server(version)
             record = run_session(question, version)
             if record["status"] == "incident":
                 path = path.with_suffix(f".incident-{int(time.time())}.json")
@@ -257,10 +284,134 @@ def run(args: argparse.Namespace) -> None:
                 raise SystemExit("Technical incident: nothing else was launched.")
 
 
+# --- what the new skill asks for ----------------------------------------------------------------
+
+
+def words_of(text: str) -> list[str]:
+    bare = unicodedata.normalize("NFD", text.lower().replace("œ", "oe"))
+    return re.findall(r"[a-z]+", "".join(c for c in bare if not unicodedata.combining(c)))
+
+
+def akin(word: str, other: str) -> bool:
+    """Same word up to its ending: the tools give lemmas, queries hold forms."""
+    size = max(4, min(len(word), len(other)) - 2)
+    return word[:size] == other[:size] and abs(len(word) - len(other)) <= 3
+
+
+def field_words(answer: dict) -> set[str]:
+    items = [
+        *answer.get("neighbours", []),
+        *answer.get("alone", []),
+        *answer.get("expressions", []),
+    ]
+    also: list[str] = []
+    for group in answer.get("groups", []):
+        items += group.get("words", [])
+        also += group.get("also", [])
+    return {
+        w for text in [*(i["word"] for i in items), *also] for w in words_of(text) if len(w) > 3
+    }
+
+
+def asked_words(call: dict) -> list[str]:
+    """Words of a request to a tool that finds passages."""
+    given = call["input"]
+    texts = [q.get("query", "") for q in given.get("queries", []) if isinstance(q, dict)]
+    texts += [given.get("term") or "", *(given.get("terms") or [])]
+    return words_of(" ".join(texts))
+
+
+def ids_in(call: dict) -> set[str]:
+    return set(PASSAGE_ID.findall(call["text"] or ""))
+
+
+def through_fields(calls: list[dict], question: str) -> tuple[set[str], set[str]]:
+    """(words, passages) that lexical_field may have brought: a word it gave, absent until then from
+    the user's question and from what the agent wrote, then asked for; the passages first met in the
+    answer to that request. A hint, to check by hand: the agent may have had the word in mind."""
+    known, given, met = words_of(question), set(), set()
+    used: set[str] = set()
+    brought: set[str] = set()
+    for call in calls:
+        if call["tool"] == "lexical_field":
+            given |= {
+                w for w in field_words(parsed(call) or {}) if not any(akin(w, k) for k in known)
+            }
+        elif call["tool"] not in ("write_trace", "read_span"):
+            new = {w for w in given if any(akin(w, a) for a in asked_words(call))}
+            if new:
+                used |= new
+                brought |= ids_in(call) - met
+        if call["tool"] != "read_span":
+            met |= ids_in(call)
+        known += words_of(json.dumps(call["input"], ensure_ascii=False))
+    return used, brought
+
+
+def corpus_runs(size: int) -> set[tuple[str, ...]]:
+    """Every run of `size` words of the corpus, but those that hold the title of a work."""
+    runs: set[tuple[str, ...]] = set()
+    for path in sorted(PARAGRAPHS.glob("*.json")):
+        for paragraph in json.loads(path.read_text(encoding="utf-8")):
+            words = words_of(paragraph["text"])
+            runs.update(zip(*(words[k:] for k in range(size)), strict=False))
+    titles = [words_of(work.title) for work in WORKS.values()]
+    named = {tuple(t[k : k + size]) for t in titles for k in range(len(t) - size + 1)}
+    short = [tuple(t) for t in titles if 2 < len(t) < size]
+    return {
+        run
+        for run in runs - named
+        if not any(run[k : k + len(t)] == t for t in short for k in range(size - len(t) + 1))
+    }
+
+
+def copied(text: str, question: str, runs: set[tuple[str, ...]], size: int) -> list[str]:
+    """Runs of the corpus found in a text, unless the user's question holds them or they are only
+    grammar (fewer than two words of five letters or more)."""
+    words, own = words_of(text), " ".join(words_of(question))
+    found = []
+    for k in range(len(words) - size + 1):
+        run = tuple(words[k : k + size])
+        if run in runs and sum(len(w) > 4 for w in run) > 1 and " ".join(run) not in own:
+            found.append(" ".join(run))
+    return found
+
+
+def loop_summary(record: dict, trace: dict, calls: list[dict], runs: set, reveal: bool) -> None:
+    question = record["question"]["question"]
+    modes = Counter(
+        c["input"].get("mode", "term")
+        for c in calls
+        if c["tool"] == "lexical_field" and not c.get("error")
+    )
+    used, brought = through_fields(calls, question)
+    cited = set(PASSAGE_ID.findall(record["answer"]))
+    print(f"  lexical_field {dict(modes)}; words then asked for {sorted(used)}")
+    if reveal:
+        print(f"  cited passages it may have brought: {sorted(brought & cited)}")
+    kinds = Counter(m["kind"] for m in trace["moves"])
+    actions = Counter(m["action"] for m in trace["moves"] if m["kind"] == "reshapes")
+    nodes = trace["questions"]
+    without = [q["id"] for q in nodes if not q.get("expects")]
+    print(
+        f"  questions opened by a reading {kinds['raises']}, reshaped {dict(actions)}; "
+        f"reports {kinds['astonishment']}; without expectation {len(without)} of {len(nodes)}"
+    )
+    print(
+        f"  first level by work: {sum(q['parent'] == 'q0' and bool(q.get('work')) for q in nodes)}"
+    )
+    for q in nodes[1:]:
+        if same := copied(q["text"], question, runs, COPIED):
+            print(f"    {q['id']} copies the texts: {same}")
+    queries = [c["arguments"]["query"] for c in trace["calls"] if c["tool"] == "search"]
+    near = [q for q in queries if copied(q, question, runs, COPIED)]
+    print(f"  queries holding a run of the texts: {len(near)} of {len(queries)}")
+
+
 # --- report -------------------------------------------------------------------------------------
 
 
-def summary(record: dict, reveal: bool) -> None:
+def summary(record: dict, reveal: bool, runs: set | None = None) -> None:
     calls = tool_calls(record["transcript"])
     counts = Counter(c["tool"] for c in calls)
     queries = sum(len(c["input"].get("queries", [])) for c in calls if c["tool"] == "search")
@@ -270,13 +421,15 @@ def summary(record: dict, reveal: bool) -> None:
     print(f"  {record['seconds']} s, {record['cost_usd'] or 0:.2f} $")
     print(f"  calls {dict(counts)}; queries {queries}; refused or failed {dict(errors)}")
     print(f"  not whole: {cut_answers(calls) or 'none'}; largest answer {largest} characters")
-    if record["version"] == "v4" and (trace := trace_of(calls)):
+    if record["version"] in TRACED and (trace := trace_of(calls)):
         aside = sum(len(m.get("passages", [])) for m in trace["moves"] if m["kind"] == "sets_aside")
         print(
             f"  trace {trace['trace_id']}: stop {(trace.get('stop') or {}).get('reason')}, "
             f"{len(trace['questions'])} questions, {len(trace['relations'])} relations, "
             f"{len(trace['moves'])} moves, {aside} passages set aside"
         )
+        if runs is not None:
+            loop_summary(record, trace, calls, runs, reveal)
     if reveal:
         texts = texts_read(calls)
         cited = set(PASSAGE_ID.findall(record["answer"]))
@@ -287,8 +440,11 @@ def summary(record: dict, reveal: bool) -> None:
 
 
 def report(args: argparse.Namespace) -> None:
+    runs = corpus_runs(COPIED)
     for path in sorted((RUNS / "sessions").glob("C??-v?.json")):
-        summary(json.loads(path.read_text(encoding="utf-8")), args.reveal)
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if not args.questions or record["question"]["id"] in args.questions:
+            summary(record, args.reveal, runs)
 
 
 # --- blind pages --------------------------------------------------------------------------------
@@ -325,16 +481,16 @@ def blind(args: argparse.Namespace) -> None:
     key = json.loads(key_path.read_text()) if key_path.exists() else {}
     edits = yaml.safe_load(edits_path.read_text(encoding="utf-8")) if edits_path.exists() else {}
     for question_id in args.questions:
-        records = {v: json.loads(path_of(question_id, v).read_text("utf-8")) for v in SKILLS}
+        records = {v: json.loads(path_of(question_id, v).read_text("utf-8")) for v in args.versions}
         if any(r["status"] != "ok" for r in records.values()):
             print(f"{question_id}: a session failed, no pair to read")
             continue
         if question_id not in key:  # drawn once
-            order = list(SKILLS)
+            order = list(args.versions)
             random.SystemRandom().shuffle(order)
             key[question_id] = dict(zip("AB", order, strict=True))
             key_path.write_text(json.dumps(key, indent=1), encoding="utf-8")
-        text = f"# {question_id}. {records['v3']['question']['question']}\n"
+        text = f"# {question_id}. {records[args.versions[0]]['question']['question']}\n"
         for letter, version in key[question_id].items():
             body = page(records[version]["answer"])
             for edit in (edits or {}).get(question_id, {}).get(letter, []):
@@ -384,16 +540,22 @@ def trace_page(trace: dict) -> str:
             marks += [q["work"]] if q.get("work") else []
             tag = f" ({', '.join(marks)})" if marks else ""
             lines.append(f"{'  ' * depth}- **{q['id']}** {q['text']}{tag}")
+            if q.get("expects"):
+                lines.append(f"{'  ' * depth}  - *Attendu* : {q['expects']}")
             walk(q["id"], depth + 1)
 
     walk(None, 0)
+    reports = [m for m in trace["moves"] if m["kind"] == "astonishment"]
+    if reports:
+        lines += ["", "## Rapports d'étonnement", ""]
+        lines += [f"- **{m['id']}** {m['note']}{supports(m)}" for m in reports]
     lines += ["", "## Réponses aux questions", ""]
     for q in trace["questions"]:
         for m in answers.get(q["id"], []):
             lines.append(f"- **{q['id']}** ({m['id']}) {m['note']}{supports(m)}")
     lines += ["", "## Autres mouvements", ""]
     for m in trace["moves"]:
-        if m["kind"] not in ("answers", "sets_aside"):
+        if m["kind"] not in ("answers", "sets_aside", "astonishment"):
             about = m.get("question") or m.get("creates") or ", ".join(m.get("questions", []))
             lines.append(f"- **{m['id']}, {m['kind']}** {about or ''} : {m['note']}{supports(m)}")
     lines += ["", "## Mis de côté", ""]
@@ -406,16 +568,16 @@ def trace_page(trace: dict) -> str:
 
 
 def draw_trace(args: argparse.Namespace) -> None:
-    """Draw one closed v4 trace, once, and only when every preference is recorded."""
+    """Draw one closed trace, once, and only when every preference is recorded."""
     preferences = yaml.safe_load((RUNS / "preferences.yaml").read_text(encoding="utf-8"))
     if missing := [q for q in args.questions if q not in preferences]:
         raise SystemExit(f"No preference recorded for {missing}: the trace would give it away.")
-    drawn = RUNS / "trace_drawn.json"
+    drawn = RUNS / f"trace_drawn{'' if args.version == 'v4' else '_' + args.version}.json"
     if not drawn.exists():
         chosen = random.SystemRandom().choice(args.questions)
         drawn.write_text(json.dumps({"from": args.questions, "drawn": chosen}), encoding="utf-8")
     question_id = json.loads(drawn.read_text(encoding="utf-8"))["drawn"]
-    record = json.loads(path_of(question_id, "v4").read_text(encoding="utf-8"))
+    record = json.loads(path_of(question_id, args.version).read_text(encoding="utf-8"))
     output = RUNS / "blind" / f"{question_id}-trace.md"
     output.write_text(trace_page(trace_of(tool_calls(record["transcript"]))), encoding="utf-8")
     print(output)
@@ -430,10 +592,14 @@ def main() -> None:
         command = sub.add_parser(name)
         command.add_argument("--questions", nargs="+", required=True)
         if name == "run":
-            command.add_argument(
-                "--versions", nargs="+", choices=list(SKILLS), default=["v4", "v3"]
-            )
-    sub.add_parser("report").add_argument("--reveal", action="store_true")
+            command.add_argument("--versions", nargs="+", choices=list(SKILLS), required=True)
+        elif name == "blind":
+            command.add_argument("--versions", nargs=2, choices=list(SKILLS), required=True)
+        else:
+            command.add_argument("--version", choices=TRACED, required=True)
+    command = sub.add_parser("report")
+    command.add_argument("--questions", nargs="+", help="all those run, by default")
+    command.add_argument("--reveal", action="store_true")
     args = parser.parse_args()
     {"run": run, "blind": blind, "trace": draw_trace, "report": report}[args.command](args)
 

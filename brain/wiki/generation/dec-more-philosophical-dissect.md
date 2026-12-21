@@ -16,6 +16,7 @@ entities:
 - ms-phase7-agent-harness
 sources:
 - src-user-direction-on-a-more-philosophical-dissect
+- src-user-direction-on-the-two-modes-of-lexical-field
 rejected_options:
 - one revision halfway through the tree (replaced by the report at each level)
 ---
@@ -26,7 +27,7 @@ In the v4 traces of C03, C04 and C08 (exp-harness-against-dissect-v3) many queri
 
 ## Choice
 
-Agreed with the user, not written in the skill yet:
+Agreed with the user; written in the skill on 2026-12-21 (v5, not tested yet):
 
 1. At each level of the tree, first reading included, a report of astonishment: before reading, what the agent expects and what would deny it; after, what surprised it, what is missing or resists, and whether to keep, reword, merge, drop or open questions. "Nothing changes" is allowed, with a reason taken from the readings.
 2. Sub-questions in a general philosophical style, understandable without having read the author, never repeating whole expressions of the texts; a term of the author may appear when it is itself the object of the question.
@@ -37,7 +38,7 @@ Agreed with the user, not written in the skill yet:
 
 Unchanged: exact quotes, signed interpretations, counter-check, no author named in the skill.
 
-## Points of attention (the assistant's, to settle with the change)
+## Points of attention (settled below)
 
 - A search query is not a sub-question: it may use the author's vocabulary, not a sentence quoted from memory.
 - lexical_field gives words and set phrases, not effects of writing: only reading settles a point of style.
@@ -48,3 +49,11 @@ Unchanged: exact quotes, signed interpretations, counter-check, no author named 
 ## Consequences
 
 Freeze the present skill in eval/harness/dissect_v4.md first, then compare it with the new one on C05, C07 or C09, criterion written before.
+
+2026-12-21, written as v5, agreed with the user before writing:
+
+- lexical_field has two jobs. `term`: explore the corpus by synonymy and affinity from the words of the question, a way into the inquiry, a priori, through everyday language. `concept`: discover how a concept is really used and characterise it philosophically by the words the author surrounds it with. lexical_field looks around a word, to open questions; sort_uses looks inside it, before the agent states several uses.
+- Limits seen while trying it: a term that fills one work may give nothing, without a warning (comique, 352 occurrences, all in Le Rire); one page can bring a word out (justice around mécanique, 24 times in one passage); some lemmas are wrong; only nouns, verbs and adjectives are counted, so nothing on syntax or rhythm.
+- The report has a new form in the trace: `expects` and the move `astonishment` (dec-trace-format).
+- Rules replaced: tree unfolded from the types, works on the first level, queries in the author's sentences, attention to style only when asked, answer in five fixed parts. 3,580 words against 3,465.
+- v4 is frozen in eval/harness/dissect_v4.md; test rule agreed before any session: eval/harness/comparison_plan_v5.md.

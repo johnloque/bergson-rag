@@ -113,6 +113,12 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and its own moves, signed as interpretation; the server logs the calls itself. Dissect v4 runs
   this loop (below).
+- A more philosophical dissect (direction agreed on 2026-12-21, brain note dec-more-philosophical-dissect, not in the
+  skill yet): at each level of the tree, a report of astonishment, expectations noted before reading, which may
+  redirect the questions; a tree that starts from the problem, questions per work below it; sub-questions in general
+  philosophical terms, not in expressions copied from the texts; `lexical_field` as soon as the sense of a term is in
+  question, and as a lead on the author's style; an answer carried by a thesis. Still open: where the trace holds the
+  report, and the division of work between `lexical_field` and `sort_uses`. To be tested against v4 on new questions.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

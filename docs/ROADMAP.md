@@ -15,9 +15,10 @@ interprets: Claude Code, or OpenCode driven by the interface.
 Dissect v4 is the project's skill, kept for its trace and coverage after a blind comparison with v3 that did not
 settle which answers are better. What remains, in order:
 
-1. **Improve dissect v4** (p1), with the user: a clearer final answer, the first reason given in the comparison;
-   and a use of `lexical_field`, never called in four isolated runs, that opens questions the agent did not have. Then test
-   on questions not used so far (not C01, C03, C04 or C08).
+1. **A more philosophical dissect** (p1), direction agreed: a report of astonishment at each level of the tree,
+   which may redirect the questions; a tree that starts from the problem; sub-questions in general philosophical
+   terms; `lexical_field` for the sense of terms and the author's style; an answer carried by a thesis. Then a test
+   against the present version on questions not used so far (C05, C07 or C09).
 2. **Then** (p2): tool docs that keep the path to each passage and show a term's affinities across works; beta data
    on trees, calls and satisfaction, to plan production under about 20 calls.
 

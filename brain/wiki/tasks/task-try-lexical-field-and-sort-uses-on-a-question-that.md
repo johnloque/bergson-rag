@@ -21,3 +21,5 @@ From exp-c01-rerun-with-the-harness-tools. What to read in the run is in task-se
 2026-12-21: the skill now asks for sort_uses before a move states that a word has several uses or changes sense. lexical_field stays optional.
 
 2026-12-21: sort_uses was called on C04 and C03 (exp-harness-against-dissect-v3), so that half is done; lexical_field never, on questions chosen to call for it. The user wants the skill to lead to it more, to make the work more philosophical. How: to agree with the user.
+
+2026-12-21: Direction agreed: lexical_field as soon as the sense of a term is in question, and for the style of the author (dec-more-philosophical-dissect, points 4 and 5).

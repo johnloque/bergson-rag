@@ -39,9 +39,8 @@ updated: 2026-12-21
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Improve dissect v4, content to agree with the user first: task-make-the-final-answer-of-dissect-v4-clearer and
-  task-try-lexical-field-and-sort-uses-on-a-question-that (more philosophical, lexical_field used). Test on new questions,
-  not C01, C03, C04, C08. Runner: eval/scripts/run_harness.py; server: `make mcp`, `make mcp-stop` (6.3 GB).
+- Improve dissect v4 as agreed in dec-more-philosophical-dissect (not written in the skill yet); freeze v4 in eval/harness/
+  first. Test on C05, C07 or C09. Runner: eval/scripts/run_harness.py; server: `make mcp`, `make mcp-stop` (6.3 GB).
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes

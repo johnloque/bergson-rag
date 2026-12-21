@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import threading
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
@@ -31,6 +31,8 @@ LEAD_TOOLS = {"uses_by_work", "cooccurrence", "lexical_field", "sort_uses"}
 MAX_LEAD_CALLS = 40
 MAX_DEPTH = 3  # below q0; a counter-check may hang one level lower
 QUOTE_WORDS = (3, 80)
+MAX_ASIDE = 5  # passages under one reason: a longer list says nothing precise of each
+ACROSS_WORKS = 4  # query type: follow a notion across works
 COMPUTED_MODES = {("mentionne", "simple")}
 IDS = {"question": re.compile(r"q[1-9]\d*"), "relation": re.compile(r"r\d+"),
        "move": re.compile(r"m\d+")}  # fmt: skip
@@ -59,11 +61,16 @@ def now() -> str:
 
 class TraceService:
     def __init__(
-        self, store: TraceStore, passage_text: Callable[[str], str | None], corpus_id: str
+        self,
+        store: TraceStore,
+        passage_text: Callable[[str], str | None],
+        corpus_id: str,
+        works: Collection[str],
     ) -> None:
         self.store = store
         self.passage_text = passage_text
         self.corpus_id = corpus_id
+        self.works = works
         self._lock = threading.Lock()
 
     # --- writing the trace -------------------------------------------------
@@ -176,7 +183,7 @@ class TraceService:
     def _check_question(self, q: Question, nodes: dict, moves: list[Move]) -> list[str]:
         if q.parent not in nodes:
             return [f"parent {q.parent} does not exist (yet)"]
-        problems = []
+        problems = self._check_works([q.work] if q.work else [])
         depth = self._depth(q.parent, nodes) + 1
         if q.kind == "question":
             if q.type is None:
@@ -193,6 +200,10 @@ class TraceService:
         ):
             problems.append("raised by a reading: a `raises` move of this call must create it")
         return problems
+
+    def _check_works(self, works: list[str]) -> list[str]:
+        return [f"unknown work {w}, known: {', '.join(self.works)}"
+                for w in works if w not in self.works]  # fmt: skip
 
     @staticmethod
     def _depth(question_id: str, nodes: dict) -> int:
@@ -314,25 +325,38 @@ class TraceService:
         if m.kind != "raises" and m.creates:
             problems.append("creates belongs to raises")
         if m.kind == "sets_aside":
-            if not m.passages:
-                problems.append("sets_aside names the passages it leaves unused")
+            if not m.passages and not m.works:
+                problems.append("sets_aside names the passages or works it leaves unused")
+            if len(m.passages) > MAX_ASIDE:
+                problems.append(
+                    f"sets aside {len(m.passages)} passages, at most {MAX_ASIDE} per reason: split "
+                    "them and say of each group what it lacks"
+                )
+            problems += self._check_works(m.works)
             problems += [
                 self._not_returned(p, returned) for p in m.passages if p not in returned["all"]
             ]
-        elif m.passages:
-            problems.append("passages belong to sets_aside")
+        elif m.passages or m.works:
+            problems.append("passages and works belong to sets_aside")
         return problems
 
     def _check_stop(
         self, trace: dict, stop: Stop, nodes: dict, relations: list[dict], moves: list[dict]
     ) -> list[str]:
         problems = []
-        left = self.unaccounted({**trace, "relations": trace["relations"] + relations,
-                                 "moves": trace["moves"] + moves})  # fmt: skip
+        ended = {**trace, "questions": list(nodes.values()),
+                 "relations": trace["relations"] + relations,
+                 "moves": trace["moves"] + moves}  # fmt: skip
+        left = self.unaccounted(ended)
         if left:
             shown = ", ".join(left[:10]) + (f" and {len(left) - 10} more" if len(left) > 10 else "")
             problems.append(
                 f"stop: {len(left)} returned passages neither used nor set aside: {shown}"
+            )
+        if works := self.uncovered_works(ended):
+            problems.append(
+                f"stop: the term occurs in {', '.join(works)}: give each work its own question "
+                "(`work`), or set it aside (`works`) and say why"
             )
         if not any(q.get("kind") == "counter_check" for q in nodes.values()):
             problems.append("stop: the tree needs at least one counter_check")
@@ -388,10 +412,11 @@ class TraceService:
         returned: list[str] | None,
         leads: list[str] | None = None,
         ms: int | None = None,
+        works: list[str] | None = None,
     ) -> None:
         """Record the passages the call returned whole, None if it failed, and its leads:
         passages it only pointed to, neither quotable nor to account for. `ms` is the time of
-        this call alone, when it was reserved with others."""
+        this call alone, when it was reserved with others; `works`, those where the term occurs."""
         with self._lock:
             trace = self.store.load(trace_id)
             call = next(c for c in trace["calls"] if c["id"] == call_id)
@@ -400,6 +425,8 @@ class TraceService:
             call["returned"] = returned if returned is not None else []
             if leads is not None:
                 call["leads"] = leads
+            if works is not None:
+                call["works"] = works
             if returned is None:
                 call["failed"] = True
             self.store.save(trace)
@@ -454,6 +481,19 @@ class TraceService:
         return [p for p in returned if p not in used]
 
     @staticmethod
+    def uncovered_works(trace: dict) -> list[str]:
+        """In a tree that follows a notion across works, the works where uses_by_work found a term
+        and that neither a question of their own nor a sets_aside move covers."""
+        types = {*trace["types"], *(q.get("type") for q in trace["questions"])}
+        if ACROSS_WORKS not in types:
+            return []
+        covered = {q.get("work") for q in trace["questions"]}
+        for m in trace["moves"]:
+            covered.update(m.get("works", ()))
+        found = dict.fromkeys(w for c in trace["calls"] for w in c.get("works", ()))
+        return [w for w in found if w not in covered]
+
+    @staticmethod
     def status(trace: dict) -> dict[str, str]:
         """Each question's status, from the moves: open unless a move settled it."""
         out = {q["id"]: "open" for q in trace["questions"]}
@@ -477,5 +517,6 @@ class TraceService:
             "calls_left": MAX_CALLS - self._counted(trace),
             "open_questions": [q for q, s in status.items() if s == "open"],
             "unaccounted_passages": self.unaccounted(trace),
+            "uncovered_works": self.uncovered_works(trace),
             "closed": trace["stop"] is not None,
         }

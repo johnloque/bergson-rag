@@ -16,3 +16,5 @@ milestone:
 ---
 
 From exp-c01-rerun-with-the-harness-tools. What to read in the run is in task-serve-the-harness-tools-over-mcp: for lexical_field, a word that raises a question and opens a passage that counts; for sort_uses, groups named from their contexts, corrected when they follow the form, and a question drawn from them. Question to choose with the user.
+
+2026-12-21: the skill now asks for sort_uses before a move states that a word has several uses or changes sense. lexical_field stays optional.

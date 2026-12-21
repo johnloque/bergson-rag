@@ -70,6 +70,9 @@ def test_only_write_trace_writes():
     assert [name for name, tool in tools.items() if not tool.annotations.read_only_hint] == [
         "write_trace"
     ]
+    # Beyond this, Claude Code would give the agent a preview instead of the passages.
+    longest = main.MAX_QUERIES * main.MAX_RESULTS * main.MAX_WORDS * 7
+    assert tools["search"].meta["anthropic/maxResultSizeChars"] >= longest
 
 
 def test_search_cuts_a_long_passage_to_its_beginning_with_citation():

@@ -16,6 +16,11 @@ class Question(BaseModel):
     type: int | None = Field(
         default=None, ge=1, le=9, description="Query type 1-9; required unless a counter_check"
     )
+    work: str | None = Field(
+        default=None,
+        description="work_id of the one work this question is about; under a type 4 question, one "
+        "question per work",
+    )
     origin: Literal["skeleton", "reading"] = Field(
         default="skeleton",
         description="skeleton: unfolded from the types; reading: raised by a reading, then a "
@@ -89,7 +94,13 @@ class Move(BaseModel):
     questions: list[str] = Field(default_factory=list, description="reshapes: questions concerned")
     passages: list[str] = Field(
         default_factory=list,
-        description="sets_aside: returned passages left unused; the note says why",
+        description="sets_aside: returned passages left unused, at most 5 that share one precise "
+        "reason; the note says it",
+    )
+    works: list[str] = Field(
+        default_factory=list,
+        description="sets_aside: work_ids where the term occurs but that get no question of their "
+        "own; the note says why",
     )
 
 

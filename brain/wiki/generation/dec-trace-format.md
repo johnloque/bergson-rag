@@ -6,7 +6,7 @@ summary: 'One trace per question: verified relations of the text apart from sign
   a tree rooted in q0, calls logged by the server; JSON in beta.'
 status: active
 created: &id001 2026-12-17
-updated: *id001
+updated: 2026-12-21
 decided_on: *id001
 verified: checked
 verified_on: *id001
@@ -46,3 +46,5 @@ Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display throug
 2026-12-19, several queries per search, agreed with the user: one `search` takes one to four queries, each with its own `question_id` and `work_ids`, and each logged as a call of its own, so a question still leads to its passages. The limit of 40 counts queries, not `search` calls, since time and reading come with the query. Reservation is all or none, and one query that fails leaves none of them counted. A passage found by several queries is given once, with its rank in each, and is accounted for once.
 
 2026-12-19, no repeated text, agreed with the user: in a trace, `search` gives a passage already given without its text, with `text_in`, the id of the first call that gave it. Already given means its beginning (words 0 to 800): by a successful earlier `search`, or a `read_span` from word 0; not by a `read_span` opened further on, a lead, or a call failed or still running. Only earlier calls count, or two searches run together would each send back to the other. The passage stays in `returned` of every call, so quotes and accounts are unchanged. `read_span` always gives the text: the way back when the agent no longer has it. Nothing changes without a trace.
+
+2026-12-21, agreed with the user after exp-c01-rerun-with-the-harness-tools, where rules the server checks were followed and the others bent: a `sets_aside` move holds five passages at most; in a tree with a type 4 question, stop is refused while a work where uses_by_work found a term has neither a question of its own (`work`, one per question) nor a `sets_aside` move naming it in `works`. A marginal work can thus be left out, but not silently. Not checked: the quality of a reason, writing level by level, and works when uses_by_work was not called.

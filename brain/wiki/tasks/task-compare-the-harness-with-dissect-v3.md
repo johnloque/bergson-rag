@@ -10,7 +10,7 @@ depends_on:
 - task-keep-large-search-answers-readable-in-claude-code
 priority: p1
 created: &id001 2026-12-17
-updated: 2026-12-19
+updated: 2026-12-21
 entities:
 - brick-generation-harness
 - ms-phase7-agent-harness
@@ -24,3 +24,5 @@ As in S9 (exp-s9-graph-queries): rule written before the run, blind order, a few
 2026-12-18: waits for the other tools, since search alone did not suffice on C01. v3 is frozen in eval/harness/dissect_v3.md.
 
 2026-12-19: waits for large search answers to reach the agent whole (exp-c01-rerun-with-the-harness-tools).
+
+2026-12-21: large answers fixed. The rules added that day (dec-trace-format) are not yet tried on a real run: the comparison will be the first one.

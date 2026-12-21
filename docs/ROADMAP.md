@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-19). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-21). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -15,11 +15,10 @@ interprets: Claude Code, or OpenCode driven by the interface.
 The query typology, the trace, the reasoning loop (dissect v4) and the four harness tools are in place and
 tried on a first question, C01. In order:
 
-1. **Keep large search answers readable** (p1): Claude Code cuts a search of four queries to a short preview,
-   so the agent has to reopen the passages one by one.
-2. **Compare with dissect v3** (p1) on a few complex questions, rule written before the run, trace and
-   answer judged blind by the user.
-3. **Then** (p2): `lexical_field` and `sort_uses`, not called on C01, tried on a question that calls for
+1. **Compare with dissect v3** (p1) on a few complex questions, rule written before the run, trace and
+   answer judged blind by the user. First real run of the checks added after C01: one question per work, and
+   few passages set aside under one reason.
+2. **Then** (p2): `lexical_field` and `sort_uses`, not called on C01, tried on a question that calls for
    them; tool docs that keep the path to each passage and show a term's affinities across works; beta data
    on trees, calls and satisfaction, to plan production under about 20 calls.
 

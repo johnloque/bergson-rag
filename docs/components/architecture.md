@@ -43,7 +43,7 @@ tools, and one that writes the agent's trace:
 | `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
 | `lexical_field` | `terms` (1 to 4, taken together), `mode` (`term` by default, or `concept`), `limit` (20 by default, 50 at most), `trace_id` and `question_id` (optional) | From a term, the nearest words of the corpus with similarity and total; from a concept, the words over-represented in its passages, grouped, with occurrences inside and expected, passages and total, and the expressions that stand out. No passage, nothing by work |
 | `sort_uses` | `term`, `work_ids` (optional), `correct_form` (false by default), `family` (false by default), `trace_id` and `question_id` (optional) | Occurrences grouped by context, 2 to 6 unnamed groups, each with its size, works, forms and 2 to 5 short contexts (leads); the silhouette beside that of a cloud without groups; the link of the groups with forms and works. Under 20 occurrences, contexts only |
-| `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions and the passages unaccounted for |
+| `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions, the passages unaccounted for and the works not covered |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
 its beginning and marked `truncated`; `read_span` with `start_word` set to the returned `end_word` gives
@@ -62,6 +62,11 @@ something stays (`g2`, `absent_from`, `truncated`); `call_id` is left out when t
 clients that read the text version. Claude Code (2.1.353) gives its model the structured version, which it
 compacts itself: there, only the texts left out make an answer shorter.
 
+Claude Code replaces an MCP answer over some 50,000 characters by a 2 KB preview (measured on 2.1.353: 45,000
+pass, 52,000 do not), unless the tool declares more. `search` declares 250,000 (`anthropic/maxResultSizeChars`
+in its `_meta`), above its longest answer: four queries of ten passages, 104,285 characters, reach an isolated
+`claude -p` whole. Another client may have a limit of its own.
+
 The server also tells the agent to quote word for word, to give the passage id of every quote, and to say
 when the passages do not answer.
 
@@ -73,7 +78,10 @@ the user's question, `q0`), relations the passages state and the agent's moves, 
 Every quote is checked word for word against a passage that a call of the trace returned, relations
 against `knowledge/schema.yaml`, the tree against its rules; one failing item and nothing is stored.
 Searches are capped at 40 per trace, one per query; a `search` asking for more than what is left runs none. A trace closes with at least one counter-check, and only when
-every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why.
+every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why,
+five passages at most under one reason. When a question of type 4 is in the tree, every work where
+`uses_by_work` found a term must also have a question of its own (`work`, one per question) or be set aside
+(`works`); `uncovered_works` lists those left. Nothing is asked if `uses_by_work` was not called.
 
 **Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
 build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in

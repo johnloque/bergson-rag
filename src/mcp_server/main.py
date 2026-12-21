@@ -67,6 +67,9 @@ from src.works import WORKS, resolve_paragraph_metadata
 MAX_RESULTS = 10
 # 4 queries of 10 passages come to about 80,000 characters, and to some 11 s of reranking.
 MAX_QUERIES = 4
+# Claude Code swaps an answer over some 50,000 characters for a 2 KB preview, unless the tool
+# declares more (measured on 2.1.353). Four queries of ten passages of 800 words stay under this.
+SEARCH_SIZE = {"anthropic/maxResultSizeChars": 250_000}
 # 97% of the passages are shorter and come back whole. Picking the window closest
 # to the question kept the key sentence no more often than the beginning.
 MAX_WORDS = 800
@@ -183,6 +186,10 @@ class TraceOut(BaseModel):
     unaccounted_passages: list[str] = Field(
         description="Returned passages not yet used in a relation or quote, nor set aside"
     )
+    uncovered_works: list[str] = Field(
+        description="Type 4: works where uses_by_work found a term, with no question of their own "
+        "nor set aside"
+    )
     closed: bool
 
 
@@ -242,7 +249,7 @@ def passage_text(passage_id: str) -> str | None:
     return payload["text"] if payload else None
 
 
-traces = TraceService(JsonTraceStore(TRACES), passage_text, CORPUS_ID)
+traces = TraceService(JsonTraceStore(TRACES), passage_text, CORPUS_ID, WORKS)
 
 
 def begin_traced(trace_id: str | None, question_id: str | None, tool: str, arguments: dict):
@@ -321,20 +328,22 @@ def lexical_call(
     question_id: str | None,
     answer: Callable[[Lexicon], BaseModel],
     leads_of: Callable[[BaseModel], list[str]],
+    works_of: Callable[[BaseModel], list[str]] | None = None,
 ) -> dict:
     """Run a lexical tool, its leads logged apart from the passages returned whole."""
     started = time.perf_counter()
     check_works(arguments.get("work_ids"))
     call_id = begin_traced(trace_id, question_id, tool, arguments)
-    returned, leads = None, None
+    returned, leads, works = None, None, None
     try:
         out = answer(get_lexicon())
         returned, leads = [], list(dict.fromkeys(leads_of(out)))
+        works = works_of(out) if works_of else None
     except LexiconError as error:
         raise ToolError(str(error)) from error
     finally:
         if call_id:
-            traces.end_call(trace_id, call_id, returned, leads)
+            traces.end_call(trace_id, call_id, returned, leads, works=works)
     log_call(ctx, tool, arguments, [], started, leads)
     return {"call_id": call_id, **out.model_dump()}
 
@@ -374,7 +383,7 @@ def ranking(query: str, k: int, work_ids: list[str] | None) -> list[RerankedChun
         return rerank(query, candidates, get_reranker())[:k]
 
 
-@server.tool(annotations=READ_ONLY)
+@server.tool(annotations=READ_ONLY, meta=SEARCH_SIZE)
 def search(
     queries: Annotated[
         list[SearchQuery],
@@ -505,6 +514,7 @@ def uses_by_work(
         ctx, "uses_by_work", arguments, trace_id, question_id,
         lambda lexicon: find_uses(lexicon, **arguments),
         lambda uses: [lead.passage_id for w in uses.works for lead in w.leads],
+        lambda uses: [w.work_id for w in uses.works if w.occurrences],
     )  # fmt: skip
     return compact(UsesOut(**out))
 
@@ -663,7 +673,9 @@ def write_trace(
     """Write the trace of your reasoning on one question, one level at a time: questions of the
     tree, relations the passages state (each quote checked word for word against its passage, which
     a traced call must have returned), and your own moves. Before stop, every returned passage is
-    used, in a relation or a quote, or set aside by a `sets_aside` move that says why.
+    used, in a relation or a quote, or set aside by a `sets_aside` move that says why, a few
+    passages at a time; in a tree with a type 4 question, every work where uses_by_work found a
+    term has a question of its own (`work`) or is set aside too.
     Append-only; if one item fails, nothing is stored and every problem is listed."""
     try:
         out = traces.write(trace_id, question, types, agent, questions, relations, moves, stop)

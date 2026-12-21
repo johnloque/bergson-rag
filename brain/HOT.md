@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # Hot context
@@ -18,7 +18,8 @@ updated: 2026-12-19
   kinship.npz is no longer read. Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
 - Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. First C01 trace: t-20261217-99b78e13.
 - C01 rerun, isolated (exp-c01-rerun-with-the-harness-tools): three missed passages cited, Les Deux Sources opened;
-  lexical_field and sort_uses never called; one child per work and the loop by level followed only in part.
+  lexical_field and sort_uses never called. Since then (dec-trace-format): large searches reach Claude Code whole; server
+  checks one question per work and five passages per reason; sort_uses before claiming several uses. Not run yet.
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
 - dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
@@ -39,8 +40,7 @@ updated: 2026-12-19
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- task-keep-large-search-answers-readable-in-claude-code (four queries, 56.9 KB, cut to a 2 KB preview), without
-  rerunning C01; then task-compare-the-harness-with-dissect-v3. Server: `make mcp`, `make mcp-stop` (6.3 GB).
+- task-compare-the-harness-with-dissect-v3: questions, rule and success criterion to set with the user. Server: `make mcp`, `make mcp-stop` (6.3 GB).
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes

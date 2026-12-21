@@ -161,11 +161,15 @@ Unfold the types into a tree of sub-questions proper to this question, not gener
 - For a type 4 node, the tools go in this order by default, skipping those you do not have:
   `lexical_field` on the notion, of which you keep two to four words that say it (akin is not
   equivalent, and a word found everywhere tells nothing); `uses_by_work` on each, to see which works to
-  open; `sort_uses` when a word seems to change sense between works; then `search` in each work kept.
+  open; `sort_uses` when a word seems to change sense, between works or within one; then `search` in
+  each work kept.
   When the question bears on one precise word, start at `uses_by_work`.
 - A type 4 node opens one child per work where the notion appears, in order of publication, not only
   the works the question names. Find those works with `uses_by_work`, or from the first reading
-  when you do not have it. The node itself may be a hub with no call of its own.
+  when you do not have it. Each child names its one `work`; a work where the word is marginal may be
+  left out by a `sets_aside` move that names it in `works` and says why. The server refuses to stop
+  while a work that `uses_by_work` found has neither. The node itself may be a hub with no call of
+  its own.
 
 Write only the first level now (`origin: "skeleton"`); deeper levels are written when you reach them,
 once the readings of the level above have shaped them.
@@ -184,14 +188,17 @@ For each level:
    or as a quote a move rests on, or set aside by a `sets_aside` move whose note says why it does not
    serve the question: what the passage is about and what it lacks ("on matter and mind; the word
    asked about does not occur"; "same point as <passage_id>, less clearly put"). Group passages under
-   one move only when they share the reason. Each `write_trace` answer lists the passages still
+   one move only when they share the reason, five at most. Each `write_trace` answer lists the passages still
    unaccounted for.
 4. **Your moves.** Write, signed as interpretation: `answers` when a question is settled (it may answer
    that the texts do not say); `tension` when passages pull apart; `links` when two readings bear on
    each other; `raises` when a reading opens a question the skeleton did not have (`origin: "reading"`);
    `reshapes` to merge, redirect, split or drop questions; `sets_aside` (above). Other moves rest on
    relations, other moves or `{passage, quote}` evidence. When a move links texts far apart in time
-   or relies on what no passage says, the note says that the link is yours.
+   or relies on what no passage says, the note says that the link is yours. Before a move states that
+   a word has several uses or senses, or changes sense, run `sort_uses` on that word if you have it:
+   the note says whether its groups bear the distinction out, cut across it or show nothing. Uses you
+   told apart from a few extracts are a hypothesis, however clear they look.
 5. **Write once per level.** One `write_trace` call carries the relations and moves of this level and
    the questions of the next one. If the server refuses it, nothing is stored: fix what it lists and
    send the call again.

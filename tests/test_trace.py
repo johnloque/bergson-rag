@@ -7,7 +7,7 @@ import pytest
 
 from src.trace.model import End, Evidence, Move, Question, Relation, Stop
 from src.trace.quotes import mismatch
-from src.trace.service import MAX_CALLS, MAX_LEAD_CALLS, TraceError, TraceService
+from src.trace.service import MAX_ASIDE, MAX_CALLS, MAX_LEAD_CALLS, TraceError, TraceService
 from src.trace.store import JsonTraceStore
 
 PASSAGES = {
@@ -18,12 +18,13 @@ PASSAGES = {
     "bergson_1896_MM_s2_p6": "Elle mesure les actions virtuelles ou possibles de mon corps.",
     "bergson_1896_MM_s6_p16": "Dans cet état virtuel consiste le souvenir pur.",
 }
+WORKS = ("1896_MM", "1900_R", "1932_2S", "1934_PM")
 QUESTION = "Le virtuel est-il chez Bergson autre chose que le possible ?"
 
 
 @pytest.fixture
 def service(tmp_path):
-    return TraceService(JsonTraceStore(tmp_path), PASSAGES.get, "bergson")
+    return TraceService(JsonTraceStore(tmp_path), PASSAGES.get, "bergson", WORKS)
 
 
 def opened(service: TraceService) -> str:
@@ -339,13 +340,59 @@ def test_every_returned_passage_is_used_or_set_aside_before_stop(service):
     )  # fmt: skip
     assert "m1: sets_aside names the passages" in message
     assert "m2: bergson_1919_ES_s5_p32 was returned by no call" in message
-    assert "m3: passages belong to sets_aside" in message
+    assert "m3: passages and works belong to sets_aside" in message
 
     aside = Move(id="m2", kind="sets_aside", passages=["bergson_1896_MM_s6_p16"],
                  note="Souvenir pur : hors de la question du possible.")  # fmt: skip
     used = Move(id="m1", kind="links", rests_on=["r1", evidence], note="Synonymes en 1896.")
     out = service.write(trace_id, moves=[used, aside], stop=Stop(reason="natural", note="."))
     assert out["closed"] and out["unaccounted_passages"] == []
+
+
+def test_one_reason_sets_aside_a_few_passages_only(service):
+    trace_id = opened(service)
+    many = [f"bergson_1896_MM_s1_p{n}" for n in range(MAX_ASIDE + 1)]
+    searched(service, trace_id, "q1", *many)
+    message = problems(
+        service,
+        trace_id,
+        moves=[Move(id="m1", kind="sets_aside", passages=many, note="Hors sujet.")],
+    )
+    assert "at most 5 per reason" in message
+    halves = [Move(id="m1", kind="sets_aside", passages=many[:5], note="Sur la matière."),
+              Move(id="m2", kind="sets_aside", passages=many[5:], note="La mémoire.")]  # fmt: skip
+    assert service.write(trace_id, moves=halves)["unaccounted_passages"] == []
+
+
+def found_in(service: TraceService, trace_id: str, *works: str) -> None:
+    call_id = service.begin_call(trace_id, "q0", "uses_by_work", {"term": "virtuel"})
+    service.end_call(trace_id, call_id, [], leads=[], works=list(works))
+
+
+def test_a_notion_followed_across_works_gets_one_question_per_work(service):
+    trace_id = service.write(question=QUESTION, types=[5, 4])["trace_id"]
+    found_in(service, trace_id, "1896_MM", "1932_2S")
+    found_in(service, trace_id, "1900_R", "1896_MM")
+    tree = [Question(id="q1", parent="q0", type=2, work="1896_MM", text="En 1896 ?"),
+            Question(id="q2", parent="q0", kind="counter_check", text="Contre ?")]  # fmt: skip
+    out = service.write(trace_id, questions=tree)
+    assert out["uncovered_works"] == ["1932_2S", "1900_R"]
+    stop = Stop(reason="natural", note=".")
+    assert "the term occurs in 1932_2S, 1900_R" in problems(service, trace_id, stop=stop)
+    wrong = Question(id="q3", parent="q0", type=2, work="1932_DS", text="?")
+    assert "unknown work 1932_DS" in problems(service, trace_id, questions=[wrong])
+
+    last = Question(id="q3", parent="q0", type=2, work="1932_2S", text="En 1932 ?")
+    aside = Move(id="m1", kind="sets_aside", works=["1900_R"], note="Une seule occurrence.")
+    out = service.write(trace_id, questions=[last], moves=[aside], stop=stop)
+    assert out["closed"] and out["uncovered_works"] == []
+
+
+def test_works_are_not_asked_for_outside_type_4(service):
+    trace_id = opened(service)
+    found_in(service, trace_id, "1896_MM")
+    out = service.write(trace_id, stop=Stop(reason="natural", note="."))
+    assert out["closed"]
 
 
 def test_store_refuses_ids_that_are_not_trace_ids(tmp_path):

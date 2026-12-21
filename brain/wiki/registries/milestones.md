@@ -108,8 +108,8 @@ entities:
   effort_days: 2-3
 - id: ms-phase7-agent-harness
   name: 'Phase 7: agent harness'
-  summary: 'Typology, trace, dissect v4 and four harness tools tried on C01. Left: large search answers cut by
-    Claude Code, comparison with dissect v3, beta data.'
+  summary: 'Typology, trace, dissect v4 and four harness tools tried on C01. Left: comparison with dissect v3,
+    beta data.'
   status: in_progress
   success_criterion: 'To set with the user before the run. Proposed: on a few complex questions, the user prefers the
     trace and answer to the dissect skill alone, blind; every textual link has its quote.'

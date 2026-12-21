@@ -675,7 +675,8 @@ def write_trace(
     a traced call must have returned), and your own moves. Before stop, every returned passage is
     used, in a relation or a quote, or set aside by a `sets_aside` move that says why, a few
     passages at a time; in a tree with a type 4 question, every work where uses_by_work found a
-    term has a question of its own (`work`) or is set aside too.
+    term has a question of its own (`work`) or is set aside too. A natural stop also needs every
+    question answered or reshaped, and a passage read in each work a question answers for.
     Append-only; if one item fails, nothing is stored and every problem is listed."""
     try:
         out = traces.write(trace_id, question, types, agent, questions, relations, moves, stop)

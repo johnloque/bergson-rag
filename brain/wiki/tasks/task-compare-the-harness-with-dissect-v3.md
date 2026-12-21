@@ -26,3 +26,5 @@ As in S9 (exp-s9-graph-queries): rule written before the run, blind order, a few
 2026-12-19: waits for large search answers to reach the agent whole (exp-c01-rerun-with-the-harness-tools).
 
 2026-12-21: large answers fixed. The rules added that day (dec-trace-format) are not yet tried on a real run: the comparison will be the first one.
+
+2026-12-21, rule agreed with the user: a harness run whose trace is not closed (`stop` empty) counts as failed; the script that launches the runs checks it. It does not apply to v3, which writes no trace.

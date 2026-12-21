@@ -237,9 +237,13 @@ that is forming, before you stop. Answer it honestly: a counter-check that finds
 
 Stop naturally when every question is answered or reshaped, or when a level brings no newly cited
 passage and no new question: `write_trace(stop={reason: "natural", note})`, the note saying why the
-next level would bring nothing. The server refuses to stop while a returned passage is neither used
-nor set aside, and refuses a 41st search; then stop with `reason: "limit"` and say in the answer what
-stays open.
+next level would bring nothing. In both cases, first answer or reshape every question left, q0
+included; "the texts do not say" is an answer, once you have read. The server refuses a natural stop
+while a question is open, or while a question about one `work` is answered and no passage of that work
+was read. It refuses any stop while a returned passage is neither used nor set aside. It also refuses
+a 41st search; then stop with `reason: "limit"` and say in the answer what stays open.
+
+Always close the trace before you write the answer.
 
 ## 7. Answer
 

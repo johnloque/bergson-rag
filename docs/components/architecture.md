@@ -81,7 +81,9 @@ Searches are capped at 40 per trace, one per query; a `search` asking for more t
 every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why,
 five passages at most under one reason. When a question of type 4 is in the tree, every work where
 `uses_by_work` found a term must also have a question of its own (`work`, one per question) or be set aside
-(`works`); `uncovered_works` lists those left. Nothing is asked if `uses_by_work` was not called.
+(`works`); `uncovered_works` lists those left. Nothing is asked if `uses_by_work` was not called. A natural stop also needs
+every question answered or reshaped, and at least one passage read in each work that a question answers for; a
+stop at the limit of 40 may leave questions open. The server cannot force an agent to close its trace.
 
 **Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
 build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in

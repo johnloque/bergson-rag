@@ -61,6 +61,14 @@ def difference(**changes) -> Relation:
     return Relation(**{**fields, **changes})
 
 
+def settled(*questions: str) -> list[Move]:
+    """Drops or, for q0, answers each question: what a natural stop asks for."""
+    dropped = [Move(id=f"m9{n}", kind="reshapes", action="drop", questions=[q], note="Redite.")
+               for n, q in enumerate(questions) if q != "q0"]  # fmt: skip
+    rests = [dropped[0].id] if dropped else []
+    return [*dropped, Move(id="m99", kind="answers", question="q0", rests_on=rests, note="Oui.")]
+
+
 def problems(service, trace_id, **items) -> str:
     with pytest.raises(TraceError) as error:
         service.write(trace_id, **items)
@@ -313,6 +321,7 @@ def test_stop_needs_a_counter_check_then_closes_the_trace(service):
     service.write(
         trace_id,
         questions=[Question(id="q1", parent="q0", kind="counter_check", text="Contre ?")],
+        moves=settled("q0", "q1"),
         stop=Stop(reason="natural", note="Rien de neuf."),
     )
     assert service.store.load(trace_id)["stop"]["calls"] == 0
@@ -345,7 +354,10 @@ def test_every_returned_passage_is_used_or_set_aside_before_stop(service):
     aside = Move(id="m2", kind="sets_aside", passages=["bergson_1896_MM_s6_p16"],
                  note="Souvenir pur : hors de la question du possible.")  # fmt: skip
     used = Move(id="m1", kind="links", rests_on=["r1", evidence], note="Synonymes en 1896.")
-    out = service.write(trace_id, moves=[used, aside], stop=Stop(reason="natural", note="."))
+    answers = settled("q0", "q1", "q2")
+    out = service.write(
+        trace_id, moves=[used, aside, *answers], stop=Stop(reason="natural", note=".")
+    )
     assert out["closed"] and out["unaccounted_passages"] == []
 
 
@@ -383,16 +395,54 @@ def test_a_notion_followed_across_works_gets_one_question_per_work(service):
     assert "unknown work 1932_DS" in problems(service, trace_id, questions=[wrong])
 
     last = Question(id="q3", parent="q0", type=2, work="1932_2S", text="En 1932 ?")
+    answers = settled("q0", "q1", "q2", "q3")
     aside = Move(id="m1", kind="sets_aside", works=["1900_R"], note="Une seule occurrence.")
-    out = service.write(trace_id, questions=[last], moves=[aside], stop=stop)
+    out = service.write(trace_id, questions=[last], moves=[aside, *answers], stop=stop)
     assert out["closed"] and out["uncovered_works"] == []
 
 
 def test_works_are_not_asked_for_outside_type_4(service):
     trace_id = opened(service)
     found_in(service, trace_id, "1896_MM")
-    out = service.write(trace_id, stop=Stop(reason="natural", note="."))
+    answers = settled("q0", "q1", "q2")
+    out = service.write(trace_id, moves=answers, stop=Stop(reason="natural", note="."))
     assert out["closed"]
+
+
+def test_a_natural_stop_leaves_no_question_open(service):
+    trace_id = opened(service)
+    stop = Stop(reason="natural", note=".")
+    message = problems(service, trace_id, moves=settled("q0", "q1"), stop=stop)
+    assert "q2 still open" in message
+    assert service.write(trace_id, moves=settled("q0", "q1", "q2"), stop=stop)["closed"]
+
+
+def test_the_search_limit_closes_a_trace_with_open_questions(service):
+    trace_id = opened(service)
+    for _ in range(MAX_CALLS):
+        searched(service, trace_id, "q1")
+    out = service.write(trace_id, stop=Stop(reason="limit", note="."))
+    assert out["closed"] and out["open_questions"] == ["q0", "q1", "q2"]
+
+
+def test_a_work_is_not_answered_for_without_being_read(service):
+    trace_id = opened(service)
+    question = Question(id="q3", parent="q0", type=2, work="1934_PM", text="En 1934 ?")
+    service.write(trace_id, questions=[question])
+    searched(service, trace_id, "q1", "bergson_1896_MM_s2_p6")
+    led(service, trace_id, "bergson_1934_PM_s4_p10")  # a lead is not a reading
+    aside = Move(id="m1", kind="sets_aside", passages=["bergson_1896_MM_s2_p6"], note="1896.")
+    answer = Move(id="m2", kind="answers", question="q3", rests_on=["m1"], note="Rien.")
+    moves = [aside, answer, *settled("q0", "q1", "q2")]
+    stop = Stop(reason="natural", note=".")
+    message = problems(service, trace_id, moves=moves, stop=stop)
+    assert "q3 is answered but no passage of 1934_PM was read" in message
+    read = service.begin_call(trace_id, "q3", "read_span", {})
+    service.end_call(trace_id, read, ["bergson_1934_PM_s4_p10"])
+    moves[0] = aside.model_copy(
+        update={"passages": ["bergson_1896_MM_s2_p6", "bergson_1934_PM_s4_p10"]}
+    )
+    assert service.write(trace_id, moves=moves, stop=stop)["closed"]
 
 
 def test_store_refuses_ids_that_are_not_trace_ids(tmp_path):

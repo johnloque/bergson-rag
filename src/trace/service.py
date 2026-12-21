@@ -19,6 +19,7 @@ from uuid import uuid4
 
 import yaml
 
+from src.ids import parse_passage_id
 from src.trace.model import End, Evidence, Move, Question, Relation, Stop
 from src.trace.quotes import contains, mismatch, word_count
 from src.trace.store import TraceStore
@@ -360,10 +361,30 @@ class TraceService:
             )
         if not any(q.get("kind") == "counter_check" for q in nodes.values()):
             problems.append("stop: the tree needs at least one counter_check")
+        if stop.reason == "natural":
+            problems += self._check_settled(ended)
         if stop.reason == "limit" and self._counted(trace) < MAX_CALLS:
             problems.append(f"stop: reason limit before {MAX_CALLS} calls")
         if any(c["returned"] is None for c in trace["calls"]):
             problems.append("stop: a call is still running")
+        return problems
+
+    def _check_settled(self, trace: dict) -> list[str]:
+        """A natural stop leaves no question open, nor a work answered for without being read."""
+        problems = []
+        status = self.status(trace)
+        if still := [q for q, s in status.items() if s == "open"]:
+            problems.append(
+                f"stop: {', '.join(still)} still open: answer (the texts may say nothing) or "
+                "reshape each question before a natural stop"
+            )
+        read = {parse_passage_id(p).work_id for p in self._returned(trace)["all"]}
+        problems += [
+            f"stop: {q['id']} is answered but no passage of {q['work']} was read: search it or "
+            "open a lead with read_span"
+            for q in trace["questions"]
+            if q.get("work") and status[q["id"]] == "resolved" and q["work"] not in read
+        ]
         return problems
 
     # --- calls, logged by the server ----------------------------------------

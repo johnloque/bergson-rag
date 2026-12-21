@@ -55,7 +55,8 @@ author's. First run: C01, 7 calls, natural stop, every write accepted at first t
 isolated session with the harness tools: 10 searches, the three passages missed the first time cited, but
 `lexical_field` and `sort_uses` not called, and a search of four queries cut to a preview by Claude Code
 (fixed since). After it, on 2026-12-21: `sort_uses` is to be run before a move states that a word has several
-uses, and the server checks one question per work (type 4) and five passages at most per reason to set aside.
+uses, and the server checks one question per work (type 4), a passage read in each of these works, no question left
+open at a natural stop, and five passages at most per reason to set aside.
 These rules have not been tried on a real run yet.
 
 ## Providers (proposed, terms as of 2026-12-03)

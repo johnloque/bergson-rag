@@ -17,7 +17,7 @@ tried on a first question, C01. In order:
 
 1. **Compare with dissect v3** (p1) on a few complex questions, rule written before the run, trace and
    answer judged blind by the user. First real run of the checks added after C01: one question per work, and
-   few passages set aside under one reason.
+   few passages set aside under one reason. A run that does not close its trace counts as failed.
 2. **Then** (p2): `lexical_field` and `sort_uses`, not called on C01, tried on a question that calls for
    them; tool docs that keep the path to each passage and show a term's affinities across works; beta data
    on trees, calls and satisfaction, to plan production under about 20 calls.

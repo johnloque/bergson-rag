@@ -52,11 +52,10 @@ generated: true
   - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
-- Scope: Typology, trace, dissect v4 and four harness tools, compared with v3; dissect v5 written. Left: test of v5 against v4, tool docs, beta data.
+- Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test. Left: reports that change the tree, tool docs, beta data.
 - Success criterion: Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly. Not met: undecided.
 - Open tasks:
-  - `task-make-the-final-answer-of-dissect-v4-clearer` (p1, doing): On C04 and C03 the user judged on structure and intelligibility first; v4 cites more but does not always read better.
-  - `task-try-lexical-field-and-sort-uses-on-a-question-that` (p1, doing): Never called in four isolated v4 runs (C01, C03, C04, C08); change the skill so that it opens questions the agent did not have.
+  - `task-make-the-reports-of-astonishment-change-the-tree` (p1, todo): In both v5 traces the last report comes after all the reading, and no question was opened or reshaped; how: to agree with the user.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
 

@@ -4,7 +4,8 @@ type: task
 title: Lead the agent to use lexical_field
 summary: Never called in four isolated v4 runs (C01, C03, C04, C08); change the skill so that it opens questions
   the agent did not have.
-status: doing
+status: done
+done_on: 2026-12-21
 priority: p1
 created: &id001 2026-12-19
 updated: 2026-12-21
@@ -25,3 +26,5 @@ From exp-c01-rerun-with-the-harness-tools. What to read in the run is in task-se
 2026-12-21: Direction agreed: lexical_field as soon as the sense of a term is in question, and for the style of the author (dec-more-philosophical-dissect, points 4 and 5).
 
 2026-12-21: Written in the skill (v5): `term` on the words of the question before the first search, `concept` on the concepts it turns on, both as soon as a sense is in question. To measure in the test of eval/harness/comparison_plan_v5.md.
+
+2026-12-21: Done: called in both modes on C07 and C05 (exp-dissect-v5-against-v4). What it brings is not established; to follow with task-trace-metrics.

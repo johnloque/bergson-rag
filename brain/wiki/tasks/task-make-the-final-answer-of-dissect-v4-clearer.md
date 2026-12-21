@@ -4,7 +4,8 @@ type: task
 title: Make the final answer of dissect v4 clearer
 summary: On C04 and C03 the user judged on structure and intelligibility first; v4 cites more but does
   not always read better.
-status: doing
+status: done
+done_on: 2026-12-21
 priority: p1
 created: &id001 2026-12-21
 updated: *id001
@@ -20,3 +21,5 @@ From exp-harness-against-dissect-v3: v4 was preferred clearly on C04 and v3 slig
 2026-12-21: Direction agreed: an answer carried by a thesis (dec-more-philosophical-dissect, point 6).
 
 2026-12-21: Written in the skill (v5, section 7); to judge in the test of eval/harness/comparison_plan_v5.md.
+
+2026-12-21: Done: v5 preferred on C07 and C05 (exp-dissect-v5-against-v4).

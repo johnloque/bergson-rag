@@ -62,7 +62,7 @@ the user, rule in `eval/harness/comparison_plan.md`, runner `eval/scripts/run_ha
 answers (one clear preference for v4, one slight for v3, one tie); v4 is kept for its trace and its coverage (47
 passages cited against 28), at 2.4 times the cost. `lexical_field` was never called.
 
-**Dissect v5** (2026-12-21, brain note dec-more-philosophical-dissect, not tested yet) replaces v4 as the skill in use;
+**Dissect v5** (2026-12-21, brain note dec-more-philosophical-dissect) replaces v4 as the skill in use;
 v4 is frozen in `eval/harness/dissect_v4.md`. What changes:
 
 - before reading, the agent notes with each question what it expects and what would deny it (`expects`); after each
@@ -73,6 +73,9 @@ v4 is frozen in `eval/harness/dissect_v4.md`. What changes:
 - a query is never a sentence remembered from the texts; the author's writing is attended to on every question;
 - the answer is carried by a thesis: problem, decisive distinction, consequences, difficulty left, with two or three
   quotes analysed.
+
+Blind test against v4 (`eval/harness/comparison_plan_v5.md`, C07 and C05): v5 slightly preferred on both, for the way it
+states the problem, at a similar or lower cost. `lexical_field` is called in both modes; what it brings is not established.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -125,7 +128,7 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and its own moves, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
-- Test of dissect v5 against v4 (`eval/harness/comparison_plan_v5.md`), rule agreed, not run yet.
+- Reports of astonishment that change the tree: in the test of v5, none reworded or opened a question.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

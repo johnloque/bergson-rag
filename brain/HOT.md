@@ -11,14 +11,12 @@ updated: 2026-12-21
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/harness-tools, from feat/dissect-v4)
-- task-serve-the-harness-tools-over-mcp closed (dec-separate-harness-tools): the four tools are served
-  (src/lexicon/, scripts/build_lexicon.py, scripts/build_vectors.py).
+- The four harness tools are served (dec-separate-harness-tools; src/lexicon/, scripts/build_lexicon.py, build_vectors.py).
 - sort_uses agreed by the user (src/lexicon/groups.py); correction by form is an option, suggested when groups follow it.
-- lexical_field: vectors in data/processed/fasttext/ (vectors.npy, words.json; `make build-vectors`); the old
-  kinship.npz is no longer read. Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
-- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. C01 reruns: exp-c01-rerun-with-the-harness-tools.
-- Comparison with dissect v3 done (exp-harness-against-dissect-v3): undecided, v4 kept for its trace
-  (dec-keep-dissect-v4-for-its-trace). Checks held, traces closed; lexical_field still never called.
+- lexical_field: vectors in data/processed/fasttext/ (vectors.npy, words.json; `make build-vectors`). Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
+- Dissect v3 and v4 frozen in eval/harness/. v4 against v3: undecided, v4 kept for its trace (exp-harness-against-dissect-v3).
+- Dissect v5 (commit 9499929): problem first, `expects` and `astonishment` in the trace, two jobs for lexical_field, answer
+  carried by a thesis. Adopted after its blind test on C07 and C05 (exp-dissect-v5-against-v4).
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
 - dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
@@ -39,9 +37,10 @@ updated: 2026-12-21
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Dissect v5 written (dec-more-philosophical-dissect), v4 frozen in eval/harness/dissect_v4.md. Test on C07 and C05 agreed,
-  to run: eval/harness/comparison_plan_v5.md. The v4 sessions need the server of 2ebe653: run them before `make mcp`
-  restarts it. Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
+- task-make-the-reports-of-astonishment-change-the-tree. Proposed, not agreed: a report before the next level is read; start
+  from the expectation as written; a surprise left unanswered becomes a question. Then one session on C09, the last
+  unused question. Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
+- To watch: v5 cites fewer works than v4 (4 against 5 or 6); what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes

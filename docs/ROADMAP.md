@@ -12,15 +12,14 @@ interprets: Claude Code, or OpenCode driven by the interface.
 
 ## Now: phase 7, agent harness
 
-Dissect v5 is written: it starts from the problem, notes what it expects before reading and what astonishes it after.
-v4, frozen in `eval/harness/dissect_v4.md`, is its point of comparison. What remains, in order:
+Dissect v5 is the project's skill: preferred to v4, slightly, on both questions of a blind test. What remains, in order:
 
-1. **Test dissect v5 against v4** (p1), blind, on two questions not used so far (C07, C05): rule agreed in
-   `eval/harness/comparison_plan_v5.md`. It also measures whether `lexical_field` is used and what it brings.
+1. **Reports of astonishment that change the tree** (p1), to agree with the user: they help to state the problem, but the
+   last one comes after all the reading, and none has reworded or opened a question.
 2. **Then** (p2): tool docs that keep the path to each passage and show a term's affinities across works; beta data
    on trees, calls and satisfaction, to plan production under about 20 calls.
 
-Success criterion: the rule of that plan.
+Success criterion for the reports: to set with the user.
 
 ## Next
 

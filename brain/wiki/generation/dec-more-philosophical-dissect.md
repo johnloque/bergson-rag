@@ -27,7 +27,7 @@ In the v4 traces of C03, C04 and C08 (exp-harness-against-dissect-v3) many queri
 
 ## Choice
 
-Agreed with the user; written in the skill on 2026-12-21 (v5, not tested yet):
+Agreed with the user; written in the skill on 2026-12-21 (v5, adopted after exp-dissect-v5-against-v4):
 
 1. At each level of the tree, first reading included, a report of astonishment: before reading, what the agent expects and what would deny it; after, what surprised it, what is missing or resists, and whether to keep, reword, merge, drop or open questions. "Nothing changes" is allowed, with a reason taken from the readings.
 2. Sub-questions in a general philosophical style, understandable without having read the author, never repeating whole expressions of the texts; a term of the author may appear when it is itself the object of the question.

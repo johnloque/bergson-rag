@@ -65,3 +65,6 @@ data/s9_calls.jsonl
 data/s9_agent_calls.jsonl
 # Agent traces (dec-trace-format): they hold quotes of the corpus (q-corpus-license)
 data/traces/
+
+# Harness comparison runs (corpus text inside: q-corpus-license)
+data/harness/

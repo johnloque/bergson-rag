@@ -52,13 +52,13 @@ generated: true
   - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
-- Scope: Typology, trace, dissect v4 and four harness tools tried on C01. Left: comparison with dissect v3, beta data.
-- Success criterion: To set with the user before the run. Proposed: on a few complex questions, the user prefers the trace and answer to the dissect skill alone, blind; every textual link has its quote.
+- Scope: Typology, trace, dissect v4 and four harness tools; compared with v3, v4 kept for its trace. Left: clearer answer, use of lexical_field, tool docs, beta data.
+- Success criterion: Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly. Not met: undecided.
 - Open tasks:
-  - `task-compare-the-harness-with-dissect-v3` (p1, todo): A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review.
+  - `task-make-the-final-answer-of-dissect-v4-clearer` (p1, todo): On C04 and C03 the user judged on structure and intelligibility first; v4 cites more but does not always read better.
+  - `task-try-lexical-field-and-sort-uses-on-a-question-that` (p1, todo): Never called in four isolated v4 runs (C01, C03, C04, C08); change the skill so that it opens questions the agent did not have.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
-  - `task-try-lexical-field-and-sort-uses-on-a-question-that` (p2, todo): Neither was called on C01; try a question of type 3 or 9 rather than force them there.
 
 ## ms-phase8-interface: Phase 8: interface enrichment [upcoming]
 - Scope: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.

@@ -4,7 +4,8 @@ type: task
 title: Compare the harness with dissect v3
 summary: A few complex questions, rule set before the run; the user judges trace and answer blind, without
   line-by-line review.
-status: todo
+status: done
+done_on: 2026-12-21
 depends_on:
 - task-serve-the-harness-tools-over-mcp
 - task-keep-large-search-answers-readable-in-claude-code
@@ -28,3 +29,5 @@ As in S9 (exp-s9-graph-queries): rule written before the run, blind order, a few
 2026-12-21: large answers fixed. The rules added that day (dec-trace-format) are not yet tried on a real run: the comparison will be the first one.
 
 2026-12-21, rule agreed with the user: a harness run whose trace is not closed (`stop` empty) counts as failed; the script that launches the runs checks it. It does not apply to v3, which writes no trace.
+
+2026-12-21, done: exp-harness-against-dissect-v3 (undecided), dec-keep-dissect-v4-for-its-trace.

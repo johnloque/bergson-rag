@@ -16,10 +16,9 @@ updated: 2026-12-21
 - sort_uses agreed by the user (src/lexicon/groups.py); correction by form is an option, suggested when groups follow it.
 - lexical_field: vectors in data/processed/fasttext/ (vectors.npy, words.json; `make build-vectors`); the old
   kinship.npz is no longer read. Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
-- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. First C01 trace: t-20261217-99b78e13.
-- C01 rerun, isolated (exp-c01-rerun-with-the-harness-tools): three missed passages cited, Les Deux Sources opened;
-  lexical_field and sort_uses never called. Since then (dec-trace-format): large searches reach Claude Code whole; server
-  checks one question per work and five passages per reason; sort_uses before claiming several uses. Not run yet.
+- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. C01 reruns: exp-c01-rerun-with-the-harness-tools.
+- Comparison with dissect v3 done (exp-harness-against-dissect-v3): undecided, v4 kept for its trace
+  (dec-keep-dissect-v4-for-its-trace). Checks held, traces closed; lexical_field still never called.
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
 - dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
@@ -40,7 +39,9 @@ updated: 2026-12-21
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- task-compare-the-harness-with-dissect-v3: questions, rule and success criterion to set with the user. Server: `make mcp`, `make mcp-stop` (6.3 GB).
+- Improve dissect v4, content to agree with the user first: task-make-the-final-answer-of-dissect-v4-clearer and
+  task-try-lexical-field-and-sort-uses-on-a-question-that (more philosophical, lexical_field used). Test on new questions,
+  not C01, C03, C04, C08. Runner: eval/scripts/run_harness.py; server: `make mcp`, `make mcp-stop` (6.3 GB).
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
@@ -49,8 +50,7 @@ updated: 2026-12-21
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.
 - Search p95 with reranker is 4.1 s on 40 questions; phase 3 targets 1.5 s.
-- tests/test_indexing.py writes to the real Qdrant collection: always pass --ignore. One model-loading pytest at a time.
-- One unidentified flaky frontend test (1 in 10 runs).
+- tests/test_indexing.py writes to the real Qdrant collection: always pass --ignore. One model-loading pytest at a time. One flaky frontend test.
 
 ## Open questions
 - dec-opencode-providers to validate; q-claude-code-local-invocation; q-judge-value-with-agent;

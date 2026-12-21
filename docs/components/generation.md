@@ -36,7 +36,7 @@ Kept from the v0 code:
   checks (see `evaluation.md`).
 
 Answer method (v4, 2026-12-17): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
-`eval/harness/dissect_v3.md` for the comparison. It names no author and calls only the corpus tools the
+`eval/harness/dissect_v3.md` as the point of comparison. It names no author and calls only the corpus tools the
 agent has. Beside `search`, four tools are served (decided on 2026-12-18, see `architecture.md`): the type
 of each question tells the agent which of `uses_by_work`, `cooccurrence`, `lexical_field` and `sort_uses` helps.
 `lexical_field` returns words only. The others return leads: not quotable until read, nothing to account for, and a limit of 40 calls apart from the searches. To follow a notion across
@@ -57,7 +57,10 @@ isolated session with the harness tools: 10 searches, the three passages missed 
 (fixed since). After it, on 2026-12-21: `sort_uses` is to be run before a move states that a word has several
 uses, and the server checks one question per work (type 4), a passage read in each of these works, no question left
 open at a natural stop, and five passages at most per reason to set aside.
-These rules have not been tried on a real run yet.
+These checks held on their first real runs, the comparison with v3 (2026-12-21, three questions, blind reading by
+the user, rule in `eval/harness/comparison_plan.md`, runner `eval/scripts/run_harness.py`): undecided on the
+answers (one clear preference for v4, one slight for v3, one tie); v4 is kept for its trace and its coverage (47
+passages cited against 28), at 2.4 times the cost. `lexical_field` has still never been called.
 
 ## Providers (proposed, terms as of 2026-12-03)
 

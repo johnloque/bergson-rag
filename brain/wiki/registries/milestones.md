@@ -108,11 +108,11 @@ entities:
   effort_days: 2-3
 - id: ms-phase7-agent-harness
   name: 'Phase 7: agent harness'
-  summary: 'Typology, trace, dissect v4 and four harness tools tried on C01. Left: comparison with dissect v3,
-    beta data.'
+  summary: 'Typology, trace, dissect v4 and four harness tools; compared with v3, v4 kept for its trace. Left: clearer
+    answer, use of lexical_field, tool docs, beta data.'
   status: in_progress
-  success_criterion: 'To set with the user before the run. Proposed: on a few complex questions, the user prefers the
-    trace and answer to the dissect skill alone, blind; every textual link has its quote.'
+  success_criterion: 'Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly.
+    Not met: undecided.'
 ---
 
 Declared milestones. Add entries with `.hooks/new.py entity milestone`.

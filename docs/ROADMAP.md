@@ -12,17 +12,16 @@ interprets: Claude Code, or OpenCode driven by the interface.
 
 ## Now: phase 7, agent harness
 
-The query typology, the trace, the reasoning loop (dissect v4) and the four harness tools are in place and
-tried on a first question, C01. In order:
+Dissect v4 is the project's skill, kept for its trace and coverage after a blind comparison with v3 that did not
+settle which answers are better. What remains, in order:
 
-1. **Compare with dissect v3** (p1) on a few complex questions, rule written before the run, trace and
-   answer judged blind by the user. First real run of the checks added after C01: one question per work, and
-   few passages set aside under one reason. A run that does not close its trace counts as failed.
-2. **Then** (p2): `lexical_field` and `sort_uses`, not called on C01, tried on a question that calls for
-   them; tool docs that keep the path to each passage and show a term's affinities across works; beta data
+1. **Improve dissect v4** (p1), with the user: a clearer final answer, the first reason given in the comparison;
+   and a use of `lexical_field`, never called in four isolated runs, that opens questions the agent did not have. Then test
+   on questions not used so far (not C01, C03, C04 or C08).
+2. **Then** (p2): tool docs that keep the path to each passage and show a term's affinities across works; beta data
    on trees, calls and satisfaction, to plan production under about 20 calls.
 
-Success criterion: to set with the user before the comparison.
+Success criterion for the improved skill: to set with the user before its test.
 
 ## Next
 

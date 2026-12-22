@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Hot context
@@ -40,7 +40,7 @@ updated: 2026-12-21
   from the expectation as written; a surprise left unanswered becomes a question. Then one session on C09, the last
   unused question. Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
 - BLOCKED since 2026-12-22: the API refuses every dissect session on Opus 5.5 (reasoning_extraction), all skill versions,
-  Claude Code 2.1.353 and 2.1.355 alike; likely a server-side false positive, to report by the user. C09 still unused.
+  Claude Code 2.1.353 and 2.1.355 alike. Support blames the wording: next, task-reword-dissect-past-the-reasoning-extraction-refusal.
 - To watch: v5 cites fewer works than v4 (4 against 5 or 6); what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

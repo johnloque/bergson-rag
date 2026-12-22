@@ -12,7 +12,6 @@ updated: 2026-12-21
 
 ## In progress (branch feat/harness-tools, from feat/dissect-v4)
 - The four harness tools are served (dec-separate-harness-tools; src/lexicon/, scripts/build_lexicon.py, build_vectors.py).
-- sort_uses agreed by the user (src/lexicon/groups.py); correction by form is an option, suggested when groups follow it.
 - lexical_field: vectors in data/processed/fasttext/ (vectors.npy, words.json; `make build-vectors`). Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
 - Dissect v3 and v4 frozen in eval/harness/. v4 against v3: undecided, v4 kept for its trace (exp-harness-against-dissect-v3).
 - Dissect v5 (commit 9499929): problem first, `expects` and `astonishment` in the trace, two jobs for lexical_field, answer
@@ -40,6 +39,8 @@ updated: 2026-12-21
 - task-make-the-reports-of-astonishment-change-the-tree. Proposed, not agreed: a report before the next level is read; start
   from the expectation as written; a surprise left unanswered becomes a question. Then one session on C09, the last
   unused question. Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
+- BLOCKED since 2026-12-22: the API refuses every dissect session on Opus 5.5 (reasoning_extraction), all skill versions,
+  Claude Code 2.1.353 and 2.1.355 alike; likely a server-side false positive, to report by the user. C09 still unused.
 - To watch: v5 cites fewer works than v4 (4 against 5 or 6); what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

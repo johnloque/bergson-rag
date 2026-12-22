@@ -50,3 +50,12 @@ These say what to correct next; they do not decide. For v5 we hope for the value
   3 of 7 in the v4 sessions already run.
 - Expectations noted [every question]; reports [one per level]; first-level questions about one work [none].
 - As before: works and passages read and cited, exact quotes, time, cost.
+
+## Check of the corrected reports on C09 (agreed 2026-12-22, before the session)
+
+After the test, the skill asks for a report once the passages found for a question, or a group of sibling questions, are
+read, before the next level; the report starts from the expectations as written; a surprise left unsettled becomes a
+question. One v5 session on C09, no comparison, about 1 to 1.50 $. The corrections stay if: every question or group read
+has its report before the next searches; each report recalls the written expectations faithfully; at least one question
+is opened or reworded, or each "nothing changes" rests on a reading; the difficulty left in the answer is in the tree. The
+user reads the tree and the reports (about one page): are the questions opened real ones?

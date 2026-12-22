@@ -142,7 +142,7 @@ by which the corpus may speak of the same thing. Then `search` with the user's w
 serving q0, joined by a query on those other words if some are promising. Read everything, then take
 each concept on which the question turns through mode `concept`.
 
-Write the first **report of astonishment** (section 4). Then state the problem for yourself, in a few
+Write the first **report of astonishment** (section 4), on q0. Then state the problem for yourself, in a few
 lines: what is difficult here, for anyone who thinks about it; what the question assumes that the author
 may reject (a choice, a distinction, a thing where they see a process); which distinction might
 solve the difficulty; whom or what the author is answering.
@@ -188,12 +188,15 @@ For each level:
    serve the question: what the passage is about and what it lacks ("on matter and mind; the word
    asked about does not occur"; "same point as <passage_id>, less clearly put"). Group passages under
    one move only when they share the reason, five at most.
-4. **Report your astonishment**, in one `astonishment` move that rests on readings of the level. Go back
-   to what you expected of each question: what surprised you, in the thought or in the writing; what is
-   missing or resists; then what becomes of the questions: keep, reword, merge, drop, open. Carry out
-   each change by a move resting on the report: `raises` for a question the tree did not have (`origin:
-   "reading"`), `reshapes` to merge, redirect, split or drop. "Nothing changes" is a possible report,
-   with a reason taken from the readings, not the mere remark that you were right.
+4. **Report your astonishment** once you have read what was found for a question, before you read for
+   the next level: one `astonishment` move per question, naming it in `question`, or one for a group of
+   sibling questions (the works under a type 4 question), naming their parent. It rests on those
+   readings. Start from each `expects` as you wrote it, and say which is denied, and by what, or that
+   none is. Then say what surprised you, in the thought or in the writing, and what is
+   missing or resists. A surprise that the texts read so far do not settle becomes a question (`raises`,
+   `origin: "reading"`), unless one of the tree takes it up: name it. Reword, merge, split or drop the
+   others by `reshapes`. These moves rest on the report. "Nothing changes" needs a reason taken from the
+   readings.
 5. **Your other moves**, signed as interpretation: `answers` when a question is settled (it may answer
    that the texts do not say); `tension` when passages pull apart; `links` when two readings bear on
    each other; `sets_aside` (above). They rest on relations, other moves or `{passage, quote}` evidence.
@@ -202,8 +205,9 @@ For each level:
    `sort_uses` on that word if you have it: the note says whether its groups bear the distinction out,
    cut across it or show nothing. Uses you told apart from a few extracts are a hypothesis.
 6. **Write once per level.** One `write_trace` call carries the relations and moves of this level and
-   the questions of the next one. If the server refuses it, nothing is stored: fix what it lists and
-   send the call again.
+   the questions of the next one, never those of two levels. The answer to q0 waits for a later call than
+   the last report, which may still open a question. If the server refuses a call, nothing is stored:
+   fix what it lists and send it again.
 
 ### Text layer: relations
 

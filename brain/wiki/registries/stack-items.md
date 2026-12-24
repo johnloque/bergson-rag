@@ -183,9 +183,9 @@ entities:
   nature: tool
 - id: stack-gliner
   name: GLiNER
-  summary: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; candidate
-    for LLM-free term spotting.
-  status: candidate
+  summary: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; rejected
+    2026-12-17, spike not run.
+  status: rejected
   nature: model
 - id: stack-fasttext
   name: fastText French vectors

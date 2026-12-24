@@ -18,4 +18,6 @@ tests:
 - brick-sparse-bm25
 ---
 
+2026-12-17: only tunes the BM25 channel inside the hybrid search (dec-hybrid-search-atomic-tool); no BM25-only tool.
+
 Pick the best recall@10; report a gap only beyond 2 items. Answers q-bm25-stems-vs-lemmas.

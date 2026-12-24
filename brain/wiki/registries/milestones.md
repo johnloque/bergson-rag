@@ -61,12 +61,12 @@ entities:
   depends_on:
   - ms-phase4-mcp-server
 - id: ms-phase6-ontology
-  name: 'Phase 6: ontology extraction'
-  summary: Validated schema, gazetteers, extraction (agent allowed), status rules; EC and PM first.
+  name: 'Phase 6: terms and schema'
+  summary: 'Schema v2 definitions, computed Termes (salient nouns), rule for attested lines: what query-time extraction
+    needs. No extraction over the whole corpus.'
   status: upcoming
   success_criterion: No relation without verbatim quote; attested lines found by two independent runs;
     no loss on the lines already reviewed.
-  effort_days: 8-12
   depends_on:
   - ms-phase2-stable-corpus
   - ms-phase0-spikes
@@ -109,11 +109,9 @@ entities:
   name: 'Phase 7: agent harness'
   summary: Typology of queries, question tree and graph built at query time as the trace of the agent's
     reasoning; tools chosen by query type.
-  status: upcoming
+  status: in_progress
   success_criterion: 'To set with the user before the run. Proposed: on a few complex questions, the user prefers the
     trace and answer to the dissect skill alone, blind; every textual link has its quote.'
-  depends_on:
-  - ms-phase4-mcp-server
 ---
 
 Declared milestones. Add entries with `.hooks/new.py entity milestone`.

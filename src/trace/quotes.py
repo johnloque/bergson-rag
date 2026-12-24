@@ -75,3 +75,40 @@ def mismatch(quote: str, text: str) -> str | None:
             return f"«{part.strip()}» is not in the passage"
         return f"the passage matches «{matched}» then differs"
     return None
+
+
+_VARIANTS = {"'": "['’‘ʼ]", '"': r'\s*["«»“”„]\s*', "-": "[-‐‑–—]", " ": r"\s+"}
+
+
+def _pattern(part: str) -> str:
+    """The regular expression that finds, in the text as printed, what `normal` holds equal."""
+    pieces = re.split(r"(\.\.\.)", normal(part))
+    out = ""
+    for piece in pieces:
+        if piece == "...":
+            out += r"\s*(?:\.\.\.|…)"
+            continue
+        for char in piece:
+            if char in ";:!?.,)":
+                out += r"\s*" + re.escape(char)
+            else:
+                out += _VARIANTS.get(char) or re.escape(char)
+    return out
+
+
+def locate(quote: str, text: str) -> list[tuple[int, int]]:
+    """Where each segment of the quote stands in the text, as (start, end); empty if one of them is
+    missing. Same tolerance as `mismatch`."""
+    found, position = [], 0
+    for part in segments(quote):
+        match = re.compile(_pattern(part)).search(text, position)
+        if not match:
+            return []
+        start, end = match.span()
+        while start < end and text[start].isspace():
+            start += 1
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        found.append((start, end))
+        position = match.end()
+    return found

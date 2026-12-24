@@ -5,9 +5,11 @@ title: Compare the harness with dissect v3
 summary: A few complex questions, rule set before the run; the user judges trace and answer blind, without
   line-by-line review.
 status: todo
+depends_on:
+- task-serve-the-harness-tools-over-mcp
 priority: p1
 created: &id001 2026-12-17
-updated: *id001
+updated: 2026-12-18
 entities:
 - brick-generation-harness
 - ms-phase7-agent-harness
@@ -17,3 +19,5 @@ milestone:
 
 
 As in S9 (exp-s9-graph-queries): rule written before the run, blind order, a few pages only (dec-no-more-line-by-line-review-by-the-user). Judge the trace as well as the answer; dissect v3 is exp-s11-agent-query-strategy's skill.
+
+2026-12-18: waits for the other tools, since search alone did not suffice on C01. v3 is frozen in eval/harness/dissect_v3.md.

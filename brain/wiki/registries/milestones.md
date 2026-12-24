@@ -4,7 +4,8 @@ entity_type: milestone
 entities:
 - id: ms-phase0-spikes
   name: 'Phase 0: feasibility spikes'
-  summary: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
+  summary: 'Spikes on exp/ branches, each with a verdict note and numbers. Left: S2, S3, and S8 (OpenCode, waits for
+    q-hardware).'
   status: in_progress
   success_criterion: Eight spike notes and a store decision record; S1 capped at 3 days.
   effort_days: 6-9
@@ -40,8 +41,9 @@ entities:
   - brick-retrieval-service
 - id: ms-phase4-mcp-server
   name: 'Phase 4: MCP server and tracing'
-  summary: MCP tools for the agent, Claude Code first; every call traced.
-  status: upcoming
+  summary: 'MCP tools for the agent, every call traced. Served: search, read_span, write_trace. Left: trace metrics,
+    server over the phase 3 service.'
+  status: in_progress
   success_criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct
     ranking; 100% calls traced.
   effort_days: 3-4
@@ -62,9 +64,9 @@ entities:
   - ms-phase4-mcp-server
 - id: ms-phase6-ontology
   name: 'Phase 6: terms and schema'
-  summary: 'Schema v2 definitions, computed Termes (salient nouns), rule for attested lines: what query-time extraction
-    needs. No extraction over the whole corpus.'
-  status: upcoming
+  summary: 'What query-time extraction needs; schema v2 in place. Left: computed Termes (nouns, multi-word terms), rule for
+    attested lines.'
+  status: in_progress
   success_criterion: No relation without verbatim quote; attested lines found by two independent runs;
     no loss on the lines already reviewed.
   depends_on:
@@ -86,11 +88,10 @@ entities:
   - brick-graph-channel
 - id: ms-phase8-interface
   name: 'Phase 8: interface enrichment'
-  summary: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode.
-    Low priority.
+  summary: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's
+    Claude Code. Low priority.
   status: upcoming
-  success_criterion: A batch of 20 reviewed in 10 min or less; 200-node subgraph under 1 s; existing tests
-    green.
+  success_criterion: The graphical display of the traces succeeds (user, 2026-12-18); existing tests green.
   effort_days: 5-8
   depends_on:
   - ms-phase4-mcp-server
@@ -107,8 +108,8 @@ entities:
   effort_days: 2-3
 - id: ms-phase7-agent-harness
   name: 'Phase 7: agent harness'
-  summary: Typology of queries, question tree and graph built at query time as the trace of the agent's
-    reasoning; tools chosen by query type.
+  summary: 'Typology, trace and loop (dissect v4) in place. Left: tools beyond search, by query type, then comparison with
+    dissect v3 and beta data.'
   status: in_progress
   success_criterion: 'To set with the user before the run. Proposed: on a few complex questions, the user prefers the
     trace and answer to the dissect skill alone, blind; every textual link has its quote.'

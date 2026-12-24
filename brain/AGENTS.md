@@ -20,7 +20,7 @@ This folder (`brain/`) is the project memory. Read these rules at the start of e
 - **Roadmap at T0.** `ROADMAP.md` must say, at any moment, what remains to implement: nothing done, nothing
   obsolete. As soon as work lands, a plan changes or the user merges a PR, update milestone statuses
   (`wiki/registries/milestones.md`), close or drop the tasks concerned, merge duplicates, then run
-  `.hooks/generate.py`. A milestone without open tasks still shows its scope: add tasks when its work is planned.
+  `.hooks/generate.py`, and rewrite `docs/ROADMAP.md`, the page the README points to, in the same pass. A milestone without open tasks still shows its scope: add tasks when its work is planned.
 - **HOT.md at branch start.** Rewrite `HOT.md` when starting work on a new branch, as its first commit-worthy
   change: what the branch is for, then the usual sections. Also rewrite it at the end of a session.
 - **Create files with `.hooks/new.py`** so ids, file names and headers are valid. Fill every `TODO` it leaves.

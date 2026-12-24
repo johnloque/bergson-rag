@@ -31,3 +31,10 @@ First mock-up judged very encouraging by the user on 2026-12-24, but too crowded
 - A click on a cited passage opens its path in the tree in another space.
 - The terms of the answer that led to a bounce can be clicked too, and open their analyses (specificities, flow of the bounces).
 - In the flow, one kind of information per column. Every step names what makes it, a tool or the reasoning of the agent: term to word, term to passage, query to passage, passage to its use in the answer.
+
+Second mock-up judged clearly better on 2026-12-24. Asked for the third one (C09-v6-maquette-3.html):
+
+- One flow for a term, whatever the tool; hovering tells the paths apart. No bubble for "the agent writes", no column for the place in the answer: a path ends on what the agent reports.
+- Queries with no passage cited in the answer stand in the flow, set apart, with the question they serve and what became of their passages.
+- Specificities: expressions first, then every word, sorted by absolute frequency or by over-representation. Neighbours: 20 at once.
+- What the answer quotes is in yellow both in the passage and in the answer.

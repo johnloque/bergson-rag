@@ -17,6 +17,7 @@ it. What remains, in order:
 
 1. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
 2. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
+3. Discussing an answer with the agent: an objection reopens the inquiry (p2, method open, to settle with the user).
 
 ## Next
 

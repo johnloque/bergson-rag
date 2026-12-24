@@ -138,6 +138,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
+- Discussing an answer with the agent: the trace is closed before the answer is written, so an objection has nowhere to
+  go yet; method open.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

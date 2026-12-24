@@ -12,5 +12,6 @@ generated: true
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
 | task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
 | task-collect-beta-data-on-trees-calls-and-satisfaction | p2 | todo | ms-phase7-agent-harness | Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. |
+| task-discuss-an-answer-with-the-agent | p2 | todo | ms-phase7-agent-harness | The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. |
 | task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-agent-harness | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |
 | task-per-corpus-configuration-layer | p2 | todo |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |

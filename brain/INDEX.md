@@ -388,6 +388,7 @@ generated: true
 - [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/done`
+- [task-discuss-an-answer-with-the-agent](wiki/tasks/task-discuss-an-answer-with-the-agent.md) The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. `p2/todo`
 - [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/done`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/dropped`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`

@@ -28,3 +28,5 @@ To settle:
 - how to tell that the discussion helped, without long annotation by the user.
 
 First test case, C09 (trace t-20261224-ac11aa02): is "la « fiction » était le temps homogène, « la même pour tout et pour tous »" a fair rendering of bergson_1896_MM_s5_p39? See the last note of task-make-the-reports-of-astonishment-change-the-tree.
+
+2026-12-24, the user on a first mock-up with a switch between a short exchange and an inquiry: no switch. In a new conversation the agent sorts the question itself (dec-query-typology-graph: type 1 has no tree) and does not start a whole analysis by default. The matter is how to answer and discuss once an inquiry exists. Not settled: the points above.

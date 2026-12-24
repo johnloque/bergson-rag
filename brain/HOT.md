@@ -7,20 +7,22 @@ updated: 2026-12-24
 
 ## Done
 - Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
-- Spikes done: S1, S4, S5, S7, S9, S10, S11 (dissect v3, nDCG@10 0.867). S6 not run; S8 waits for q-hardware.
+- Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/display-inquiry, from main)
+## In progress (branch feat/corpus-config-mcp-texts, from main)
+- task-per-corpus-configuration-layer: MCP texts come from src/corpora/bergson.toml; the rest is still in code.
+- task-discuss-an-answer-with-the-agent: how the chat and the inquiries live together, mock-up under discussion.
+
+## The inquiry in the interface
 - task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the
   third mock-up (data/harness/C09-v6-maquette-3.html, untracked, drawn on the older trace t-20261224-ac11aa02).
   Built: four read-only API routes, page /enquetes, components in frontend/src/inquiry/ (dec-standalone-graph-component).
   421 Python and 163 frontend tests pass; the 15 local traces open.
 - After the user's first look: functions good, look redone (frontend-design skill, one hue per voice), terms clickable
   everywhere, `repeated_terms` noted by the server (dec-trace-format), analyses computed on request (/lexicon).
-- Frontend notes of 2026-12-08 taken up in brain/ (src-user-direction-on-the-frontend), without what is out of date.
-- assistant-ui 0.16.0 tried with these components in a static thread: works; streaming not tried.
 
-## Merged in main (PR #92 to #103, all but #93)
+## Merged in main (PR #92 to #104, all but #93, redone since)
 - Ontology: schema v2 tested on passages 21-30, agreement 0.81 between two runs, 25 lines right of 29
   (dec-ontology-v2-terms-and-affinity). Never ask for another review sheet (dec-no-more-line-by-line-review-by-the-user).
 - Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
@@ -30,8 +32,6 @@ updated: 2026-12-24
   agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
 
 ## Other branches
-- PR #93 (feat/per-corpus-mcp-texts, MCP texts from the corpus configuration): still open, not in main. Its base branch
-  docs/roadmap-at-t0 is merged.
 - PR #86 (pooled judgments, draft, worktree bergson-rag-wt-pooled): optional grades, task-judge-the-unjudged-
   pooled-passages. Rebase on main, then run scripts/migrate_ids.py on its judgment files. User grading
   eval/judgments_blind2.md (untracked copy in the main worktree; grades go back to PR #86).

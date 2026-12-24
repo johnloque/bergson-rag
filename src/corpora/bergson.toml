@@ -1,0 +1,12 @@
+# Corpus configuration: what the retrieval engine and its MCP texts need to know about one corpus.
+# Loaded by src/corpus.py for src.ids.CORPUS_ID.
+
+id = "bergson"
+# Full name, used where the agent is told whose works it searches.
+author = "Henri Bergson"
+# Short form opening every citation: "Bergson, L'Évolution créatrice (1907), p. 10".
+citation_author = "Bergson"
+# Language of the texts, in English, as the agent should be told.
+language = "French"
+# A real passage id, shown to the agent as the citation format.
+example_passage_id = "bergson_1907_EC_s3_p15"

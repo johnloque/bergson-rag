@@ -74,7 +74,7 @@ generated: true
 
 ## Tasks outside the open milestones
 
-- `task-per-corpus-configuration-layer` (p2, todo): One configuration per corpus: language, linguistic tools, segmentation rules, reference format.
+- `task-per-corpus-configuration-layer` (p2, doing): One configuration per corpus: language, linguistic tools, segmentation rules, reference format.
 
 ## Planned experiments
 

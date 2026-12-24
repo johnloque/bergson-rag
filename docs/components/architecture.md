@@ -258,8 +258,11 @@ FastAPI.
 - **Reuse for other corpora** (long-term goal; Bergson becomes one corpus among others).
   - One configuration per corpus: language, linguistic tools, segmentation rules, reference format,
     retrieval parameters to recalibrate.
-  - The MCP texts that still name Bergson (server name, instructions, citation format, `search`
-    description) come from that configuration; the dissect skill already names no author.
+  - In place: `src/corpora/<id>.toml`, read by `src/corpus.py`, gives the MCP texts their author, language,
+    citation author and example passage id; the server is named after the corpus. The dissect skill names no
+    author either.
+  - Still for Bergson or French only: the Qdrant collection name, the work table (`src/works.py`), the ingestion,
+    the lexical index and its vectors.
   - Every traced call records the corpus it searched.
 - **Phase 8, interface (low priority).**
   - `GET /works` replaces `lib/works.ts`.

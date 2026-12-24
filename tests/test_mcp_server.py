@@ -357,7 +357,7 @@ def test_lexical_field_is_compact_and_traced(lexicon, monkeypatch):
 def test_missing_vectors_reach_the_agent(lexicon, monkeypatch, tmp_path):
     monkeypatch.setattr(main, "PROCESSED", tmp_path)
     main._load_fields.cache_clear()
-    out = call("lexical_field", terms=["durée"])
+    out = call("lexical_field", terms=["durée"], trace_id=open_trace(), question_id="q1")
     assert out.is_error and "make build-vectors" in out.content[0].text
 
 
@@ -387,8 +387,60 @@ def test_lexical_errors_reach_the_agent(monkeypatch):
         raise LexiconError("no lexical index: run scripts/build_lexicon.py")
 
     monkeypatch.setattr(main, "get_lexicon", missing)
-    assert "build_lexicon.py" in call("uses_by_work", term="durée").content[0].text
-    assert "Unknown work_ids" in call("uses_by_work", term="x", work_ids=["1907"]).content[0].text
+    traced = {"trace_id": open_trace(), "question_id": "q1"}
+    assert "build_lexicon.py" in call("uses_by_work", term="durée", **traced).content[0].text
+    unknown = call("uses_by_work", term="x", work_ids=["1907"], **traced)
+    assert "Unknown work_ids" in unknown.content[0].text
+    [failed] = main.traces.store.load(traced["trace_id"])["calls"]
+    assert failed["failed"] and "result" not in failed
+
+
+@pytest.mark.parametrize(
+    ("tool", "asked"),
+    [
+        ("uses_by_work", {"term": "durée"}),
+        ("sort_uses", {"term": "durée"}),
+        ("cooccurrence", {"terms": ["durée"]}),
+        ("lexical_field", {"terms": ["durée"]}),
+    ],
+)
+def test_a_lexical_tool_answers_only_for_a_question_of_a_trace(lexicon, tool, asked):
+    trace_id = open_trace()
+    for given, missing in (
+        ({}, "trace_id"),
+        ({"trace_id": trace_id}, "question_id"),
+        ({"question_id": "q1"}, "trace_id"),
+    ):
+        out = call(tool, **asked, **given)
+        assert out.is_error and f"{missing}\n  Field required" in out.content[0].text
+    assert main.traces.store.load(trace_id)["calls"] == []
+
+
+def test_a_query_names_the_words_it_takes_from_a_lexical_call(lexicon, monkeypatch):
+    vectors = Vectors({"durée": 0, "temps": 1}, np.array([[1, 0], [0.6, 0.8]]))
+    fields = Fields(main.get_lexicon(), vectors, [])
+    fields.counts[:] = 3
+    monkeypatch.setattr(main, "get_fields", lambda: fields)
+    traced = {"trace_id": open_trace(), "question_id": "q1"}
+    purpose = "le mot par lequel les textes disent le temps"
+    assert not call("lexical_field", terms=["temps"], looking_for=purpose, **traced).is_error
+    query = {"query": "durée vécue", "question_id": "q1"}
+    taken = [{"word": "durée", "call": "c1"}]
+
+    def search(words):
+        return call("search", queries=[{**query, "from_words": words}], trace_id=traced["trace_id"])
+
+    refused = search([{"word": "temps", "call": "c1"}])
+    assert refused.is_error and "c1 did not bring «temps»" in refused.content[0].text
+    assert not search(taken).is_error
+    assert not call("uses_by_work", term="durée", from_words=taken, **traced).is_error
+    field, searched, uses = main.traces.store.load(traced["trace_id"])["calls"]
+    assert field["looking_for"] == purpose and "from_words" not in field
+    assert field["result"]["neighbours"] == [{"word": "durée", "similarity": 0.6, "total": 1}]
+    assert searched["from_words"] == uses["from_words"] == taken
+    assert uses["result"]["works"][0]["leads"][0]["extract"] == "la durée"
+    alone = call("search", queries=[{"query": "durée", "from_words": taken}])
+    assert alone.is_error and "from_words" in alone.content[0].text
 
 
 def test_answers_are_compact_and_keep_the_empty_values_that_tell_something(lexicon):
@@ -400,11 +452,13 @@ def test_answers_are_compact_and_keep_the_empty_values_that_tell_something(lexic
         "write_trace": {"question": "La durée ?", "types": [2]},
     }
     out = {}
+    traced = {"trace_id": open_trace(), "question_id": "q1"}
     for tool, arguments in asked.items():
-        result = call(tool, **arguments)
+        lexical = tool in ("uses_by_work", "cooccurrence")
+        result = call(tool, **arguments, **(traced if lexical else {}))
         text, out[tool] = result.content[0].text, result.structured_content
         assert text == json.dumps(out[tool], ensure_ascii=False, separators=(",", ":"))
-        assert "call_id" not in out[tool]  # no trace
+        assert ("call_id" in out[tool]) == lexical  # the others are called without a trace
     assert out["search"]["passages"][0]["start_word"] == 0
     assert out["read_span"]["truncated"] is True
     assert out["uses_by_work"]["absent_from"] == []

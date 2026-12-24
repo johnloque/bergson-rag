@@ -55,3 +55,11 @@ Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display throug
 2026-12-21, report of astonishment, agreed with the user (dec-more-philosophical-dissect): a question, q0 included, may carry `expects`, what the agent expects and what would deny it. Since a call is refused for a question not yet written and the trace is append-only, it is older than every call for that question, though not than every reading. A move `astonishment` reports on a level and rests on at least one relation or quote; `raises` and `reshapes` may rest on it. No existing move could hold an expectation, nor a "nothing changes". Neither is required by the server: the test counts what is missing before any refusal is added.
 
 2026-12-24: `expects` is now `hypothesis`, and `astonishment` reports on the texts (dec-reports-on-the-texts-not-on-the-agent).
+
+2026-12-24, format 2, agreed with the user (task-record-the-whole-inquiry-in-the-trace), so that the display guesses nothing:
+
+- Lexical calls keep their answer (`result`), need a trace and a question, and may say what is looked for (`looking_for`).
+- `from_words` (queries and lexical calls) and `from_leads` (questions) name a word or a lead and the call that returned it, checked. The link says returned and used, not caused.
+- `verdicts` on `astonishment` and `answers`: confirmed, partly, refuted, open; the last one holds. Several in one move: each with its note and evidence. Required for a natural stop.
+- `answer`, once after the stop: ranked passages, paragraphs with the moves they rest on; the server finds and checks the quotes.
+- `left_out`: settled children an answer does not rest on, returned by write_trace, not stored, never a refusal (a child may rightly change nothing). A second list for the final page (`beyond_q0`) was dropped: it came too late to act on, and `parts` already names the moves.

@@ -71,7 +71,23 @@ description says how to call it.
 
 `uses_by_work`, `cooccurrence` and `sort_uses` return **leads**: passage ids with a short extract. A lead
 is not a reading: open it with `read_span` before you quote it or rely on it. Leads left closed need no
-account. Pass `trace_id` and `question_id` to these tools too; their limit is apart from the searches.
+account.
+
+The four lexical tools answer only within a trace: wait for `write_trace` to return the `trace_id`, then
+give them `trace_id` and `question_id`. Their limit is apart from the searches. The trace keeps what they
+return, and three short fields say what was made of it:
+
+- `looking_for`, on a lexical call, optional: what is looked for in the texts with this term, in a few
+  words ("the everyday words for a time that nobody lives").
+- `from_words`, on a query or a lexical call: the words it takes up from an earlier lexical call, each
+  written as the tool returned it, with the id of that call:
+  `[{word: "conventionnel", call: "c2"}]`, even if the query uses another form of it. The link says that
+  the tool returned the word and that the query uses it, not where the idea came from: declare it even if
+  a passage holds the word too. Only the words of the user's question need no link.
+- `from_leads`, on a new question: the leads whose extracts it starts from,
+  `[{passage: <passage_id>, call: "c3"}]`.
+
+The server checks that the call did return the word or the lead. Declare a link only when there is one.
 
 **Stay critical of what every tool returns**, `search` included. A tool computes; it does not know the
 question: whatever it returns is a hint, never a conclusion, and part of it is noise. Ask what a result
@@ -193,15 +209,18 @@ For each level:
 4. **Report what is astonishing in the texts** once the passages found for a question are read, before
    searching for the next level: one `astonishment` move per question, naming it in `question`, or one for
    a group of sibling questions (the works under a type 4 question), naming their parent. It rests on those
-   passages. Take each `hypothesis` as written, and state whether the passages confirm it, refute it or
-   leave it open, and which ones. Then state what in them is astonishing in the light of the hypotheses:
+   passages. Take each `hypothesis` as written, and give its verdict in `verdicts`: `confirmed`, `partly`
+   (one part borne out, another not), `refuted` or `open`. When the report judges one question, its note
+   says which passages settle it. When it judges several, each verdict has its own `note` and its own
+   `rests_on`, and the note of the move keeps to what is astonishing. Then state what in them is astonishing in the light of the hypotheses:
    a thesis, a word or an image that none of them covered, a point the author leaves unexplained. An
    astonishing point that the texts read so far do not settle becomes a question (`raises`,
    `origin: "reading"`), unless one of the tree takes it up: name it. Reword, merge, split or drop the
    others by `reshapes`. These moves rest on the report. "Nothing changes" needs a reason taken from the
    passages.
 5. **The other moves**, signed as interpretation: `answers` when a question is settled (it may answer
-   that the texts do not say); `tension` when passages pull apart; `links` when two readings bear on
+   that the texts do not say); it carries the verdict on its question's hypothesis when no report gave it,
+   or when later readings changed it, and the last verdict holds; `tension` when passages pull apart; `links` when two readings bear on
    each other; `sets_aside` (above). They rest on relations, other moves or `{passage, quote}` evidence.
    When a move links texts far apart in time or relies on what no passage says, the note says that the
    link is yours. Before a move states that a word has several uses or senses, or changes sense, run
@@ -211,6 +230,10 @@ For each level:
    the questions of the next one, never those of two levels. The answer to q0 waits for a later call than
    the last report, which may still open a question. If the server refuses a call, nothing is stored:
    fix what it lists and send it again.
+7. **Take the children up.** The answer to a question rests on what its sub-questions found, those born of
+   a reading included. `left_out`, in what `write_trace` returns, names the settled children on which the
+   answer of their parent does not rest. Write the parent's answer again, resting on them (the last answer
+   holds), or, if a child changes nothing, say so in a few words in that answer.
 
 ### Text layer: relations
 
@@ -244,11 +267,12 @@ that is forming, before you stop. Answer it honestly: a counter-check that finds
 Stop naturally when every question is answered or reshaped, or when a level brings no newly cited
 passage and its report changes nothing: `write_trace(stop={reason: "natural", note})`, the note saying
 why the next level would bring nothing. First answer or reshape every question left, q0 included; "the
-texts do not say" is an answer, once you have read. The server refuses a natural stop while a question
-is open, or answers for a `work` of which no passage was read, and any stop while a returned passage is
+texts do not say" is an answer, once you have read. The answer to q0 rests on every move the page will
+use, tensions included: look at `left_out` before you stop. The server refuses a natural stop while a
+question is open, has a hypothesis without a verdict once answered, or answers for a `work` of which no passage was read, and any stop while a returned passage is
 neither used nor set aside. It also refuses a 41st search; then stop with `reason: "limit"` and say in the answer what stays open.
 
-Always close the trace before you write the answer.
+Always close the trace before you record the answer (section 7).
 
 ## 7. Answer
 
@@ -257,8 +281,8 @@ Write the page from the trace: its passages, quotes and moves, nothing you have 
 First write the line `Passages: id1, id2, ...`: at most 10 passage_ids from the trace, ranked by how
 directly the passage, read alone, answers the question. A passage that only sets the problem, defines
 a term or reports an opponent comes after every passage that answers; when the question spans several
-works, keep at least one passage per work concerned, the earliest and the latest included. Then one
-line per passage: `id: question, query « ... »`. Do not change this list afterwards.
+works, keep at least one passage per work concerned, the earliest and the latest included. Do not change
+this list afterwards.
 
 Then the answer, in the user's language: a page **carried by a thesis**, not an inventory of the trace. A
 reader should be able to say in one sentence what you maintain, and dispute it.
@@ -274,5 +298,15 @@ that a paraphrase would lose. Other claims give their passage_id in square brack
 quoted if needed. What did not serve the thesis stays in the trace, unless it goes against it. Mark
 context that does not come from the texts, with no passage_id, and your own inferences. Do not tell how
 you searched.
+
+Quotation marks are for the author's words only, each quote followed by its passage_id; titles go in
+italics.
+
+**Record the page, then give it.** Once the trace is closed, one last call,
+`write_trace(trace_id, answer={passages, parts})`: `passages` is the list of the first line; `parts` are
+the paragraphs of the page, in order and whole, each with the moves and relations it draws on in
+`rests_on`. The server checks every quote and passage_id, and stores nothing if one is wrong: correct the
+page and send it again. It can be recorded only once. Then give the user the same page, word for word,
+after the `Passages:` line.
 
 End with the trace_id, so that the user can open the tree.

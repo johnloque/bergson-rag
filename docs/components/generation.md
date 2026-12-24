@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-21. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-24. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -35,7 +35,7 @@ Kept from the v0 code:
   exist, no fabricated title, no title/year mismatch. They form the basis of judge-free citation
   checks (see `evaluation.md`).
 
-Answer method, as of v4 (2026-12-17; v5 below): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
+Answer method, as of v4 (2026-12-17; v5 to v7 below): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
 `eval/harness/dissect_v3.md` as the point of comparison. It names no author and calls only the corpus tools the
 agent has. Beside `search`, four tools are served (decided on 2026-12-18, see `architecture.md`): the type
 of each question tells the agent which of `uses_by_work`, `cooccurrence`, `lexical_field` and `sort_uses` helps.
@@ -77,12 +77,18 @@ v4 is frozen in `eval/harness/dissect_v4.md`. What changes:
 Blind test against v4 (`eval/harness/comparison_plan_v5.md`, C07 and C05): v5 slightly preferred on both, for the way it
 states the problem, at a similar or lower cost. `lexical_field` is called in both modes; what it brings is not established.
 
-**Dissect v6** (2026-12-24, brain note dec-reports-on-the-texts-not-on-the-agent) is the skill in use: v5 reworded.
+**Dissect v6** (2026-12-24, brain note dec-reports-on-the-texts-not-on-the-agent) is v5 reworded, frozen in `eval/harness/dissect_v6.md`.
 v5 is frozen in `eval/harness/dissect_v5.md`. Since 2026-12-22 the API refused v5 on Opus 5.5 as a request for the model's own
 reasoning. Everything written in the trace now bears on the texts: a `hypothesis` with each question instead of `expects`,
 and a report of what is astonishing in the passages in the light of the hypotheses, not of what surprised the agent. Its
 sessions start on Opus 5.5 and 5.6; one whole session was run, on Opus 5.6 (C09, 2026-12-24), without a refusal. Its
 reports opened two questions, judged legitimate by the user; none was reworded.
+
+**Dissect v7** (2026-12-24, brain note dec-trace-format) is the skill in use: v6 with a complete trace, described in
+[architecture.md](architecture.md). The agent gives a verdict on each hypothesis, names the words and leads a query or a
+question starts from, takes up the settled children in the answer of their parent, and records its page before giving it.
+Tried on two short capped sessions on Opus 5.6 (0.53 $ and 0.48 $) and on the first call on Opus 5.5: no refusal. Not yet
+run on a whole question. The agent does not declare every word it takes up; no question has declared a lead yet.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -119,7 +125,11 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   waits for a Mac mini with 48 GB.
 
 - **The API may refuse a skill for its wording**: v3 to v5 were refused on Opus 5.5 from 2026-12-22. v6 ran one
-  whole session on Opus 5.6; on Opus 5.5 it was only probed up to its first tool call.
+  whole session on Opus 5.6, v7 two short ones; on Opus 5.5 both were only probed up to their first tool call.
+- **Declared links may be missing**: the server checks the words and leads that the agent says it takes up, it cannot see
+  those left undeclared. In the second trial of v7, one word was declared and another, returned by the same call, was not.
+- **The page is written twice**: once in the trace, once for the user, who might get a different text. The runner compares
+  the two; the server cannot. Both trials gave the same text.
 
 ## To implement
 
@@ -138,9 +148,9 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
-- A complete record of the inquiry: the words returned by the lexical tools, the word that led to a query, the verdict on
-  each hypothesis and the final answer are not in the trace yet. Then its display, and charts of the lexical tools.
-- Discussing an answer with the agent: the trace is closed before the answer is written, so an objection has nowhere to
+- A whole session of v7 on C09, to compare its trace with the approved mock-up. Then the display of the inquiry, and
+  charts of the lexical tools.
+- Discussing an answer with the agent: the trace is closed and takes its answer only once, so an objection has nowhere to
   go yet; method open.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.

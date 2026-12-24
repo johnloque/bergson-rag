@@ -5,9 +5,29 @@ from __future__ import annotations
 
 import pytest
 
-from src.trace.model import End, Evidence, Move, Question, Relation, Stop
+from src.trace.citations import find_citations
+from src.trace.model import (
+    Answer,
+    AnswerPart,
+    End,
+    Evidence,
+    LeadRef,
+    Move,
+    Question,
+    Relation,
+    Stop,
+    Verdict,
+    WordRef,
+)
 from src.trace.quotes import mismatch
-from src.trace.service import MAX_ASIDE, MAX_CALLS, MAX_LEAD_CALLS, TraceError, TraceService
+from src.trace.service import (
+    MAX_ASIDE,
+    MAX_CALLS,
+    MAX_LEAD_CALLS,
+    TraceError,
+    TraceService,
+    words_returned,
+)
 from src.trace.store import JsonTraceStore
 
 PASSAGES = {
@@ -513,3 +533,205 @@ def test_lexical_calls_have_their_own_limit(service):
     with pytest.raises(TraceError, match="lexical calls reached"):
         led(service, trace_id)
     searched(service, trace_id, "q1")  # search still open
+
+
+# --- what a question or a call starts from ---------------------------------------
+
+
+def test_words_returned_come_from_every_shape_of_answer():
+    field = {"neighbours": [{"word": "irréel"}], "alone": [{"word": "nain"}],
+             "expressions": [{"word": "temps réel"}], "holding_it": {"temps fictif": 3},
+             "groups": [{"words": [{"word": "système"}], "also": ["conventionnel"]}]}  # fmt: skip
+    call = {"arguments": {"terms": ["fictif"]}, "result": field}
+    assert words_returned(call) == {
+        "irréel", "nain", "temps réel", "temps fictif", "système", "conventionnel"
+    }  # fmt: skip
+    uses = {"counted": [{"lemma": "Virtuel"}, {"lemma": "virtualité"}]}
+    assert words_returned({"arguments": {"term": "virtuel"}, "result": uses}) == {"virtualité"}
+    sorted_uses = {"groups": [{"central": [], "forms": {"virtuels": 2}}]}
+    assert words_returned({"arguments": {"term": "virtuel"}, "result": sorted_uses}) == set()
+    assert words_returned({"arguments": {"terms": ["virtuel"]}}) == set()  # an older trace
+
+
+def test_from_words_are_checked_against_the_call_named(service):
+    trace_id = opened(service)
+    field = service.begin_call(trace_id, "q1", "lexical_field", {"terms": ["virtuel"]})
+    with pytest.raises(TraceError, match="c1 did not bring «latent»"):  # still running
+        service.begin_call(trace_id, "q1", "search", {}, [WordRef(word="latent", call=field)])
+    service.end_call(trace_id, field, [], leads=[], result={"neighbours": [{"word": "latent"}]})
+    with pytest.raises(TraceError, match="unknown call c7"):
+        service.begin_call(trace_id, "q1", "search", {}, [WordRef(word="latent", call="c7")])
+    taken = [[WordRef(word="Latent", call=field)], []]
+    service.begin_calls(trace_id, "search", [("q1", {}), ("q1", {})], taken)
+    _, first, second = service.store.load(trace_id)["calls"]
+    assert first["from_words"] == [{"word": "Latent", "call": "c1"}]
+    assert "from_words" not in second and "looking_for" not in second
+
+
+def test_a_question_names_the_leads_it_starts_from(service):
+    trace_id = opened(service)
+    led(service, trace_id, "bergson_1934_PM_s4_p10")
+    read = searched(service, trace_id, "q1", "bergson_1896_MM_s2_p6")
+
+    def asked(passage, call):
+        ref = LeadRef(passage=passage, call=call)
+        return Question(id="q3", parent="q0", type=2, text="?", from_leads=[ref])
+
+    for ref, expected in (
+        (("bergson_1896_MM_s2_p6", "c1"), "c1 gave no lead to bergson_1896_MM_s2_p6"),
+        (("bergson_1896_MM_s2_p6", read), "c2 gave no lead"),  # read whole: not a lead
+        (("bergson_1934_PM_s4_p10", "c9"), "unknown call c9"),
+    ):
+        assert expected in problems(service, trace_id, questions=[asked(*ref)])
+    service.write(trace_id, questions=[asked("bergson_1934_PM_s4_p10", "c1")])
+    nodes = service.store.load(trace_id)["questions"]
+    assert nodes[-1]["from_leads"] == [{"passage": "bergson_1934_PM_s4_p10", "call": "c1"}]
+    assert all("from_leads" not in q for q in nodes[:-1])
+
+
+# --- verdicts --------------------------------------------------------------------
+
+PURE = Evidence(passage="bergson_1896_MM_s6_p16", quote="Dans cet état virtuel consiste")
+BODY = Evidence(passage="bergson_1896_MM_s2_p6", quote="Elle mesure les actions virtuelles")
+
+
+def supposed(service: TraceService) -> str:
+    """q0 and a counter-check without hypothesis, q1 and q3 with one, two passages read."""
+    trace_id = opened(service)
+    asked = [Question(id=q, parent="q0", type=2, text="?", hypothesis="Oui.") for q in ("q3", "q4")]
+    service.write(trace_id, questions=asked)
+    searched(service, trace_id, "q3", PURE.passage, BODY.passage)
+    return trace_id
+
+
+def test_a_report_on_several_questions_gives_each_its_verdict(service):
+    trace_id = supposed(service)
+
+    def report(*verdicts, **changes):
+        fields = {"id": "m1", "kind": "astonishment", "note": "Deux états.", "question": "q0"}
+        return Move(**{**fields, "verdicts": verdicts, **changes})
+
+    pure = Verdict(question="q3", verdict="partly", note="Un état.", rests_on=[PURE])
+    silent = Verdict(question="q4", verdict="open", note="Rien.")
+    for move, expected in (
+        (report(pure, silent.model_copy(update={"note": None})), "q4: several verdicts, each need"),
+        (report(pure, silent.model_copy(update={"verdict": "refuted"})), "rests on its own"),
+        (report(pure, pure), "one verdict per question"),
+        (report(pure.model_copy(update={"question": "q1"})), "q1, which has no hypothesis"),
+        (report(pure.model_copy(update={"question": "q8"})), "unknown question q8"),
+        (report(silent), "rests on at least 1"),
+        (report(pure, kind="tension"), "verdicts belong to"),
+        (report(pure, kind="answers", question="q4"), "its own question only"),
+        (report(pure.model_copy(update={"rests_on": [
+            Evidence(passage=PURE.passage, quote="un autre état virtuel")]})), "not verbatim"),
+    ):  # fmt: skip
+        assert expected in problems(service, trace_id, moves=[move]), expected
+    out = service.write(trace_id, moves=[report(pure, silent)])
+    assert out["unaccounted_passages"] == [BODY.passage]  # the evidence of a verdict is used
+    [stored] = service.store.load(trace_id)["moves"]
+    assert [v["verdict"] for v in stored["verdicts"]] == ["partly", "open"]
+
+
+def test_one_verdict_leans_on_its_move_and_a_natural_stop_asks_for_it(service):
+    trace_id = supposed(service)
+    moves = [
+        Move(id="m1", kind="astonishment", question="q3", note="Un état.", rests_on=[PURE, BODY],
+             verdicts=[Verdict(question="q3", verdict="confirmed")]),
+        Move(id="m2", kind="answers", question="q3", note="Oui.", rests_on=["m1"]),
+        Move(id="m3", kind="answers", question="q4", note="Oui.", rests_on=["m1"]),
+        *settled("q0", "q1", "q2"),
+    ]  # fmt: skip
+    stop = Stop(reason="natural", note=".")
+    message = problems(service, trace_id, moves=moves, stop=stop)
+    assert "no verdict on the hypothesis of q4:" in message
+    moves[2] = moves[2].model_copy(update={"verdicts": [Verdict(question="q4", verdict="open")]})
+    assert service.write(trace_id, moves=moves, stop=stop)["closed"]
+
+
+def test_children_an_answer_does_not_take_up_are_named(service):
+    trace_id = supposed(service)
+
+    def answers(number, question, *rests_on):
+        return Move(id=f"m{number}", kind="answers", question=question, note="Oui.",
+                    rests_on=list(rests_on))  # fmt: skip
+
+    report = Move(id="m1", kind="astonishment", question="q3", note="Un état.", rests_on=[PURE])
+    out = service.write(trace_id, moves=[report, answers(2, "q3", BODY), answers(3, "q4", BODY)])
+    assert out["left_out"] == {}  # q0 is not answered yet
+    # q3 is taken up through its report, though not through its answer; q1 is still open
+    assert service.write(trace_id, moves=[answers(4, "q0", "m1")])["left_out"] == {"q0": ["q4"]}
+    again = [answers(5, "q0", "m1", "m6"), answers(6, "q1", "m3")]  # the last answer holds
+    assert service.write(trace_id, moves=again)["left_out"] == {}
+
+
+# --- the final answer ------------------------------------------------------------
+
+
+def test_each_quote_finds_its_passage():
+    texts = {
+        "bergson_1896_MM_s2_p6": PASSAGES["bergson_1896_MM_s2_p6"],
+        "bergson_1896_MM_s6_p16": PASSAGES["bergson_1896_MM_s6_p16"],
+    }
+    body, pure = texts
+    page = [
+        f"*L'image* : « elle mesure les actions virtuelles » [{body}]. Tout tient à "
+        f"« virtuelles », mais « le souvenir pur. » [{pure}]\n"
+        f"Sans citation [{pure}, {body}] ; « à moi ».",
+        "Une reprise : “les actions”, et le mot « actions ».",
+    ]
+    citations, wrong = find_citations(page, texts.get)
+    assert wrong == []
+    assert citations == [
+        {"part": 0, "passage": body, "quote": "elle mesure les actions virtuelles"},
+        {"part": 0, "passage": body, "quote": "virtuelles"},
+        {"part": 0, "passage": pure, "quote": "le souvenir pur."},
+        {"part": 0, "passage": pure},
+        {"part": 0, "passage": body},
+        {"part": 1, "passage": body, "quote": "les actions"},
+    ]
+    _, wrong = find_citations([f"« un mot de trop » [{body}]"], texts.get)
+    [(part, message, _)] = wrong
+    assert part == 1 and "«un mot de trop» is word for word in no passage cited" in message
+
+
+def test_the_answer_comes_once_after_the_stop(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", PURE.passage)
+    led(service, trace_id, BODY.passage)
+    move = Move(id="m1", kind="answers", question="q1", note="Un état.", rests_on=[PURE])
+
+    def page(text, *rests_on, passages=(PURE.passage,)):
+        return Answer(passages=passages, parts=[AnswerPart(text=text, rests_on=rests_on)])
+
+    good = page(f"Le virtuel est « cet état » [{PURE.passage}].", "m1")
+    assert "close the trace" in problems(service, trace_id, answer=good)
+    stop = Stop(reason="natural", note=".")
+    moves = [move, *settled("q0", "q2")]
+    assert "alone" in problems(service, trace_id, moves=moves, stop=stop, answer=good)
+    assert not service.write(trace_id, moves=moves, stop=stop)["answered"]
+    for answer, expected in (
+        (page("Rien.", "m7"), "part 1: rests on unknown m7"),
+        (page(f"Voir [{BODY.passage}]."), "part 1: bergson_1896_MM_s2_p6 is only a lead"),
+        (page("Rien.", passages=["bergson_1934_PM_s4_p10"]), "returned by no call"),
+        (page("Rien.", passages=[PURE.passage] * 2), "same passage twice"),
+        (page(f"« Cet autre état » [{PURE.passage}]"), "in no passage cited"),
+    ):
+        assert expected in problems(service, trace_id, answer=answer)
+    assert service.write(trace_id, answer=good)["answered"]
+    stored = service.store.load(trace_id)["answer"]
+    assert stored["citations"] == [{"part": 0, "passage": PURE.passage, "quote": "cet état"}]
+    assert stored["parts"][0]["rests_on"] == ["m1"]
+    assert "already has its answer" in problems(service, trace_id, answer=good)
+
+
+def test_a_trace_of_the_first_format_is_still_read(service):
+    trace_id = opened(service)
+    call_id = led(service, trace_id, BODY.passage)
+    service.write(trace_id, moves=settled("q0", "q1", "q2"))
+    trace = service.store.load(trace_id)
+    assert trace.pop("format") == 2
+    service.store.save(trace)  # no format, no result, no verdict, no answer
+    out = service.summary(service.store.load(trace_id))
+    assert (out["answered"], out["left_out"]) == (False, {})
+    with pytest.raises(TraceError, match="did not bring"):
+        service.begin_call(trace_id, "q1", "search", {}, [WordRef(word="acte", call=call_id)])

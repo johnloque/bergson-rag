@@ -10,12 +10,14 @@ updated: 2026-12-24
 - Spikes done: S1, S4, S5, S7, S9, S10, S11 (dissect v3, nDCG@10 0.867). S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/harness-tools, from feat/dissect-v4)
-- The four harness tools are served (dec-separate-harness-tools; src/lexicon/, scripts/build_lexicon.py, build_vectors.py).
-- lexical_field: vectors in data/processed/fasttext/ (vectors.npy, words.json; `make build-vectors`). Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
-- Dissect v3 and v4 frozen in eval/harness/. v4 against v3: undecided, v4 kept for its trace (exp-harness-against-dissect-v3).
-- Dissect v5 (commit 9499929): problem first, `expects` and `astonishment` in the trace, two jobs for lexical_field, answer
-  carried by a thesis. Adopted after its blind test on C07 and C05 (exp-dissect-v5-against-v4).
+## In progress (branch feat/complete-trace, from feat/harness-tools)
+- Trace format 2 and dissect v7 (dec-trace-format): what the lexical tools return, declared links, verdicts, final answer.
+  v6 frozen in eval/harness/. Coded and tested; two short trials without a refusal, C09 not run again.
+
+## Branch feat/harness-tools (from feat/dissect-v4)
+- The four harness tools are served (dec-separate-harness-tools; src/lexicon/). lexical_field: grouping threshold not validated.
+- v4 against v3: undecided, v4 kept for its trace (exp-harness-against-dissect-v3).
+- Dissect v5: problem first, answer carried by a thesis; adopted after its blind test (exp-dissect-v5-against-v4).
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
 - dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
@@ -37,10 +39,8 @@ updated: 2026-12-24
 
 ## Next step
 - Third mock-up on C09 approved (data/harness/C09-v6-maquette-3.html, untracked; task-display-the-inquiry).
-- Next: task-record-the-whole-inquiry-in-the-trace, then the display in the frontend; task-trace-metrics after.
-  Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
-- Dissect v6 = v5 reworded after the API refusals (dec-reports-on-the-texts-not-on-the-agent); v5 frozen in eval/harness/.
-  One whole session on Opus 5.6; on 5.5 only the first call was probed.
+- Next: C09 in full with v7 (eval/scripts/run_harness.py; ask first, about 1.70 $), then the display; task-trace-metrics.
+- v7 to watch: not every word taken up is declared, no lead declared yet; on Opus 5.5 only the first call was probed.
 - To watch: v5 cites fewer works than v4 (4 against 5 or 6); what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

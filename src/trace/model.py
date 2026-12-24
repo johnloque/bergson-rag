@@ -8,6 +8,16 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class LeadRef(BaseModel):
+    passage: str
+    call: str = Field(description="The lexical call that gave this lead, e.g. c3")
+
+
+class WordRef(BaseModel):
+    word: str = Field(min_length=1, description="The word, as the tool returned it")
+    call: str = Field(description="The lexical call that returned it, e.g. c2")
+
+
 class Question(BaseModel):
     id: str = Field(description="q1, q2, ...; q0 is the user's question, created with the trace")
     parent: str = Field(description="Id of the parent question; every node leads back to q0")
@@ -31,6 +41,10 @@ class Question(BaseModel):
         min_length=1,
         description="Before any call for this question: a claim on what the texts say, and what "
         "would refute it",
+    )
+    from_leads: list[LeadRef] = Field(
+        default_factory=list,
+        description="Leads of lexical calls whose extracts this question starts from, if any",
     )
 
 
@@ -79,6 +93,25 @@ class Evidence(BaseModel):
     quote: str
 
 
+class Verdict(BaseModel):
+    """What the passages make of the hypothesis of one question."""
+
+    question: str
+    verdict: Literal["confirmed", "partly", "refuted", "open"] = Field(
+        description="partly: the passages bear out one part of it and not another"
+    )
+    note: str | None = Field(
+        default=None,
+        min_length=1,
+        description="What the passages say of it; required when the move judges several questions",
+    )
+    rests_on: list[str | Evidence] = Field(
+        default_factory=list,
+        description="Relation or move ids, or {passage, quote}; required, unless open, when the "
+        "move judges several questions",
+    )
+
+
 class Move(BaseModel):
     """Interpretation layer: findings drawn from the passages."""
 
@@ -114,8 +147,32 @@ class Move(BaseModel):
         description="sets_aside: work_ids where the term occurs but that get no question of their "
         "own; the note says why",
     )
+    verdicts: list[Verdict] = Field(
+        default_factory=list,
+        description="astonishment: one per question whose hypothesis the passages judge; answers: "
+        "that of its own question. The last one written on a question holds",
+    )
 
 
 class Stop(BaseModel):
     reason: Literal["natural", "limit"]
     note: str = Field(min_length=1)
+
+
+class AnswerPart(BaseModel):
+    text: str = Field(
+        min_length=1,
+        description="A paragraph of the page, in Markdown, exactly as the user will read it",
+    )
+    rests_on: list[str] = Field(
+        default_factory=list, description="Moves and relations this paragraph draws on"
+    )
+
+
+class Answer(BaseModel):
+    """The page given to the user, recorded once the trace is closed."""
+
+    passages: list[str] = Field(
+        max_length=10, description="The passages that answer best, best first: the `Passages:` line"
+    )
+    parts: list[AnswerPart] = Field(min_length=1, description="The whole page, in order")

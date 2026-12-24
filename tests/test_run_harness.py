@@ -45,6 +45,8 @@ def test_verdict_on_the_trace(traces):
     assert h.verdict("v4", session(wrote("t-20261221-bbbbbbbb")), False)[0] == "failed"
     assert h.verdict("v4", session(), False) == ("failed", "trace not closed")
     assert h.verdict("v3", session(version="v3"), False)[0] == "ok"
+    unanswered = h.verdict("v7", session(wrote("t-20261221-aaaaaaaa"), version="v7"), False)
+    assert unanswered == ("failed", "answer not recorded in the trace")
 
 
 def test_verdict_failures_and_incidents(traces):
@@ -116,7 +118,13 @@ def test_a_copy_is_a_run_of_the_texts_not_grammar_nor_the_question():
 
 
 @pytest.mark.parametrize(
-    ("served", "version"), [(set(), "v4"), ({"expects"}, "v5"), ({"hypothesis"}, "v6")]
+    ("served", "version"),
+    [
+        (set(), "v4"),
+        ({"expects"}, "v5"),
+        ({"hypothesis"}, "v6"),
+        ({"hypothesis", "answer"}, "v7"),
+    ],
 )
 def test_each_version_runs_only_on_its_own_server(monkeypatch, served, version):
     async def fields():
@@ -136,3 +144,17 @@ def test_a_trace_page_shows_the_claim_under_either_name(field):
     trace = {"question": "Q ?", "types": [2], "questions": [root], "relations": [], "moves": [],
              "stop": {"reason": "natural", "note": "Fini."}}  # fmt: skip
     assert "*Hypothèse* : Un manque." in h.trace_page(trace)
+
+
+def test_a_trace_page_shows_the_last_verdict():
+    root = {"id": "q0", "parent": None, "kind": "question", "text": "Q ?", "hypothesis": "Oui."}
+    moves = [
+        {"id": f"m{n}", "kind": "astonishment", "note": "Étonnant.", "verdicts": [
+            {"question": "q0", "verdict": v, "rests_on": [{"passage": P1, "quote": "la durée"}]}]}
+        for n, v in enumerate(["open", "partly"], 1)
+    ]  # fmt: skip
+    trace = {"question": "Q ?", "types": [2], "questions": [root], "relations": [], "moves": moves,
+             "stop": {"reason": "natural", "note": "Fini."}}  # fmt: skip
+    page = h.trace_page(trace)
+    assert "*Hypothèse* (confirmée en partie) : Oui." in page
+    assert f"« la durée » [{P1}]" in page

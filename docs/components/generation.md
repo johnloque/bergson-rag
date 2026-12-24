@@ -89,7 +89,8 @@ reports opened two questions, judged legitimate by the user; none was reworded.
 question starts from, takes up the settled children in the answer of their parent, and records its page before giving it.
 Tried on two short capped sessions on Opus 5.6 (0.53 $ and 0.48 $) and on the first call on Opus 5.5: no refusal. One
 whole session on Opus 5.6 (C09, 184 s, 1.36 $): a verdict on each of its 11 questions, the page recorded, no child left
-out, but no link declared. The server has since noted by itself the words a query says again.
+out, but no link declared. The server has since noted by itself the words a query says again, and the terms already looked into
+(`repeated_words`, `repeated_terms`).
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -150,7 +151,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
-- The display of the inquiry, after the approved mock-up, then charts of the lexical tools.
+- The display of the inquiry is built (page `/enquetes`, see `architecture.md`): the user's unaided reading of C09
+  remains. Then charts of the lexical tools.
 - Discussing an answer with the agent: the trace is closed and takes its answer only once, so an objection has nowhere to
   go yet; method open.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud

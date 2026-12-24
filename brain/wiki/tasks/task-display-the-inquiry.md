@@ -4,12 +4,14 @@ type: task
 title: Display the inquiry
 summary: Answer and question tree first; path of a passage and analyses of a term on click, after the
   mock-up approved on C09.
-status: todo
+status: doing
 priority: p1
 created: &id001 2026-12-24
 updated: *id001
 entities:
 - brick-frontend
+- stack-react-markdown
+- stack-interface-fonts
 - brick-call-tracing
 - ms-phase8-interface
 milestone:
@@ -44,3 +46,25 @@ Second mock-up judged clearly better on 2026-12-24. Asked for the third one (C09
 - Corrected again: no bubble that repeats the word next to it. Between a word and a query, the bubble holds the question the query answers. The flow opens on the question under which the tool was called, not on what the tool is for.
 
 Third mock-up approved by the user on 2026-12-24: data/harness/C09-v6-maquette-3.html is the reference for the frontend. The dotted links go once the trace holds what task-record-the-whole-inquiry-in-the-trace adds.
+
+2026-12-24, plan agreed with the user, then built on the branch feat/display-inquiry:
+
+- API, read only, no LLM: `/traces`, `/traces/{id}` (the trace as stored; apart, what is computed), `/traces/{id}/passages/{pid}`.
+- Pages `/enquetes` and `/enquetes/:id`, what is open kept in the address; components in frontend/src/inquiry/ (dec-standalone-graph-component).
+- Three kinds of lines: recorded, declared by the agent, returned then taken up (noticed, never a cause). A lead opened by a later read_span is noticed too, by its passage id.
+- Without a final page, nothing is said to be uncited: the trace does not tell.
+- Checked on the 15 local traces: all open; the 27 passages cited in three final pages each have a whole path to the answer.
+- On the v7 trace, "fictif" leads nowhere (no word said again) and "temps réel" to five questions: poorer on "fictif" than the mock-up, whose links were guessed.
+
+Success criterion, agreed: the tests (a path or the mention of what lacks; no link without a field or a computation that is named), then the user, on C09 and unaided, finds why a passage is there, where a query comes from and what stays uncertain, without the JSON and with no misleading link. This second part is still to be judged.
+
+Waits: map of sort_uses, tree of the groups (task-charts-of-the-lexical-tools), journal of the calls.
+
+2026-12-24, after the user's first look: the functions are found good, the look ugly and dated (white panels above all). Then:
+
+- Look redone with the frontend-design skill installed by the user: one hue per voice (saffron for Bergson, blue for the agent, green for the tools, vermilion for a term), cold ground instead of cream, no white panel, the thread of a passage as the one strong element; the whole app follows, through the tokens. Still to be judged by the user.
+- Terms are clickable in the user's question and in the notes of the tree, not only in the final page.
+- An analysis the agent did not ask for can be computed by a button. It is marked as not seen by the agent and never enters the trace: the inquiry is over, so it cannot bias it. Making it a question put to the agent, signed by the user, waits for the chat.
+- The 43 conversations of August to October, made with the local generation since removed, are deleted from data/app.db; full copy in data/backups/app-2026-12-24.db (gitignored).
+
+2026-12-24, the user on the new look: an excellent starting point for the frontend. The unaided reading of C09 is still to be done.

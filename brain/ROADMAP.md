@@ -65,8 +65,12 @@ generated: true
 - Effort (days): 5-8
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
-  - `task-display-the-inquiry` (p1, todo): Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09.
+  - `task-display-the-inquiry` (p1, doing): Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09.
+  - `task-bring-the-other-screens-up-to-the-new-look` (p2, todo): Presentation, guide, sources and search only got the new colours and fonts; narrow screens never checked.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
+  - `task-check-assistant-ui-with-the-current-frontend-stack` (p2, todo): Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions.
+  - `task-replace-the-chat-shell-with-assistant-ui` (p2, todo): Threads, composer and streaming on assistant-ui, fed by a FastAPI data stream endpoint; one component per retrieval tool.
+  - `task-render-the-tool-widgets-through-mcp-apps` (p3, todo): Optional: same widgets in Claude Desktop and in the app, through a restricted host route.
 
 ## Tasks outside the open milestones
 

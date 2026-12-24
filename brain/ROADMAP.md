@@ -81,4 +81,3 @@ generated: true
 - `exp-s2-bm25-french`: Snowball stems, spaCy lemmas or raw tokens; effect of stopwords after stemming; exact phrase search.
 - `exp-s3-dense`: Test short spans, de-framed queries and Qwen3-Embedding against BGE-M3.
 - `exp-s4-extraction`: Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model).
-- `exp-token-vectors-senses-of-a-word`: Computed on demand for one word (possible) in MM, EC and PM: do the groups of occurrences match senses the user recognises?

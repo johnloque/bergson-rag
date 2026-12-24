@@ -38,3 +38,6 @@ Second mock-up judged clearly better on 2026-12-24. Asked for the third one (C09
 - Queries with no passage cited in the answer stand in the flow, set apart, with the question they serve and what became of their passages.
 - Specificities: expressions first, then every word, sorted by absolute frequency or by over-representation. Neighbours: 20 at once.
 - What the answer quotes is in yellow both in the passage and in the answer.
+- Corrected by the user on the third one: the bubble of the agent stays, only the words "agent writes" go (its content is enough). Same in the path of a passage.
+- The window of a term and the question tree link to each other: each query shows its question, and the tree names the terms behind a search. Calls made without a trace_id have no question to link to.
+- uses_by_work gives counts and also leads (passages where the term is most frequent, with a few words): the flow starts from a lead.

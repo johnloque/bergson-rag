@@ -66,7 +66,7 @@ generated: true
 - Effort (days): 5-8
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
-  - `task-display-the-inquiry` (p1, todo): Path of a cited passage, question tree, graph of the terms that lead from the question to the passages, journal; first a mock-up on C09.
+  - `task-display-the-inquiry` (p1, todo): Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
 
 ## Tasks outside the open milestones

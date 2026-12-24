@@ -2,8 +2,8 @@
 id: task-display-the-inquiry
 type: task
 title: Display the inquiry
-summary: Path of a cited passage, question tree, graph of the terms that lead from the question to the
-  passages, journal; first a mock-up on C09.
+summary: Answer and question tree first; path of a passage and analyses of a term on click, after the
+  mock-up approved on C09.
 status: todo
 priority: p1
 created: &id001 2026-12-24
@@ -42,3 +42,5 @@ Second mock-up judged clearly better on 2026-12-24. Asked for the third one (C09
 - The window of a term and the question tree link to each other: each query shows its question, and the tree names the terms behind a search. Calls made without a trace_id have no question to link to.
 - uses_by_work gives counts and also leads (passages where the term is most frequent, with a few words): the flow starts from a lead.
 - Corrected again: no bubble that repeats the word next to it. Between a word and a query, the bubble holds the question the query answers. The flow opens on the question under which the tool was called, not on what the tool is for.
+
+Third mock-up approved by the user on 2026-12-24: data/harness/C09-v6-maquette-3.html is the reference for the frontend. The dotted links go once the trace holds what task-record-the-whole-inquiry-in-the-trace adds.

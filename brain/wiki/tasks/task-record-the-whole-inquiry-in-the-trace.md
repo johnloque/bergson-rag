@@ -35,4 +35,9 @@ Found by the mock-up on C09 (2026-12-24):
 - Five lexical calls had no trace_id, not two: lexical_field on "fictif" (term) and "simultanéité", uses_by_work on "temps réel", "temps spatialisé" and "Einstein".
 - The answer cites 14 passages, the agent declares the origin of 10.
 - The answer uses q11 and the tension with 1896 (m27), but the move that answers q0 (m33) rests on neither.
-- Asked by the user: why a lexical tool was called in the first place. The trace holds at best the question served; the mock-up deduces the reason from the instructions of dissect. Proposed, not agreed: a short field on the call, saying what is looked for in the texts with this word (dec-reports-on-the-texts-not-on-the-agent).
+
+Agreed with the user on 2026-12-24, after the mock-up:
+
+- The server refuses a call to a lexical tool that has no trace_id or no question_id.
+- A lexical call may say, in a short optional field, what is looked for in the texts with this word. It speaks of the texts, not of the agent (dec-reports-on-the-texts-not-on-the-agent).
+- A question may name the lead it starts from (passage and call id), and the server checks that this call returned it. On C09 two extracts of uses_by_work are close to the wording of q1, and nothing records it.

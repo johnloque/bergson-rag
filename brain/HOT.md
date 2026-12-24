@@ -36,8 +36,8 @@ updated: 2026-12-24
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Reports of astonishment settled on C09 (two questions opened, judged legitimate by the user). No unused question is left.
-- Third mock-up on C09 written (data/harness/C09-v6-maquette-3.html, untracked), to be reviewed (task-display-the-inquiry). Then: task-record-the-whole-inquiry-in-the-trace; task-trace-metrics after.
+- Third mock-up on C09 approved (data/harness/C09-v6-maquette-3.html, untracked; task-display-the-inquiry).
+- Next: task-record-the-whole-inquiry-in-the-trace, then the display in the frontend; task-trace-metrics after.
   Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
 - Dissect v6 = v5 reworded after the API refusals (dec-reports-on-the-texts-not-on-the-agent); v5 frozen in eval/harness/.
   One whole session on Opus 5.6; on 5.5 only the first call was probed.

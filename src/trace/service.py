@@ -72,6 +72,25 @@ def words_returned(call: dict) -> set[str]:
     return {normal(w).lower() for w in words} - {normal(w).lower() for w in asked if w}
 
 
+def _says(text: str, word: str) -> bool:
+    """Whole word, same form: « espace » is not said by « espace-temps » nor by « espaces »."""
+    return bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", normal(text).lower()))
+
+
+def repeated_words(trace: dict, arguments: dict) -> list[dict]:
+    """The words of earlier lexical calls that a query or a lexical call says again in the same
+    form, but for those of the user's question. A fact, not a cause: the word came back, then was
+    used; the agent may have had it from elsewhere."""
+    asked = [arguments.get("query"), arguments.get("term"), *(arguments.get("terms") or ())]
+    text = " ; ".join(a for a in asked if a)
+    return [
+        {"word": word, "call": call["id"]}
+        for call in trace["calls"]
+        for word in sorted(words_returned(call))
+        if _says(text, word) and not _says(trace["question"], word)
+    ]
+
+
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -560,10 +579,14 @@ class TraceService:
                     [f"{len(asked)} searches asked, {left} left of {MAX_CALLS}: none was run"]
                 )
             first = len(trace["calls"]) + 1
-            for number, ((question_id, arguments), refs) in enumerate(
-                zip(asked, taken, strict=True), first
+            repeated = [repeated_words(trace, arguments) for _, arguments in asked]
+            for number, ((question_id, arguments), refs, again) in enumerate(
+                zip(asked, taken, repeated, strict=True), first
             ):
+                named = {(normal(ref.word).lower(), ref.call) for ref in refs}
                 declared = {"from_words": [ref.model_dump() for ref in refs],
+                            "repeated_words": [w for w in again
+                                               if (w["word"], w["call"]) not in named],
                             "looking_for": looking_for}  # fmt: skip
                 trace["calls"].append({
                     "id": f"c{number}", "question": question_id, "tool": tool,

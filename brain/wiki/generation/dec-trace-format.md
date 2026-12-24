@@ -63,3 +63,5 @@ Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display throug
 - `verdicts` on `astonishment` and `answers`: confirmed, partly, refuted, open; the last one holds. Several in one move: each with its note and evidence. Required for a natural stop.
 - `answer`, once after the stop: ranked passages, paragraphs with the moves they rest on; the server finds and checks the quotes.
 - `left_out`: settled children an answer does not rest on, returned by write_trace, not stored, never a refusal (a child may rightly change nothing). A second list for the final page (`beyond_q0`) was dropped: it came too late to act on, and `parts` already names the moves.
+
+2026-12-24, after the whole C09 session with v7, where the agent declared no link, agreed with the user: the server itself notes in `repeated_words` the words an earlier lexical call returned and that a query or lexical call says again in the same form, those of the user's question excepted. A fact, still not a cause. `from_words` remains for a changed form; `from_leads` is unchanged, since a likeness of wording would be a guess.

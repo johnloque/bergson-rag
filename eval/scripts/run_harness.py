@@ -434,7 +434,8 @@ def loop_summary(record: dict, trace: dict, calls: list[dict], runs: set, reveal
         given = " ".join(record["answer"].split())
         changed = [n for n, part in enumerate(page["parts"], 1)
                    if " ".join(part["text"].split()) not in given]  # fmt: skip
-        print(f"  links declared: words {links}, leads {leads}")
+        noted = [w["word"] for c in trace["calls"] for w in c.get("repeated_words", [])]
+        print(f"  links declared: words {links}, leads {leads}; words said again {noted}")
         print(
             f"  parts of the recorded page the user did not get word for word: {changed or 'none'}"
         )

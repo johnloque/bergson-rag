@@ -87,8 +87,9 @@ reports opened two questions, judged legitimate by the user; none was reworded.
 **Dissect v7** (2026-12-24, brain note dec-trace-format) is the skill in use: v6 with a complete trace, described in
 [architecture.md](architecture.md). The agent gives a verdict on each hypothesis, names the words and leads a query or a
 question starts from, takes up the settled children in the answer of their parent, and records its page before giving it.
-Tried on two short capped sessions on Opus 5.6 (0.53 $ and 0.48 $) and on the first call on Opus 5.5: no refusal. Not yet
-run on a whole question. The agent does not declare every word it takes up; no question has declared a lead yet.
+Tried on two short capped sessions on Opus 5.6 (0.53 $ and 0.48 $) and on the first call on Opus 5.5: no refusal. One
+whole session on Opus 5.6 (C09, 184 s, 1.36 $): a verdict on each of its 11 questions, the page recorded, no child left
+out, but no link declared. The server has since noted by itself the words a query says again in the same form.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -125,9 +126,10 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   waits for a Mac mini with 48 GB.
 
 - **The API may refuse a skill for its wording**: v3 to v5 were refused on Opus 5.5 from 2026-12-22. v6 ran one
-  whole session on Opus 5.6, v7 two short ones; on Opus 5.5 both were only probed up to their first tool call.
+  whole session on Opus 5.6, v7 one and two short ones; on Opus 5.5 both were only probed up to their first tool call.
 - **Declared links may be missing**: the server checks the words and leads that the agent says it takes up, it cannot see
-  those left undeclared. In the second trial of v7, one word was declared and another, returned by the same call, was not.
+  those left undeclared. On C09, v7 declared none. Words said again in the same form are noted by the server; a word whose
+  form changes, or the lead a question starts from, is lost if the agent does not name it.
 - **The page is written twice**: once in the trace, once for the user, who might get a different text. The runner compares
   the two; the server cannot. Both trials gave the same text.
 
@@ -148,8 +150,7 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
-- A whole session of v7 on C09, to compare its trace with the approved mock-up. Then the display of the inquiry, and
-  charts of the lexical tools.
+- The display of the inquiry, after the approved mock-up, then charts of the lexical tools.
 - Discussing an answer with the agent: the trace is closed and takes its answer only once, so an objection has nowhere to
   go yet; method open.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud

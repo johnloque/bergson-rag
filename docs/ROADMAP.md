@@ -15,13 +15,12 @@ interprets: Claude Code, or OpenCode driven by the interface.
 Dissect v7 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
 it, then given a complete trace. What remains, in order:
 
-1. A whole session of v7 on C09, to compare its trace with the approved mock-up (p1; cost to be agreed first).
-2. The display of the inquiry (p1, taken from phase 8): the answer and the question tree first, then, on click, the path of a passage or
+1. The display of the inquiry (p1, taken from phase 8): the answer and the question tree first, then, on click, the path of a passage or
    the analyses of a term. The mock-up on C09 is approved.
-3. Charts of the lexical tools (p2, phase 8): specificities, groups of `lexical_field`, map of the uses sorted by `sort_uses`.
-4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
-5. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
-6. Discussing an answer with the agent: an objection reopens the inquiry (p2, method open, to settle with the user).
+2. Charts of the lexical tools (p2, phase 8): specificities, groups of `lexical_field`, map of the uses sorted by `sort_uses`.
+3. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+4. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
+5. Discussing an answer with the agent: an objection reopens the inquiry (p2, method open, to settle with the user).
 
 ## Next
 

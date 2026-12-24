@@ -81,9 +81,9 @@ return, and three short fields say what was made of it:
   words ("the everyday words for a time that nobody lives").
 - `from_words`, on a query or a lexical call: the words it takes up from an earlier lexical call, each
   written as the tool returned it, with the id of that call:
-  `[{word: "conventionnel", call: "c2"}]`, even if the query uses another form of it. The link says that
-  the tool returned the word and that the query uses it, not where the idea came from: declare it even if
-  a passage holds the word too. Only the words of the user's question need no link.
+  `[{word: "conventionnel", call: "c2"}]` for a query on "convention". The server notes by itself a word
+  used again in the very form returned; name those whose form you change. The link says that the tool
+  returned the word and that the query uses it, not where the idea came from.
 - `from_leads`, on a new question: the leads whose extracts it starts from,
   `[{passage: <passage_id>, call: "c3"}]`.
 

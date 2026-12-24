@@ -568,6 +568,27 @@ def test_from_words_are_checked_against_the_call_named(service):
     assert "from_words" not in second and "looking_for" not in second
 
 
+def test_a_word_said_again_in_the_same_form_is_noted_by_the_server(service):
+    trace_id = opened(service)  # the question holds « virtuel » and « possible »
+    result = {"neighbours": [{"word": w} for w in ("latent", "possible", "acte", "élan vital")]}
+    field = service.begin_call(trace_id, "q1", "lexical_field", {"terms": ["virtuel"]})
+    service.end_call(trace_id, field, [], leads=[], result=result)
+    asked = [
+        ("q1", {"query": "L’élan  vital, l'Acte et le possible"}),
+        ("q1", {"query": "les actes, un acte-image, latente"}),  # other forms, other words
+        ("q1", {"query": "un état latent"}),
+    ]
+    taken = [[], [WordRef(word="acte", call=field)], [WordRef(word="Latent", call=field)]]
+    service.begin_calls(trace_id, "search", asked, taken)
+    service.begin_call(trace_id, "q1", "uses_by_work", {"term": "acte"})
+    _, first, changed, declared, lexical = service.store.load(trace_id)["calls"]
+    assert first["repeated_words"] == [{"word": "acte", "call": "c1"},
+                                       {"word": "élan vital", "call": "c1"}]  # fmt: skip
+    assert "repeated_words" not in changed and changed["from_words"][0]["word"] == "acte"
+    assert "repeated_words" not in declared  # already named by the agent
+    assert lexical["repeated_words"] == [{"word": "acte", "call": "c1"}]
+
+
 def test_a_question_names_the_leads_it_starts_from(service):
     trace_id = opened(service)
     led(service, trace_id, "bergson_1934_PM_s4_p10")

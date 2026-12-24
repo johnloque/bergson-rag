@@ -12,11 +12,11 @@ updated: 2026-12-24
 
 ## In progress (branch feat/complete-trace, from feat/harness-tools)
 - Trace format 2 and dissect v7 (dec-trace-format): what the lexical tools return, declared links, verdicts, final answer.
-  v6 frozen in eval/harness/. Coded and tested; two short trials without a refusal, C09 not run again.
+  v6 frozen in eval/harness/. C09 run in full (t-20261224-e67b047b, 1.36 $): all recorded but the links,
+  which the agent did not declare; the server now notes words said again (`repeated_words`).
 
 ## Branch feat/harness-tools (from feat/dissect-v4)
 - The four harness tools are served (dec-separate-harness-tools; src/lexicon/). lexical_field: grouping threshold not validated.
-- v4 against v3: undecided, v4 kept for its trace (exp-harness-against-dissect-v3).
 - Dissect v5: problem first, answer carried by a thesis; adopted after its blind test (exp-dissect-v5-against-v4).
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
@@ -39,8 +39,8 @@ updated: 2026-12-24
 
 ## Next step
 - Third mock-up on C09 approved (data/harness/C09-v6-maquette-3.html, untracked; task-display-the-inquiry).
-- Next: C09 in full with v7 (eval/scripts/run_harness.py; ask first, about 1.70 $), then the display; task-trace-metrics.
-- v7 to watch: not every word taken up is declared, no lead declared yet; on Opus 5.5 only the first call was probed.
+- Next: the display of the inquiry in the frontend, on the C09 v7 trace (task-display-the-inquiry); then task-trace-metrics.
+- v7 to watch: no lead declared yet; on Opus 5.5 only the first call was probed.
 - To watch: v5 cites fewer works than v4 (4 against 5 or 6); what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

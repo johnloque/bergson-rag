@@ -124,7 +124,8 @@ FromWords = Annotated[
     list[WordRef],
     Field(
         description="Words taken up here, as an earlier lexical call of the trace returned them, "
-        "each with the id of that call. Checked; leave out when none"
+        "each with the id of that call. Needed when the form changes (conventionnel, then "
+        "convention): the server notes by itself a word said again as it was returned"
     ),
 ]
 LookingFor = Annotated[

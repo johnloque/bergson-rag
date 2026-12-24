@@ -1,0 +1,5 @@
+# The user's blind comparisons of the S9 pilot, 2026-12-16, written before the key was opened.
+# The user wrote "C03" for the third page, read as C10.
+C01: {splitting: A, groups: B, answer: A, strength: slight, note: "close; would combine both; very good in both cases, worth digging into in a dialogue with the agent"}
+C02: {overall: B, strength: slight, note: "same remark as C01"}
+C10: {splitting: B, groups: B, answer: B, strength: clear}

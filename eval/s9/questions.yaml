@@ -1,0 +1,13 @@
+# Complex questions of spike S9, as corrected by the user on 2026-12-16. The only file the tested agents may read:
+# the user's expected axes stay in questions_draft.md, so that they cannot steer an answer.
+questions:
+  - {id: C01, question: "Le virtuel est-il chez Bergson autre chose que le possible, et cette distinction tient-elle de « Matière et mémoire » à « La Pensée et le mouvant » ?"}
+  - {id: C02, question: "Les faux problèmes que Bergson dénonce (la liberté, le néant, le désordre, le possible) naissent-ils tous de la même confusion ?"}
+  - {id: C03, question: "Comment Bergson peut-il tenir le langage pour infidèle à la durée et confier pourtant aux images la tâche de la faire saisir ?"}
+  - {id: C04, question: "La vie dure-t-elle au même sens que la conscience, ou la durée change-t-elle de sens entre l'« Essai » et « L'Évolution créatrice » ?"}
+  - {id: C05, question: "L'intuition prolonge-t-elle l'instinct ou dépasse-t-elle l'intelligence ?"}
+  - {id: C06, question: "Que reproche Bergson aux différentes psychologies de son temps (associationnisme, psychophysique, parallélisme), et leur fait-il un reproche commun ?"}
+  - {id: C07, question: "Le corps est-il pour l'esprit un instrument, un obstacle ou une condition ?"}
+  - {id: C08, question: "Que Bergson garde-t-il de Kant, et que rejette-t-il ?"}
+  - {id: C09, question: "L'opposition du temps réel et des temps fictifs dans « Durée et simultanéité » reprend-elle celle de la durée et de l'espace dans l'« Essai » ?"}
+  - {id: C10, question: "La raideur du personnage comique, l'habitude motrice et l'obligation morale relèvent-elles d'un même automatisme ?"}

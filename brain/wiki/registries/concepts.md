@@ -37,7 +37,7 @@ entities:
   - src-audit-02-ontology-proposal
 - id: concept-graduated-validation
   name: Graduated validation
-  summary: Schema validation, automatic acceptance rules, review queue, sample audit, evidence-only use.
+  summary: Schema validation, automatic acceptance rules, agreement between runs, evidence-only use.
   status: active
   used_by:
   - brick-ontology-graph

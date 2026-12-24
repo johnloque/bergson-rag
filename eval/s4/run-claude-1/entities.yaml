@@ -1,0 +1,43 @@
+# Entities proposed by run claude-1 of spike S4 (first batch, 10 passages). New entities go to review.
+concept:fausse-reconnaissance: {type: Concept, label: "fausse reconnaissance"}
+concept:depersonnalisation: {type: Concept, label: "dépersonnalisation"}
+concept:inclination: {type: Concept, label: "inclination"}
+concept:plaisir: {type: Concept, label: "plaisir"}
+concept:comique: {type: Concept, label: "comique"}
+concept:cerveau-humain: {type: Concept, label: "cerveau humain"}
+concept:cerveau-animal: {type: Concept, label: "cerveau animal"}
+concept:conscience: {type: Concept, label: "conscience"}
+concept:elan-vital: {type: Concept, label: "élan vital"}
+concept:mysticisme: {type: Concept, label: "mysticisme"}
+concept:intuition: {type: Concept, label: "intuition"}
+concept:analyse: {type: Concept, label: "analyse"}
+concept:element: {type: Concept, label: "élément (de l'analyse)"}
+concept:duree: {type: Concept, label: "durée"}
+concept:reconnaissance-auditive: {type: Concept, label: "reconnaissance auditive"}
+terme:elan: {type: Terme, label: "élan"}
+terme:mobilite: {type: Terme, label: "mobilité"}
+personne:lorentz: {type: Personne, label: "Hendrik Antoon Lorentz"}
+courant:fervents-de-dionysos: {type: Courant, label: "les fervents de Dionysos"}
+distinction:cerveau-homme-animal: {type: Distinction, label: "cerveau de l'homme / cerveau de l'animal", mode: nature}
+distinction:intuition-analyse: {type: Distinction, label: "intuition / analyse", mode: non_precise}
+probleme:prevision-de-l-acte-libre: {type: Probleme, label: "un acte libre pourrait-il être prédit avec certitude ?"}
+illustration:attraction-physique: {type: Illustration, label: "l'attraction dans le monde physique"}
+illustration:langue-inconnue: {type: Illustration, label: "entendre converser dans une langue inconnue"}
+illustration:homme-qui-tombe: {type: Illustration, label: "l'homme qui trébuche et tombe dans la rue"}
+illustration:enfant-glissade: {type: Illustration, label: "l'enfant qui arrondit la fin de sa glissade"}
+illustration:pierre-et-paul: {type: Illustration, label: "Paul qui voudrait prédire le choix de Pierre"}
+these:plus-grand-plaisir-est-prefere: {type: These, label: "Un plus grand plaisir n'est qu'un plaisir préféré."}
+these:attrait-du-plaisir-mouvement-commence: {type: These, label: "L'attrait du plaisir n'est que le mouvement commencé de l'organisme."}
+these:on-rit-de-l-involontaire: {type: These, label: "On rit de ce que l'homme s'est assis involontairement."}
+these:comique-est-la-maladresse: {type: These, label: "Ce qui fait rire est l'involontaire dans le changement, la maladresse, non le changement d'attitude."}
+these:habitude-humaine-libere-la-conscience: {type: These, label: "Chez l'homme, l'habitude motrice peut tenir en échec d'autres habitudes et libérer la conscience."}
+these:automatisme-repetition-sont-des-haltes: {type: These, label: "Automatisme et répétition marquent des haltes, non le mouvement même de la vie."}
+these:point-de-vue-artiste-non-definitif: {type: These, label: "Le point de vue de l'artiste sur la nature est important mais non définitif."}
+these:epanouissement-marque-arret-de-l-elan: {type: These, label: "L'épanouissement des formes vivantes manifeste aussi un arrêt de l'élan de la vie."}
+these:etats-hypnotiques-pas-mystiques: {type: These, label: "Les états hypnotiques n'ont rien de mystique par eux-mêmes mais peuvent préparer le mysticisme vrai."}
+argument:bergson_1900_R_s2_p10-a: {type: Argument, label: "Du rire devant la chute involontaire à la maladresse comme cause du rire"}
+argument:bergson_1919_ES_s1_p24-a: {type: Argument, label: "Des haltes de la vie au caractère non définitif du point de vue de l'artiste"}
+concept:habitude: {type: Concept, label: "habitude"}
+concept:automatisme: {type: Concept, label: "automatisme"}
+concept:vie: {type: Concept, label: "vie"}
+these:analyse-immobile-intuition-mobilite: {type: These, label: "L'analyse opère sur l'immobile, l'intuition se place dans la mobilité, c'est-à-dire dans la durée."}

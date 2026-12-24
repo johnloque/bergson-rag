@@ -45,7 +45,8 @@ sub-questions (5 searches at most, no second round), at most 10 passages ranked 
 answers and listed before the answer (which cites them in the order of its argument), admitting when
 the corpus is silent, then the answer. Reading rules
 from the history of philosophy: who speaks, place in the argument, notions read in order of publication,
-implicit interlocutors given as context and never as evidence, no anachronism, tensions stated. The
+images sorted by what they make grasped (added on 2026-12-16, not measured), implicit interlocutors given as
+context and never as evidence, no anachronism, tensions stated. The
 answer ends with the ranked passage ids and the path that led to each one (which query, which notion).
 
 ## Providers (proposed, terms as of 2026-12-03)

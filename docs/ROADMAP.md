@@ -44,7 +44,7 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 | 4 | MCP server and tracing | 3–4 | 3, S5 | Claude Code calls the tools and cites returned passage ids; MCP replay matches direct ranking; 100 % of calls traced |
 | 5 | Text retrieval improvements | 4–8 | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
 | 6 | Ontology: schema, extraction, review | 8–12 | 2, S4, schema validated | Auto precision ≥ 0.90 (Wilson lower bound ≥ 0.85); no relation without a verbatim quote; review queue ≤ 300 for 2 works |
-| 7 | Graph channel (`associate`) | 4–6 | 6, S6 | +2 of 12 items on work coverage@10 and recall@10 for relational and multi-work questions, no loss elsewhere |
+| 7 | Agent harness: query typology, question tree, graph built at query time (replaces the `associate` channel, 2026-12-17) | — | 4 | To set with the user before the run |
 | 8 | Interface enrichment and generation backends (low priority) | 6–10 | 4, 7, S8 | A batch of 20 reviewed in 10 min or less; 200-node subgraph in under 1 s; existing tests green |
 | 9 | In-repo LLM pipeline removal and cleanup | 2–3 | 4 | `uv sync` pulls no ragas, langchain or litellm; CI faster; replay unchanged |
 
@@ -57,10 +57,10 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
 | S3 | Why does BGE-M3 miss framed queries? Short spans, query without framing words, Qwen3-Embedding |
 | S4 | Relation extraction by the agent: valid JSON, auto-acceptance rate, precision, polarity traps |
 | S5 | MCP Python SDK over stdio with Claude Code and a second client. **Passed with Claude Code** (2026-12-07); OpenCode moved to S8 |
-| S6 | Personalized PageRank over a minimal graph built without an LLM |
+| S6 | Personalized PageRank over a minimal graph built without an LLM. **Not run**: PageRank dropped (2026-12-17) |
 | S7 | Evaluation tooling: ranx against an in-house script; Phoenix or promptfoo tried briefly |
 | S8 | OpenCode headless and `claude -p` with the MCP server: one local model and one cloud provider; correct tool calls, cited ids, latency, permissions limited to the MCP tools. The local model waits for hardware |
-| S9 | After S4, outside phase 0: does an agent writing structured graph queries bring better passages and links than search alone, on three research subjects? |
+| S9 | After S4, outside phase 0: does an agent writing structured graph queries bring better passages and links than search alone, on three research subjects? **Done** (2026-12-17): no gain over search alone; no larger extraction, graph built at query time |
 | S10 | Outside phase 0: do fastText neighbours give usable semantic fields, from an image and from a concept? |
 
 ### Phase details
@@ -89,8 +89,10 @@ Effort is in focused person-days, as orders of magnitude: roughly double it for 
   - Validated schema v1, gazetteers.
   - Extraction (the agent is allowed), status rules, review queue, sample audit.
   - Start with EC and PM.
-- **7. Graph channel.** `associate` (PPR over auto and validated relations), optional 3-channel RRF
-  fusion, graph neighbors.
+- **7. Agent harness** (replaces the graph channel, 2026-12-17). A typology of queries to choose the tools;
+  a question tree tied to the user's question; a graph built for each question as the trace of the agent's
+  reasoning, without PageRank; lexical fields from an image and from a concept (S10) and co-occurrence with
+  specificity as tools for the agent.
 - **8. Interface.** `GET /works`, display of spans and channels, `/graph`, `/review`, `/monitoring`,
   generation through two backends, OpenCode and the user's own Claude Code (the latter enabled for
   distribution only once Anthropic approves): explicit provider choice shown in the UI, no silent

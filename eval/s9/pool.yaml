@@ -1,0 +1,230 @@
+# Written by eval/s9/build_pool.py
+questions:
+  C01:
+    searches:
+    - Le virtuel est-il chez Bergson autre chose que le possible, et cette distinction tient-elle de « Matière et
+      mémoire » à « La Pensée et le mouvant » ?
+    - la mémoire pure, souvenir virtuel qui s'actualise en perception
+    - le possible est le mirage du présent dans le passé, le réel se fait possible
+    - la vie comme virtualité qui se divise et s'actualise en tendances divergentes
+    - différence entre le virtuel et le possible, réalisation et actualisation
+    pairs:
+    - virtuel possible
+    - virtuel actuel
+    - virtuel réel
+    - possible réel
+    - possible actuel
+    - virtuel souvenir
+    - virtuel tendance
+    - possible création
+    counts:
+      search: 45
+      cooccurrence: 145
+      both: 18
+      kept_from_search_only: 11
+      kept_from_cooccurrence_only: 11
+    cut_from_search:
+    - bergson_1919_ES_s1_p17
+    - bergson_1896_MM_s2_p63
+    - bergson_1907_EC_s5_p26
+    - bergson_1907_EC_s1_p5
+    - bergson_1896_MM_s2_p51
+    - bergson_1907_EC_s3_p23
+    - bergson_1907_EC_s4_p23
+    - bergson_1896_MM_s5_p21
+    - bergson_1919_ES_s1_p20
+    - bergson_1896_MM_s4_p3
+    - bergson_1896_MM_s3_p13
+    - bergson_1896_MM_s6_p23
+    - bergson_1907_EC_s6_p26
+    - bergson_1907_EC_s4_p49
+    - bergson_1907_EC_s6_p2
+    - bergson_1907_EC_s4_p24
+    passages:
+    - bergson_1919_ES_s5_p32
+    - bergson_1896_MM_s6_p16
+    - bergson_1934_PM_s4_p9
+    - bergson_1896_MM_s3_p72
+    - bergson_1934_PM_s4_p8
+    - bergson_1934_PM_s4_p10
+    - bergson_1934_PM_s2_p16
+    - bergson_1907_EC_s4_p25
+    - bergson_1907_EC_s4_p61
+    - bergson_1907_EC_s5_p80
+    - bergson_1934_PM_s2_p14
+    - bergson_1896_MM_s3_p78
+    - bergson_1934_PM_s4_p12
+    - bergson_1896_MM_s2_p6
+    - bergson_1896_MM_s6_p7
+    - bergson_1896_MM_s2_p35
+    - bergson_1896_MM_s4_p2
+    - bergson_1907_EC_s6_p23
+    - bergson_1907_EC_s4_p103
+    - bergson_1896_MM_s2_p19
+    - bergson_1934_PM_s3_p41
+    - bergson_1888_EDIC_s3_p6
+    - bergson_1907_EC_s4_p4
+    - bergson_1896_MM_s3_p76
+    - bergson_1896_MM_s2_p54
+    - bergson_1932_2S_s2_p67
+    - bergson_1896_MM_s5_p55
+    - bergson_1907_EC_s6_p24
+    - bergson_1896_MM_s6_p12
+    - bergson_1896_MM_s3_p28
+    - bergson_1934_PM_s7_p15
+    - bergson_1919_ES_s5_p4
+    - bergson_1896_MM_s5_p54
+    - bergson_1932_2S_s4_p21
+    - bergson_1896_MM_s6_p17
+    - bergson_1934_PM_s8_p68
+    - bergson_1896_MM_s4_p17
+    - bergson_1919_ES_s2_p12
+    - bergson_1907_EC_s5_p76
+    - bergson_1900_R_s3_p33
+  C02:
+    searches:
+    - Les faux problèmes que Bergson dénonce (la liberté, le néant, le désordre, le possible) naissent-ils tous
+      de la même confusion ?
+    - faux problèmes, problèmes mal posés, pseudo-problèmes en métaphysique
+    - l'idée de néant, pourquoi y a-t-il quelque chose plutôt que rien
+    - l'idée de désordre est l'absence d'un ordre que l'on ne cherchait pas
+    - le problème de la liberté naît d'une confusion de la durée avec l'étendue
+    pairs:
+    - problème illusion
+    - problème confusion
+    - problème liberté
+    - néant être
+    - néant réel
+    - désordre ordre
+    - possible réel
+    - liberté espace
+    - néant désordre
+    - problème néant
+    counts:
+      search: 36
+      cooccurrence: 123
+      both: 27
+      kept_from_search_only: 7
+      kept_from_cooccurrence_only: 6
+    cut_from_search:
+    - bergson_1896_MM_s5_p11
+    - bergson_1934_PM_s8_p63
+    passages:
+    - bergson_1934_PM_s2_p19
+    - bergson_1934_PM_s4_p3
+    - bergson_1932_2S_s3_p36
+    - bergson_1934_PM_s4_p6
+    - bergson_1888_EDIC_s1_p2
+    - bergson_1934_PM_s3_p31
+    - bergson_1907_EC_s6_p31
+    - bergson_1907_EC_s6_p4
+    - bergson_1934_PM_s3_p30
+    - bergson_1907_EC_s5_p49
+    - bergson_1888_EDIC_s5_p22
+    - bergson_1907_EC_s6_p6
+    - bergson_1907_EC_s5_p59
+    - bergson_1888_EDIC_s4_p64
+    - bergson_1934_PM_s4_p5
+    - bergson_1907_EC_s5_p47
+    - bergson_1888_EDIC_s4_p60
+    - bergson_1907_EC_s6_p7
+    - bergson_1907_EC_s5_p60
+    - bergson_1896_MM_s6_p27
+    - bergson_1888_EDIC_s5_p16
+    - bergson_1934_PM_s4_p7
+    - bergson_1907_EC_s5_p58
+    - bergson_1907_EC_s6_p8
+    - bergson_1907_EC_s6_p13
+    - bergson_1888_EDIC_s2_p50
+    - bergson_1934_PM_s3_p32
+    - bergson_1934_PM_s2_p9
+    - bergson_1907_EC_s5_p50
+    - bergson_1907_EC_s6_p5
+    - bergson_1907_EC_s6_p11
+    - bergson_1934_PM_s4_p4
+    - bergson_1907_EC_s6_p23
+    - bergson_1934_PM_s3_p21
+    - bergson_1888_EDIC_s4_p63
+    - bergson_1896_MM_s1_p12
+    - bergson_1932_2S_s1_p56
+    - bergson_1907_EC_s6_p30
+    - bergson_1932_2S_s4_p18
+    - bergson_1934_PM_s3_p35
+  C10:
+    searches:
+    - La raideur du personnage comique, l'habitude motrice et l'obligation morale relèvent-elles d'un même automatisme
+      ?
+    - du mécanique plaqué sur du vivant, raideur du personnage comique
+    - l'habitude motrice, mémoire du corps, mécanismes montés dans l'organisme
+    - l'obligation morale comme habitude, le tout de l'obligation
+    - automatisme et conscience, la liberté étouffée par l'habitude
+    pairs:
+    - raideur vie
+    - raideur comique
+    - automatisme vie
+    - automatisme habitude
+    - automatisme conscience
+    - habitude obligation
+    - habitude mémoire
+    - habitude mécanisme
+    - mécanique vivant
+    - obligation instinct
+    counts:
+      search: 45
+      cooccurrence: 76
+      both: 27
+      kept_from_search_only: 7
+      kept_from_cooccurrence_only: 6
+    cut_from_search:
+    - bergson_1896_MM_s4_p39
+    - bergson_1932_2S_s1_p59
+    - bergson_1900_R_s2_p11
+    - bergson_1932_2S_s1_p29
+    - bergson_1888_EDIC_s4_p20
+    - bergson_1907_EC_s5_p85
+    - bergson_1932_2S_s4_p3
+    - bergson_1932_2S_s3_p1
+    - bergson_1900_R_s4_p2
+    - bergson_1919_ES_s1_p9
+    - bergson_1932_2S_s1_p3
+    passages:
+    - bergson_1900_R_s4_p12
+    - bergson_1900_R_s2_p50
+    - bergson_1896_MM_s4_p19
+    - bergson_1932_2S_s1_p20
+    - bergson_1919_ES_s1_p20
+    - bergson_1900_R_s4_p48
+    - bergson_1900_R_s3_p11
+    - bergson_1896_MM_s4_p20
+    - bergson_1932_2S_s1_p18
+    - bergson_1907_EC_s5_p86
+    - bergson_1900_R_s2_p58
+    - bergson_1896_MM_s4_p30
+    - bergson_1932_2S_s1_p49
+    - bergson_1907_EC_s4_p106
+    - bergson_1900_R_s2_p16
+    - bergson_1900_R_s2_p38
+    - bergson_1932_2S_s1_p23
+    - bergson_1888_EDIC_s5_p22
+    - bergson_1900_R_s3_p20
+    - bergson_1896_MM_s6_p21
+    - bergson_1907_EC_s4_p35
+    - bergson_1900_R_s3_p50
+    - bergson_1919_ES_s5_p35
+    - bergson_1934_PM_s11_p19
+    - bergson_1900_R_s2_p15
+    - bergson_1896_MM_s3_p16
+    - bergson_1888_EDIC_s2_p24
+    - bergson_1900_R_s2_p22
+    - bergson_1888_EDIC_s4_p7
+    - bergson_1896_MM_s3_p1
+    - bergson_1896_MM_s2_p1
+    - bergson_1900_R_s2_p14
+    - bergson_1896_MM_s4_p42
+    - bergson_1932_2S_s1_p22
+    - bergson_1907_EC_s4_p53
+    - bergson_1900_R_s4_p6
+    - bergson_1900_R_s4_p9
+    - bergson_1932_2S_s1_p62
+    - bergson_1907_EC_s4_p60
+    - bergson_1900_R_s2_p12

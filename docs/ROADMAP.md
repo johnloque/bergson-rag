@@ -15,12 +15,8 @@ interprets: Claude Code, or OpenCode driven by the interface.
 Dissect v6 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
 it. What remains, in order:
 
-1. **Reports of astonishment that change the tree** (p1): the skill now asks for one per question before the next level;
-   to check on one whole v6 session, C09 (rule in `eval/harness/comparison_plan_v5.md`).
-2. **Then** (p2): tool docs that keep the path to each passage and show a term's affinities across works; beta data
-   on trees, calls and satisfaction, to plan production under about 20 calls.
-
-Success criterion for the reports: to set with the user.
+1. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+2. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
 
 ## Next
 

@@ -36,11 +36,11 @@ updated: 2026-12-24
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- One v6 session on C09, the last unused question, on Opus 5.6 (about 1 to 1.50 $, user's go-ahead first): rule in
-  eval/harness/comparison_plan_v5.md, task-make-the-reports-of-astonishment-change-the-tree. Runner:
-  eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
+- Reports of astonishment settled on C09 (two questions opened, judged legitimate by the user). No unused question is left.
+- Next, proposed to the user: task-trace-metrics (p1), then task-compute-the-termes-from-salient-nouns (p1).
+  Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
 - Dissect v6 = v5 reworded after the API refusals (dec-reports-on-the-texts-not-on-the-agent); v5 frozen in eval/harness/.
-  It starts on Opus 5.5 and 5.6; no whole session yet.
+  One whole session on Opus 5.6; on 5.5 only the first call was probed.
 - To watch: v5 cites fewer works than v4 (4 against 5 or 6); what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

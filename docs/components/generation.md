@@ -81,7 +81,8 @@ states the problem, at a similar or lower cost. `lexical_field` is called in bot
 v5 is frozen in `eval/harness/dissect_v5.md`. Since 2026-12-22 the API refused v5 on Opus 5.5 as a request for the model's own
 reasoning. Everything written in the trace now bears on the texts: a `hypothesis` with each question instead of `expects`,
 and a report of what is astonishing in the passages in the light of the hypotheses, not of what surprised the agent. Its
-sessions start on Opus 5.5 and 5.6; no whole session has been run yet.
+sessions start on Opus 5.5 and 5.6; one whole session was run, on Opus 5.6 (C09, 2026-12-24), without a refusal. Its
+reports opened two questions, judged legitimate by the user; none was reworded.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -117,8 +118,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   not told, and never cited sentence by sentence. Which local model is good enough is unmeasured; the test
   waits for a Mac mini with 48 GB.
 
-- **The API may refuse a skill for its wording**: v3 to v5 were refused on Opus 5.5 from 2026-12-22. v6 starts, but it
-  was only probed up to its first tool call; a refusal later in a session is not ruled out.
+- **The API may refuse a skill for its wording**: v3 to v5 were refused on Opus 5.5 from 2026-12-22. v6 ran one
+  whole session on Opus 5.6; on Opus 5.5 it was only probed up to its first tool call.
 
 ## To implement
 
@@ -137,8 +138,6 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
-- Reports of astonishment that change the tree: in the test of v5, none reworded or opened a question. The skill now asks
-  for one per question before the next level; to check on a whole v6 session, C09 (`eval/harness/comparison_plan_v5.md`).
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

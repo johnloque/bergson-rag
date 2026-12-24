@@ -27,3 +27,11 @@ Asked by the user on 2026-12-24: the record of the inquiry must be complete befo
 Agreed with the user on 2026-12-24: a query names the words it takes from a lexical call (word and call id), and the server checks that this call returned them. Order agreed too: the mock-up of task-display-the-inquiry first, since it shows what must be recorded.
 
 Proposed, not agreed in detail: a verdict field on the `astonishment` move; the answer added once after the stop. A word already in the agent's mind stays possible: the link says that the word was returned and used, not that it was the cause. No field may ask the agent for its own thinking (dec-reports-on-the-texts-not-on-the-agent); probe the skill after the change.
+
+Found by the mock-up on C09 (2026-12-24):
+
+- "conventionnel" is a weak link: lexical_field gave it without counts, in the group of "système", and it already stood in a passage of the first search.
+- Comparing words by their root gave three false links, removed by hand: "conventionnel" and "convergence" for "converti", "convergence" for "convention".
+- Five lexical calls had no trace_id, not two: lexical_field on "fictif" (term) and "simultanéité", uses_by_work on "temps réel", "temps spatialisé" and "Einstein".
+- The answer cites 14 passages, the agent declares the origin of 10.
+- The answer uses q11 and the tension with 1896 (m27), but the move that answers q0 (m33) rests on neither.

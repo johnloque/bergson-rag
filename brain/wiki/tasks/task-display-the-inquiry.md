@@ -24,3 +24,10 @@ Agreed with the user on 2026-12-24; needs task-record-the-whole-inquiry-in-the-t
 4. Journal of the calls and of the passages set aside, folded.
 
 First a stand-alone HTML mock-up on C09 (t-20261224-ac11aa02), with links guessed and marked as such. Test path: fictif, "conventionnel" (lexical_field, concept), the query of q12, bergson_1922_DS_s7_p14 (first of its search), first consequence of the answer.
+
+First mock-up judged very encouraging by the user on 2026-12-24, but too crowded (data/harness/C09-v6-maquette.html, out of git since it holds passages). Asked for the second one (C09-v6-maquette-2.html), which replaces the layout above:
+
+- At first, only the final answer, and the question tree under it.
+- A click on a cited passage opens its path in the tree in another space.
+- The terms of the answer that led to a bounce can be clicked too, and open their analyses (specificities, flow of the bounces).
+- In the flow, one kind of information per column. Every step names what makes it, a tool or the reasoning of the agent: term to word, term to passage, query to passage, passage to its use in the answer.

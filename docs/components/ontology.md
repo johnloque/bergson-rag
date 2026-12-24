@@ -12,12 +12,15 @@ under review.
 - **The passage is the anchor.** Every assertion points to at least one passage span with a verbatim
   quote. *Attested* relations can serve as evidence; *suggested* ones only guide exploration.
 - **Schema v1, two levels** (decided on 2026-12-14, replaces the 8 types of the audit).
-  - Core, for any text of the media library: Œuvre, Expression, Édition, Personne, Organisation, Concept,
-    Terme; relations `auteur_de`, `partie_de`, `realise`, `edition_de`, `mentionne`, `definit`, `exprime`,
-    `renvoie_a`, `apparente_a`, `proche_de`. A passage is a fragment of an Expression.
-  - History of thought: Doctrine, Courant, Thèse, Argument, Problème, Distinction, Illustration, Discipline;
-    relations `pole_de`, `s_oppose_a`, `critique`, `attribue_a`, `implique` (doctrine only), `illustre`, `pose`,
-    `repond_a`, `recuse`, `membre_de`, `soutient`, `premisse_de`, `conclut`, `objecte_a`, `releve_de`.
+  - Core, for any text of the media library: Œuvre, Version, Édition, Personne, Organisation, Concept,
+    Terme; relations `auteur_de`, `partie_de`, `version_de`, `edition_de`, `mentionne`, `definit`, `exprime`,
+    `renvoie_a`, `apparente_a`, `proche_de`. A passage is a fragment of a Version.
+  - History of thought: Doctrine, Courant, Thèse, Argument, Problème, Distinction (mode: nature, degree, other),
+    Illustration, Discipline; relations `pole_de`, `s_oppose_a`, `critique`, `attribue_a`, `implique` (doctrine
+    only), `illustre`, `pose`, `repond_a`, `recuse`, `membre_de`, `fondateur_de`, `soutient`, `premisse_de`,
+    `conclut`, `objecte_a`, `releve_de`.
+  - A Courant named relative to the time of writing ("contemporary psychology") is anchored to the date of its
+    evidence; a name for both a content and its followers gives a Doctrine and a Courant.
   - Grounded in AIF (arguments go through a scheme node), OntoClean (Courant and Doctrine have different
     identity criteria; Agent is a role) and LRMoo (work, expression, manifestation). Bergson appears only in
     the instances and in the language-specific cue lists.
@@ -92,7 +95,7 @@ under review.
     exploratory), which changes `a`. Each result records its settings.
 - **Storage.** `knowledge/` is the versioned source of truth (YAML for entities); the graph index is
   derived from it. Format decided on 2026-12-14:
-  - `evidence.jsonl`, append-only, one line per passage, relation and extraction run: relation, ends,
+  - `knowledge/<corpus>/evidence.jsonl`, append-only, one line per passage, relation and extraction run: relation, ends,
     stable passage id, verbatim quote, `locuteur` (and who is reported, with the cue), run, model, prompt
     hash, confidence;
   - relations and their status are not stored: the index groups evidence by `(relation, from, to)` and
@@ -132,7 +135,8 @@ under review.
 - **Phase 7.** An `associate` tool: personalized PageRank over auto and validated relations, returning
   the evidence passages, optionally fused with `search`.
 - **Prerequisites.**
-  - Written definitions of each type and relation (step 1 of the MATTER cycle).
+  - Written definitions (step 1 of the MATTER cycle), validated on 2026-12-14: generic in
+    `knowledge/schema.yaml`, cues and examples in `knowledge/bergson/annotation_guide.yaml`.
   - A review budget.
 
 **Out of scope for now** (decided on 2026-12-08): comparing the prose with other philosophers, and encoding

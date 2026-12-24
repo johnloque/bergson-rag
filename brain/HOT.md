@@ -11,9 +11,9 @@ updated: 2026-12-14
   eval.scripts.run_replay` (exp-s7-eval-tool), 40 questions (rule-read-replay-statistics).
 - Spikes done: S1 (Qdrant stays), S5, S7, S10, S11 (dissect v3, nDCG@10 0.867 vs 0.752). S8 waits for q-hardware.
 
-## In progress (branch feat/two-level-ontology, from docs/roadmap-at-t0)
-- dec-two-level-ontology-v1-core-and-history-of-thought decided: core plus history of thought (AIF, OntoClean,
-  LRMoo, InPhO; Grenon and Garbacz unread), `locuteur` per piece of evidence, evidence.jsonl format.
+## In progress (branch feat/ontology-definitions, from feat/two-level-ontology)
+- Step 1 of dec-schema-canonicalisation-protocol validated: generic knowledge/schema.yaml (Version instead of
+  Expression, Distinction modes, `fondateur_de`), cues and verbatim examples in knowledge/bergson/annotation_guide.yaml.
 - User grading eval/judgments_blind2.md (untracked copy in the main worktree; grades go back to PR #86).
 
 ## Other branches
@@ -24,8 +24,7 @@ updated: 2026-12-14
   bergson-rag-wt-s1-store) no longer match the shared Qdrant index.
 
 ## Next step
-- Step 1 of dec-schema-canonicalisation-protocol: a definition per type and relation (domain, range, Bergson
-  example, counter-example), the annotation guide of S4. Then S4 on 40 passages in the evidence.jsonl format,
+- S4 on 40 passages in the evidence.jsonl format,
   which also gives the double labelling of MATTER; full extraction (phase 6) only if S4 meets its criteria.
   S9 after S4.
 

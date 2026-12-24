@@ -30,3 +30,7 @@ Answers the method part of q-ontology-schema-validation. MATTER cycle (src-puste
 5. Concept taxonomy checked with OntoClean meta-properties (src-guarino2002ontoclean).
 
 2026-12-14: the schema of step 1 is now dec-two-level-ontology-v1-core-and-history-of-thought (dec-ontology-v1 abandoned).
+
+2026-12-14: step 1 drafted: generic definitions in knowledge/schema.yaml, cues and examples per corpus in knowledge/<corpus>/annotation_guide.yaml; together the annotation guide of S4. Awaits the user's review.
+
+2026-12-14: step 1 validated by the user (definitions and Bergson guide, with four changes); next, steps 2-4 inside S4.

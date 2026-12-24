@@ -12,3 +12,5 @@ entities:
 ---
 
 From the user's bibliography (2026-12-04); not read yet, metadata as given.
+
+2026-12-14: not read, PhilArchive (https://philarchive.org/archive/GREFOA) and a UCC copy refuse automated access (HTTP 403). To read from a copy the user provides.

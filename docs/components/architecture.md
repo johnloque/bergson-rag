@@ -43,7 +43,7 @@ tools, and one that writes the agent's trace:
 | `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
 | `lexical_field` | `terms` (1 to 4, taken together), `mode` (`term` by default, or `concept`), `limit` (20 by default, 50 at most), `trace_id` and `question_id` (optional) | From a term, the nearest words of the corpus with similarity and total; from a concept, the words over-represented in its passages, grouped, with occurrences inside and expected, passages and total, and the expressions that stand out. No passage, nothing by work |
 | `sort_uses` | `term`, `work_ids` (optional), `correct_form` (false by default), `family` (false by default), `trace_id` and `question_id` (optional) | Occurrences grouped by context, 2 to 6 unnamed groups, each with its size, works, forms and 2 to 5 short contexts (leads); the silhouette beside that of a cloud without groups; the link of the groups with forms and works. Under 20 occurrences, contexts only |
-| `write_trace` | `trace_id` (omitted to open), `question`, `types` and `expects` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions, the passages unaccounted for and the works not covered |
+| `write_trace` | `trace_id` (omitted to open), `question`, `types` and `hypothesis` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions, the passages unaccounted for and the works not covered |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
 its beginning and marked `truncated`; `read_span` with `start_word` set to the returned `end_word` gives
@@ -77,8 +77,8 @@ change it), gitignored since it holds quotes. A search or read_span given a `tra
 the user's question, `q0`), relations the passages state and the agent's moves, signed as interpretation.
 Every quote is checked word for word against a passage that a call of the trace returned, relations
 against `knowledge/schema.yaml`, the tree against its rules; one failing item and nothing is stored.
-A question may carry `expects`, what the agent expects before any call for it; an `astonishment` move reports on a
-level read and rests on at least one relation or quote. Neither is required.
+A question may carry a `hypothesis`, a claim about the texts written before any call for it; an `astonishment` move says
+what the passages read make of it and what in them is astonishing in its light, and rests on at least one relation or quote. Neither is required.
 Searches are capped at 40 per trace, one per query; a `search` asking for more than what is left runs none. A trace closes with at least one counter-check, and only when
 every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why,
 five passages at most under one reason. When a question of type 4 is in the tree, every work where

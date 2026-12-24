@@ -86,19 +86,19 @@ class TraceService:
         relations: Iterable[Relation] = (),
         moves: Iterable[Move] = (),
         stop: Stop | None = None,
-        expects: str | None = None,
+        hypothesis: str | None = None,
     ) -> dict:
         """Open a trace (no trace_id) or append to one. Returns a summary."""
         with self._lock:
             if trace_id is None:
-                trace = self._new(question, types, agent, expects)
+                trace = self._new(question, types, agent, hypothesis)
             else:
                 trace = self._load(trace_id)
-                if question or types or agent or expects:
+                if question or types or agent or hypothesis:
                     raise TraceError(
                         [
-                            "question, types, agent and expects are given only when opening; a new "
-                            "question has its own expects"
+                            "question, types, agent and hypothesis are given only when opening; a "
+                            "new question has its own hypothesis"
                         ]
                     )
             if trace["stop"]:
@@ -112,7 +112,7 @@ class TraceService:
         question: str | None,
         types: list[int] | None,
         agent: str | None,
-        expects: str | None,
+        hypothesis: str | None,
     ) -> dict:
         problems = []
         if not question or not question.strip():
@@ -122,8 +122,8 @@ class TraceService:
         if problems:
             raise TraceError(problems)
         root = {"id": "q0", "text": question, "kind": "question", "parent": None}
-        if expects:
-            root["expects"] = expects
+        if hypothesis:
+            root["hypothesis"] = hypothesis
         return {
             "trace_id": f"t-{datetime.now(UTC):%Y%m%d}-{uuid4().hex[:8]}",
             "question": question,

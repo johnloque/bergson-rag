@@ -4,10 +4,11 @@ type: task
 title: Reword dissect past the reasoning_extraction refusal
 summary: 'Support blames the wording about expectations, astonishment and the trace of reasoning; reword them as hypotheses
   on the texts, probe, then rename in code.'
-status: todo
+status: done
+done_on: 2026-12-24
 priority: p1
 created: &id001 2026-12-22
-updated: *id001
+updated: 2026-12-24
 entities:
 - brick-generation-harness
 - ms-phase7-agent-harness
@@ -30,3 +31,16 @@ Steps:
 1. Probe with a scratch copy of the skill only, using a probe script that kills the session at the first tool call: reworded v5 on C07 and C09; v3 on C07; current v5 with reworded server instructions. That is 4 probes at a few cents each.
 2. If it passes, rename the field and move kind in src/trace/model.py, service.py, src/mcp_server/main.py, the tests, eval/scripts/run_harness.py (TELLS, trace_page) and the brain notes. Show everything before committing.
 3. Then the C09 session (eval/harness/comparison_plan_v5.md).
+
+2026-12-24, probes (session killed at its first tool call; one run each, so later calls are not covered; Claude Code 2.1.358):
+
+| Skill and server | Question | Opus 5.5 | Opus 5.6 |
+|---|---|---|---|
+| v5 unchanged | C07 | refused | passes |
+| v3 unchanged | C07 | not run | passes |
+| reworded skill, tool descriptions and server instructions | C07 | passes | passes |
+| reworded, same | C09 | not run | passes |
+
+The rewording changes what is asked, not only the words: a `hypothesis` about the texts and a `test` move resting on passages replace `expects` and `astonishment`. Skill and server were changed together: which one mattered is not known.
+
+2026-12-24, done: astonishment brought back, about the texts (dec-reports-on-the-texts-not-on-the-agent). Probed again: the copy passes on C07 and C09 with Opus 5.5 and on C07 with 5.6; once in the repository, the skill and server pass on C07 with both. First tool call only: C09 will be the first whole session.

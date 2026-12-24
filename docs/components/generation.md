@@ -62,7 +62,7 @@ the user, rule in `eval/harness/comparison_plan.md`, runner `eval/scripts/run_ha
 answers (one clear preference for v4, one slight for v3, one tie); v4 is kept for its trace and its coverage (47
 passages cited against 28), at 2.4 times the cost. `lexical_field` was never called.
 
-**Dissect v5** (2026-12-21, brain note dec-more-philosophical-dissect) replaces v4 as the skill in use;
+**Dissect v5** (2026-12-21, brain note dec-more-philosophical-dissect) replaced v4;
 v4 is frozen in `eval/harness/dissect_v4.md`. What changes:
 
 - before reading, the agent notes with each question what it expects and what would deny it (`expects`); after each
@@ -76,6 +76,12 @@ v4 is frozen in `eval/harness/dissect_v4.md`. What changes:
 
 Blind test against v4 (`eval/harness/comparison_plan_v5.md`, C07 and C05): v5 slightly preferred on both, for the way it
 states the problem, at a similar or lower cost. `lexical_field` is called in both modes; what it brings is not established.
+
+**Dissect v6** (2026-12-24, brain note dec-reports-on-the-texts-not-on-the-agent) is the skill in use: v5 reworded.
+v5 is frozen in `eval/harness/dissect_v5.md`. Since 2026-12-22 the API refused v5 on Opus 5.5 as a request for the model's own
+reasoning. Everything written in the trace now bears on the texts: a `hypothesis` with each question instead of `expects`,
+and a report of what is astonishing in the passages in the light of the hypotheses, not of what surprised the agent. Its
+sessions start on Opus 5.5 and 5.6; no whole session has been run yet.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -111,6 +117,9 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   not told, and never cited sentence by sentence. Which local model is good enough is unmeasured; the test
   waits for a Mac mini with 48 GB.
 
+- **The API may refuse a skill for its wording**: v3 to v5 were refused on Opus 5.5 from 2026-12-22. v6 starts, but it
+  was only probed up to its first tool call; a refusal later in a session is not ruled out.
+
 ## To implement
 
 - Agent harness (phase 7, started on 2026-12-17). Queries get one of nine types: locate (a passage, a work or a
@@ -126,9 +135,10 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   by the agent under a budget of about 20 calls (decided on 2026-12-17). The trace is in place (decided on
   2026-12-17, see `architecture.md`): the agent writes, through `write_trace`, the question tree rooted in the
   user's question, the relations the passages state (each quote checked against a passage a traced call
-  returned) and its own moves, signed as interpretation; the server logs the calls itself. Dissect runs
+  returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
-- Reports of astonishment that change the tree: in the test of v5, none reworded or opened a question.
+- Reports of astonishment that change the tree: in the test of v5, none reworded or opened a question. The skill now asks
+  for one per question before the next level; to check on a whole v6 session, C09 (`eval/harness/comparison_plan_v5.md`).
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

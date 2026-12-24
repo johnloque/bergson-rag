@@ -113,3 +113,26 @@ def test_a_copy_is_a_run_of_the_texts_not_grammar_nor_the_question():
     ]
     assert h.copied("Est-ce que le moi change ?", asked, runs, 4) == []
     assert h.copied("La durée toute pure ?", "La durée toute pure ?", runs, 4) == []
+
+
+@pytest.mark.parametrize(
+    ("served", "version"), [(set(), "v4"), ({"expects"}, "v5"), ({"hypothesis"}, "v6")]
+)
+def test_each_version_runs_only_on_its_own_server(monkeypatch, served, version):
+    async def fields():
+        return served | {"question", "types"}
+
+    monkeypatch.setattr(h, "_trace_fields", fields)
+    h.check_server(version)
+    h.check_server("v3")  # opens no trace
+    for other in set(h.TRACED) - {version}:
+        with pytest.raises(SystemExit):
+            h.check_server(other)
+
+
+@pytest.mark.parametrize("field", ["expects", "hypothesis"])
+def test_a_trace_page_shows_the_claim_under_either_name(field):
+    root = {"id": "q0", "parent": None, "kind": "question", "text": "Q ?", field: "Un manque."}
+    trace = {"question": "Q ?", "types": [2], "questions": [root], "relations": [], "moves": [],
+             "stop": {"reason": "natural", "note": "Fini."}}  # fmt: skip
+    assert "*Hypothèse* : Un manque." in h.trace_page(trace)

@@ -229,14 +229,14 @@ def test_moves_are_signed_and_their_quotes_checked_too(service):
     assert "m3: answers names its question" in message
 
 
-def test_an_expectation_is_noted_with_its_question(service):
-    out = service.write(question=QUESTION, types=[5], expects="Deux notions distinctes.")
+def test_a_hypothesis_is_noted_with_its_question(service):
+    out = service.write(question=QUESTION, types=[5], hypothesis="Deux notions distinctes.")
     trace_id = out["trace_id"]
-    question = Question(id="q1", parent="q0", type=2, text="Qu'est-ce ?", expects="Un manque.")
+    question = Question(id="q1", parent="q0", type=2, text="Qu'est-ce ?", hypothesis="Un manque.")
     service.write(trace_id, questions=[question])
     stored = service.store.load(trace_id)["questions"]
-    assert [q["expects"] for q in stored] == ["Deux notions distinctes.", "Un manque."]
-    assert "only when opening" in problems(service, trace_id, expects="Autre chose.")
+    assert [q["hypothesis"] for q in stored] == ["Deux notions distinctes.", "Un manque."]
+    assert "only when opening" in problems(service, trace_id, hypothesis="Autre chose.")
 
 
 def test_astonishment_rests_on_a_reading_and_carries_a_new_question(service):

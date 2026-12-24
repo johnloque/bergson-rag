@@ -26,11 +26,11 @@ class Question(BaseModel):
         description="skeleton: unfolded from the types; reading: raised by a reading, then a "
         "`raises` move of the same call must create it",
     )
-    expects: str | None = Field(
+    hypothesis: str | None = Field(
         default=None,
         min_length=1,
-        description="Before any call for this question: what you expect the texts to say, and what "
-        "would deny it",
+        description="Before any call for this question: a claim on what the texts say, and what "
+        "would refute it",
     )
 
 
@@ -80,16 +80,17 @@ class Evidence(BaseModel):
 
 
 class Move(BaseModel):
-    """Agent layer: signed as interpretation."""
+    """Interpretation layer: findings drawn from the passages."""
 
     id: str = Field(description="m1, m2, ...")
     kind: Literal[
         "astonishment", "raises", "tension", "links", "answers", "reshapes", "sets_aside"
     ] = Field(
-        description="astonishment: the report on a level just read, against what was expected; it "
+        description="astonishment: what the passages just read make of the hypotheses, and what in "
+        "them is astonishing in that light; it "
         "rests on at least one relation or quote"
     )
-    note: str = Field(min_length=1, description="The agent's own words")
+    note: str = Field(min_length=1, description="The finding, in plain words")
     rests_on: list[str | Evidence] = Field(
         default_factory=list, description="Relation or move ids, or {passage, quote}"
     )

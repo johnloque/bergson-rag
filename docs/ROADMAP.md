@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-21). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-24). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -12,10 +12,11 @@ interprets: Claude Code, or OpenCode driven by the interface.
 
 ## Now: phase 7, agent harness
 
-Dissect v5 is the project's skill: preferred to v4, slightly, on both questions of a blind test. What remains, in order:
+Dissect v6 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
+it. What remains, in order:
 
-1. **Reports of astonishment that change the tree** (p1), to agree with the user: they help to state the problem, but the
-   last one comes after all the reading, and none has reworded or opened a question.
+1. **Reports of astonishment that change the tree** (p1): the skill now asks for one per question before the next level;
+   to check on one whole v6 session, C09 (rule in `eval/harness/comparison_plan_v5.md`).
 2. **Then** (p2): tool docs that keep the path to each passage and show a term's affinities across works; beta data
    on trees, calls and satisfaction, to plan production under about 20 calls.
 

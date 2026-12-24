@@ -108,7 +108,7 @@ entities:
   effort_days: 2-3
 - id: ms-phase7-agent-harness
   name: 'Phase 7: agent harness'
-  summary: 'Typology, trace, four harness tools, dissect v5 adopted after a blind test. Left: reports that change the
+  summary: 'Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6. Left: reports that change the
     tree, tool docs, beta data.'
   status: in_progress
   success_criterion: 'Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly.

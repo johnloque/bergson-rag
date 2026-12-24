@@ -6,7 +6,7 @@ summary: 'One trace per question: verified relations of the text apart from sign
   a tree rooted in q0, calls logged by the server; JSON in beta.'
 status: active
 created: &id001 2026-12-17
-updated: 2026-12-21
+updated: 2026-12-24
 decided_on: *id001
 verified: checked
 verified_on: *id001
@@ -53,3 +53,5 @@ Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display throug
 2026-12-21, agreed with the user: a natural stop is also refused while a question is open (neither answered nor reshaped, q0 and counter-checks included), or while a question about one `work` is answered and no passage of that work was read in the trace (a lead does not count). A stop for reason limit may leave questions open. The server cannot make an agent close its trace, since it does not see the final answer: in our runs an unclosed trace is a failed run (task-compare-the-harness-with-dissect-v3); an end-of-session hook in Claude Code only if the case occurs.
 
 2026-12-21, report of astonishment, agreed with the user (dec-more-philosophical-dissect): a question, q0 included, may carry `expects`, what the agent expects and what would deny it. Since a call is refused for a question not yet written and the trace is append-only, it is older than every call for that question, though not than every reading. A move `astonishment` reports on a level and rests on at least one relation or quote; `raises` and `reshapes` may rest on it. No existing move could hold an expectation, nor a "nothing changes". Neither is required by the server: the test counts what is missing before any refusal is added.
+
+2026-12-24: `expects` is now `hypothesis`, and `astonishment` reports on the texts (dec-reports-on-the-texts-not-on-the-agent).

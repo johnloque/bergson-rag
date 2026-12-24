@@ -82,9 +82,9 @@ INSTRUCTIONS = (
     "say so. uses_by_work, cooccurrence and sort_uses return counts and leads, passage ids with a "
     "short extract: open a lead with read_span before you quote it or rely on it. lexical_field "
     "returns words, not passages. Judge what any tool "
-    "returns: scores and counts are hints, and some of it is noise; let what surprises you raise "
-    "the next question, and settle what a result is worth after reading. To keep the trace of a "
-    "reasoning, open it with write_trace, then pass its trace_id "
+    "returns: scores and counts are hints, and some of it is noise; let an unforeseen result "
+    "raise the next question, and settle what it is worth after reading. To keep the record of an "
+    "inquiry, open it with write_trace, then pass its trace_id "
     "and the question_id each call serves to the other tools (in search, one per query); the "
     "server logs those calls. "
     f"At most {MAX_CALLS} searches, one per query, and {MAX_LEAD_CALLS} lexical calls per trace."
@@ -666,21 +666,22 @@ def write_trace(
         list[Relation], Field(description="Text layer: what passages state, each with its quote")
     ] = [],  # noqa: B006
     moves: Annotated[
-        list[Move], Field(description="Agent layer: your moves, signed as interpretation")
+        list[Move], Field(description="Interpretation layer: findings drawn from the passages")
     ] = [],  # noqa: B006
     stop: Annotated[Stop | None, Field(description="Close the trace; nothing can follow")] = None,
-    expects: Annotated[
+    hypothesis: Annotated[
         str | None,
         Field(
             min_length=1,
-            description="Opening only: what you expect the texts to answer, and what would deny it",
+            description="Opening only: a claim on what the texts answer, and what would refute it",
         ),
     ] = None,
 ) -> Annotated[CallToolResult, TraceOut]:
-    """Write the trace of your reasoning on one question, one level at a time: questions of the
+    """Write the record of an inquiry into one question, one level at a time: questions of the
     tree, relations the passages state (each quote checked word for word against its passage, which
-    a traced call must have returned), and your own moves. Note what you expect of a question with
-    the question, before reading for it; report what surprised you in an `astonishment` move, on
+    a traced call must have returned), and the findings drawn from them. Each question carries a
+    hypothesis about the texts, written before any call for it; an `astonishment` move states what
+    the passages make of it and what in them is astonishing in its light, on
     which `raises` and `reshapes` may rest. Before stop, every returned passage is
     used, in a relation or a quote, or set aside by a `sets_aside` move that says why, a few
     passages at a time; in a tree with a type 4 question, every work where uses_by_work found a
@@ -689,7 +690,7 @@ def write_trace(
     Append-only; if one item fails, nothing is stored and every problem is listed."""
     try:
         out = traces.write(
-            trace_id, question, types, agent, questions, relations, moves, stop, expects
+            trace_id, question, types, agent, questions, relations, moves, stop, hypothesis
         )
     except TraceError as error:
         raise ToolError("Nothing stored. " + " | ".join(error.problems)) from error

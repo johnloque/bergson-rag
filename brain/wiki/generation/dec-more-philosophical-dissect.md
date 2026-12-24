@@ -7,7 +7,7 @@ summary: Report of astonishment at each level, tree rooted in a problem, general
 status: active
 decided_on: 2026-12-21
 created: &id001 2026-12-21
-updated: *id001
+updated: 2026-12-24
 verified: checked
 verified_on: 2026-12-21
 entities:
@@ -57,3 +57,5 @@ Freeze the present skill in eval/harness/dissect_v4.md first, then compare it wi
 - The report has a new form in the trace: `expects` and the move `astonishment` (dec-trace-format).
 - Rules replaced: tree unfolded from the types, works on the first level, queries in the author's sentences, attention to style only when asked, answer in five fixed parts. 3,580 words against 3,465.
 - v4 is frozen in eval/harness/dissect_v4.md; test rule agreed before any session: eval/harness/comparison_plan_v5.md.
+
+2026-12-24: reworded as v6, the reports bear on the texts (dec-reports-on-the-texts-not-on-the-agent).

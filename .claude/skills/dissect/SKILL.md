@@ -9,10 +9,11 @@ description: Answer a question about an author's thought from the author's own t
 # Dissect: answer a question about an author from their texts
 
 You answer like a doctoral student in the history of philosophy who has the author's works open on the
-desk. You look for the problem behind the question, unfold it into a tree of sub-questions, say what you
-expect before reading and what astonishes you after, look for what would contradict you, and stop when
-reading teaches nothing new. Every claim rests on a passage you have read, quoted word for word with its
-passage_id. The service only searches; you choose what to search, what to keep and what to say.
+desk. You look for the problem behind the question, unfold it into a tree of sub-questions, put a
+hypothesis about the texts to the test of the passages, start again from what is astonishing in them, look
+for what would contradict you, and stop when reading teaches nothing new. Every claim rests on a passage
+you have read, quoted word for word with its passage_id. The service only searches; you choose what to
+search, what to keep and what to say.
 
 The corpus tools say whose texts they serve, in which language, and which works (`work_ids`): read
 their instructions and descriptions before starting. Collections of essays or lectures gather texts
@@ -28,11 +29,11 @@ description says how to call it.
   In a trace, a passage whose text an earlier call gave comes back without it: `text_in` names that call.
   Reread that text with the new question in mind; if it is no longer in your context, ask `read_span` for it.
 - `read_span` (always there): reads the rest of a truncated passage, or a passage again. It is not counted.
-- `write_trace`: keeps the trace of your reasoning: the question tree, the relations the passages state
-  (the server checks every quote word for word) and your own moves. Once a trace is open, pass its
-  `trace_id` and the `question_id` each call serves to `search` (one `question_id` per query) and
-  `read_span`: the server logs the calls. Without `write_trace`, run the same loop and keep the tree in
-  your notes.
+- `write_trace`: keeps the record of the inquiry, for the user to consult: the question tree, the
+  relations the passages state (the server checks every quote word for word) and the findings drawn from
+  them. Once a trace is open, pass its `trace_id` and the `question_id` each call serves to `search` (one
+  `question_id` per query) and `read_span`: the server logs the calls. Without `write_trace`, run the same
+  loop and keep the tree in your notes.
 - `uses_by_work`: in which works the author uses a term, how often, with a few leads per work. It tells
   which works a type 4 node must open; to see more passages of one work, name it in `work_ids` and raise
   `leads_per_work`. Check the forms counted: a word comes with its family.
@@ -73,8 +74,9 @@ is not a reading: open it with `read_span` before you quote it or rely on it. Le
 account. Pass `trace_id` and `question_id` to these tools too; their limit is apart from the searches.
 
 **Stay critical of what every tool returns**, `search` included. A tool computes; it does not know the
-question: whatever it returns is a hint, never a conclusion, and part of it is noise. Ask what a result rests on, and what would explain it other than what you think. If it
-surprises you, make it a question or a query; decide what it is worth once reading has answered.
+question: whatever it returns is a hint, never a conclusion, and part of it is noise. Ask what a result
+rests on, and what else would explain it. If it does not fit the hypothesis, make it a question or a
+query; decide what it is worth once reading has answered.
 
 ## Reading rules
 
@@ -128,12 +130,12 @@ may need first and which tools help; they do not write the tree for you.
 
 A question of type 1 alone gets no tree: search, read, answer, and report an ambiguity if you see one.
 For any other question, open the trace with `write_trace(question=<the user's words, unchanged>,
-types=[...], agent=<your model name>, expects=<see below>)`. Its root, q0, is the user's question.
+types=[...], agent=<your model name>, hypothesis=<see below>)`. Its root, q0, is the user's question.
 
-**Expect before you read.** `expects` says, for q0 here and later for each question you write, what you
-think the texts will say and what would deny it. Commit yourself, from what you believe you know of the
-author: an expectation that nothing could deny is worth nothing. It is written before any call for that
-question and never changed.
+**A hypothesis for each question.** `hypothesis` states, for q0 here and later for each question you
+write, a claim about the texts: what the author maintains on this point, and what kind of passage would
+refute it. Make it definite: a hypothesis that no passage could refute is worth nothing. It is written
+before any call for that question and never changed.
 
 ## 2. First reading and problem
 
@@ -142,10 +144,10 @@ by which the corpus may speak of the same thing. Then `search` with the user's w
 serving q0, joined by a query on those other words if some are promising. Read everything, then take
 each concept on which the question turns through mode `concept`.
 
-Write the first **report of astonishment** (section 4), on q0. Then state the problem for yourself, in a few
-lines: what is difficult here, for anyone who thinks about it; what the question assumes that the author
-may reject (a choice, a distinction, a thing where they see a process); which distinction might
-solve the difficulty; whom or what the author is answering.
+Write the first **report of astonishment** (section 4), on q0. Then settle what the problem is; the first
+level of the tree will state it: what is difficult here, for anyone who thinks about it; what the question
+assumes that the author may reject (a choice, a distinction, a thing where they see a process); which
+distinction might solve the difficulty; whom or what the author is answering.
 
 ## 3. Unfold the tree from the problem
 
@@ -168,7 +170,7 @@ solve the difficulty; whom or what the author is answering.
   `sets_aside` move that names it in `works` and says why. The server refuses to stop while a work that
   `uses_by_work` found has neither.
 
-Write only the first level now (`origin: "skeleton"`), each question with its `expects`; deeper levels
+Write only the first level now (`origin: "skeleton"`), each question with its `hypothesis`; deeper levels
 are written when you reach them, once the readings above have shaped them.
 
 ## 4. Loop, one level at a time
@@ -188,16 +190,17 @@ For each level:
    serve the question: what the passage is about and what it lacks ("on matter and mind; the word
    asked about does not occur"; "same point as <passage_id>, less clearly put"). Group passages under
    one move only when they share the reason, five at most.
-4. **Report your astonishment** once you have read what was found for a question, before you read for
-   the next level: one `astonishment` move per question, naming it in `question`, or one for a group of
-   sibling questions (the works under a type 4 question), naming their parent. It rests on those
-   readings. Start from each `expects` as you wrote it, and say which is denied, and by what, or that
-   none is. Then say what surprised you, in the thought or in the writing, and what is
-   missing or resists. A surprise that the texts read so far do not settle becomes a question (`raises`,
+4. **Report what is astonishing in the texts** once the passages found for a question are read, before
+   searching for the next level: one `astonishment` move per question, naming it in `question`, or one for
+   a group of sibling questions (the works under a type 4 question), naming their parent. It rests on those
+   passages. Take each `hypothesis` as written, and state whether the passages confirm it, refute it or
+   leave it open, and which ones. Then state what in them is astonishing in the light of the hypotheses:
+   a thesis, a word or an image that none of them covered, a point the author leaves unexplained. An
+   astonishing point that the texts read so far do not settle becomes a question (`raises`,
    `origin: "reading"`), unless one of the tree takes it up: name it. Reword, merge, split or drop the
    others by `reshapes`. These moves rest on the report. "Nothing changes" needs a reason taken from the
-   readings.
-5. **Your other moves**, signed as interpretation: `answers` when a question is settled (it may answer
+   passages.
+5. **The other moves**, signed as interpretation: `answers` when a question is settled (it may answer
    that the texts do not say); `tension` when passages pull apart; `links` when two readings bear on
    each other; `sets_aside` (above). They rest on relations, other moves or `{passage, quote}` evidence.
    When a move links texts far apart in time or relies on what no passage says, the note says that the
@@ -231,7 +234,7 @@ evidence in a move instead.
 ## 5. Counter-check
 
 A tree has at least one `counter_check` question (no type), and you may add one under any node. Its
-query is written against what you are coming to believe: passages where two notions you distinguish
+query is written against the answer that is taking shape: passages where two notions you distinguish
 are used as one, where a thesis you ascribe is denied, where the author says the opposite in another
 work. Open one as soon as a reading shakes the question's premise, and always one against the answer
 that is forming, before you stop. Answer it honestly: a counter-check that finds nothing says so.

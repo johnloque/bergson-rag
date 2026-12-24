@@ -59,3 +59,6 @@ question. One v5 session on C09, no comparison, about 1 to 1.50 $. The correctio
 has its report before the next searches; each report recalls the written expectations faithfully; at least one question
 is opened or reworded, or each "nothing changes" rests on a reading; the difficulty left in the answer is in the tree. The
 user reads the tree and the reports (about one page): are the questions opened real ones?
+
+2026-12-24, before the session: it will run v6 (v5 reworded, `hypothesis` for `expects`) on claude-opus-5-6, since the API
+refuses v5 on claude-opus-5-5. The rule is unchanged; cost and answer are not comparable with the v4 and v5 sessions.

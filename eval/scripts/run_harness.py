@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Two versions of dissect compared, a pair at a time.
+"""Versions of dissect compared, a pair at a time.
 
-v4 with the harness tools against v3: rule in eval/harness/comparison_plan.md, done. v5, the skill
-in use, against v4: rule in eval/harness/comparison_plan_v5.md. v4 runs on the server it was written
-for, which knows neither `expects` nor `astonishment`: `run` checks which server answers.
+v4 with the harness tools against v3: rule in eval/harness/comparison_plan.md, done. v5 against
+v4: rule in eval/harness/comparison_plan_v5.md, done. v6, the skill in use, is v5 reworded: its
+questions carry a `hypothesis`, not `expects`. Each version runs on the server it was written for:
+`run` checks which one answers.
 
 Each session is a fresh `claude -p` from an empty folder outside the repo, with a copy of its
 skill, no built-in tool and only the bergson MCP server that `make mcp` started.
 
 Usage:
-  uv run --group mcp python -m eval.scripts.run_harness run --questions C07 --versions v5
+  uv run --group mcp python -m eval.scripts.run_harness run --questions C09 --versions v6
   uv run python -m eval.scripts.run_harness blind --questions C07 --versions v4 v5
   uv run python -m eval.scripts.run_harness trace --questions C07 C05 --version v5
   uv run python -m eval.scripts.run_harness report [--reveal]
@@ -47,17 +48,20 @@ TRACES = REPO_ROOT / "data" / "traces"
 PARAGRAPHS = REPO_ROOT / "data" / "processed" / "paragraphs"
 COPIED = 4  # words in a row that make a copy of the texts
 URL = "http://127.0.0.1:8200/mcp"
-MODEL, EFFORT = "claude-opus-5-5", "medium"
+MODEL, EFFORT = "claude-opus-5-6", "medium"  # v3, v4 and v5 ran on claude-opus-5-5
 BUDGET_USD, TIMEOUT_S = 5, 20 * 60
 SKILLS = {
     "v3": REPO_ROOT / "eval" / "harness" / "dissect_v3.md",
     "v4": REPO_ROOT / "eval" / "harness" / "dissect_v4.md",
-    "v5": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
+    "v5": REPO_ROOT / "eval" / "harness" / "dissect_v5.md",
+    "v6": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
 }
 READING = ["search", "read_span"]
 HARNESS = ["uses_by_work", "cooccurrence", "lexical_field", "sort_uses", "write_trace"]
-TOOLS = {"v3": READING, "v4": READING + HARNESS, "v5": READING + HARNESS}
-TRACED = ("v4", "v5")
+TRACED = ("v4", "v5", "v6")
+TOOLS = {"v3": READING, **dict.fromkeys(TRACED, READING + HARNESS)}
+# What write_trace calls the claim noted with a question, on the server of each version.
+CLAIM = {"v4": None, "v5": "expects", "v6": "hypothesis"}
 LENGTH = (
     "The answer itself, what follows the `Passages:` line and its one line per passage, is at "
     "most 500 words."
@@ -68,7 +72,7 @@ TELLS = re.compile(
     r"\btraces?\b|contre-épreuve|\bq\d\b|requête|recherche|sous-question|outil|cooccurrence|"
     r"occurrence|groupe|regroupe|champ lexical|sort_uses|lexical_field|uses_by_work|serveur|"
     r"passages (?:lus|ouverts|trouvés)|automatique|\btri\b|statisti|partagent|même phrase|cherché|"
-    r"étonn|surpris|attendais|attendait|attente",
+    r"étonn|surpris|attendais|attendait|attente|hypothèse",
     re.I,
 )
 
@@ -260,8 +264,11 @@ async def _trace_fields() -> set[str]:
 
 
 def check_server(version: str) -> None:
-    """The new trace fields show in the tool descriptions: v4 must not see them, v5 must."""
-    if version in TRACED and ("expects" in asyncio.run(_trace_fields())) != (version == "v5"):
+    """The fields of write_trace tell the servers apart."""
+    if version not in TRACED:
+        return
+    served = asyncio.run(_trace_fields()) & {"expects", "hypothesis"}
+    if served != {CLAIM[version]} - {None}:
         raise SystemExit(f"The server at {URL} is not the one {version} was written for.")
 
 
@@ -282,6 +289,11 @@ def run(args: argparse.Namespace) -> None:
             summary(record, reveal=False)
             if record["status"] == "incident":
                 raise SystemExit("Technical incident: nothing else was launched.")
+
+
+def claim(question: dict) -> str | None:
+    """What was noted with a question before reading: v5 traces call it `expects`."""
+    return question.get("hypothesis") or question.get("expects")
 
 
 # --- what the new skill asks for ----------------------------------------------------------------
@@ -392,10 +404,10 @@ def loop_summary(record: dict, trace: dict, calls: list[dict], runs: set, reveal
     kinds = Counter(m["kind"] for m in trace["moves"])
     actions = Counter(m["action"] for m in trace["moves"] if m["kind"] == "reshapes")
     nodes = trace["questions"]
-    without = [q["id"] for q in nodes if not q.get("expects")]
+    without = [q["id"] for q in nodes if not claim(q)]
     print(
         f"  questions opened by a reading {kinds['raises']}, reshaped {dict(actions)}; "
-        f"reports {kinds['astonishment']}; without expectation {len(without)} of {len(nodes)}"
+        f"reports {kinds['astonishment']}; without hypothesis {len(without)} of {len(nodes)}"
     )
     print(
         f"  first level by work: {sum(q['parent'] == 'q0' and bool(q.get('work')) for q in nodes)}"
@@ -540,8 +552,8 @@ def trace_page(trace: dict) -> str:
             marks += [q["work"]] if q.get("work") else []
             tag = f" ({', '.join(marks)})" if marks else ""
             lines.append(f"{'  ' * depth}- **{q['id']}** {q['text']}{tag}")
-            if q.get("expects"):
-                lines.append(f"{'  ' * depth}  - *Attendu* : {q['expects']}")
+            if noted := claim(q):
+                lines.append(f"{'  ' * depth}  - *Hypothèse* : {noted}")
             walk(q["id"], depth + 1)
 
     walk(None, 0)

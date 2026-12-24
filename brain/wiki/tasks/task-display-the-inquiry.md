@@ -41,4 +41,4 @@ Second mock-up judged clearly better on 2026-12-24. Asked for the third one (C09
 - Corrected by the user on the third one: the bubble of the agent stays, only the words "agent writes" go (its content is enough). Same in the path of a passage.
 - The window of a term and the question tree link to each other: each query shows its question, and the tree names the terms behind a search. Calls made without a trace_id have no question to link to.
 - uses_by_work gives counts and also leads (passages where the term is most frequent, with a few words): the flow starts from a lead.
-- Corrected again: no bubble that repeats the word next to it. Between a word and a query, the bubble holds the question the query answers. The flow opens on why the tool was called, asked for by the user.
+- Corrected again: no bubble that repeats the word next to it. Between a word and a query, the bubble holds the question the query answers. The flow opens on the question under which the tool was called, not on what the tool is for.

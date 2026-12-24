@@ -55,6 +55,7 @@ generated: true
 - Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6. Left: tool docs, beta data.
 - Success criterion: Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly. Not met: undecided.
 - Open tasks:
+  - `task-record-the-whole-inquiry-in-the-trace` (p1, todo): Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-discuss-an-answer-with-the-agent` (p2, todo): The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
@@ -64,7 +65,9 @@ generated: true
 - Success criterion: The graphical display of the traces succeeds (user, 2026-12-18); existing tests green.
 - Effort (days): 5-8
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
-- Open tasks: none yet
+- Open tasks:
+  - `task-display-the-inquiry` (p1, todo): Path of a cited passage, question tree, graph of the terms that lead from the question to the passages, journal; first a mock-up on C09.
+  - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
 
 ## Tasks outside the open milestones
 

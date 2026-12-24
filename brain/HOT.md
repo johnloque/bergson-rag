@@ -37,7 +37,7 @@ updated: 2026-12-24
 
 ## Next step
 - Reports of astonishment settled on C09 (two questions opened, judged legitimate by the user). No unused question is left.
-- Next, proposed to the user: task-trace-metrics (p1), then task-compute-the-termes-from-salient-nouns (p1).
+- Next: mock-up of task-display-the-inquiry on C09, then task-record-the-whole-inquiry-in-the-trace; task-trace-metrics after.
   Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
 - Dissect v6 = v5 reworded after the API refusals (dec-reports-on-the-texts-not-on-the-agent); v5 frozen in eval/harness/.
   One whole session on Opus 5.6; on 5.5 only the first call was probed.

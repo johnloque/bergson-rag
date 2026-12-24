@@ -1,0 +1,26 @@
+---
+id: task-display-the-inquiry
+type: task
+title: Display the inquiry
+summary: Path of a cited passage, question tree, graph of the terms that lead from the question to the
+  passages, journal; first a mock-up on C09.
+status: todo
+priority: p1
+created: &id001 2026-12-24
+updated: *id001
+entities:
+- brick-frontend
+- brick-call-tracing
+- ms-phase8-interface
+milestone:
+- ms-phase8-interface
+---
+
+Agreed with the user on 2026-12-24; needs task-record-the-whole-inquiry-in-the-trace, except for the mock-up. Moved ahead of the rest of phase 8.
+
+1. Path of a passage, opened from a quote of the answer: why it is there.
+2. Question tree as a folding outline: hypothesis, searches, report, answer, passages; questions born of a reading marked.
+3. Graph of the terms, asked for by the user: how the terms of a question bounce to other terms (lexical_field) and reach a passage. Proposed: columns from left to right (terms of the question, words returned, queries, passages, use in the answer), only the words used shown at first, the others folded; full line for a link declared and checked, dotted for a guessed one.
+4. Journal of the calls and of the passages set aside, folded.
+
+First a stand-alone HTML mock-up on C09 (t-20261224-ac11aa02), with links guessed and marked as such. Test path: fictif, "conventionnel" (lexical_field, concept), the query of q12, bergson_1922_DS_s7_p14 (first of its search), first consequence of the answer.

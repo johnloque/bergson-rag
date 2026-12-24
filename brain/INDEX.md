@@ -383,12 +383,14 @@ generated: true
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
+- [task-charts-of-the-lexical-tools](wiki/tasks/task-charts-of-the-lexical-tools.md) Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits. `p2/todo`
 - [task-collect-beta-data-on-trees-calls-and-satisfaction](wiki/tasks/task-collect-beta-data-on-trees-calls-and-satisfaction.md) Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. `p2/todo`
 - [task-compare-the-harness-with-dissect-v3](wiki/tasks/task-compare-the-harness-with-dissect-v3.md) A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. `p1/done`
 - [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/done`
 - [task-discuss-an-answer-with-the-agent](wiki/tasks/task-discuss-an-answer-with-the-agent.md) The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. `p2/todo`
+- [task-display-the-inquiry](wiki/tasks/task-display-the-inquiry.md) Path of a cited passage, question tree, graph of the terms that lead from the question to the passages, journal; first a mock-up on C09. `p1/todo`
 - [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/done`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/dropped`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
@@ -401,6 +403,7 @@ generated: true
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/todo`
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
+- [task-record-the-whole-inquiry-in-the-trace](wiki/tasks/task-record-the-whole-inquiry-in-the-trace.md) Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need. `p1/todo`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
 - [task-reword-dissect-past-the-reasoning-extraction-refusal](wiki/tasks/task-reword-dissect-past-the-reasoning-extraction-refusal.md) Support blames the wording about expectations, astonishment and the trace of reasoning; reword them as hypotheses on the texts, probe, then rename in code. `p1/done`

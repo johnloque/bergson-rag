@@ -126,6 +126,8 @@ def repeated_terms(
                 if term:
                     calls = asked.setdefault(normal(term).lower(), [])
                     calls += [c["id"]] if c["id"] not in calls else []
+    if not asked:  # `lemma_of` loads the lexical index: not for a trace with no lexical call
+        return []
     forms = {lemma: form for form in _TOKEN.findall(normal(query).lower())
              if (lemma := lemma_of(form))}  # fmt: skip
     found = []

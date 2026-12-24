@@ -617,6 +617,15 @@ def test_a_term_asked_then_said_again_is_noted_by_the_server(service):
     assert all("repeated_terms" not in c for c in (early, other, lexical))
 
 
+def test_a_search_needs_no_lexical_index_without_a_lexical_call(service):
+    def no_index(_):
+        raise AssertionError("the lexical index was asked for")
+
+    service.lemma_of = no_index
+    trace_id = opened(service)
+    assert service.begin_call(trace_id, "q1", "search", {"query": "le virtuel"}) == "c1"
+
+
 def test_a_question_names_the_leads_it_starts_from(service):
     trace_id = opened(service)
     led(service, trace_id, "bergson_1934_PM_s4_p10")

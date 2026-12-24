@@ -589,6 +589,20 @@ def test_a_word_said_again_in_the_same_form_is_noted_by_the_server(service):
     assert lexical["repeated_words"] == [{"word": "acte", "call": "c1"}]
 
 
+def test_an_inflected_form_counts_as_the_word_only_without_doubt(service):
+    sure = {"systèmes": "système", "actes": "acte", "possibles": "possible"}
+    service.lemma_of = sure.get
+    trace_id = opened(service)
+    result = {"neighbours": [{"word": w} for w in ("système", "acte", "dur", "possible")]}
+    field = service.begin_call(trace_id, "q1", "lexical_field", {"terms": ["virtuel"]})
+    service.end_call(trace_id, field, [], leads=[], result=result)
+    # « dure » is not sure, « contre-actes » is another word, « possible » is the user's
+    query = {"query": "des systèmes possibles, l'univers dure, contre-actes"}
+    service.begin_call(trace_id, "q1", "search", query)
+    call = service.store.load(trace_id)["calls"][-1]
+    assert call["repeated_words"] == [{"word": "système", "call": "c1", "as": "systèmes"}]
+
+
 def test_a_question_names_the_leads_it_starts_from(service):
     trace_id = opened(service)
     led(service, trace_id, "bergson_1934_PM_s4_p10")

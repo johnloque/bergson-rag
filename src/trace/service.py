@@ -41,6 +41,9 @@ IDS = {"question": re.compile(r"q[1-9]\d*"), "relation": re.compile(r"r\d+"),
        "move": re.compile(r"m\d+")}  # fmt: skip
 
 
+_TOKEN = re.compile(r"\w+(?:-\w+)*")
+
+
 class TraceError(Exception):
     def __init__(self, problems: list[str]) -> None:
         super().__init__("; ".join(problems))
@@ -77,18 +80,33 @@ def _says(text: str, word: str) -> bool:
     return bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", normal(text).lower()))
 
 
-def repeated_words(trace: dict, arguments: dict) -> list[dict]:
-    """The words of earlier lexical calls that a query or a lexical call says again in the same
-    form, but for those of the user's question. A fact, not a cause: the word came back, then was
-    used; the agent may have had it from elsewhere."""
+def repeated_words(
+    trace: dict, arguments: dict, lemma_of: Callable[[str], str | None] = lambda _: None
+) -> list[dict]:
+    """The words of earlier lexical calls that a query or a lexical call says again, but for those
+    of the user's question. The same form, or, for a single word, an inflected form (`as`) that
+    `lemma_of` gives without doubt; never another word of the family. A fact, not a cause: the word
+    came back, then was used; the agent may have had it from elsewhere."""
     asked = [arguments.get("query"), arguments.get("term"), *(arguments.get("terms") or ())]
     text = " ; ".join(a for a in asked if a)
-    return [
-        {"word": word, "call": call["id"]}
-        for call in trace["calls"]
-        for word in sorted(words_returned(call))
-        if _says(text, word) and not _says(trace["question"], word)
-    ]
+    brought = [(word, c["id"]) for c in trace["calls"] for word in sorted(words_returned(c))]
+    if not text or not brought:
+        return []
+
+    def inflected(text: str) -> dict[str, str]:
+        forms = _TOKEN.findall(normal(text).lower())
+        return {lemma: form for form in forms if (lemma := lemma_of(form))}
+
+    own, said = inflected(trace["question"]), inflected(text)
+    found = []
+    for word, call in brought:
+        if word in own or _says(trace["question"], word):
+            continue
+        if _says(text, word):
+            found.append({"word": word, "call": call})
+        elif word in said:
+            found.append({"word": word, "call": call, "as": said[word]})
+    return found
 
 
 def now() -> str:
@@ -102,11 +120,13 @@ class TraceService:
         passage_text: Callable[[str], str | None],
         corpus_id: str,
         works: Collection[str],
+        lemma_of: Callable[[str], str | None] = lambda _: None,
     ) -> None:
         self.store = store
         self.passage_text = passage_text
         self.corpus_id = corpus_id
         self.works = works
+        self.lemma_of = lemma_of
         self._lock = threading.Lock()
 
     # --- writing the trace -------------------------------------------------
@@ -579,7 +599,7 @@ class TraceService:
                     [f"{len(asked)} searches asked, {left} left of {MAX_CALLS}: none was run"]
                 )
             first = len(trace["calls"]) + 1
-            repeated = [repeated_words(trace, arguments) for _, arguments in asked]
+            repeated = [repeated_words(trace, arguments, self.lemma_of) for _, arguments in asked]
             for number, ((question_id, arguments), refs, again) in enumerate(
                 zip(asked, taken, repeated, strict=True), first
             ):

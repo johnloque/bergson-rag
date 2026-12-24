@@ -95,8 +95,9 @@ traces have no `format` and stay readable, an absent field meaning "not recorded
 - a query or a lexical call names the words it takes from an earlier lexical call (`from_words`: word and call id), a
   question the leads it starts from (`from_leads`: passage and call id). The server checks that the call returned them; it
   cannot tell whether they were the cause, nor whether a link is missing;
-- `repeated_words`, noted by the server: words an earlier lexical call returned and that the call says again in the same
-  form, those of the user's question excepted;
+- `repeated_words`, noted by the server: words an earlier lexical call returned and that the call says again, those of the
+  user's question excepted: in the same form, or in an inflected one (`as`: *systèmes* for *système*) when the lexical
+  index gives that form one lemma at least 95 times in 100. Never another word of the family;
 - `verdicts`, on `astonishment` or `answers`: `confirmed`, `partly`, `refuted` or `open` for a question's hypothesis. A move
   that judges several questions gives each its note and, unless `open`, its evidence. The last verdict holds. A natural stop
   needs one for each answered question that has a hypothesis;

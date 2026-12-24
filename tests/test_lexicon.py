@@ -171,3 +171,10 @@ def test_sentences_are_numbered_across_the_corpus(lexicon):
     first = {str(forms[f]): int(s) for f, s in zip(lexicon.columns["form"], sentence, strict=True)}
     assert first["action"] == 0 and first["réelle"] == 1 and first["corps"] == 2
     assert (np.diff(sentence) >= 0).all()
+
+
+def test_a_form_shared_by_two_lemmas_is_sure_of_neither(tmp_path):
+    verb, adjective = "dure/durer/VERB", "dure/dur/ADJ"
+    write(tmp_path, {"1907_EC": [" ".join(["systèmes/système/NOUN", verb, *[adjective] * 6])]})
+    build(tmp_path)
+    assert Lexicon.load(tmp_path).sure_lemmas == {"systèmes": "système"}

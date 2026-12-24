@@ -124,8 +124,8 @@ FromWords = Annotated[
     list[WordRef],
     Field(
         description="Words taken up here, as an earlier lexical call of the trace returned them, "
-        "each with the id of that call. Needed when the form changes (conventionnel, then "
-        "convention): the server notes by itself a word said again as it was returned"
+        "each with the id of that call. Needed when the word changes (conventionnel, then "
+        "convention): the server notes by itself a word said again, plurals and the like included"
     ),
 ]
 LookingFor = Annotated[
@@ -275,7 +275,12 @@ def passage_text(passage_id: str) -> str | None:
     return payload["text"] if payload else None
 
 
-traces = TraceService(JsonTraceStore(TRACES), passage_text, CORPUS_ID, WORKS)
+def lemma_of(form: str) -> str | None:
+    """The lemma of a form, when there is no doubt; asked only once a lexical tool has answered."""
+    return get_lexicon().sure_lemmas.get(form)
+
+
+traces = TraceService(JsonTraceStore(TRACES), passage_text, CORPUS_ID, WORKS, lemma_of)
 
 
 def begin_traced(trace_id: str | None, question_id: str | None, tool: str, arguments: dict):

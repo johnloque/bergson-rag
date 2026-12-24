@@ -89,7 +89,7 @@ reports opened two questions, judged legitimate by the user; none was reworded.
 question starts from, takes up the settled children in the answer of their parent, and records its page before giving it.
 Tried on two short capped sessions on Opus 5.6 (0.53 $ and 0.48 $) and on the first call on Opus 5.5: no refusal. One
 whole session on Opus 5.6 (C09, 184 s, 1.36 $): a verdict on each of its 11 questions, the page recorded, no child left
-out, but no link declared. The server has since noted by itself the words a query says again in the same form.
+out, but no link declared. The server has since noted by itself the words a query says again.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -128,8 +128,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - **The API may refuse a skill for its wording**: v3 to v5 were refused on Opus 5.5 from 2026-12-22. v6 ran one
   whole session on Opus 5.6, v7 one and two short ones; on Opus 5.5 both were only probed up to their first tool call.
 - **Declared links may be missing**: the server checks the words and leads that the agent says it takes up, it cannot see
-  those left undeclared. On C09, v7 declared none. Words said again in the same form are noted by the server; a word whose
-  form changes, or the lead a question starts from, is lost if the agent does not name it.
+  those left undeclared. On C09, v7 declared none. Words said again, inflected forms included, are noted by the server; a word
+  turned into another (*conventionnel*, then *convention*), or the lead a question starts from, is lost if the agent does not name it.
 - **The page is written twice**: once in the trace, once for the user, who might get a different text. The runner compares
   the two; the server cannot. Both trials gave the same text.
 

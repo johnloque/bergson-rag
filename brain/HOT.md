@@ -13,11 +13,15 @@ updated: 2026-12-17
 - S9 (exp-s9-graph-queries): no gain over search alone. Decided 2026-12-17: dec-cooccurrence-candidate-tool,
   dec-query-time-reasoning-graph (graph per question as the agent's reasoning trace, question tree, no PPR).
 
-## In progress (branch docs/roadmap-agent-harness, from feat/s4-extraction)
-- Roadmap after S9: dec-extraction-only-at-query-time (phase 6 reduced to terms and schema) and
-  dec-hybrid-search-atomic-tool (no BM25-only tool). GLiNER dropped unrun; exp-token-vectors-senses-of-a-word
-  approved (possible in MM, EC, PM). dec-api-and-mcp-fronts (trace written through MCP).
-  Phase 7 started without waiting for phases 3-4, tasks created; phase 6 gets multi-word terms with head links. Not committed.
+## In progress (branch feat/agent-harness, from docs/roadmap-agent-harness): phase 7
+- ms-phase7-agent-harness: first task-typology-of-queries-and-tools-per-type; draft of 8 types sent to the user on
+  2026-12-17 (locate, define, across works, relate two notions, problem, other author, image, transpose), 3 questions open.
+- dec-term-inventory-matched-at-query-time: salient nouns and multi-word terms computed once, matched in the query
+  and the passages returned.
+
+## Branch docs/roadmap-agent-harness (pushed, no PR yet): roadmap after S9
+- dec-extraction-only-at-query-time, dec-hybrid-search-atomic-tool, dec-api-and-mcp-fronts; GLiNER dropped;
+  exp-token-vectors-senses-of-a-word approved.
 
 ## Branch feat/s4-extraction (pushed, no PR yet, from feat/ontology-definitions)
 - exp-s4-extraction: dec-the-ontology-holds-no-interpretation (no arguments, no theses, abstain when in doubt).
@@ -30,13 +34,10 @@ updated: 2026-12-17
 - PR #86 (pooled judgments, draft, worktree bergson-rag-wt-pooled): eval/judgments_blind2.md (20 passages,
   rerank vs hybrid) waits for the user's grades; optional, see task-judge-the-unjudged-pooled-passages. Rebase on
   main, then run scripts/migrate_ids.py on its judgment files.
-- docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees (bergson-rag-s11,
-  bergson-rag-wt-s1-store) no longer match the shared Qdrant index.
+- docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- Phase 7 is now ms-phase7-agent-harness: draw up with the user a typology of queries (draft of seven types given on
-  2026-12-17: locate, define, evolution across works, relate two notions, reconstruct a problem, confront another
-  author, transpose) and map tools to types; then a stopping rule, a step that looks for what contradicts, and a
+- Phase 7: settle the typology with the user, then a stopping rule, a step that looks for what contradicts, and a
   success criterion (judge the trace, not only the page).
 - Tools for the agent: search, read_span, lookup_terms, fastText kinship, lexical fields both ways (from an image,
   from a concept: S10), co-occurrence with specificity (eval/s9/links.py), BGE-M3 token vectors (after their test).
@@ -52,8 +53,7 @@ updated: 2026-12-17
 
 ## Open questions
 - dec-opencode-providers to validate; q-claude-code-local-invocation; q-judge-value-with-agent;
-  q-corpus-license; q-local-model-tool-loop;
-  q-lexical-resource-license.
+  q-corpus-license; q-local-model-tool-loop; q-lexical-resource-license.
 
 ## Read first
 - PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends,

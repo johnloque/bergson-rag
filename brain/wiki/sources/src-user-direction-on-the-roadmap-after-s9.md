@@ -25,3 +25,4 @@ entities:
 - Asked in which context multi-word terms would be used.
 - Asked to keep a link between single-word terms and the multi-word terms that contain them; agreed to put multi-word terms and these links in phase 6.
 - Agreed to start phase 7 without waiting for phases 3 and 4.
+- Asked for the C-value and G2 to be explained; validated the principle: salient nouns and multi-word terms, computed once, are found in the query and in the passages returned.

@@ -7,12 +7,16 @@ import asyncio
 import json
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 pytest.importorskip("mcp")
 
 from mcp import Client  # noqa: E402
 
+from src.lexicon.field import Fields  # noqa: E402
+from src.lexicon.index import Lexicon, LexiconError  # noqa: E402
+from src.lexicon.vectors import Vectors  # noqa: E402
 from src.mcp_server import main  # noqa: E402
 from src.trace.store import JsonTraceStore  # noqa: E402
 
@@ -59,16 +63,24 @@ def test_only_write_trace_writes():
             return (await client.list_tools()).tools
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
-    assert set(tools) == {"search", "read_span", "write_trace"}
+    assert set(tools) == {
+        "search", "read_span", "uses_by_work", "cooccurrence", "lexical_field", "sort_uses",
+        "write_trace",
+    }  # fmt: skip
     assert [name for name, tool in tools.items() if not tool.annotations.read_only_hint] == [
         "write_trace"
     ]
+    # Beyond this, Claude Code would give the agent a preview instead of the passages.
+    longest = main.MAX_QUERIES * main.MAX_RESULTS * main.MAX_WORDS * 7
+    assert tools["search"].meta["anthropic/maxResultSizeChars"] >= longest
 
 
 def test_search_cuts_a_long_passage_to_its_beginning_with_citation():
-    results = call("search", query="la durée du sucre", k=3).structured_content["results"]
-    assert len(results) == 3
-    first = results[0]
+    results = call("search", queries=[{"query": "la durée du sucre"}], k=3).structured_content[
+        "passages"
+    ]
+    [first] = results  # the same passage three times, given once
+    assert first["ranks"] == {"s1": 1}
     assert TEXT.startswith(first["text"])
     assert (first["start_word"], first["end_word"]) == (0, main.MAX_WORDS)
     assert first["truncated"]
@@ -97,8 +109,10 @@ def test_read_span_pages_through_the_whole_passage():
             {"passage_id": "bergson_1907_EC_s3_p15", "start_word": 9999},
             "start_word must be",
         ),
-        ("search", {"query": "durée", "work_ids": ["1907"]}, "Unknown work_ids"),
-        ("search", {"query": "durée", "k": 11}, "less than or equal to 10"),
+        ("search", {"queries": [{"query": "durée", "work_ids": ["1907"]}]}, "Unknown work_ids"),
+        ("search", {"queries": [{"query": "durée"}] * 5}, "at most 4"),
+        ("search", {"queries": []}, "at least 1"),
+        ("search", {"queries": [{"query": "durée"}], "k": 11}, "less than or equal to 10"),
     ],
 )
 def test_bad_arguments_return_an_error_the_agent_can_read(tool, arguments, message):
@@ -110,7 +124,7 @@ def test_bad_arguments_return_an_error_the_agent_can_read(tool, arguments, messa
 def test_search_returns_a_short_passage_whole(monkeypatch):
     chunk = SimpleNamespace(**{**PAYLOAD, "text": "Le temps est invention."})
     monkeypatch.setattr(main, "filtered_hybrid_search", lambda *_, **__: [chunk])
-    [result] = call("search", query="rien de commun").structured_content["results"]
+    [result] = call("search", queries=[{"query": "rien de commun"}]).structured_content["passages"]
     assert result["text"] == "Le temps est invention."
     assert not result["truncated"]
 
@@ -118,7 +132,7 @@ def test_search_returns_a_short_passage_whole(monkeypatch):
 def test_call_log_records_each_call(monkeypatch, tmp_path):
     log = tmp_path / "calls.jsonl"
     monkeypatch.setattr(main, "_call_log", log)
-    call("search", query="la durée", k=3)
+    call("search", queries=[{"query": "la durée"}], k=3)
     call("read_span", passage_id="bergson_1907_EC_s3_p15", start_word=800)
     lines = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
     assert [line["tool"] for line in lines] == ["search", "read_span"]
@@ -131,7 +145,7 @@ def test_call_log_records_each_call(monkeypatch, tmp_path):
 
 def test_no_call_log_by_default(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    call("search", query="la durée")
+    call("search", queries=[{"query": "la durée"}])
     assert list(tmp_path.iterdir()) == []
 
 
@@ -157,8 +171,12 @@ def test_traced_calls_feed_the_quote_check():
     refused = call("write_trace", trace_id=trace_id, relations=[relation])
     assert refused.is_error and "returned by no call of this trace" in refused.content[0].text
 
-    searched = call("search", query="durée", k=2, trace_id=trace_id, question_id="q1")
-    assert searched.structured_content["call_id"] == "c1"
+    searched = call(
+        "search", queries=[{"query": "durée", "question_id": "q1"}], k=2, trace_id=trace_id
+    )
+    assert searched.structured_content["searches"] == [
+        {"id": "c1", "question_id": "q1", "found": 2}
+    ]
     stored = call("write_trace", trace_id=trace_id, relations=[{**relation, "call": "c1"}])
     assert stored.structured_content["added"] == ["r1"]
     trace = main.traces.store.load(trace_id)
@@ -174,5 +192,228 @@ def test_traced_calls_feed_the_quote_check():
     ],
 )
 def test_traced_call_arguments(arguments, message):
-    result = call("search", query="durée", **arguments)
+    query = {"query": "durée", "question_id": arguments.get("question_id")}
+    result = call("search", queries=[query], trace_id=arguments.get("trace_id"))
     assert result.is_error and message in result.content[0].text
+
+
+def chunks_by_query(monkeypatch, found: dict[str, list[str]]) -> None:
+    def retrieve(_client, query, **_):
+        if query not in found:
+            raise RuntimeError("engine down")
+        return [SimpleNamespace(**{**PAYLOAD, "paragraph_ids": [p]}) for p in found[query]]
+
+    monkeypatch.setattr(main, "filtered_hybrid_search", retrieve)
+
+
+P1, P2, P3 = (f"bergson_1907_EC_s3_p{n}" for n in (15, 16, 17))
+
+
+def open_trace() -> str:
+    q1 = {"id": "q1", "parent": "q0", "type": 2, "text": "Définir la durée"}
+    opened = call("write_trace", question="La durée ?", types=[2], questions=[q1])
+    return opened.structured_content["trace_id"]
+
+
+def test_several_queries_give_each_passage_once(monkeypatch, tmp_path):
+    log = tmp_path / "calls.jsonl"
+    monkeypatch.setattr(main, "_call_log", log)
+    chunks_by_query(monkeypatch, {"a": [P1, P2], "b": [P3, P1], "c": []})
+    trace_id = open_trace()
+    queries = [
+        {"query": "a", "question_id": "q0"},
+        {"query": "b", "question_id": "q1", "work_ids": ["1907_EC"]},
+        {"query": "c", "question_id": "q1"},
+    ]
+    out = call("search", queries=queries, trace_id=trace_id).structured_content
+    assert out["searches"] == [
+        {"id": "c1", "question_id": "q0", "found": 2},
+        {"id": "c2", "question_id": "q1", "found": 2},
+        {"id": "c3", "question_id": "q1", "found": 0},
+    ]
+    assert [(p["passage_id"], p["ranks"]) for p in out["passages"]] == [
+        (P1, {"c1": 1, "c2": 2}), (P2, {"c1": 2}), (P3, {"c2": 1}),
+    ]  # fmt: skip
+    calls = main.traces.store.load(trace_id)["calls"]
+    assert [(c["question"], c["returned"]) for c in calls] == [
+        ("q0", [P1, P2]), ("q1", [P3, P1]), ("q1", []),
+    ]  # fmt: skip
+    assert calls[1]["arguments"] == {"query": "b", "k": 5, "work_ids": ["1907_EC"]}
+    assert all(c["counted"] for c in calls)
+    lines = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert [line["passage_ids"] for line in lines] == [[P1, P2], [P3, P1], []]
+
+
+def search_in(trace_id: str | None, query: str) -> list[dict]:
+    asked = {"query": query, "question_id": "q1" if trace_id else None}
+    out = call("search", queries=[asked], trace_id=trace_id)
+    assert not out.is_error, out.content[0].text
+    return out.structured_content["passages"]
+
+
+def test_a_text_already_given_in_the_trace_is_not_repeated(monkeypatch):
+    chunks_by_query(monkeypatch, {"a": [P1, P2], "b": [P3, P1]})
+    trace_id = open_trace()
+    search_in(trace_id, "a")
+    new, seen = search_in(trace_id, "b")
+    assert new["passage_id"] == P3 and new["text"]
+    assert seen == {
+        "passage_id": P1,
+        "citation": f"Bergson, L'Évolution créatrice (1907), p. 10-11 [{P1}]",
+        "ranks": {"c2": 2},
+        "text_in": "c1",
+    }
+    assert all(p["text_in"] == "c1" for p in search_in(trace_id, "a"))
+    # The call that gave no text still returned the passage, and read_span gives it again.
+    assert main.traces.store.load(trace_id)["calls"][1]["returned"] == [P3, P1]
+    traced = {"trace_id": trace_id, "question_id": "q1"}
+    again = call("read_span", passage_id=P1, **traced).structured_content
+    assert TEXT.startswith(again["text"])
+    quote = {"passage": P1, "quote": "la durée réelle du sucre"}
+    answer = {"id": "m1", "kind": "answers", "question": "q1", "note": ".", "rests_on": [quote]}
+    stored = call("write_trace", trace_id=trace_id, moves=[answer])
+    assert not stored.is_error, stored.content[0].text
+
+
+def test_texts_are_repeated_without_a_trace_and_in_another_one(monkeypatch):
+    chunks_by_query(monkeypatch, {"a": [P1]})
+    for trace_id in (None, None, open_trace(), open_trace()):
+        assert search_in(trace_id, "a")[0]["text"]
+
+
+@pytest.mark.parametrize(("start_word", "seen"), [(0, True), (800, False)])
+def test_read_span_counts_as_seen_only_from_the_beginning(monkeypatch, start_word, seen):
+    chunks_by_query(monkeypatch, {"a": [P1]})
+    trace_id = open_trace()
+    traced = {"trace_id": trace_id, "question_id": "q1"}
+    call("read_span", passage_id=P1, start_word=start_word, **traced)
+    [passage] = search_in(trace_id, "a")
+    assert (passage.get("text_in"), "text" in passage) == (("c1", False) if seen else (None, True))
+
+
+def test_a_failed_query_leaves_no_search_counted(monkeypatch):
+    chunks_by_query(monkeypatch, {"a": [P1]})
+    trace_id = open_trace()
+    queries = [{"query": q, "question_id": "q1"} for q in ("a", "unknown")]
+    assert call("search", queries=queries, trace_id=trace_id).is_error
+    trace = main.traces.store.load(trace_id)
+    assert [(c["returned"], c["failed"]) for c in trace["calls"]] == [([], True)] * 2
+    assert main.traces.summary(trace)["calls"] == 0
+
+
+@pytest.fixture
+def lexicon(monkeypatch):
+    columns = {
+        "lemmas": np.array(["durée", "la"]), "forms": np.array(["durée", "la"]),
+        "poss": np.array(["DET", "NOUN"]), "lemma": np.array([1, 0]), "form": np.array([1, 0]),
+        "pos": np.array([0, 1]), "passage": np.array([0, 0]), "sentence": np.array([0, 0]),
+        "start": np.array([0, 3]), "end": np.array([2, 8]), "follows": np.array([0, 1]),
+    }  # fmt: skip
+    passages = [{"id": "bergson_1907_EC_s3_p15", "work": "1907_EC", "text": "la durée"}]
+    monkeypatch.setattr(main, "get_lexicon", lambda: Lexicon(passages, columns))
+
+
+def test_uses_by_work_is_traced_as_leads(lexicon, monkeypatch, tmp_path):
+    log = tmp_path / "calls.jsonl"
+    monkeypatch.setattr(main, "_call_log", log)
+    trace_id = call("write_trace", question="La durée ?", types=[4]).structured_content["trace_id"]
+    out = call("uses_by_work", term="la durée", trace_id=trace_id, question_id="q0")
+    uses = out.structured_content
+    assert (uses["call_id"], uses["term"], uses["occurrences"]) == ("c1", "durée", 1)
+    [logged] = main.traces.store.load(trace_id)["calls"]
+    assert (logged["returned"], logged["leads"]) == ([], ["bergson_1907_EC_s3_p15"])
+    assert not logged["counted"]
+    assert json.loads(log.read_text())["leads"] == ["bergson_1907_EC_s3_p15"]
+
+
+def test_cooccurrence_is_traced_as_leads(lexicon):
+    trace_id = call("write_trace", question="La durée ?", types=[5]).structured_content["trace_id"]
+    traced = {"trace_id": trace_id, "question_id": "q0"}
+    out = call("cooccurrence", terms=["la", "durée"], **traced).structured_content
+    assert (out["call_id"], out["pairs"][0]["shared"]) == ("c1", 1)
+    [logged] = main.traces.store.load(trace_id)["calls"]
+    assert (logged["returned"], logged["leads"]) == ([], ["bergson_1907_EC_s3_p15"])
+    assert not logged["counted"]
+    assert call("cooccurrence", terms=[]).is_error
+    assert call("cooccurrence", terms=list("abcde")).is_error
+
+
+def test_lexical_field_is_compact_and_traced(lexicon, monkeypatch):
+    vectors = Vectors({"durée": 0, "temps": 1}, np.array([[1, 0], [0.6, 0.8]]))
+    fields = Fields(main.get_lexicon(), vectors, [])
+    fields.counts[:] = 3
+    monkeypatch.setattr(main, "get_fields", lambda: fields)
+    trace_id = call("write_trace", question="Le temps ?", types=[9]).structured_content["trace_id"]
+    out = call("lexical_field", terms=["temps"], trace_id=trace_id, question_id="q0")
+    found = out.structured_content
+    assert json.loads(out.content[0].text) == found
+    assert found["neighbours"] == [{"word": "durée", "similarity": 0.6, "total": 1}]
+    assert found["call_id"] == "c1" and "groups" not in found  # empty fields are left out
+    [logged] = main.traces.store.load(trace_id)["calls"]
+    assert (logged["returned"], logged["leads"], logged["counted"]) == ([], [], False)
+    assert call("lexical_field", terms=["temps"], mode="image").is_error
+
+
+def test_missing_vectors_reach_the_agent(lexicon, monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "PROCESSED", tmp_path)
+    main._load_fields.cache_clear()
+    out = call("lexical_field", terms=["durée"])
+    assert out.is_error and "make build-vectors" in out.content[0].text
+
+
+def test_sort_uses_is_compact_and_traced(lexicon, monkeypatch):
+    trace_id = call("write_trace", question="La durée ?", types=[2]).structured_content["trace_id"]
+    out = call("sort_uses", term="durée", trace_id=trace_id, question_id="q0")
+    found = out.structured_content
+    assert json.loads(out.content[0].text) == found
+    assert found["contexts"] == [{"passage_id": "bergson_1907_EC_s3_p15", "extract": "la durée"}]
+    assert found["call_id"] == "c1" and "groups" not in found
+    [logged] = main.traces.store.load(trace_id)["calls"]
+    assert (logged["returned"], logged["leads"]) == ([], ["bergson_1907_EC_s3_p15"])
+    assert not logged["counted"]
+
+
+def test_token_vectors_hold_the_engine_lock_and_refuse_a_remote_model(monkeypatch):
+    held = SimpleNamespace(token_vectors=lambda _: main._engine_lock.locked())
+    monkeypatch.setattr(main, "get_dense_embedder", lambda: held)
+    assert main.encode_tokens([]) and not main._engine_lock.locked()
+    monkeypatch.setattr(main, "get_dense_embedder", lambda: SimpleNamespace(embed=None))
+    with pytest.raises(LexiconError, match="ML_SERVICE_URL"):
+        main.encode_tokens([])
+
+
+def test_lexical_errors_reach_the_agent(monkeypatch):
+    def missing():
+        raise LexiconError("no lexical index: run scripts/build_lexicon.py")
+
+    monkeypatch.setattr(main, "get_lexicon", missing)
+    assert "build_lexicon.py" in call("uses_by_work", term="durée").content[0].text
+    assert "Unknown work_ids" in call("uses_by_work", term="x", work_ids=["1907"]).content[0].text
+
+
+def test_answers_are_compact_and_keep_the_empty_values_that_tell_something(lexicon):
+    asked = {
+        "search": {"queries": [{"query": "durée"}]},
+        "read_span": {"passage_id": P1},
+        "uses_by_work": {"term": "durée"},
+        "cooccurrence": {"terms": ["la", "durée"]},
+        "write_trace": {"question": "La durée ?", "types": [2]},
+    }
+    out = {}
+    for tool, arguments in asked.items():
+        result = call(tool, **arguments)
+        text, out[tool] = result.content[0].text, result.structured_content
+        assert text == json.dumps(out[tool], ensure_ascii=False, separators=(",", ":"))
+        assert "call_id" not in out[tool]  # no trace
+    assert out["search"]["passages"][0]["start_word"] == 0
+    assert out["read_span"]["truncated"] is True
+    assert out["uses_by_work"]["absent_from"] == []
+    assert out["cooccurrence"]["pairs"][0]["g2"] is None  # under 10 sentences
+    assert out["cooccurrence"]["partners"] == []
+    assert (out["write_trace"]["calls"], out["write_trace"]["closed"]) == (0, False)
+
+
+def test_a_passage_given_whole_says_so(monkeypatch):
+    chunk = SimpleNamespace(**{**PAYLOAD, "text": "Le temps est invention."})
+    monkeypatch.setattr(main, "filtered_hybrid_search", lambda *_, **__: [chunk])
+    assert '"truncated":false' in call("search", queries=[{"query": "a"}]).content[0].text

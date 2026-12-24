@@ -1,23 +1,21 @@
 ---
 type: hot
-updated: 2026-12-18
+updated: 2026-12-24
 ---
 
 # Hot context
 
 ## Done
-- Phase 2 reached (dec-stable-passage-ids): passage ids bergson_1907_EC_s3_p15, two ingestions identical.
-- Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: `uv run --group eval python -m
-  eval.scripts.run_replay` (exp-s7-eval-tool), 40 questions (rule-read-replay-statistics).
+- Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
 - Spikes done: S1, S4, S5, S7, S9, S10, S11 (dissect v3, nDCG@10 0.867). S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/dissect-v4, from feat/trace-tool)
-- Dissect v4 written, task closed; v3 frozen in eval/harness/dissect_v3.md. Run on C01 over HTTP (the server is not
-  registered in Claude Code): 7 searches, natural stop, trace t-20261217-99b78e13 in data/traces/.
-- Two rules of the user added after that run, not yet tried on a real one: type 4 opens one child per work where the
-  notion appears; every returned passage is used or set aside with a reason (`sets_aside`, stop refused otherwise).
-- Coverage of the S9 pages on C01: 14 of 17 passages returned, three missed: search alone does not suffice.
+## In progress (branch feat/harness-tools, from feat/dissect-v4)
+- The four harness tools are served (dec-separate-harness-tools; src/lexicon/, scripts/build_lexicon.py, build_vectors.py).
+- lexical_field: vectors in data/processed/fasttext/ (vectors.npy, words.json; `make build-vectors`). Grouping threshold not validated. Order for type 4: dec-query-typology-graph.
+- Dissect v3 and v4 frozen in eval/harness/. v4 against v3: undecided, v4 kept for its trace (exp-harness-against-dissect-v3).
+- Dissect v5 (commit 9499929): problem first, `expects` and `astonishment` in the trace, two jobs for lexical_field, answer
+  carried by a thesis. Adopted after its blind test on C07 and C05 (exp-dissect-v5-against-v4).
 
 ## Phase 7 branches (pushed, no PR yet): feat/agent-harness, feat/query-typology, exp/token-vectors-possible
 - dec-query-typology-graph (ten S9 trees judged very relevant), dec-tree-building-beta-then-planned,
@@ -30,8 +28,7 @@ updated: 2026-12-18
 - exp-s4-extraction: dec-the-ontology-holds-no-interpretation (no arguments, no theses, abstain when in doubt).
 - Schema v2 (dec-ontology-v2-terms-and-affinity) tested on passages 21-30: agreement 0.81 between two runs, 25 lines
   right of 29 (0.86). Rules corrected since: short ends, no unidentified referent, one line per image.
-- The user reviews no more lines (dec-no-more-line-by-line-review-by-the-user): never ask for another sheet.
-- User grading eval/judgments_blind2.md (untracked copy in the main worktree; grades go back to PR #86).
+- Never ask for another review sheet (dec-no-more-line-by-line-review-by-the-user). User grading eval/judgments_blind2.md (untracked copy in the main worktree; grades go back to PR #86).
 
 ## Other branches
 - PR #86 (pooled judgments, draft, worktree bergson-rag-wt-pooled): optional grades, task-judge-the-unjudged-
@@ -39,18 +36,21 @@ updated: 2026-12-18
 - docs/frontend-assistant-ui uses legacy ids: same migration after rebase. Old worktrees no longer match Qdrant.
 
 ## Next step
-- task-serve-the-harness-tools-over-mcp (p1), then rerun C01, not before; then task-compare-the-harness-with-dissect-v3.
-- Tools for the agent: search, read_span, lookup_terms, fastText kinship, lexical fields both ways (from an image,
-  from a concept: S10), co-occurrence with specificity (eval/s9/links.py), BGE-M3 token vectors (kept, eval/token_senses/run.py).
-  Only search, read_span and write_trace are served. API and MCP: two thin fronts over one retrieval service.
+- Third mock-up on C09 approved (data/harness/C09-v6-maquette-3.html, untracked; task-display-the-inquiry).
+- Next: task-record-the-whole-inquiry-in-the-trace, then the display in the frontend; task-trace-metrics after.
+  Runner: eval/scripts/run_harness.py; `make mcp`, `make mcp-stop` (6.3 GB).
+- Dissect v6 = v5 reworded after the API refusals (dec-reports-on-the-texts-not-on-the-agent); v5 frozen in eval/harness/.
+  One whole session on Opus 5.6; on 5.5 only the first call was probed.
+- To watch: v5 cites fewer works than v4 (4 against 5 or 6); what lexical_field brings is not established.
+- Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
+  read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
-  (G2 >= 50, ratio >= 3); lookup_terms for corpus words that are no Terme. Never commit whole passages (q-corpus-license).
+  (G2 >= 50, ratio >= 3). Never commit whole passages (q-corpus-license).
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.
 - Search p95 with reranker is 4.1 s on 40 questions; phase 3 targets 1.5 s.
-- tests/test_indexing.py writes to the real Qdrant collection (use a test collection).
-- One unidentified flaky frontend test (1 failure in 10 runs). Token vectors: judge on a second term.
+- tests/test_indexing.py writes to the real Qdrant collection: always pass --ignore. One model-loading pytest at a time. One flaky frontend test.
 
 ## Open questions
 - dec-opencode-providers to validate; q-claude-code-local-invocation; q-judge-value-with-agent;

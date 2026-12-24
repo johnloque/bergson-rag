@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-18). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-24). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -12,32 +12,23 @@ interprets: Claude Code, or OpenCode driven by the interface.
 
 ## Now: phase 7, agent harness
 
-The query typology, the trace and the reasoning loop (dissect v4) are in place. On a first question, C01,
-search alone missed three useful passages, so the other tools come first. In order:
+Dissect v6 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
+it. What remains, in order:
 
-1. **Serve the other tools over MCP** (p1):
-   - `lookup_terms`: the author's terms for a word;
-   - the uses of a word work by work, which tell a question across works which ones to open;
-   - lexical fields, from an image and from a concept;
-   - co-occurrence with specificity, on an inverted index built at ingestion;
-   - token vectors that sort the uses of a term, to judge on a second term;
-   - `list_works`.
-2. **Rerun C01** with these tools: do the missed passages come back? This is also the first real run of two
-   rules: one sub-question per work where the notion appears, and every returned passage used or set aside
-   with a reason.
-3. **Compare with dissect v3** (p1) on a few complex questions, rule written before the run, trace and
-   answer judged blind by the user.
-4. **Then** (p2): words around a concept grouped into fields, as a tool; tool docs that keep the path to each
-   passage and show a term's affinities across works; beta data on trees, calls and satisfaction, to plan
-   production under about 20 calls.
-
-Success criterion: to set with the user before the comparison.
+1. A complete record of the inquiry (p1): words returned by the lexical tools, the word that led to a query, the verdict on
+   each hypothesis, the final answer; the lead a question starts from. No lexical call without its trace and question.
+2. Its display (p1, taken from phase 8): the answer and the question tree first, then, on click, the path of a passage or
+   the analyses of a term. The mock-up on C09 is approved.
+3. Charts of the lexical tools (p2, phase 8): specificities, groups of `lexical_field`, map of the uses sorted by `sort_uses`.
+4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+5. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
+6. Discussing an answer with the agent: an objection reopens the inquiry (p2, method open, to settle with the user).
 
 ## Next
 
 | Phase | What remains | Waits for | Success criterion |
 |---|---|---|---|
-| 6. Terms and schema | Computed Termes from salient nouns (p1); multi-word terms linked to their head and modifier (p2); rule for attested lines (explicit cue and two agreeing runs) | none | No relation without a verbatim quote; attested lines found by two independent runs |
+| 6. Terms and schema | Computed Termes from salient nouns (p1); these and the expressions matched in the query and the passages returned; rule for attested lines (explicit cue and two agreeing runs) | none | No relation without a verbatim quote; attested lines found by two independent runs |
 | 1. Evaluation baseline | Grade the plausible passages among the 526 unjudged of the pooled top 10 (p1, grades optional) | none | Pooled top 10 graded |
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; existing API delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |

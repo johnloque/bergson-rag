@@ -73,8 +73,11 @@ dependencies = [
     { name = "fastembed" },
     { name = "fr-core-news-lg" },
     { name = "httpx" },
+    { name = "numpy" },
     { name = "pyyaml" },
     { name = "qdrant-client" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "sentence-transformers" },
     { name = "snowballstemmer" },
     { name = "spacy" },
@@ -92,7 +95,6 @@ dev = [
 ]
 eval = [
     { name = "ranx" },
-    { name = "scipy" },
 ]
 mcp = [
     { name = "mcp" },
@@ -104,8 +106,11 @@ requires-dist = [
     { name = "fastembed", specifier = "==0.8.0" },
     { name = "fr-core-news-lg", url = "https://github.com/explosion/spacy-models/releases/download/fr_core_news_lg-3.8.0/fr_core_news_lg-3.8.0-py3-none-any.whl" },
     { name = "httpx", specifier = "==0.28.1" },
+    { name = "numpy", specifier = "==2.5.2" },
     { name = "pyyaml", specifier = "==6.0.3" },
     { name = "qdrant-client", specifier = "==1.19.0" },
+    { name = "scikit-learn", specifier = "==1.9.0" },
+    { name = "scipy", specifier = "==1.18.0" },
     { name = "sentence-transformers", specifier = "==5.7.0" },
     { name = "snowballstemmer", specifier = "==3.1.1" },
     { name = "spacy", specifier = "==3.8.15" },
@@ -121,10 +126,7 @@ dev = [
     { name = "pytest", specifier = ">=8.0" },
     { name = "ruff", specifier = "==0.6.9" },
 ]
-eval = [
-    { name = "ranx", specifier = "==0.3.21" },
-    { name = "scipy", specifier = ">=1.18.0" },
-]
+eval = [{ name = "ranx", specifier = "==0.3.21" }]
 mcp = [{ name = "mcp", specifier = "==2.3.0" }]
 
 [[package]]

@@ -7,7 +7,7 @@ import pytest
 
 from src.trace.model import End, Evidence, Move, Question, Relation, Stop
 from src.trace.quotes import mismatch
-from src.trace.service import MAX_CALLS, TraceError, TraceService
+from src.trace.service import MAX_ASIDE, MAX_CALLS, MAX_LEAD_CALLS, TraceError, TraceService
 from src.trace.store import JsonTraceStore
 
 PASSAGES = {
@@ -18,12 +18,13 @@ PASSAGES = {
     "bergson_1896_MM_s2_p6": "Elle mesure les actions virtuelles ou possibles de mon corps.",
     "bergson_1896_MM_s6_p16": "Dans cet état virtuel consiste le souvenir pur.",
 }
+WORKS = ("1896_MM", "1900_R", "1932_2S", "1934_PM")
 QUESTION = "Le virtuel est-il chez Bergson autre chose que le possible ?"
 
 
 @pytest.fixture
 def service(tmp_path):
-    return TraceService(JsonTraceStore(tmp_path), PASSAGES.get, "bergson")
+    return TraceService(JsonTraceStore(tmp_path), PASSAGES.get, "bergson", WORKS)
 
 
 def opened(service: TraceService) -> str:
@@ -58,6 +59,14 @@ def difference(**changes) -> Relation:
         "question": "q1",
     }
     return Relation(**{**fields, **changes})
+
+
+def settled(*questions: str) -> list[Move]:
+    """Drops or, for q0, answers each question: what a natural stop asks for."""
+    dropped = [Move(id=f"m9{n}", kind="reshapes", action="drop", questions=[q], note="Redite.")
+               for n, q in enumerate(questions) if q != "q0"]  # fmt: skip
+    rests = [dropped[0].id] if dropped else []
+    return [*dropped, Move(id="m99", kind="answers", question="q0", rests_on=rests, note="Oui.")]
 
 
 def problems(service, trace_id, **items) -> str:
@@ -220,6 +229,34 @@ def test_moves_are_signed_and_their_quotes_checked_too(service):
     assert "m3: answers names its question" in message
 
 
+def test_a_hypothesis_is_noted_with_its_question(service):
+    out = service.write(question=QUESTION, types=[5], hypothesis="Deux notions distinctes.")
+    trace_id = out["trace_id"]
+    question = Question(id="q1", parent="q0", type=2, text="Qu'est-ce ?", hypothesis="Un manque.")
+    service.write(trace_id, questions=[question])
+    stored = service.store.load(trace_id)["questions"]
+    assert [q["hypothesis"] for q in stored] == ["Deux notions distinctes.", "Un manque."]
+    assert "only when opening" in problems(service, trace_id, hypothesis="Autre chose.")
+
+
+def test_astonishment_rests_on_a_reading_and_carries_a_new_question(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    question = Question(id="q3", parent="q0", type=2, text="Pourquoi ?", origin="reading")
+    raises = Move(id="m2", kind="raises", creates="q3", rests_on=["m1"], note="À reprendre.")
+
+    def report(*rests_on):
+        return Move(id="m1", kind="astonishment", rests_on=rests_on, note="Je les croyais unis.")
+
+    assert "rests on at least 1" in problems(service, trace_id, moves=[report()])
+    circular = problems(service, trace_id, questions=[question], moves=[report("m2"), raises])
+    assert "astonishment rests on a reading" in circular
+    service.write(
+        trace_id, questions=[question], relations=[difference()], moves=[report("r1"), raises]
+    )
+    assert service.store.load(trace_id)["moves"][0]["kind"] == "astonishment"
+
+
 def test_a_reading_raises_a_question(service):
     trace_id = opened(service)
     searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
@@ -275,6 +312,35 @@ def test_the_hard_limit_counts_searches_not_reading_on(service):
     assert service.write(trace_id, moves=[aside], stop=Stop(reason="limit", note="40."))["closed"]
 
 
+def test_searches_are_reserved_together_or_not_at_all(service):
+    trace_id = opened(service)
+    for _ in range(MAX_CALLS - 2):
+        searched(service, trace_id, "q1")
+    with pytest.raises(TraceError, match="3 searches asked, 2 left"):
+        service.begin_calls(trace_id, "search", [("q1", {})] * 3)
+    with pytest.raises(TraceError, match="unknown question q8"):
+        service.begin_calls(trace_id, "search", [("q1", {}), ("q8", {})])
+    assert len(service.store.load(trace_id)["calls"]) == MAX_CALLS - 2
+    last = [f"c{MAX_CALLS - 1}", f"c{MAX_CALLS}"]
+    assert service.begin_calls(trace_id, "search", [("q1", {})] * 2) == last
+
+
+def test_leads_failed_running_and_later_calls_give_no_text(service):
+    passage = "bergson_1934_PM_s4_p10"
+    trace_id = opened(service)
+    lead = service.begin_call(trace_id, "q1", "uses_by_work", {})
+    service.end_call(trace_id, lead, [], leads=[passage])
+    failed = service.begin_call(trace_id, "q1", "search", {})
+    service.end_call(trace_id, failed, None)
+    running = service.begin_call(trace_id, "q1", "search", {})
+    together = searched(service, trace_id, "q1", passage)
+    assert service.texts_given(trace_id, before=together) == {}
+    service.end_call(trace_id, running, [passage])
+    assert service.texts_given(trace_id, before=running) == {}
+    last = searched(service, trace_id, "q1", passage)
+    assert service.texts_given(trace_id, before=last) == {passage: running}
+
+
 def test_stop_needs_a_counter_check_then_closes_the_trace(service):
     out = service.write(question=QUESTION, types=[2])
     trace_id = out["trace_id"]
@@ -283,6 +349,7 @@ def test_stop_needs_a_counter_check_then_closes_the_trace(service):
     service.write(
         trace_id,
         questions=[Question(id="q1", parent="q0", kind="counter_check", text="Contre ?")],
+        moves=settled("q0", "q1"),
         stop=Stop(reason="natural", note="Rien de neuf."),
     )
     assert service.store.load(trace_id)["stop"]["calls"] == 0
@@ -310,13 +377,100 @@ def test_every_returned_passage_is_used_or_set_aside_before_stop(service):
     )  # fmt: skip
     assert "m1: sets_aside names the passages" in message
     assert "m2: bergson_1919_ES_s5_p32 was returned by no call" in message
-    assert "m3: passages belong to sets_aside" in message
+    assert "m3: passages and works belong to sets_aside" in message
 
     aside = Move(id="m2", kind="sets_aside", passages=["bergson_1896_MM_s6_p16"],
                  note="Souvenir pur : hors de la question du possible.")  # fmt: skip
     used = Move(id="m1", kind="links", rests_on=["r1", evidence], note="Synonymes en 1896.")
-    out = service.write(trace_id, moves=[used, aside], stop=Stop(reason="natural", note="."))
+    answers = settled("q0", "q1", "q2")
+    out = service.write(
+        trace_id, moves=[used, aside, *answers], stop=Stop(reason="natural", note=".")
+    )
     assert out["closed"] and out["unaccounted_passages"] == []
+
+
+def test_one_reason_sets_aside_a_few_passages_only(service):
+    trace_id = opened(service)
+    many = [f"bergson_1896_MM_s1_p{n}" for n in range(MAX_ASIDE + 1)]
+    searched(service, trace_id, "q1", *many)
+    message = problems(
+        service,
+        trace_id,
+        moves=[Move(id="m1", kind="sets_aside", passages=many, note="Hors sujet.")],
+    )
+    assert "at most 5 per reason" in message
+    halves = [Move(id="m1", kind="sets_aside", passages=many[:5], note="Sur la matière."),
+              Move(id="m2", kind="sets_aside", passages=many[5:], note="La mémoire.")]  # fmt: skip
+    assert service.write(trace_id, moves=halves)["unaccounted_passages"] == []
+
+
+def found_in(service: TraceService, trace_id: str, *works: str) -> None:
+    call_id = service.begin_call(trace_id, "q0", "uses_by_work", {"term": "virtuel"})
+    service.end_call(trace_id, call_id, [], leads=[], works=list(works))
+
+
+def test_a_notion_followed_across_works_gets_one_question_per_work(service):
+    trace_id = service.write(question=QUESTION, types=[5, 4])["trace_id"]
+    found_in(service, trace_id, "1896_MM", "1932_2S")
+    found_in(service, trace_id, "1900_R", "1896_MM")
+    tree = [Question(id="q1", parent="q0", type=2, work="1896_MM", text="En 1896 ?"),
+            Question(id="q2", parent="q0", kind="counter_check", text="Contre ?")]  # fmt: skip
+    out = service.write(trace_id, questions=tree)
+    assert out["uncovered_works"] == ["1932_2S", "1900_R"]
+    stop = Stop(reason="natural", note=".")
+    assert "the term occurs in 1932_2S, 1900_R" in problems(service, trace_id, stop=stop)
+    wrong = Question(id="q3", parent="q0", type=2, work="1932_DS", text="?")
+    assert "unknown work 1932_DS" in problems(service, trace_id, questions=[wrong])
+
+    last = Question(id="q3", parent="q0", type=2, work="1932_2S", text="En 1932 ?")
+    answers = settled("q0", "q1", "q2", "q3")
+    aside = Move(id="m1", kind="sets_aside", works=["1900_R"], note="Une seule occurrence.")
+    out = service.write(trace_id, questions=[last], moves=[aside, *answers], stop=stop)
+    assert out["closed"] and out["uncovered_works"] == []
+
+
+def test_works_are_not_asked_for_outside_type_4(service):
+    trace_id = opened(service)
+    found_in(service, trace_id, "1896_MM")
+    answers = settled("q0", "q1", "q2")
+    out = service.write(trace_id, moves=answers, stop=Stop(reason="natural", note="."))
+    assert out["closed"]
+
+
+def test_a_natural_stop_leaves_no_question_open(service):
+    trace_id = opened(service)
+    stop = Stop(reason="natural", note=".")
+    message = problems(service, trace_id, moves=settled("q0", "q1"), stop=stop)
+    assert "q2 still open" in message
+    assert service.write(trace_id, moves=settled("q0", "q1", "q2"), stop=stop)["closed"]
+
+
+def test_the_search_limit_closes_a_trace_with_open_questions(service):
+    trace_id = opened(service)
+    for _ in range(MAX_CALLS):
+        searched(service, trace_id, "q1")
+    out = service.write(trace_id, stop=Stop(reason="limit", note="."))
+    assert out["closed"] and out["open_questions"] == ["q0", "q1", "q2"]
+
+
+def test_a_work_is_not_answered_for_without_being_read(service):
+    trace_id = opened(service)
+    question = Question(id="q3", parent="q0", type=2, work="1934_PM", text="En 1934 ?")
+    service.write(trace_id, questions=[question])
+    searched(service, trace_id, "q1", "bergson_1896_MM_s2_p6")
+    led(service, trace_id, "bergson_1934_PM_s4_p10")  # a lead is not a reading
+    aside = Move(id="m1", kind="sets_aside", passages=["bergson_1896_MM_s2_p6"], note="1896.")
+    answer = Move(id="m2", kind="answers", question="q3", rests_on=["m1"], note="Rien.")
+    moves = [aside, answer, *settled("q0", "q1", "q2")]
+    stop = Stop(reason="natural", note=".")
+    message = problems(service, trace_id, moves=moves, stop=stop)
+    assert "q3 is answered but no passage of 1934_PM was read" in message
+    read = service.begin_call(trace_id, "q3", "read_span", {})
+    service.end_call(trace_id, read, ["bergson_1934_PM_s4_p10"])
+    moves[0] = aside.model_copy(
+        update={"passages": ["bergson_1896_MM_s2_p6", "bergson_1934_PM_s4_p10"]}
+    )
+    assert service.write(trace_id, moves=moves, stop=stop)["closed"]
 
 
 def test_store_refuses_ids_that_are_not_trace_ids(tmp_path):
@@ -324,3 +478,38 @@ def test_store_refuses_ids_that_are_not_trace_ids(tmp_path):
     with pytest.raises(KeyError):
         store.load("../secrets")
     assert not store.exists("../secrets")
+
+
+# --- leads of the lexical tools ------------------------------------------------
+
+
+def led(service: TraceService, trace_id: str, *passages: str) -> str:
+    call_id = service.begin_call(trace_id, "q1", "uses_by_work", {"term": "possible"})
+    service.end_call(trace_id, call_id, [], leads=list(passages))
+    return call_id
+
+
+def test_a_lead_is_quotable_only_once_read(service):
+    trace_id = opened(service)
+    led(service, trace_id, "bergson_1934_PM_s4_p10")
+    message = problems(service, trace_id, relations=[difference()])
+    assert "only a lead: open it with read_span" in message
+    read = service.begin_call(trace_id, "q1", "read_span", {})
+    service.end_call(trace_id, read, ["bergson_1934_PM_s4_p10"])
+    assert service.write(trace_id, relations=[difference()])["added"] == ["r1"]
+
+
+def test_leads_need_no_account_and_do_not_use_up_searches(service):
+    trace_id = opened(service)
+    led(service, trace_id, "bergson_1934_PM_s4_p10")
+    out = service.write(trace_id)
+    assert (out["calls"], out["unaccounted_passages"]) == (0, [])
+
+
+def test_lexical_calls_have_their_own_limit(service):
+    trace_id = opened(service)
+    for _ in range(MAX_LEAD_CALLS):
+        led(service, trace_id)
+    with pytest.raises(TraceError, match="lexical calls reached"):
+        led(service, trace_id)
+    searched(service, trace_id, "q1")  # search still open

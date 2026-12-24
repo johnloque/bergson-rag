@@ -160,7 +160,7 @@ async def wait_ready() -> None:
             async with Client(URL) as client:
                 tools = sorted(tool.name for tool in (await client.list_tools()).tools)
                 # Models load in the background: the first search waits for them.
-                await client.call_tool("search", {"query": "durée", "k": 1})
+                await client.call_tool("search", {"queries": [{"query": "durée"}], "k": 1})
             (RUNS_DIR / "tools.json").write_text(json.dumps(tools) + "\n", encoding="utf-8")
             print(f"server ready, tools: {tools}", flush=True)
             return
@@ -176,9 +176,9 @@ async def raw_search(question: str) -> list[str]:
     from mcp import Client
 
     async with Client(URL) as client:
-        result = await client.call_tool("search", {"query": question, "k": DEPTH})
+        result = await client.call_tool("search", {"queries": [{"query": question}], "k": DEPTH})
     assert not result.is_error, result.content
-    return [r["passage_id"] for r in result.structured_content["results"]]
+    return [r["passage_id"] for r in result.structured_content["passages"]]
 
 
 def run_a(item: Question, run: int) -> None:

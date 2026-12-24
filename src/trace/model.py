@@ -16,10 +16,21 @@ class Question(BaseModel):
     type: int | None = Field(
         default=None, ge=1, le=9, description="Query type 1-9; required unless a counter_check"
     )
+    work: str | None = Field(
+        default=None,
+        description="work_id of the one work this question is about; under a type 4 question, one "
+        "question per work",
+    )
     origin: Literal["skeleton", "reading"] = Field(
         default="skeleton",
         description="skeleton: unfolded from the types; reading: raised by a reading, then a "
         "`raises` move of the same call must create it",
+    )
+    hypothesis: str | None = Field(
+        default=None,
+        min_length=1,
+        description="Before any call for this question: a claim on what the texts say, and what "
+        "would refute it",
     )
 
 
@@ -69,11 +80,17 @@ class Evidence(BaseModel):
 
 
 class Move(BaseModel):
-    """Agent layer: signed as interpretation."""
+    """Interpretation layer: findings drawn from the passages."""
 
     id: str = Field(description="m1, m2, ...")
-    kind: Literal["raises", "tension", "links", "answers", "reshapes", "sets_aside"]
-    note: str = Field(min_length=1, description="The agent's own words")
+    kind: Literal[
+        "astonishment", "raises", "tension", "links", "answers", "reshapes", "sets_aside"
+    ] = Field(
+        description="astonishment: what the passages just read make of the hypotheses, and what in "
+        "them is astonishing in that light; it "
+        "rests on at least one relation or quote"
+    )
+    note: str = Field(min_length=1, description="The finding, in plain words")
     rests_on: list[str | Evidence] = Field(
         default_factory=list, description="Relation or move ids, or {passage, quote}"
     )
@@ -89,7 +106,13 @@ class Move(BaseModel):
     questions: list[str] = Field(default_factory=list, description="reshapes: questions concerned")
     passages: list[str] = Field(
         default_factory=list,
-        description="sets_aside: returned passages left unused; the note says why",
+        description="sets_aside: returned passages left unused, at most 5 that share one precise "
+        "reason; the note says it",
+    )
+    works: list[str] = Field(
+        default_factory=list,
+        description="sets_aside: work_ids where the term occurs but that get no question of their "
+        "own; the note says why",
     )
 
 

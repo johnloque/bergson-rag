@@ -37,3 +37,7 @@ Dropping the tool, or the determiner rule alone, which misses conceptual adjecti
 ## Consequences
 
 Tested on one word, with weak structure (silhouette 0.103) and margins at the threshold: judge it again on another term before relying on it widely. Whether to precompute an occurrence collection is not decided.
+
+2026-12-18, seen on virtuel (133 occurrences, whole corpus, 8 s plus 5 s of loading): the two groups follow number, not sense (95 of 97 singular, 35 of 36 plural; silhouette 0.14). Subtracting the mean vector of each form gives four groups that read as uses (action of the body in MM, time and space in DS, state or image in MM and ES, latent in 2S, EC and PM), with a weaker structure (0.05). Whether possible has the same bias is not checked. The user decided: the correction by form is an option of `sort_uses`, with no validation step; the agent judges, and the absence of clear groups is itself a signal.
+
+2026-12-18, served as `sort_uses`. Possible has the same bias, in part (57 of its 71 plurals in one group). Corrected, its smaller group (109, 60 of them in PM) gathers the possible set against the real and the predicate (n'est possible que si), the larger one the epithet and the set phrases. Neither corrected cut is clearer than a cloud without groups (0.052 against 0.056; 0.070 against 0.074), though both can be read: the figure does not replace the contexts.

@@ -6,7 +6,7 @@ summary: 'One trace per question: verified relations of the text apart from sign
   a tree rooted in q0, calls logged by the server; JSON in beta.'
 status: active
 created: &id001 2026-12-17
-updated: *id001
+updated: 2026-12-24
 decided_on: *id001
 verified: checked
 verified_on: *id001
@@ -17,6 +17,7 @@ entities:
 sources:
 - src-user-direction-on-the-trace-format
 - src-user-direction-on-the-dissect-v4-run-on-c01
+- src-user-direction-on-the-two-modes-of-lexical-field
 rejected_options:
 - calls declared by the agent (the trace would say what the agent believes it did, and the passage-to-call link could not be checked)
 - the API's SQLite in beta (the service would depend on the API's database, with migrations while the format still moves)
@@ -40,3 +41,17 @@ dec-query-time-reasoning-graph and dec-api-and-mcp-fronts ask for a trace in two
 ## Consequences
 
 Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display through the API and the beta data (task-collect-beta-data-on-trees-calls-and-satisfaction) read these files.
+
+2026-12-18: lexical tools (dec-separate-harness-tools) log their passages in the call's `leads`, with `returned` empty. A lead cannot be quoted nor set aside, and needs no account, until read_span or search returns it. Their calls are outside the 40 searches, with a limit of 40 of their own.
+
+2026-12-19, several queries per search, agreed with the user: one `search` takes one to four queries, each with its own `question_id` and `work_ids`, and each logged as a call of its own, so a question still leads to its passages. The limit of 40 counts queries, not `search` calls, since time and reading come with the query. Reservation is all or none, and one query that fails leaves none of them counted. A passage found by several queries is given once, with its rank in each, and is accounted for once.
+
+2026-12-19, no repeated text, agreed with the user: in a trace, `search` gives a passage already given without its text, with `text_in`, the id of the first call that gave it. Already given means its beginning (words 0 to 800): by a successful earlier `search`, or a `read_span` from word 0; not by a `read_span` opened further on, a lead, or a call failed or still running. Only earlier calls count, or two searches run together would each send back to the other. The passage stays in `returned` of every call, so quotes and accounts are unchanged. `read_span` always gives the text: the way back when the agent no longer has it. Nothing changes without a trace.
+
+2026-12-21, agreed with the user after exp-c01-rerun-with-the-harness-tools, where rules the server checks were followed and the others bent: a `sets_aside` move holds five passages at most; in a tree with a type 4 question, stop is refused while a work where uses_by_work found a term has neither a question of its own (`work`, one per question) nor a `sets_aside` move naming it in `works`. A marginal work can thus be left out, but not silently. Not checked: the quality of a reason, writing level by level, and works when uses_by_work was not called.
+
+2026-12-21, agreed with the user: a natural stop is also refused while a question is open (neither answered nor reshaped, q0 and counter-checks included), or while a question about one `work` is answered and no passage of that work was read in the trace (a lead does not count). A stop for reason limit may leave questions open. The server cannot make an agent close its trace, since it does not see the final answer: in our runs an unclosed trace is a failed run (task-compare-the-harness-with-dissect-v3); an end-of-session hook in Claude Code only if the case occurs.
+
+2026-12-21, report of astonishment, agreed with the user (dec-more-philosophical-dissect): a question, q0 included, may carry `expects`, what the agent expects and what would deny it. Since a call is refused for a question not yet written and the trace is append-only, it is older than every call for that question, though not than every reading. A move `astonishment` reports on a level and rests on at least one relation or quote; `raises` and `reshapes` may rest on it. No existing move could hold an expectation, nor a "nothing changes". Neither is required by the server: the test counts what is missing before any refusal is added.
+
+2026-12-24: `expects` is now `hypothesis`, and `astonishment` reports on the texts (dec-reports-on-the-texts-not-on-the-agent).

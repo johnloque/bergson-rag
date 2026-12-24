@@ -1,4 +1,4 @@
-.PHONY: fetch-data build-index setup-ml-service run quickstart test-connectivity test-frontend-arg smoke-test
+.PHONY: fetch-data build-index build-vectors setup-ml-service mcp mcp-stop run quickstart test-connectivity test-frontend-arg smoke-test
 
 # Fetches the paragraph-level XML corpus (scripts/fetch_corpus.sh). First
 # step, no other dependency.
@@ -14,6 +14,17 @@ build-index:
 	docker compose up -d qdrant
 	uv run python scripts/run_ingestion.py
 	uv run python scripts/build_index.py
+	uv run python scripts/build_lexicon.py
+
+# fastText vectors for the lexical_field tool: downloads the pretrained French file
+# once (1.3 GB), keeps what the corpus needs (104 MB, 20 s). After build-index.
+FASTTEXT := models_cache/fasttext/cc.fr.300.vec.gz
+build-vectors:
+	mkdir -p $(dir $(FASTTEXT))
+	test -f $(FASTTEXT) || { curl -fL -o $(FASTTEXT).part \
+		https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.fr.300.vec.gz \
+		&& mv $(FASTTEXT).part $(FASTTEXT); }
+	uv run python scripts/build_vectors.py
 
 # Native ml_service setup (docs/legacy/dockerization.md, feat/native-ml-service) --
 # the fast, default path for dense/sparse embedding and cross-encoder
@@ -24,6 +35,15 @@ build-index:
 # docker-compose.yml. See scripts/setup_ml_service.sh.
 setup-ml-service:
 	./scripts/setup_ml_service.sh
+
+# One MCP server in the background for every Claude Code session (.mcp.json points to it):
+# 6.3 GB once instead of per session. Run it again after a code change or build-index.
+mcp:
+	docker compose up -d --wait qdrant
+	uv run --group mcp python -m scripts.serve_mcp start
+
+mcp-stop:
+	uv run --group mcp python -m scripts.serve_mcp stop
 
 # Brings up qdrant, api, and frontend, building any image that's missing
 # or stale. api talks to native ml_service via ML_SERVICE_URL, which

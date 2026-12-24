@@ -41,7 +41,7 @@ entities:
   - brick-retrieval-service
 - id: ms-phase4-mcp-server
   name: 'Phase 4: MCP server and tracing'
-  summary: 'MCP tools for the agent, every call traced. Served: search, read_span, write_trace. Left: trace metrics,
+  summary: 'MCP tools, every call traced. Served: search, read_span, the four harness tools, write_trace. Left: trace metrics,
     server over the phase 3 service.'
   status: in_progress
   success_criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct
@@ -64,8 +64,8 @@ entities:
   - ms-phase4-mcp-server
 - id: ms-phase6-ontology
   name: 'Phase 6: terms and schema'
-  summary: 'What query-time extraction needs; schema v2 in place. Left: computed Termes (nouns, multi-word terms), rule for
-    attested lines.'
+  summary: 'Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule
+    for attested lines.'
   status: in_progress
   success_criterion: No relation without verbatim quote; attested lines found by two independent runs;
     no loss on the lines already reviewed.
@@ -108,11 +108,11 @@ entities:
   effort_days: 2-3
 - id: ms-phase7-agent-harness
   name: 'Phase 7: agent harness'
-  summary: 'Typology, trace and loop (dissect v4) in place. Left: tools beyond search, by query type, then comparison with
-    dissect v3 and beta data.'
+  summary: 'Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6. Left:
+    tool docs, beta data.'
   status: in_progress
-  success_criterion: 'To set with the user before the run. Proposed: on a few complex questions, the user prefers the
-    trace and answer to the dissect skill alone, blind; every textual link has its quote.'
+  success_criterion: 'Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly.
+    Not met: undecided.'
 ---
 
 Declared milestones. Add entries with `.hooks/new.py entity milestone`.

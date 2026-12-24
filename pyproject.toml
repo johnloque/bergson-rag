@@ -15,9 +15,16 @@ dependencies = [
     # a name only ever pulled in transitively isn't a dependency this
     # project's own pyproject.toml can rely on staying resolved.
     "httpx==0.28.1",
+    # Imported by src/lexicon/; same reason as httpx.
+    "numpy==2.5.2",
     # Used by the brain/ memory hooks run through `uv run`.
     "pyyaml==6.0.3",
     "qdrant-client==1.19.0",
+    # Imported by src/lexicon/field.py; already there through sentence-transformers,
+    # same reason as httpx.
+    # Imported by src/lexicon/groups.py; same reason as scipy just below.
+    "scikit-learn==1.9.0",
+    "scipy==1.18.0",
     "sentence-transformers==5.7.0",
     "snowballstemmer==3.1.1",
     "spacy==3.8.15",
@@ -40,7 +47,6 @@ dev = [
 ]
 eval = [
     "ranx==0.3.21",
-    "scipy>=1.18.0",
 ]
 mcp = [
     "mcp==2.3.0",

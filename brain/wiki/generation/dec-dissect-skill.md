@@ -7,7 +7,7 @@ summary: A single SKILL.md (/dissect) holds the philosophy-teacher answer method
 status: active
 decided_on: 2026-12-04
 created: &id001 2026-12-04
-updated: 2026-12-16
+updated: 2026-12-21
 verified: unchecked
 entities:
 - brick-generation-harness
@@ -52,3 +52,5 @@ First `.claude/skills/dissect/SKILL.md`, not yet run. It names the tools it may 
 After exp-s11-agent-query-strategy (one step of sub-questions does as well as iterating), the skill searches the question as typed, then runs one pass of 0 to 4 sub-questions, at most 5 searches, with no further round. Reading rules kept. It names no author, works or language: the corpus tools give them (dec-retrieval-engine-reusable-for-the-whole-media-libr). The first version is frozen in eval/s11/dissect_v1.md for S11 variant D (src-user-direction-on-simplifying-the-dissect-skill). Then (S11 variant G): passages are chosen by selection rules, ranked by how directly each alone answers, and listed before the answer, which cites them in the order of its argument; v2 frozen in eval/s11/dissect_v2.md.
 
 2026-12-16: reading rule added on images and style (gather, sort by what each makes grasped, analyse a few from their quotes), suggested by the user. Not measured; the S11 scores are for the version without it.
+
+2026-12-21: the current version is v4, kept after the comparison with v3 (dec-keep-dissect-v4-for-its-trace).

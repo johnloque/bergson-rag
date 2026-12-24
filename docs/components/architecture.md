@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-17. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-18. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -32,14 +32,18 @@ existing dev database, unread.
 
 ## MCP trial server
 
-A layer over the retrieval engine: same ranking, no LLM call. Two read-only tools, and one that writes
-the agent's trace:
+A layer over the retrieval engine and the lexical service: same ranking, no LLM call. Five read-only
+tools, and one that writes the agent's trace:
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `search` | `query`, `k` (5 by default, 10 at most), `work_ids` (optional), `trace_id` and `question_id` (optional) | The best passages, each with its id, a ready-to-use reference and its verbatim text |
+| `search` | `queries` (1 to 4, each with its `query`, and optional `work_ids` and `question_id`), `k` per query (5 by default, 10 at most), `trace_id` (optional) | The best passages of each query, each passage once, with its id, a ready-to-use reference, its verbatim text (or `text_in`, see below) and its rank in each search that found it |
 | `read_span` | `passage_id`, `start_word` (0 by default), `trace_id` and `question_id` (optional) | Up to 800 words of one passage from that word |
-| `write_trace` | `trace_id` (omitted to open), `question` and `types` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions and the passages unaccounted for |
+| `uses_by_work` | `term`, `work_ids` (optional), `family` (true by default), `leads_per_work` (2 by default, 24 at most in all), `trace_id` and `question_id` (optional) | Occurrences and rate per 10,000 words in each work, the forms counted, and leads: passage ids with a 20-word extract |
+| `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
+| `lexical_field` | `terms` (1 to 4, taken together), `mode` (`term` by default, or `concept`), `limit` (20 by default, 50 at most), `trace_id` and `question_id` (optional) | From a term, the nearest words of the corpus with similarity and total; from a concept, the words over-represented in its passages, grouped, with occurrences inside and expected, passages and total, and the expressions that stand out. No passage, nothing by work |
+| `sort_uses` | `term`, `work_ids` (optional), `correct_form` (false by default), `family` (false by default), `trace_id` and `question_id` (optional) | Occurrences grouped by context, 2 to 6 unnamed groups, each with its size, works, forms and 2 to 5 short contexts (leads); the silhouette beside that of a cloud without groups; the link of the groups with forms and works. Under 20 occurrences, contexts only |
+| `write_trace` | `trace_id` (omitted to open), `question`, `types` and `hypothesis` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions, the passages unaccounted for and the works not covered |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
 its beginning and marked `truncated`; `read_span` with `start_word` set to the returned `end_word` gives
@@ -47,26 +51,116 @@ the rest. The audit plan asked for 80-word excerpts; whole passages keep Bergson
 long passages, choosing the part closest to the question kept the key sentence no more often than taking
 the beginning (indicative: one sentence per passage, picked by the agent).
 
+In a trace, a passage whose beginning an earlier call gave (a `search`, or a `read_span` from word 0) comes
+back without its text: `text_in` names that call. It still counts as returned by the new call, and
+`read_span` gives the text again, outside the 40 searches. On the seven C01 queries sent in three calls, 7
+texts of 63 are left out: 136,840 characters instead of 149,624 (-9 %), same rankings, same time.
+
+Every tool answers in JSON without indentation: 4 % less for `search` (130,978 characters on the same calls,
+about 85 % of them passage text), about 30 to 40 % less for `uses_by_work` and `cooccurrence`. A null, a zero or an empty list that tells
+something stays (`g2`, `absent_from`, `truncated`); `call_id` is left out when there is no trace. This serves
+clients that read the text version. Claude Code (2.1.353) gives its model the structured version, which it
+compacts itself: there, only the texts left out make an answer shorter.
+
+Claude Code replaces an MCP answer over some 50,000 characters by a 2 KB preview (measured on 2.1.353: 45,000
+pass, 52,000 do not), unless the tool declares more. `search` declares 250,000 (`anthropic/maxResultSizeChars`
+in its `_meta`), above its longest answer: four queries of ten passages, 104,285 characters, reach an isolated
+`claude -p` whole. Another client may have a limit of its own.
+
 The server also tells the agent to quote word for word, to give the passage id of every quote, and to say
 when the passages do not answer.
 
 **Trace of a reasoning** (`src/trace/`): one JSON file per question in `data/traces/` (`--traces` to
 change it), gitignored since it holds quotes. A search or read_span given a `trace_id` and a
-`question_id` is logged in that trace by the server. `write_trace` adds questions of the tree (rooted in
+`question_id` is logged in that trace by the server, each query of a `search` as a call of its own.
+`write_trace` adds questions of the tree (rooted in
 the user's question, `q0`), relations the passages state and the agent's moves, signed as interpretation.
 Every quote is checked word for word against a passage that a call of the trace returned, relations
 against `knowledge/schema.yaml`, the tree against its rules; one failing item and nothing is stored.
-Search calls are capped at 40 per trace. A trace closes with at least one counter-check, and only when
-every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why.
+A question may carry a `hypothesis`, a claim about the texts written before any call for it; an `astonishment` move says
+what the passages read make of it and what in them is astonishing in its light, and rests on at least one relation or quote. Neither is required.
+Searches are capped at 40 per trace, one per query; a `search` asking for more than what is left runs none. A trace closes with at least one counter-check, and only when
+every returned passage is used (in a relation or a quote) or set aside by a `sets_aside` move that says why,
+five passages at most under one reason. When a question of type 4 is in the tree, every work where
+`uses_by_work` found a term must also have a question of its own (`work`, one per question) or be set aside
+(`works`); `uncovered_works` lists those left. Nothing is asked if `uses_by_work` was not called. A natural stop also needs
+every question answered or reshaped, and at least one passage read in each work that a question answers for; a
+stop at the limit of 40 may leave questions open. The server cannot force an agent to close its trace.
 
-**Connect Claude Code** (Qdrant running, index built):
+**Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
+build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in
+`data/processed/lexicon/` (4.5 MB, 4 s); an index older than the chunks is refused. A word is counted with its
+family by a suffix rule (*virtualité* and *virtuellement* with *virtuel*), each lemma apart; an expression is
+consecutive lemmas with nothing between. Its passages are **leads**: logged apart in the trace, not quotable
+until `read_span` or `search` returns them, with nothing to account for. Lexical calls have their own limit of
+40. The agent stays critical of every output: it uses what serves the question and leaves the noise. On *virtuel*: 6 ms, 4,500 characters, 1,500 without leads (the first call takes 0.2 s).
 
-```sh
-claude mcp add bergson -- uv run --directory /path/to/bergson-rag --group mcp python -m src.mcp_server.main
-```
+`cooccurrence` counts by sentence (21,584 hold a word). G2 is computed over the works searched and again within
+each work. Nothing is ranked or scored for a term under 10 sentences; a partner (noun, adjective, verb or proper
+noun) needs 3 shared sentences and G2 >= 10.8, and is marked fragile under 5. Only the terms asked for are grouped
+in families: as a partner of *virtuel*, *réel* has 52 sentences; asked for as a pair, 63, with *réalité*. A pair
+where one term is counted in the other (*élan*, *élan vital*) is left out with a warning. The lead is the sentence
+where the two words are closest. On *virtuel*: 19 ms, 4,200 characters; a pair 5 ms, 1,800 (*virtuel* and *possible*); four terms 9 ms.
 
-Add `--http` to the server command for local streamable HTTP, at `http://127.0.0.1:8200/mcp`.
-Add `--log calls.jsonl` to append one JSON line per tool call: tool, arguments, passage ids returned,
+The same script builds the **inventory of expressions** (`src/lexicon/expressions.py`, 901 of them, 0.1 s):
+noun + adjective, adjective + noun, noun + *de* + noun with or without an article, with 5 occurrences, G2 >= 10.8 among the pairs of the same
+pattern, and a C-value of 5 at least, which removes what lives only inside a longer expression. Each one is linked to
+its head and its modifier, a link of form and not of sense. *Vivant*, which spaCy
+often reads as a verb (*être vivant*, *corps vivant*), is corrected to the adjective when the index is built. `lexical_field` serves it.
+
+`lexical_field` (`src/lexicon/field.py`) rests on **fastText vectors** (`src/lexicon/vectors.py`), pretrained on general
+French. `make build-vectors` downloads the source once (1.3 GB) and keeps the lemmas of the corpus and the 200,000 most
+frequent general words: 104 MB in `data/processed/fasttext/`, in 20 s. The matrix is read from disk on demand.
+Without it, or with lemmas that have changed, the tool says what to run and the others still work.
+
+- Mode `term`: nearest lemmas (noun, verb or adjective, 3 occurrences or more) to the vector of the word, or to the mean
+  for an expression or several terms; the mean of an expression is marked as vague. *Virtuel* gives *réel* 0.64 to
+  *invisible* 0.42 over 50 words.
+- Mode `concept`: log-odds with the corpus as prior, between the passages that hold the concept (with its family) and the
+  others of the same works; z >= 3 and at least 10 passages. `expected` is computed work by work, so a word that
+  only belongs to a work's subject shows a smaller gap. The first 60 words are grouped by average linkage (cosine
+  distance 0.6, not validated); those beyond `limit` are only named in their group. What rests on one or two passages is flagged.
+- On *virtuel*: 1,100 characters and 3 ms for a term, 3,000 and 25 ms for a concept; the first calls take 0.25 s and 0.15 s
+  without warm-up, and the process grows by about 135 MB at its peak.
+
+`sort_uses` (`src/lexicon/groups.py`) computes one BGE-M3 **token vector** per occurrence on demand: 60 words of context
+on each side, ColBERT head at the pinned revision, mean over the word's sub-tokens (`DenseEmbedder.token_vectors`, on the
+model `search` already holds). Then k-means, 2 to 6 groups, the best silhouette kept, fixed seed.
+
+- k-means cuts anything. The same cut on five clouds of the same mean and spread, without groups, gives a landmark: at
+  or under it, the tool says the cut is no clearer, and still shows it.
+- The groups' link with forms and with works is Cramér's V, corrected for small samples; a warning from 0.4 (not validated).
+- `correct_form` subtracts the mean vector of each form (of all, for a form seen under 5 times). The vectors of the last
+  term are kept, so asking again with it takes under a second.
+- The family is left out by default, unlike the other tools: the groups would follow the lemma (26 of the 27
+  *virtualité(s)* together).
+- Over 500 occurrences, 500 spread evenly over the text are compared, and the answer says so.
+- The call holds the engine lock: a `search` waits for it. With `ML_SERVICE_URL` set, the remote model gives no token
+  vectors and the tool says so; it never loads a second model.
+
+| Term | Occurrences | Groups | Silhouette / without groups | Time | Characters |
+|---|---|---|---|---|---|
+| *virtuel* | 133 | 97, 36 (singular, plural) | 0.140 / 0.079 | 9 s | 2,500 |
+| the same, corrected | 133 | 41, 37, 28, 27 | 0.052 / 0.056 | 0.3 s | 4,000 |
+| *possible* in MM, EC, PM | 313 | 206, 107 | 0.103 / 0.096 | 15 s | 2,400 |
+| the same, corrected | 313 | 204, 109 | 0.070 / 0.074 | 0.6 s | 2,300 |
+| *durée* | 685, 500 compared | 257, 243 | 0.042 / 0.041 | 23 s | 2,300 |
+
+All models loaded, the process holds 5.3 GB of GPU memory, no more after these calls than before.
+
+**Connect Claude Code** (index built): `make mcp`, then approve the `bergson` server when Claude Code asks, in this
+project; `.mcp.json` points to `http://127.0.0.1:8200/mcp`. If the server is off, its tools are missing.
+
+- `make mcp` (`scripts/serve_mcp.py`) starts Qdrant, then one server in the background for all sessions, and
+  returns once a search has answered (about 20 s). Run it again after a code change or `make build-index`: it
+  replaces the server it started before. `make mcp-stop` ends it. Neither touches a program that holds the port
+  without having been started this way. Log and pid: `data/mcp/`, gitignored.
+- The server holds 6.3 GB at rest, 7.5 GB at most during `sort_uses`, out of 16: one copy per session would not fit.
+- Searches pass one at a time: with two clients at once, 2.3 s and 5.7 s instead of about 2 s each;
+  `uses_by_work` answers meanwhile.
+
+Over stdio, without `make mcp`: `claude mcp add bergson -- uv run --directory /path/to/bergson-rag --group mcp
+python -m src.mcp_server.main`. In the server command, add `--log calls.jsonl` to append one JSON line per tool call: tool, arguments, passage ids returned,
 time taken, and over HTTP the client's `X-Run-Id` header (used by spike S11). Failed calls are not logged.
 
 **Check it without an LLM**: `uv run --group mcp python -m eval.scripts.check_mcp` compares its rankings
@@ -111,7 +205,9 @@ FastAPI.
   - The existing API delegates to it, so the interface does not change.
   - Configuration centralised in one file.
 - **Phase 4, MCP server.**
-  - Start from the trial server; add `list_works`, the agent harness tools and the trace tool. `neighbors` over a
+  - Start from the trial server, which has the trace tool and the four harness tools, chosen by the agent by need
+    (decided on 2026-12-18; `uses_by_work`, `cooccurrence`, `lexical_field` and `sort_uses`, all served). An expression such as *élan vital* counts as one term. They return
+    leads, quotable only once read; no `list_works`. `neighbors` over a
     graph of the whole corpus has no object since 2026-12-17 (relations are extracted only at query time).
   - Stdio first; Claude Code is the primary client.
   - Every call traced in SQLite (`tool_calls`, latency per stage), with optional OpenTelemetry spans

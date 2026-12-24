@@ -33,7 +33,8 @@ Status as of 2026-12-13. Derived from `brain/wiki/corpus/`; the memory is the so
 - **Metadata errors.** *Le Rire* is dated 1932 against a 1924 edition. The EDIC `sourceDesc`, the
   1907_EC apostrophes and the untyped divs of 1900_R and 1922_DS are fixed in the pinned corpus.
 - **Noise.** 39 chunks are under 20 words (headings encoded as paragraphs, e.g. "I", "II"). The spaCy
-  lemmas are computed but unused.
+  lemmas feed the lexical index (`scripts/build_lexicon.py`), not search; some are wrong, so `uses_by_work`
+  shows the forms it counted. One error is corrected when that index is built: *vivant* read as a verb (181 times).
 
 ## To implement (phase 2, proposed)
 

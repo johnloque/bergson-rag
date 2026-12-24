@@ -30,7 +30,7 @@ generated: true
 - Open tasks: none yet
 
 ## ms-phase4-mcp-server: Phase 4: MCP server and tracing [in_progress]
-- Scope: MCP tools for the agent, every call traced. Served: search, read_span, write_trace. Left: trace metrics, server over the phase 3 service.
+- Scope: MCP tools, every call traced. Served: search, read_span, the four harness tools, write_trace. Left: trace metrics, server over the phase 3 service.
 - Success criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct ranking; 100% calls traced.
 - Effort (days): 3-4
 - Waits for: ms-phase3-retrieval-service
@@ -45,21 +45,19 @@ generated: true
 - Open tasks: none yet
 
 ## ms-phase6-ontology: Phase 6: terms and schema [in_progress]
-- Scope: What query-time extraction needs; schema v2 in place. Left: computed Termes (nouns, multi-word terms), rule for attested lines.
+- Scope: Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule for attested lines.
 - Success criterion: No relation without verbatim quote; attested lines found by two independent runs; no loss on the lines already reviewed.
 - Waits for: ms-phase0-spikes
 - Open tasks:
   - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
-  - `task-multi-word-terms-with-their-head-and-modifier-link` (p2, todo): POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
-- Scope: Typology, trace and loop (dissect v4) in place. Left: tools beyond search, by query type, then comparison with dissect v3 and beta data.
-- Success criterion: To set with the user before the run. Proposed: on a few complex questions, the user prefers the trace and answer to the dissect skill alone, blind; every textual link has its quote.
+- Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6. Left: tool docs, beta data.
+- Success criterion: Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly. Not met: undecided.
 - Open tasks:
-  - `task-compare-the-harness-with-dissect-v3` (p1, todo): A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review.
-  - `task-serve-the-harness-tools-over-mcp` (p1, todo): lookup_terms, uses of a word by work, lexical fields both ways, co-occurrence with specificity, token vectors sorting a term's uses, list_works.
+  - `task-record-the-whole-inquiry-in-the-trace` (p1, todo): Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
-  - `task-expose-the-grouping-of-words-around-a-concept-as-a` (p2, todo): Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met).
+  - `task-discuss-an-answer-with-the-agent` (p2, todo): The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
 
 ## ms-phase8-interface: Phase 8: interface enrichment [upcoming]
@@ -67,7 +65,9 @@ generated: true
 - Success criterion: The graphical display of the traces succeeds (user, 2026-12-18); existing tests green.
 - Effort (days): 5-8
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
-- Open tasks: none yet
+- Open tasks:
+  - `task-display-the-inquiry` (p1, todo): Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09.
+  - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
 
 ## Tasks outside the open milestones
 

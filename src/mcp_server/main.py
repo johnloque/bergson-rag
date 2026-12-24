@@ -46,7 +46,7 @@ from src.api.dependencies import (
     get_reranker,
     get_sparse_embedder,
 )
-from src.ids import CORPUS_ID
+from src.corpus import load_corpus
 from src.lexicon.cooccurrence import MAX_PARTNERS, MAX_TERMS, Cooccurrences
 from src.lexicon.cooccurrence import cooccurrence as find_cooccurrence
 from src.lexicon.field import MAX_WORDS as MAX_FIELD
@@ -75,21 +75,31 @@ SEARCH_SIZE = {"anthropic/maxResultSizeChars": 250_000}
 # to the question kept the key sentence no more often than the beginning.
 MAX_WORDS = 800
 
+CORPUS = load_corpus()
+
 INSTRUCTIONS = (
-    "Passages from the works of Henri Bergson, in French. search returns whole passages, except "
-    "the long ones, cut after 800 words: read the rest with read_span when you rely on them. Quote "
-    "only text returned by these tools, word for word, and give the passage_id of every quote in "
-    "square brackets, e.g. [bergson_1907_EC_s3_p15]. If the passages do not answer the question, "
-    "say so. uses_by_work, cooccurrence and sort_uses return counts and leads, passage ids with a "
-    "short extract: open a lead with read_span before you quote it or rely on it. lexical_field "
-    "returns words, not passages. Judge what any tool "
-    "returns: scores and counts are hints, and some of it is noise; let an unforeseen result "
+    f"Passages from the works of {CORPUS.author}, in {CORPUS.language}. search returns whole "
+    "passages, except the long ones, cut after 800 words: read the rest with read_span when you "
+    "rely on them. Quote only text returned by these tools, word for word, and give the passage_id "
+    f"of every quote in square brackets, e.g. [{CORPUS.example_passage_id}]. If the passages do "
+    "not answer the question, say so. uses_by_work, cooccurrence and sort_uses return counts and "
+    "leads, passage ids with a short extract: open a lead with read_span before you quote it or "
+    "rely on it. lexical_field returns words, not passages. Judge what any tool returns: scores "
+    "and counts are hints, and some of it is noise; let an unforeseen result "
     "raise the next question, and settle what it is worth after reading. To keep the record of an "
     "inquiry, open it with write_trace, wait for its answer, then pass its trace_id "
     "and the question_id each call serves to the other tools (in search, one per query); the "
     "server logs those calls. The lexical tools (uses_by_work, cooccurrence, lexical_field, "
     "sort_uses) answer only within a trace. "
     f"At most {MAX_CALLS} searches, one per query, and {MAX_LEAD_CALLS} lexical calls per trace."
+)
+SEARCH_DESCRIPTION = (
+    f"Find the passages of {CORPUS.citation_author} most relevant to each query. Passages come "
+    "query by query, best first; one that several queries find is given once, its ranks saying "
+    "which. A passage over 800 words is cut to its beginning (truncated is true); read_span gives "
+    "the rest. In a trace, a passage whose text an earlier call gave comes without it: text_in "
+    "names that call, and read_span gives the text again if you no longer have it. Each query "
+    "takes a few seconds and counts as one search."
 )
 TRACES = Path("data/traces")
 PROCESSED = Path(__file__).resolve().parents[2] / "data" / "processed"
@@ -102,7 +112,7 @@ _fields_lock = threading.Lock()
 _call_log: Path | None = None
 
 
-server = MCPServer("bergson", instructions=INSTRUCTIONS, log_level="WARNING")
+server = MCPServer(CORPUS.id, instructions=INSTRUCTIONS, log_level="WARNING")
 READ_ONLY = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
 WRITES = ToolAnnotations(
     read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False
@@ -145,7 +155,7 @@ class SpanOut(BaseModel):
 
 
 class SearchQuery(BaseModel):
-    query: str = Field(min_length=1, description="Question or keywords, in French")
+    query: str = Field(min_length=1, description=f"Question or keywords, in {CORPUS.language}")
     question_id: QuestionId = None
     work_ids: list[str] | None = Field(
         default=None, description=f"Limit to these works: {', '.join(WORKS)}"
@@ -280,7 +290,7 @@ def lemma_of(form: str) -> str | None:
     return get_lexicon().sure_lemmas.get(form)
 
 
-traces = TraceService(JsonTraceStore(TRACES), passage_text, CORPUS_ID, WORKS, lemma_of)
+traces = TraceService(JsonTraceStore(TRACES), passage_text, CORPUS.id, WORKS, lemma_of)
 
 
 def begin_traced(trace_id: str | None, question_id: str | None, tool: str, arguments: dict):
@@ -333,7 +343,7 @@ def log_call(
     line = {
         "time": datetime.now(UTC).isoformat(timespec="milliseconds"),
         "run": headers.get("x-run-id"),
-        "corpus_id": CORPUS_ID,
+        "corpus_id": CORPUS.id,
         "tool": tool,
         "arguments": arguments,
         "passage_ids": passage_ids,
@@ -404,7 +414,8 @@ def citation(work_id: str, passage_id: str, page_start: dict, page_end: dict) ->
     first, last = page_start["display"], page_end["display"]
     pages = f"p. {first}" if first == last else f"p. {first}-{last}"
     text = f"« {meta.text_title} » ({meta.text_year}), " if meta.text_title else ""
-    return f"Bergson, {text}{meta.work_title} ({meta.work_year}), {pages} [{passage_id}]"
+    work = f"{meta.work_title} ({meta.work_year})"
+    return f"{CORPUS.citation_author}, {text}{work}, {pages} [{passage_id}]"
 
 
 def ranking(query: str, k: int, work_ids: list[str] | None) -> list[RerankedChunk]:
@@ -420,7 +431,7 @@ def ranking(query: str, k: int, work_ids: list[str] | None) -> list[RerankedChun
         return rerank(query, candidates, get_reranker())[:k]
 
 
-@server.tool(annotations=READ_ONLY, meta=SEARCH_SIZE)
+@server.tool(annotations=READ_ONLY, meta=SEARCH_SIZE, description=SEARCH_DESCRIPTION)
 def search(
     queries: Annotated[
         list[SearchQuery],
@@ -434,12 +445,6 @@ def search(
     trace_id: TraceId = None,
     ctx: Context = None,
 ) -> Annotated[CallToolResult, SearchOut]:
-    """Find the passages of Bergson most relevant to each query. Passages come query by query, best
-    first; one that several queries find is given once, its ranks saying which. A passage over 800
-    words is cut to its beginning (truncated is true); read_span gives the rest. In a trace, a
-    passage whose text an earlier call gave comes without it: text_in names that call, and read_span
-    gives the text again if you no longer have it. Each query takes a few seconds and counts as one
-    search."""
     check_works([work for q in queries for work in q.work_ids or ()])
     arguments = [{"query": q.query, "k": k, "work_ids": q.work_ids} for q in queries]
     call_ids = begin_searches(trace_id, queries, arguments)
@@ -487,7 +492,7 @@ def search(
 @server.tool(annotations=READ_ONLY)
 def read_span(
     passage_id: Annotated[
-        str, Field(description="As returned by search, e.g. bergson_1907_EC_s3_p15")
+        str, Field(description=f"As returned by search, e.g. {CORPUS.example_passage_id}")
     ],
     start_word: Annotated[int, Field(ge=0, description="First word to read")] = 0,
     trace_id: TraceId = None,

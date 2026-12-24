@@ -19,5 +19,5 @@ generated: true
 | task-charts-of-the-lexical-tools | p2 | todo | ms-phase8-interface | Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits. |
 | task-check-assistant-ui-with-the-current-frontend-stack | p2 | todo | ms-phase8-interface | Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. |
 | task-replace-the-chat-shell-with-assistant-ui | p2 | todo | ms-phase8-interface | Threads, composer and streaming on assistant-ui, fed by a FastAPI data stream endpoint; one component per retrieval tool. |
-| task-per-corpus-configuration-layer | p2 | todo |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |
+| task-per-corpus-configuration-layer | p2 | doing |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |
 | task-render-the-tool-widgets-through-mcp-apps | p3 | todo | ms-phase8-interface | Optional: same widgets in Claude Desktop and in the app, through a restricted host route. |

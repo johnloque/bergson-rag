@@ -76,34 +76,79 @@ def _tasks(b: Brain) -> list[dict]:
     return [d.fm for d in b.docs_of("task") if isinstance(d.fm.get("id"), str)]
 
 
+CLOSED_MILESTONES = ("reached", "dropped")
+OPEN_TASKS = ("todo", "doing")
+
+
+def _task_line(t: dict) -> str:
+    return f"- `{t['id']}` ({_s(t.get('priority'))}, {_s(t.get('status'))}): {_s(t.get('summary'))}"
+
+
 def render_roadmap(b: Brain) -> str:
-    out = _front("roadmap") + ["# Roadmap", "", HEADER, ""]
-    milestones = [e for i, e in b.entities.items() if b.ids[i][0] == "milestone"]
+    """What remains to do, as of now: reached or dropped milestones, done or dropped tasks and
+    finished experiments are left out."""
+    out = _front("roadmap") + [
+        "# Roadmap",
+        "",
+        HEADER,
+        "",
+        "> Only what remains: reached and dropped milestones, done and dropped tasks, finished",
+        "> experiments are left out.",
+        "",
+    ]
+    milestones = [
+        e
+        for i, e in b.entities.items()
+        if b.ids[i][0] == "milestone" and e.get("status") not in CLOSED_MILESTONES
+    ]
+    open_ids = {e["id"] for e in milestones}
 
     def key(e):
         d = to_date(e.get("target_date"))
         return (str(d) if d else "9999-99-99", e["id"])
 
-    tasks = _tasks(b)
+    def ms_of(t):
+        m = t.get("milestone")
+        return m[0] if isinstance(m, list) and m else m
+
+    tasks = sorted(
+        (t for t in _tasks(b) if t.get("status") in OPEN_TASKS),
+        key=lambda t: (str(t.get("priority")), t["id"]),
+    )
     for e in sorted(milestones, key=key):
         d = to_date(e.get("target_date"))
-        out.append(
-            f"## {e['id']}: {_s(e.get('name'))} [{_s(e.get('status'))}] target {d if d else 'none'}"
-        )
+        target = f", target {d}" if d else ""
+        out.append(f"## {e['id']}: {_s(e.get('name'))} [{_s(e.get('status'))}{target}]")
+        out.append(f"- Scope: {_s(e.get('summary'))}")
         out.append(f"- Success criterion: {_s(e.get('success_criterion'))}")
         if e.get("effort_days"):
             out.append(f"- Effort (days): {_s(e.get('effort_days'))}")
-        if e.get("delivers"):
-            out.append(f"- Delivers: {', '.join(sorted(map(str, e['delivers'])))}")
-        if e.get("depends_on"):
-            out.append(f"- Depends on: {', '.join(sorted(map(str, e['depends_on'])))}")
-        counts = {s: 0 for s in ("todo", "doing", "done", "dropped")}
-        for t in tasks:
-            ms = t.get("milestone")
-            ms = ms[0] if isinstance(ms, list) and ms else ms
-            if ms == e["id"] and t.get("status") in counts:
-                counts[t["status"]] += 1
-        out.append("- Tasks: " + " | ".join(f"{k} {v}" for k, v in counts.items()))
+        waits = sorted(str(m) for m in e.get("depends_on") or [] if str(m) in open_ids)
+        if waits:
+            out.append(f"- Waits for: {', '.join(waits)}")
+        mine = [t for t in tasks if ms_of(t) == e["id"]]
+        if mine:
+            out.append("- Open tasks:")
+            out += ["  " + _task_line(t) for t in mine]
+        else:
+            out.append("- Open tasks: none yet")
+        out.append("")
+    loose = [t for t in tasks if ms_of(t) not in open_ids]
+    if loose:
+        out += ["## Tasks outside the open milestones", ""]
+        out += [_task_line(t) for t in loose]
+        out.append("")
+    planned = sorted(
+        (
+            d.fm
+            for d in b.notes()
+            if d.fm.get("type") == "experiment" and d.fm.get("status") == "planned"
+        ),
+        key=lambda fm: str(fm.get("id")),
+    )
+    if planned:
+        out += ["## Planned experiments", ""]
+        out += [f"- `{fm['id']}`: {_s(fm.get('summary'))}" for fm in planned]
         out.append("")
     return "\n".join(out).rstrip("\n") + "\n"
 

@@ -5,13 +5,13 @@ entities:
 - id: ms-phase0-spikes
   name: 'Phase 0: feasibility spikes'
   summary: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
-  status: upcoming
+  status: in_progress
   success_criterion: Eight spike notes and a store decision record; S1 capped at 3 days.
   effort_days: 6-9
 - id: ms-phase1-eval-baseline
   name: 'Phase 1: evaluation baseline'
   summary: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
-  status: upcoming
+  status: in_progress
   success_criterion: At least 30 questions; deterministic replay under 5 min with no network.
   effort_days: 3-4
   depends_on:
@@ -21,12 +21,10 @@ entities:
 - id: ms-phase2-stable-corpus
   name: 'Phase 2: corpus as source of truth'
   summary: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
-  status: upcoming
+  status: reached
   success_criterion: Two rebuilds give identical ids and hashes; replay delta recall@10 = 0 +/- 1 item; rebuild
     time measured.
   effort_days: 4-6
-  depends_on:
-  - ms-phase1-eval-baseline
   delivers:
   - brick-stable-passage-ids
 - id: ms-phase3-retrieval-service

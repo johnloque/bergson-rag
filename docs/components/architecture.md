@@ -100,6 +100,12 @@ FastAPI.
   - Stdio first; Claude Code is the primary client.
   - Every call traced in SQLite (`tool_calls`, latency per stage), with optional OpenTelemetry spans
     and no external export.
+- **Reuse for other corpora** (long-term goal; Bergson becomes one corpus among others).
+  - One configuration per corpus: language, linguistic tools, segmentation rules, reference format,
+    retrieval parameters to recalibrate.
+  - The MCP texts that still name Bergson (server name, instructions, citation format, `search`
+    description) come from that configuration; the dissect skill already names no author.
+  - Every traced call records the corpus it searched.
 - **Phase 8, interface (low priority).**
   - `GET /works` replaces `lib/works.ts`.
   - Display spans and the channel each result comes from.

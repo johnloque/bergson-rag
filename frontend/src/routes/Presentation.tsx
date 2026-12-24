@@ -43,7 +43,7 @@ export function Presentation() {
           className="flex flex-1 flex-col gap-2 rounded-xl p-5 text-left"
           style={{ border: '0.5px solid var(--hairline)' }}
         >
-          <IconListSearch size={20} style={{ color: 'var(--red)' }} />
+          <IconListSearch size={20} style={{ color: 'var(--accent)' }} />
           <p className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
             Le retrieval
           </p>
@@ -56,7 +56,7 @@ export function Presentation() {
           className="flex flex-1 flex-col gap-2 rounded-xl p-5 text-left"
           style={{ border: '0.5px solid var(--hairline)' }}
         >
-          <IconSparkles size={20} style={{ color: 'var(--red)' }} />
+          <IconSparkles size={20} style={{ color: 'var(--accent)' }} />
           <p className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
             La synthèse
           </p>
@@ -81,7 +81,7 @@ export function Presentation() {
           type="button"
           onClick={() => navigate('/new')}
           className="rounded-lg px-6 py-2 text-sm font-medium text-white"
-          style={{ background: 'var(--red)' }}
+          style={{ background: 'var(--accent)' }}
         >
           Poser ma première question
         </button>

@@ -43,7 +43,7 @@ export function Landing() {
         type="button"
         onClick={() => navigate('/presentation')}
         className="rounded-lg px-6 py-2 text-sm font-medium text-white"
-        style={{ background: 'var(--red)' }}
+        style={{ background: 'var(--accent)' }}
       >
         Commencer
       </button>

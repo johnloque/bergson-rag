@@ -98,7 +98,7 @@ export function FilterControl({ state, onChange, disabled }: FilterControlProps)
         className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg disabled:opacity-50"
         style={{
           border: '0.5px solid var(--hairline)',
-          color: active ? 'var(--red)' : 'var(--ink-2)',
+          color: active ? 'var(--accent)' : 'var(--ink-2)',
           background: open ? 'var(--paper-2)' : 'transparent',
         }}
       >
@@ -108,7 +108,7 @@ export function FilterControl({ state, onChange, disabled }: FilterControlProps)
             data-testid="filter-active-indicator"
             aria-hidden="true"
             className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full"
-            style={{ background: 'var(--red)' }}
+            style={{ background: 'var(--accent)' }}
           />
         )}
       </button>

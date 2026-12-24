@@ -24,14 +24,14 @@ const STEPS: StepData[] = [
   {
     n: 1,
     side: 'left',
-    icon: <IconMessage2 size={15} style={{ color: 'var(--red)' }} />,
+    icon: <IconMessage2 size={15} style={{ color: 'var(--accent)' }} />,
     title: '1 · Poser une question',
     body: 'Une phrase complète (« En quoi la métaphore de la boule de neige représente-t-elle la conception bergsonienne du changement ? ») ou de simples mots-clés pour explorer une thématique (« religion statique dynamique »).',
   },
   {
     n: 2,
     side: 'right',
-    icon: <IconAdjustmentsHorizontal size={15} style={{ color: 'var(--red)' }} />,
+    icon: <IconAdjustmentsHorizontal size={15} style={{ color: 'var(--accent)' }} />,
     title: '2 · Filtrer les sources (optionnel)',
     body: "Par défaut, les paragraphes pertinents sont cherchés dans tous les ouvrages. Limitez la recherche à certains textes en les cochant explicitement ou en définissant une plage chronologique.",
   },
@@ -40,7 +40,7 @@ const STEPS: StepData[] = [
 const STEP_4: StepData = {
   n: 4,
   side: 'left',
-  icon: <IconSparkles size={15} style={{ color: 'var(--red)' }} />,
+  icon: <IconSparkles size={15} style={{ color: 'var(--accent)' }} />,
   title: '4 · Rédiger la réponse',
   body: "Cette interface ne génère pas de réponse : un agent (Claude Code, OpenCode) interroge le même moteur de recherche et rédige une synthèse qui cite les paragraphes retrouvés. Son intégration à l'interface est prévue.",
 }
@@ -49,7 +49,7 @@ function StepMarker({ icon }: { icon: ReactNode }) {
   return (
     <div
       className="flex h-8 w-8 items-center justify-center rounded-full"
-      style={{ background: 'var(--paper)', border: '1.5px solid var(--red)' }}
+      style={{ background: 'var(--paper)', border: '1.5px solid var(--accent)' }}
     >
       {icon}
     </div>
@@ -98,7 +98,7 @@ function Step3Card() {
       style={{ background: 'var(--paper-2)' }}
     >
       <div className="flex items-center gap-2">
-        <IconEye size={18} style={{ color: 'var(--red)' }} />
+        <IconEye size={18} style={{ color: 'var(--accent)' }} />
         <p className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
           3 · Analyser les passages pertinents
         </p>

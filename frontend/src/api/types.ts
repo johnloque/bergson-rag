@@ -168,3 +168,18 @@ export interface ConversationSummaryOut {
 export interface ConversationListResponse {
   conversations: ConversationSummaryOut[]
 }
+
+// GET /traces: the inquiries an agent recorded, newest first (src/api/traces.py).
+export interface TraceHeading {
+  trace_id: string
+  question: string
+  created: string
+  agent: string | null
+  format: number | null
+  state: 'answered' | 'closed' | 'unfinished'
+  questions: number
+  calls: number
+}
+export interface TraceListResponse {
+  traces: TraceHeading[]
+}

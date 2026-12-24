@@ -150,7 +150,7 @@ export function ChunkDetail() {
                 data-testid="chunk-origin-tag"
                 className="rounded-full px-2 py-0.5 text-[11px] font-medium"
                 style={{
-                  color: isRetrieved ? 'var(--ink-2)' : 'var(--red)',
+                  color: isRetrieved ? 'var(--ink-2)' : 'var(--accent)',
                   background: isRetrieved ? 'var(--paper-2)' : 'var(--red-bg)',
                 }}
               >

@@ -1,5 +1,5 @@
 """Where traces live. Beta: one JSON file per trace; SQLite later, behind the same
-three methods, so the service and its fronts do not change."""
+methods, so the service and its fronts do not change."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ class TraceStore(Protocol):
     def exists(self, trace_id: str) -> bool: ...
     def load(self, trace_id: str) -> dict: ...
     def save(self, trace: dict) -> None: ...
+    def ids(self) -> list[str]: ...
 
 
 class JsonTraceStore:
@@ -45,3 +46,6 @@ class JsonTraceStore:
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(trace, ensure_ascii=False, indent=1), encoding="utf-8")
         os.replace(temporary, path)
+
+    def ids(self) -> list[str]:
+        return sorted(p.stem for p in self.directory.glob("*.json") if TRACE_ID.fullmatch(p.stem))

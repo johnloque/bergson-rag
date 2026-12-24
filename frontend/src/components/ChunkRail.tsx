@@ -143,13 +143,13 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
               className="flex w-[130px] shrink-0 flex-col gap-1.5 rounded-lg p-2.5"
               style={{
                 background: 'var(--paper)',
-                border: included ? '1.5px solid var(--red)' : '0.5px solid var(--hairline)',
+                border: included ? '1.5px solid var(--accent)' : '0.5px solid var(--hairline)',
                 opacity: included ? 1 : 0.55,
               }}
             >
               <span
                 className="text-[10px] font-semibold uppercase"
-                style={{ color: included ? 'var(--red)' : 'var(--ink-3)' }}
+                style={{ color: included ? 'var(--accent)' : 'var(--ink-3)' }}
               >
                 {included ? 'Inclus' : 'Exclu'}
               </span>
@@ -233,7 +233,7 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
                   data-included="true"
                   data-origin="neighbor"
                   className="flex w-[130px] shrink-0 flex-col gap-1.5 rounded-lg p-2.5"
-                  style={{ background: 'var(--paper)', border: '1.5px dashed var(--red)' }}
+                  style={{ background: 'var(--paper)', border: '1.5px dashed var(--accent)' }}
                 >
                   {/* No distance badge here (docs/legacy/ROADMAP.md) — unlike
                       PositionFilmstrip's cells, which are always exactly
@@ -246,7 +246,7 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
                       precise but can be wrong. */}
                   <span
                     className="flex items-center gap-1 text-[10px] font-semibold uppercase"
-                    style={{ color: 'var(--red)' }}
+                    style={{ color: 'var(--accent)' }}
                   >
                     <IconArrowsExchange size={11} />
                     Inclus

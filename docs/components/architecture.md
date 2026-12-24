@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-18. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-24. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -17,10 +17,11 @@ Two kinds of client:
 
 ## In place
 
-- **HTTP API.** FastAPI (`src/api/`): retrieval, neighbors and conversation history.
+- **HTTP API.** FastAPI (`src/api/`): retrieval, neighbors, conversation history, and the traces of inquiries, read only.
 - **Persistence.** SQLite (SQLModel): conversations, turns, retrieved chunks (`src/api/models.py`).
 - **Web interface.** React 19, Vite, Tailwind 4, TanStack Query (`frontend/`): search with filters by
-  work and date, a chunk rail, a chunk detail view with its neighbors, curation, conversation history.
+  work and date, a chunk rail, a chunk detail view with its neighbors, curation, conversation history, and the display of an inquiry (`/enquetes`).
+  Fonts served by the app (Bricolage Grotesque, Literata); colours are tokens in `src/index.css`.
 - **Native ML service** for the embedders and the reranker (`src/ml_service/`).
 - **Docker Compose stack**: Qdrant, API, frontend.
 - **CI**: ruff, fast pytest, oxlint, vitest, build.
@@ -98,6 +99,8 @@ traces have no `format` and stay readable, an absent field meaning "not recorded
 - `repeated_words`, noted by the server: words an earlier lexical call returned and that the call says again, those of the
   user's question excepted: in the same form, or in an inflected one (`as`: *systèmes* for *système*) when the lexical
   index gives that form one lemma at least 95 times in 100. Never another word of the family;
+- `repeated_terms`, noted by the server on a query: the terms put to earlier lexical calls that it says again, with those
+  calls (`term`, `calls`, `as`). Those of the user's question count too, since the agent chose to look into them;
 - `verdicts`, on `astonishment` or `answers`: `confirmed`, `partly`, `refuted` or `open` for a question's hypothesis. A move
   that judges several questions gives each its note and, unless `open`, its evidence. The last verdict holds. A natural stop
   needs one for each answered question that has a hypothesis;
@@ -106,6 +109,23 @@ traces have no `format` and stay readable, an absent field meaning "not recorded
 
 `left_out` is computed, not stored: for each answered question, the settled children on which its answer does not rest,
 directly or not. It is a hint given while the agent can still write the answer again, never a refusal.
+
+**Display of a trace.** Four read-only routes of the HTTP API (`src/api/traces.py`, `src/api/lexicon.py`), no LLM and no model loaded:
+
+| Route | Returns |
+|---|---|
+| `GET /traces` | One heading per trace, newest first, with its state: `answered`, `closed` (no final page recorded) or `unfinished` |
+| `GET /traces/{id}` | `trace`, the stored file unchanged; `computed`; the reference of each passage met, without its text |
+| `GET /traces/{id}/passages/{pid}` | The text of a passage the trace met, with the places of the quotes of the answer and of the inquiry |
+| `GET /lexicon/{analysis}?term=` | `specificities`, `neighbours` or `uses` of a term, computed at the reader's request, never written in a trace |
+
+`computed` (`src/trace/view.py`) stays apart so that the display never passes a deduction for a record: last verdict and
+last answer of each question; words taken up, `recorded` by the server or `recomputed` by the same rule for an older
+trace; leads later opened by `read_span`; terms, with the forms the final page says. A call counts as earlier only if it
+had answered when the later one was asked. The API reads `data/traces/` (`BERGSON_TRACES` to change it).
+
+The interface shows it at `/enquetes` (`frontend/src/inquiry/`): answer and question tree, then the path of a passage or
+the window of a term. These components take the data as props and emit clicks, so that they fit an assistant-ui thread.
 
 **Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
 build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in
@@ -208,6 +228,9 @@ available (spike S8).
 - **Configuration is scattered** across module constants and environment variables. `QDRANT_URL` is
   hard-coded in `scripts/build_index.py`.
 
+- **Display of an inquiry.** Traces older than format 2 hold no final page, no verdict and no answer of the lexical
+  tools: the display says so and shows less. The flow of a term needs some 1,190 px and scrolls sideways below that.
+
 Positive point: the business functions (search, rerank, neighbors) can already be called without
 FastAPI.
 
@@ -241,6 +264,10 @@ FastAPI.
 - **Phase 8, interface (low priority).**
   - `GET /works` replaces `lib/works.ts`.
   - Display spans and the channel each result comes from.
+  - Display of an inquiry: built, to be judged by the user on C09. Left: map of `sort_uses`, tree of the groups of
+    `lexical_field`, journal of the calls.
+  - Chat on assistant-ui (proposed): 0.16.0 tried in a static thread with the components of the inquiry; a streamed
+    answer from FastAPI is still to try, then versions to pin.
   - Screens `/graph` (Cytoscape.js candidate), `/review` and `/monitoring`.
   - Generation through a backend interface with two adapters, OpenCode (HTTP API and SDK) and
     Claude Code (`claude -p`, streamed JSON): provider choice, streaming, citations; permissions limited
@@ -250,3 +277,4 @@ FastAPI.
 
 Is ChatGPT a client worth supporting (it likely needs an HTTPS tunnel)? Which local model
 fits behind OpenCode on the planned Mac mini with 48 GB? Should the SQLite history be migrated to the new ids or reset?
+Can MCP Apps widgets run with a Python host (optional)?

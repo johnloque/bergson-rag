@@ -36,7 +36,9 @@ generated: true
 - `brick-tei-ingestion` TEI ingestion [operational]: Parses the 8 TEI P5 works into work/section/paragraph chunks and resolves pages, including unnumbered ones.
 - `brick-work-metadata` Work metadata table [operational]: Titles and years of works and anthology texts (src/works.py), hand-mirrored in frontend/src/lib/works.ts.
 
-### stack-items (30)
+### stack-items (34)
+- `stack-assistant-stream` assistant-stream [candidate]: Python package emitting assistant-ui's data stream protocol from FastAPI (DataStreamResponse).
+- `stack-assistant-ui` assistant-ui [candidate]: React primitives for the chat shell (threads, composer, streaming, tool-call rendering); 0.16.0 tried with React 19 and Vite 8.
 - `stack-bge-m3` BGE-M3 [selected]: BAAI multilingual dense embedding model.
 - `stack-bge-reranker` bge-reranker-v2-m3 [selected]: BAAI cross-encoder reranker.
 - `stack-claude-code` Claude Code [candidate]: Agent harness for generation and extraction through MCP; also a generation backend of the app.
@@ -45,6 +47,7 @@ generated: true
 - `stack-fastembed` FastEmbed [selected]: BM25 sparse embedding (stemmer disabled, text arrives stemmed).
 - `stack-fasttext` fastText French vectors [selected]: Pretrained word vectors (cc.fr.300, Common Crawl and Wikipedia), one per word, behind the lexical_field tool.
 - `stack-gliner` GLiNER [rejected]: Local zero-shot span NER (bidirectional encoder) scoring spans against free-text types; rejected 2026-12-17, spike not run.
+- `stack-interface-fonts` Bricolage Grotesque and Literata [selected]: Fonts of the interface, served by the app through Fontsource; Literata for the words of Bergson and the final page, Bricolage Grotesque for the rest.
 - `stack-ladybugdb` LadybugDB [candidate]: Kuzu fork: FTS, vectors and graph in one file; ranks like Qdrant, word index unsafe after a crash (S1).
 - `stack-langchain-community` langchain-community [retired]: Pinned for RAGAS compatibility; retired with it.
 - `stack-litellm` LiteLLM [retired]: Provider abstraction for LLM calls; retired with local generation.
@@ -60,6 +63,7 @@ generated: true
 - `stack-ragas` RAGAS [retired]: Faithfulness and context metrics; pinned below 0.4 for an upstream import bug; retired.
 - `stack-ranx` ranx [selected]: IR metrics of the retrieval replay; its significance test is not used.
 - `stack-react` React [selected]: Frontend UI library.
+- `stack-react-markdown` react-markdown [selected]: Renders the Markdown of the final page of an inquiry, its quotes and references turned into buttons.
 - `stack-sentence-transformers` sentence-transformers [selected]: Runs BGE-M3 and the cross-encoder reranker.
 - `stack-snowballstemmer` snowballstemmer [selected]: French Snowball stemming for BM25.
 - `stack-spacy` spaCy + fr-core-news-lg [selected]: Lemmas computed at indexing (fr-core-news-lg 3.8.0) but unused by retrieval.
@@ -101,6 +105,8 @@ generated: true
 
 ### architecture/
 - [dec-api-and-mcp-fronts](wiki/architecture/dec-api-and-mcp-fronts.md) One LLM-free retrieval service; MCP for agents, HTTP /v1 for the interface; the agent writes its trace through one MCP tool that checks quotes. `decision/active`
+- [dec-assistant-ui-chat-shell](wiki/architecture/dec-assistant-ui-chat-shell.md) assistant-ui replaces the hand-built chat shell; the rest of the React SPA stays; FastAPI streams to it. `decision/proposed`
+- [dec-backend-computed-visualisations](wiki/architecture/dec-backend-computed-visualisations.md) The model picks a tool and its arguments; the tool computes the numbers from the corpus and a React component draws them. `decision/proposed`
 - [dec-corpus-to-hosted-agent](wiki/architecture/dec-corpus-to-hosted-agent.md) The service stays local, but excerpts go to the connected agent, including for relation extraction. `decision/active`
 - [dec-keep-frontend-low-priority](wiki/architecture/dec-keep-frontend-low-priority.md) The React UI stays and is enriched as phase 8 plans, generating through the agent if feasible; not a priority. `decision/active`
 - [dec-llm-free-retrieval-service](wiki/architecture/dec-llm-free-retrieval-service.md) Proposed: a local service that alone writes the index, exposes MCP and HTTP, and needs no LLM to run. `decision/proposed`
@@ -110,14 +116,17 @@ generated: true
 - [dec-retrieval-engine-reusable-for-the-whole-media-libr](wiki/architecture/dec-retrieval-engine-reusable-for-the-whole-media-libr.md) Proposed: the engine becomes generic (future kb-core), Bergson one corpus among others; extraction into its own repo only when a second consumer comes. `decision/proposed`
 - [dec-separate-harness-tools](wiki/architecture/dec-separate-harness-tools.md) uses_by_work, lexical_field, cooccurrence and sort_uses, one question each; what they return are leads, quotable only once read. `decision/active`
 - [dec-sqlite-tracing](wiki/architecture/dec-sqlite-tracing.md) Proposed: tool_calls and review_events tables in service.db; OTel spans with no exporter by default. `decision/proposed`
+- [dec-standalone-graph-component](wiki/architecture/dec-standalone-graph-component.md) The views of an inquiry take its data as props and emit clicks; no router, request or state shared with the app. `decision/active`
 - [dec-whole-passages](wiki/architecture/dec-whole-passages.md) search returns a passage whole up to 800 words (97% of the corpus), then its beginning marked truncated; read_span gives the rest. `decision/active`
 - [exp-s5-mcp](wiki/architecture/exp-s5-mcp.md) Passed with Claude Code: it calls search and read_span and cites returned ids; OpenCode not tested, moved to S8. `experiment/done`
 - [lim-mcp-first-search-slow](wiki/architecture/lim-mcp-first-search-slow.md) The first search after the server starts waits 10 to 14 s for the models; later ones take about 3 s. `limitation/open`
 - [lim-retrieve-coupled-persistence](wiki/architecture/lim-retrieve-coupled-persistence.md) POST /retrieve creates a turn before searching; turns store no text and re-read it from Qdrant. `limitation/open`
 - [lim-scattered-config](wiki/architecture/lim-scattered-config.md) URLs, k values, models and thresholds live in module constants and env vars; no single config file. `limitation/open`
+- [q-agent-loop-location](wiki/architecture/q-agent-loop-location.md) The frontend note keeps the agent loop and MCP client in Python; active decisions leave them to OpenCode or Claude Code. `question/resolved`
 - [q-chatgpt-client](wiki/architecture/q-chatgpt-client.md) Is ChatGPT a priority client, given it likely needs an HTTPS-reachable server (tunnel)? `question/open`
 - [q-external-model-data](wiki/architecture/q-external-model-data.md) May the agent receive corpus excerpts through MCP, and may relation extraction use a hosted model? `question/resolved`
 - [q-hardware](wiki/architecture/q-hardware.md) Which machine and largest local model are acceptable, for embedders, reranker and optional local generation via OpenCode? `question/open`
+- [q-mcp-apps-python-host](wiki/architecture/q-mcp-apps-python-host.md) Do ui:// widgets render in the app with a Python backend, and can they call server tools? No reference example. `question/open`
 - [q-sqlite-history-migration](wiki/architecture/q-sqlite-history-migration.md) Migrate the SQLite history (47 turns, 53 generations) to new ids, or reset it? `question/open`
 - [q-ui-drives-agent](wiki/architecture/q-ui-drives-agent.md) Can the frontend trigger generation by the agent (e.g. Claude Agent SDK behind the API)? `question/resolved`
 - [q-ui-generation](wiki/architecture/q-ui-generation.md) Should generation stay in the UI or give way to a search-and-read mode only? `question/resolved`
@@ -358,6 +367,7 @@ generated: true
 - [src-user-direction-on-the-comparison-with-dissect-v3](wiki/sources/src-user-direction-on-the-comparison-with-dissect-v3.md) Conversation of 2026-12-21: blind preferences on C04, C03 and C08, the C08 trace judged suitable, v4 kept, skill to make more philosophical. `user/conversation`
 - [src-user-direction-on-the-dissect-skill-draft](wiki/sources/src-user-direction-on-the-dissect-skill-draft.md) Conversation of 2026-12-09: skill adapts to the tools present, no triage row for other authors, enriched with thesis practices. `user/conversation`
 - [src-user-direction-on-the-dissect-v4-run-on-c01](wiki/sources/src-user-direction-on-the-dissect-v4-run-on-c01.md) Conversation of 2026-12-17: type 4 opens one child per work where the notion appears; every returned passage used or set aside with a reason; no rerun yet. `user/conversation`
+- [src-user-direction-on-the-frontend](wiki/sources/src-user-direction-on-the-frontend.md) Design note of 2026-12-08: chat shell on assistant-ui, boundaries of the graph component, visualisations computed by the backend. `user/document`
 - [src-user-direction-on-the-harness-tools](wiki/sources/src-user-direction-on-the-harness-tools.md) Conversation of 2026-12-18: five separate tools rather than one survey, MCP kept as the agent's front, leads told apart from passages read. `user/conversation`
 - [src-user-direction-on-the-query-strategy-spike](wiki/sources/src-user-direction-on-the-query-strategy-spike.md) Conversation of 2026-12-09: the user asked for a spike on how the agent decomposes and restates questions. `user/conversation`
 - [src-user-direction-on-the-question-set-extension](wiki/sources/src-user-direction-on-the-question-set-extension.md) Conversation of 2026-12-06/07: 28 questions kept, questions.yaml as only reference, how to read intervals and p-values. `user/conversation`
@@ -383,14 +393,16 @@ generated: true
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
+- [task-bring-the-other-screens-up-to-the-new-look](wiki/tasks/task-bring-the-other-screens-up-to-the-new-look.md) Presentation, guide, sources and search only got the new colours and fonts; narrow screens never checked. `p2/todo`
 - [task-charts-of-the-lexical-tools](wiki/tasks/task-charts-of-the-lexical-tools.md) Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits. `p2/todo`
+- [task-check-assistant-ui-with-the-current-frontend-stack](wiki/tasks/task-check-assistant-ui-with-the-current-frontend-stack.md) Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. `p2/todo`
 - [task-collect-beta-data-on-trees-calls-and-satisfaction](wiki/tasks/task-collect-beta-data-on-trees-calls-and-satisfaction.md) Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. `p2/todo`
 - [task-compare-the-harness-with-dissect-v3](wiki/tasks/task-compare-the-harness-with-dissect-v3.md) A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. `p1/done`
 - [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/done`
 - [task-discuss-an-answer-with-the-agent](wiki/tasks/task-discuss-an-answer-with-the-agent.md) The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. `p2/todo`
-- [task-display-the-inquiry](wiki/tasks/task-display-the-inquiry.md) Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. `p1/todo`
+- [task-display-the-inquiry](wiki/tasks/task-display-the-inquiry.md) Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. `p1/doing`
 - [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/done`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/dropped`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
@@ -405,6 +417,8 @@ generated: true
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-record-the-whole-inquiry-in-the-trace](wiki/tasks/task-record-the-whole-inquiry-in-the-trace.md) Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need. `p1/done`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
+- [task-render-the-tool-widgets-through-mcp-apps](wiki/tasks/task-render-the-tool-widgets-through-mcp-apps.md) Optional: same widgets in Claude Desktop and in the app, through a restricted host route. `p3/todo`
+- [task-replace-the-chat-shell-with-assistant-ui](wiki/tasks/task-replace-the-chat-shell-with-assistant-ui.md) Threads, composer and streaming on assistant-ui, fed by a FastAPI data stream endpoint; one component per retrieval tool. `p2/todo`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
 - [task-reword-dissect-past-the-reasoning-extraction-refusal](wiki/tasks/task-reword-dissect-past-the-reasoning-extraction-refusal.md) Support blames the wording about expectations, astonishment and the trace of reasoning; reword them as hypotheses on the texts, probe, then rename in code. `p1/done`
 - [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served, with lighter calls; C01 rerun with them. `p1/done`

@@ -109,6 +109,36 @@ def repeated_words(
     return found
 
 
+def repeated_terms(
+    trace: dict, arguments: dict, lemma_of: Callable[[str], str | None] = lambda _: None
+) -> list[dict]:
+    """The terms put to earlier lexical calls that a query says again, with those calls: the same
+    form, or an inflected one (`as`) for a single word. Those of the user's question are kept: the
+    agent chose to look into them. A fact, not a cause."""
+    query = arguments.get("query")
+    if not query:
+        return []
+    asked: dict[str, list[str]] = {}
+    for c in trace["calls"]:
+        # A call still running or failed has told the agent nothing yet
+        if c["tool"] in LEAD_TOOLS and c["returned"] is not None and not c.get("failed"):
+            for term in (c["arguments"].get("term"), *(c["arguments"].get("terms") or ())):
+                if term:
+                    calls = asked.setdefault(normal(term).lower(), [])
+                    calls += [c["id"]] if c["id"] not in calls else []
+    if not asked:  # `lemma_of` loads the lexical index: not for a trace with no lexical call
+        return []
+    forms = {lemma: form for form in _TOKEN.findall(normal(query).lower())
+             if (lemma := lemma_of(form))}  # fmt: skip
+    found = []
+    for term, calls in asked.items():
+        if _says(query, term):
+            found.append({"term": term, "calls": calls})
+        elif said := forms.get(lemma_of(term) or term):
+            found.append({"term": term, "calls": calls, "as": said})
+    return found
+
+
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -600,13 +630,15 @@ class TraceService:
                 )
             first = len(trace["calls"]) + 1
             repeated = [repeated_words(trace, arguments, self.lemma_of) for _, arguments in asked]
-            for number, ((question_id, arguments), refs, again) in enumerate(
-                zip(asked, taken, repeated, strict=True), first
+            terms = [repeated_terms(trace, arguments, self.lemma_of) for _, arguments in asked]
+            for number, ((question_id, arguments), refs, again, said) in enumerate(
+                zip(asked, taken, repeated, terms, strict=True), first
             ):
                 named = {(normal(ref.word).lower(), ref.call) for ref in refs}
                 declared = {"from_words": [ref.model_dump() for ref in refs],
                             "repeated_words": [w for w in again
                                                if (w["word"], w["call"]) not in named],
+                            "repeated_terms": said,
                             "looking_for": looking_for}  # fmt: skip
                 trace["calls"].append({
                     "id": f"c{number}", "question": question_id, "tool": tool,

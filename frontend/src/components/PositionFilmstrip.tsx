@@ -112,14 +112,14 @@ function FilmstripCell({ role, label, emptyLabel, chunk, offset, loading, curren
       className="flex min-w-[140px] flex-1 flex-col gap-1 rounded-lg p-2.5 text-left disabled:cursor-default"
       style={{
         background: current ? 'var(--paper)' : 'transparent',
-        border: current ? '1.5px solid var(--red)' : '1px dashed var(--hairline)',
+        border: current ? '1.5px solid var(--accent)' : '1px dashed var(--hairline)',
         opacity: chunk === null && !loading ? 0.5 : 1,
       }}
     >
       <div className="flex items-center justify-between gap-1">
         <span
           className="text-[10px] font-semibold uppercase"
-          style={{ color: current ? 'var(--red)' : 'var(--ink-3)' }}
+          style={{ color: current ? 'var(--accent)' : 'var(--ink-3)' }}
         >
           {label}
         </span>

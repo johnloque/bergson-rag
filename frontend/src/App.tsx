@@ -5,6 +5,8 @@ import { AppShell } from './routes/AppShell'
 import { ChunkDetail } from './routes/ChunkDetail'
 import { Conversation } from './routes/Conversation'
 import { GuideUtilisation } from './routes/GuideUtilisation'
+import { Inquiries } from './routes/Inquiries'
+import { InquiryPage } from './routes/InquiryPage'
 import { Landing } from './routes/Landing'
 import { Presentation } from './routes/Presentation'
 import { Sources } from './routes/Sources'
@@ -37,6 +39,8 @@ export function AppRoutes() {
         <Route path="/new/:draftId" element={<Conversation />} />
         <Route path="/c/:conversationId" element={<Conversation />} />
         <Route path="/c/:conversationId/turn/:turnId/chunk/:chunkId" element={<ChunkDetail />} />
+        <Route path="/enquetes" element={<Inquiries />} />
+        <Route path="/enquetes/:traceId" element={<InquiryPage />} />
         <Route path="/guide/utilisation" element={<GuideUtilisation />} />
         <Route path="/guide/sources" element={<Sources />} />
       </Route>

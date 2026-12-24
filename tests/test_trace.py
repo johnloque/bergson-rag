@@ -603,6 +603,29 @@ def test_an_inflected_form_counts_as_the_word_only_without_doubt(service):
     assert call["repeated_words"] == [{"word": "système", "call": "c1", "as": "systèmes"}]
 
 
+def test_a_term_asked_then_said_again_is_noted_by_the_server(service):
+    service.lemma_of = {"virtuels": "virtuel", "virtuel": "virtuel"}.get
+    trace_id = opened(service)  # the question holds « virtuel »: the term counts all the same
+    running = service.begin_call(trace_id, "q1", "lexical_field", {"terms": ["virtuel"]})
+    service.begin_call(trace_id, "q1", "search", {"query": "le virtuel"})
+    service.end_call(trace_id, running, [], leads=[], result={})
+    asked = [("q1", {"query": "des états virtuels"}), ("q1", {"query": "la virtualité"})]
+    service.begin_calls(trace_id, "search", asked, [[], []])
+    service.begin_call(trace_id, "q1", "uses_by_work", {"term": "virtuel"})
+    _, early, again, other, lexical = service.store.load(trace_id)["calls"]
+    assert again["repeated_terms"] == [{"term": "virtuel", "calls": ["c1"], "as": "virtuels"}]
+    assert all("repeated_terms" not in c for c in (early, other, lexical))
+
+
+def test_a_search_needs_no_lexical_index_without_a_lexical_call(service):
+    def no_index(_):
+        raise AssertionError("the lexical index was asked for")
+
+    service.lemma_of = no_index
+    trace_id = opened(service)
+    assert service.begin_call(trace_id, "q1", "search", {"query": "le virtuel"}) == "c1"
+
+
 def test_a_question_names_the_leads_it_starts_from(service):
     trace_id = opened(service)
     led(service, trace_id, "bergson_1934_PM_s4_p10")

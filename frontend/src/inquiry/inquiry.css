@@ -1,0 +1,153 @@
+/* Look of the inquiry. One hue per voice: saffron for Bergson's text, blue for the agent, pine for
+   the tools, vermilion for a term; the thread takes the hue of whoever moves the inquiry on. Every
+   class starts with inq-, and every token has a fallback, so the components can stand elsewhere. */
+.inq {
+  --inq-ground: var(--paper, #edf2f1); --inq-ground-2: var(--paper-2, #dfe8e6); --inq-sheet: var(--sheet, #f8fbfa);
+  --inq-ink: var(--ink, #12302d); --inq-ink-2: var(--ink-2, #4b635f); --inq-line: var(--ink-3, #8ba19d);
+  --inq-hairline: var(--hairline, #c9d7d4);
+  --inq-accent: var(--accent, #0b5c53); --inq-tool-bg: var(--tool-bg, #cde5df);
+  --inq-corpus: var(--corpus, #f5bd38); --inq-corpus-bg: var(--corpus-bg, #ffe7a6);
+  --inq-agent: var(--agent, #35539c); --inq-agent-bg: var(--agent-bg, #dbe4f7);
+  --inq-term: var(--term, #b23a12); --inq-red: var(--red, #a8291f);
+  --inq-serif: var(--font-serif, Georgia, serif);
+  color: var(--inq-ink); font-size: 15px; line-height: 1.5;
+}
+.inq button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+.inq :focus-visible { outline: 2px solid var(--inq-accent); outline-offset: 2px; border-radius: 4px; }
+.inq summary { cursor: pointer; }
+.inq p { margin: 0 0 10px; }
+.inq h4 { margin: 18px 0 3px; font-size: 13.5px; font-weight: 600; color: var(--inq-ink-2); }
+.inq em { font-style: italic; }
+.inq strong { font-weight: 650; }
+.inq-small { font-size: 13.5px; color: var(--inq-ink-2); }
+.inq button.inq-link { color: var(--inq-accent); font-weight: 550; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.inq button.inq-link:hover { text-decoration-thickness: 2px; }
+
+/* things named in the text */
+.inq button.inq-cite { font: 550 12.5px/1.3 var(--font-sans, sans-serif); white-space: nowrap; padding: 2px 6px; border-radius: 5px; background: var(--inq-corpus-bg); vertical-align: 1px; }
+.inq button.inq-cite:hover, .inq button.inq-cite[aria-pressed="true"] { background: var(--inq-corpus); }
+/* A quote runs over several lines: a span with a button's role, since a real button would not break */
+.inq-quote { cursor: pointer; background: linear-gradient(transparent 58%, var(--inq-corpus-bg) 58% 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.inq-quote:hover, .inq-quote[aria-pressed="true"] { background: var(--inq-corpus-bg); }
+/* Terms also stand in the title of the host, outside .inq */
+button.inq-term { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--term, #b23a12); text-decoration-thickness: .1em; text-underline-offset: .17em; }
+button.inq-term:hover, button.inq-term[aria-pressed="true"] { color: var(--term, #b23a12); }
+.inq-tool, .inq-agent { display: inline-block; font-size: 13px; line-height: 1.35; border-radius: 5px; padding: 2px 8px; }
+.inq-tool { font-weight: 600; background: var(--inq-tool-bg); color: #0a443d; }
+.inq-tool small { display: block; font-size: 12px; font-weight: 400; }
+.inq-agent { background: var(--inq-agent-bg); color: #223a75; }
+
+/* answer */
+.inq-answer { font: 18px/1.68 var(--inq-serif); }
+.inq-answer p { margin: 0 0 18px; }
+.inq-answer ol { list-style: decimal; padding-left: 24px; margin-bottom: 18px; }
+.inq-answer ul { list-style: disc; padding-left: 24px; margin-bottom: 18px; }
+
+/* tree */
+.inq-kids { list-style: none; margin: 0; padding: 0; }
+.inq-kids .inq-kids { margin-left: 13px; padding-left: 16px; border-left: 2px solid var(--inq-hairline); }
+.inq-node { transition: opacity .15s; }
+.inq-tree.is-focused .inq-node:not(.is-on):not(.is-above) { opacity: .45; }
+.inq .inq-node.is-on > .inq-head { background: var(--inq-agent-bg); }
+.inq button.inq-head { width: 100%; padding: 9px 10px; display: flex; gap: 10px; align-items: baseline; border-radius: 8px; font-size: 15.5px; }
+.inq button.inq-head:hover { background: var(--inq-ground-2); }
+.inq button.inq-head[aria-expanded="true"] .inq-title { font-weight: 600; }
+.inq-sign { color: var(--inq-accent); font-weight: 600; width: 10px; flex: none; }
+.inq-title { flex: 1; text-wrap: pretty; }
+.inq-status { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; color: var(--inq-ink-2); white-space: nowrap; }
+.inq-status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--inq-line); }
+.inq-status.is-confirmed::before { background: var(--inq-accent); border-color: var(--inq-accent); }
+.inq-status.is-partly::before { background: linear-gradient(90deg, var(--inq-accent) 50%, transparent 50%); border-color: var(--inq-accent); }
+.inq-status.is-refuted { color: var(--inq-red); }
+.inq-status.is-refuted::before { background: var(--inq-red); border-color: var(--inq-red); }
+.inq-mark { font-size: 13px; color: var(--inq-agent); white-space: nowrap; }
+.inq-body { padding: 0 10px 20px 30px; max-width: 68ch; }
+.inq-body p { margin: 0; }
+.inq-call { margin-top: 10px; }
+.inq-refs { display: flex; flex-wrap: wrap; gap: 5px; align-items: baseline; margin-top: 4px; }
+
+/* path of a passage: one thread from the question to the answer */
+.inq-step, .inq-by { position: relative; margin-left: 7px; border-left: 4px solid var(--thread, var(--inq-accent)); padding-left: 22px; }
+.inq-step { padding-top: 3px; padding-bottom: 3px; }
+.inq-step::before { content: ""; position: absolute; left: -9px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--thread, var(--inq-accent)); }
+.inq-step.is-agent { --thread: var(--inq-agent); }
+.inq-step.is-passage, .inq-step.is-answer { --thread: var(--inq-corpus); }
+.inq-step.is-passage { background: linear-gradient(90deg, transparent 12px, var(--inq-corpus-bg) 12px); padding: 12px 14px 12px 28px; border-radius: 0 10px 10px 0; }
+.inq-step.is-passage::before { top: 14px; }
+.inq-step.is-answer { font: 16px/1.6 var(--inq-serif); }
+.inq-step p:last-child { margin-bottom: 0; }
+.inq-label { display: block; font: 13px/1.45 var(--font-sans, sans-serif); color: var(--inq-ink-2); }
+.inq-by { padding-top: 9px; padding-bottom: 11px; font-size: 13.5px; min-height: 22px; }
+.inq-by.is-noted { border-left-style: dotted; border-left-color: var(--inq-term); }
+.inq-by.is-declared { border-left-style: dashed; border-left-color: var(--inq-agent); }
+.inq-by.is-missing { border-left-color: transparent; color: var(--inq-ink-2); }
+.inq-by p { margin: 0 0 5px; }
+.inq-by p:last-child { margin: 0; }
+.inq-text { max-height: 340px; overflow: auto; font: 16px/1.65 var(--inq-serif); margin-top: 8px; white-space: pre-line; position: relative; scrollbar-width: thin; }
+.inq mark { background: var(--inq-corpus); color: inherit; border-radius: 2px; }
+.inq mark.is-inquiry { background: var(--inq-agent-bg); }
+
+.inq-key { margin-top: 26px; display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 13px; color: var(--inq-ink-2); align-items: center; }
+.inq-key i { display: inline-block; width: 28px; border-top: 3px solid var(--inq-line); vertical-align: middle; margin-right: 7px; }
+.inq-key i.is-declared { border-top: 3px dashed var(--inq-agent); }
+.inq-key i.is-noted { border-top: 3px dotted var(--inq-term); }
+
+/* window of a term */
+.inq-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.inq .inq-tabs button { padding: 6px 14px; border-radius: 8px; font-weight: 550; color: var(--inq-ink-2); }
+.inq .inq-tabs button:hover { background: var(--inq-ground-2); }
+.inq .inq-tabs button[aria-selected="true"] { background: var(--inq-accent); color: #fff; }
+.inq-request { max-width: 52ch; padding: 18px 0; font-size: 16px; }
+.inq button.inq-action { margin: 6px 0 12px; padding: 9px 18px; border-radius: 9px; font-weight: 600; background: var(--inq-accent); color: #fff; }
+.inq button.inq-action:hover { background: #08463f; }
+.inq button.inq-action:disabled { opacity: .6; cursor: progress; }
+.inq p.inq-notice { width: fit-content; padding: 8px 14px; border-radius: 8px; background: var(--inq-tool-bg); font-weight: 550; margin-bottom: 16px; }
+.inq-scroll { overflow-x: auto; }
+.inq-lane { position: relative; margin-bottom: 26px; }
+.inq-lane svg { position: absolute; inset: 0; max-width: none; pointer-events: none; }
+.inq-lane path { fill: none; stroke: var(--inq-line); stroke-width: 2; }
+.inq-lane path.is-noted { stroke: var(--inq-term); stroke-width: 2.6; stroke-dasharray: .1 6; stroke-linecap: round; }
+.inq-lane path.is-declared { stroke: var(--inq-agent); stroke-width: 2.4; stroke-dasharray: 7 4; }
+.inq-lane path.is-on { stroke-width: 3; }
+.inq-col { position: absolute; top: 0; font-size: 13px; color: var(--inq-ink-2); }
+.inq-n { position: absolute; font-size: 13px; line-height: 1.35; overflow-wrap: break-word; }
+.inq-n .inq-tool { display: block; text-align: center; padding: 6px 3px; font-size: 12.5px; line-height: 1.25; overflow-wrap: normal; }
+.inq-box { background: var(--inq-sheet); border-radius: 5px; padding: 6px 8px; }
+.inq-box.is-own { box-shadow: inset 0 -3px var(--inq-term); font-weight: 600; }
+.inq-box.is-own .inq-label { font-weight: 400; }
+.inq-box.is-text, .inq button.inq-box { background: var(--inq-corpus-bg); }
+.inq-n.is-aside .inq-box { background: var(--inq-ground-2); }
+.inq .inq-box .inq-label, .inq .inq-bubble .inq-label { font-size: 12.5px; line-height: 1.35; }
+.inq button.inq-box { display: block; width: 100%; padding: 6px 8px; font-weight: 550; }
+.inq button.inq-box:hover { background: var(--inq-corpus); }
+.inq-bubble { display: block; width: 100%; background: var(--inq-agent-bg); border-radius: 12px; padding: 7px 12px; }
+.inq button.inq-ask { display: block; width: 100%; line-height: 1.35; }
+.inq button.inq-ask:hover { text-decoration: underline; text-underline-offset: 2px; }
+.inq-extract { font-family: var(--inq-serif); }
+.inq-band { position: absolute; left: 0; right: 0; border-top: 2px solid var(--inq-hairline); padding-top: 16px; font-size: 17px; }
+.inq-lane.is-focused .inq-n:not(.is-on) { opacity: .22; }
+.inq-lane.is-focused path:not(.is-on) { opacity: .12; }
+
+/* analyses */
+.inq-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 110px; gap: 14px; align-items: center; padding: 4px 0; max-width: 820px; }
+.inq-row > span:first-child { text-align: right; }
+.inq-track { position: relative; height: 16px; }
+.inq-bar { position: absolute; left: 0; top: 2px; height: 12px; background: #3d8a7f; border-radius: 0 3px 3px 0; }
+.is-few .inq-bar { background: repeating-linear-gradient(135deg, #3d8a7f 0 2px, #b9d8d2 2px 5px); }
+.inq-expected { position: absolute; top: -1px; height: 18px; width: 3px; background: var(--inq-ink); box-shadow: 0 0 0 1.5px var(--inq-ground); }
+.inq-num { font-size: 13.5px; color: var(--inq-ink-2); font-variant-numeric: tabular-nums; }
+.inq-legend { display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 13.5px; color: var(--inq-ink-2); margin: 0 0 12px; }
+.inq-legend .inq-bar, .inq-legend .inq-expected { position: static; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.inq-legend .inq-bar { width: 24px; }
+.inq-sort { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; }
+.inq .inq-sort button { border-radius: 7px; padding: 4px 11px; font-size: 14px; }
+.inq .inq-sort button:hover { background: var(--inq-ground-2); }
+.inq .inq-sort button[aria-pressed="true"] { background: var(--inq-tool-bg); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .inq button.inq-head { flex-wrap: wrap; }
+  .inq-title { flex: 1 1 80%; }
+  .inq-status, .inq-mark { margin-left: 20px; }
+  .inq-row { grid-template-columns: 105px minmax(0, 1fr) 80px; }
+}
+@media (prefers-reduced-motion: reduce) { .inq-node { transition: none; } }

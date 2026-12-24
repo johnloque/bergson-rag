@@ -13,7 +13,7 @@ import re
 from collections.abc import Callable
 
 from src.ids import PASSAGE_ID_IN_TEXT
-from src.trace.quotes import mismatch, word_count
+from src.trace.quotes import locate, mismatch, word_count
 
 _QUOTE = re.compile(r"«([^«»]+)»|“([^“”]+)”|\"([^\"]+)\"")
 _BRACKETS = re.compile(r"\[([^\[\]]*)\]")
@@ -22,9 +22,18 @@ _BRACKETS = re.compile(r"\[([^\[\]]*)\]")
 def quoted_in(quote: str, text: str) -> bool:
     """Word for word, but for what setting a quote inside a sentence changes: the case of its first
     letter, and the punctuation at its end."""
+    forms = _forms(quote)
+    return bool(forms[0]) and any(mismatch(form, text) is None for form in forms)
+
+
+def _forms(quote: str) -> list[str]:
     bare = quote.strip().rstrip(" .,;")
-    forms = {bare, bare[:1].upper() + bare[1:], bare[:1].lower() + bare[1:]}
-    return bool(bare) and any(mismatch(form, text) is None for form in forms)
+    return [bare, bare[:1].upper() + bare[1:], bare[:1].lower() + bare[1:]]
+
+
+def locate_citation(quote: str, text: str) -> list[tuple[int, int]]:
+    """Where a quote of the final answer stands in its passage, as tolerant as `quoted_in`."""
+    return next((spans for form in _forms(quote) if form and (spans := locate(form, text))), [])
 
 
 def find_citations(

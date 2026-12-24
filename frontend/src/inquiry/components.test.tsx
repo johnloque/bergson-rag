@@ -1,0 +1,181 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { InquiryAnswer, PassagePath, QuestionTree, TermWindow } from '.'
+import { BOAT, LIGHT, SEA, inquiry, olderInquiry } from './fixture'
+
+describe('InquiryAnswer', () => {
+  it('sends the passage or the term clicked', async () => {
+    const onOpen = vi.fn()
+    render(<InquiryAnswer inquiry={inquiry()} onOpen={onOpen} />)
+    await userEvent.click(screen.getByRole('button', { name: '1900, p. 3' }))
+    await userEvent.click(screen.getByRole('button', { name: /la mer, et non le port/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'phares' }))
+    expect(onOpen.mock.calls.map(([t]) => t)).toEqual([
+      { kind: 'passage', id: LIGHT },
+      { kind: 'passage', id: LIGHT },
+      { kind: 'term', term: 'phare' },
+    ])
+  })
+
+  it('opens a quote from the keyboard', async () => {
+    const onOpen = vi.fn()
+    render(<InquiryAnswer inquiry={inquiry()} onOpen={onOpen} />)
+    screen.getByRole('button', { name: /la mer, et non le port/ }).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'passage', id: LIGHT })
+  })
+
+  it('says the final page is not recorded, and gives the last answer noted', () => {
+    render(<InquiryAnswer inquiry={olderInquiry()} onOpen={() => {}} />)
+    expect(screen.getByText(/page finale n’est pas enregistrée/)).toBeInTheDocument()
+    expect(screen.getByText('La mer, à qui la regarde.')).toBeInTheDocument()
+  })
+})
+
+describe('QuestionTree', () => {
+  const head = (name: RegExp) => screen.getByRole('button', { name })
+
+  it('shows the last verdict of each question and how it was born', () => {
+    render(<QuestionTree inquiry={inquiry()} onOpen={() => {}} />)
+    expect(head(/Question de départ/)).toHaveTextContent('Question de départ : Que montre le phare ?')
+    expect(head(/Éclaire-t-il/)).toHaveTextContent('hypothèse confirmée')
+    expect(head(/brume/)).toHaveTextContent('contre-épreuve')
+    expect(head(/brume/)).toHaveTextContent('hypothèse réfutée')
+    expect(head(/Qui le voit/)).toHaveTextContent('née d’une lecture')
+    expect(head(/Qui le voit/)).toHaveTextContent('sans réponse')
+  })
+
+  it('gives the last answer, the replaced one apart, and each word by its source', async () => {
+    const onOpen = vi.fn()
+    render(<QuestionTree inquiry={inquiry()} onOpen={onOpen} />)
+    await userEvent.click(head(/Éclaire-t-il/))
+    expect(screen.getByRole('heading', { name: 'Réponse' }).nextSibling).toHaveTextContent('Il éclaire la mer.')
+    expect(screen.getByText('Première réponse.').closest('details')).toHaveTextContent('remplacées')
+    expect(screen.getByText(/selon l’agent/)).toHaveTextContent('gardien de phare')
+    expect(screen.getByText(/rendu puis repris/)).toHaveTextContent('lampe » (« lampes »)')
+    expect(screen.getByText(/Parle du moteur/)).toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('button', { name: 'phare' })[0])
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'term', term: 'phare' })
+  })
+
+  it('unfolds the question to reveal', () => {
+    render(
+      <QuestionTree inquiry={inquiry()} onOpen={() => {}} highlight={{ ids: ['q2'], reason: 'Choisie' }} reveal="a" />,
+    )
+    expect(head(/brume/)).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent('Choisie')
+  })
+
+  it('shows an older trace, its hypotheses included, and says what it lacks', async () => {
+    render(<QuestionTree inquiry={olderInquiry()} onOpen={() => {}} />)
+    expect(screen.getByText(/format ancien/)).toBeInTheDocument()
+    await userEvent.click(head(/Éclaire-t-il/))
+    expect(screen.getByText('Oui.')).toBeInTheDocument()
+    expect(screen.queryByText(/^hypothèse/)).not.toBeInTheDocument()
+  })
+})
+
+describe('PassagePath', () => {
+  it('goes from the question to the answer and names its sources', () => {
+    render(<PassagePath inquiry={inquiry()} passage={LIGHT} onOpen={() => {}} />)
+    const text = document.body.textContent!
+    const order = ['Que montre le phare', 'Éclaire-t-il', 'dit reprendre « gardien de phare »', 'redit « lampes »',
+      'lampes du gardien', 'rang 2 sur 2', 'Lumières, p. 3', 'Opposition', 'La mer, pas le port.',
+      'Il éclaire la mer.', 'La mer, à qui la regarde.', 'Dans la réponse']
+    expect(order.map((s) => text.indexOf(s))).toEqual(order.map((s) => text.indexOf(s)).toSorted((a, b) => a - b))
+    expect(order.every((s) => text.includes(s))).toBe(true)
+  })
+
+  it('claims nothing the trace does not hold', () => {
+    render(<PassagePath inquiry={inquiry()} passage={SEA} onOpen={() => {}} />)
+    expect(screen.getByText(/ne dit pas ce que l’agent a retenu/)).toBeInTheDocument()
+    expect(screen.getByText(/a signalé/)).toBeInTheDocument()
+    expect(screen.getByText(/dit s’appuyer sur d’autres étapes/)).toBeInTheDocument()
+  })
+
+  it('asks for the text when it is unfolded, and marks its quotes', async () => {
+    const onRead = vi.fn()
+    const { rerender } = render(<PassagePath inquiry={inquiry()} passage={BOAT} onOpen={() => {}} onRead={onRead} />)
+    const details = screen.getByText('Lire le passage').closest('details')!
+    details.open = true
+    details.dispatchEvent(new Event('toggle'))
+    expect(onRead).toHaveBeenCalledWith(BOAT)
+    const marks = [{ kind: 'inquiry' as const, start: 0, end: 9 }, { kind: 'answer' as const, start: 3, end: 9 }]
+    rerender(
+      <PassagePath inquiry={inquiry()} passage={BOAT} onOpen={() => {}} text={{ passage_id: BOAT, text: 'Le navire part.', marks }} />,
+    )
+    const box = document.querySelector<HTMLElement>('.inq-text')!
+    expect(box).toHaveTextContent('Le navire part.')
+    expect([...box.querySelectorAll('mark')].map((m) => [m.textContent, m.className])).toEqual([
+      ['Le ', 'is-inquiry'],
+      ['navire', ''],
+    ])
+  })
+})
+
+describe('TermWindow', () => {
+  it('sends back to the questions the term led to', async () => {
+    const onOpen = vi.fn()
+    render(<TermWindow inquiry={inquiry()} term="phare" onOpen={onOpen} />)
+    await userEvent.click(screen.getByRole('button', { name: /Les voir dans l’arbre/ }))
+    expect(onOpen).toHaveBeenCalledWith({
+      kind: 'questions', ids: ['q1', 'q3', 'q2'], reason: 'Questions qui reprennent « phare » ou ce qui fut rendu pour lui',
+    })
+    expect(screen.getByText(/calculé à l’affichage/)).toBeInTheDocument()
+  })
+
+  it('sorts the specificities either way', async () => {
+    render(<TermWindow inquiry={inquiry()} term="phare" onOpen={() => {}} />)
+    await userEvent.click(screen.getByRole('tab', { name: 'Spécificités' }))
+    const words = () => screen.getAllByText(/^(lampe|navire)$/).map((e) => e.textContent)
+    expect(words()).toEqual(['lampe', 'navire'])
+    await userEvent.click(screen.getByRole('button', { name: 'fréquence absolue' }))
+    expect(words()).toEqual(['navire', 'lampe'])
+  })
+
+  it('does not say « none » where the trace did not record', async () => {
+    const old = olderInquiry()
+    old.computed.leads_opened = {}
+    render(<TermWindow inquiry={old} term="phare" onOpen={() => {}} />)
+    expect(screen.getByText(/on ne peut pas savoir/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('tab', { name: 'Emplois par œuvre' }))
+    expect(within(screen.getByRole('tabpanel')).getByText(/n’est pas enregistrée/)).toBeInTheDocument()
+  })
+
+  it('opens a term that led nowhere on its analysis', () => {
+    const data = inquiry()
+    data.trace.calls = data.trace.calls.slice(0, 1)
+    data.trace.questions.forEach((q) => delete q.from_leads)
+    data.computed.words_taken_up = {}
+    render(<TermWindow inquiry={data} term="Phare" onOpen={() => {}} />)
+    expect(screen.getByRole('tab', { name: 'Spécificités' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('offers an analysis the agent did not ask for, and says he did not see it', async () => {
+    const onCompute = vi.fn()
+    const props = { inquiry: inquiry(), term: 'phare', onOpen: () => {}, onCompute }
+    const { rerender } = render(<TermWindow {...props} />)
+    await userEvent.click(screen.getByRole('tab', { name: 'Mots voisins' }))
+    expect(screen.getByText(/n’a pas demandé cette analyse/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Calculer maintenant' }))
+    expect(onCompute).toHaveBeenCalledWith('neighbours')
+    const result = { neighbours: [{ word: 'fanal', similarity: 0.7 }] }
+    rerender(<TermWindow {...props} computed={{ neighbours: { tool: 'lexical_field', arguments: { terms: ['phare'] }, result } }} />)
+    expect(screen.getByRole('status')).toHaveTextContent('L’agent n’a pas vu ces chiffres')
+    expect(screen.getByText('fanal')).toBeInTheDocument()
+    rerender(<TermWindow {...props} computed={{ neighbours: 'failed' }} />)
+    expect(screen.getByRole('alert')).toHaveTextContent('a échoué')
+  })
+
+  it('links a query that says the term again', () => {
+    const data = inquiry()
+    data.trace.calls = [data.trace.calls[0], { ...data.trace.calls[2], from_words: undefined }]
+    data.trace.questions.forEach((q) => delete q.from_leads)
+    data.computed.words_taken_up = {}
+    data.computed.terms_said_again = { c3: { source: 'recorded', terms: [{ term: 'phare', calls: ['c1'], as: 'phares' }] } }
+    render(<TermWindow inquiry={data} term="phare" onOpen={() => {}} />)
+    expect(screen.getByText('le terme lui-même')).toBeInTheDocument()
+    expect(screen.queryByText(/calculé à l’affichage/)).not.toBeInTheDocument()
+  })
+})

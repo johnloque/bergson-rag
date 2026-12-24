@@ -195,6 +195,32 @@ entities:
   nature: model
   version: cc.fr.300
   license: CC BY-SA 3.0
+- id: stack-assistant-ui
+  name: assistant-ui
+  summary: React primitives for the chat shell (threads, composer, streaming, tool-call rendering); 0.16.0 tried
+    with React 19 and Vite 8.
+  status: candidate
+  nature: library
+- id: stack-assistant-stream
+  name: assistant-stream
+  summary: Python package emitting assistant-ui's data stream protocol from FastAPI (DataStreamResponse).
+  status: candidate
+  nature: library
+- id: stack-react-markdown
+  name: react-markdown
+  summary: Renders the Markdown of the final page of an inquiry, its quotes and references turned into buttons.
+  status: selected
+  nature: library
+  version: 10.1.0
+  license: MIT
+- id: stack-interface-fonts
+  name: Bricolage Grotesque and Literata
+  summary: Fonts of the interface, served by the app through Fontsource; Literata for the words of Bergson and the
+    final page, Bricolage Grotesque for the rest.
+  status: selected
+  nature: library
+  version: 5.3.2 and 5.3.1
+  license: OFL-1.1
 ---
 
 Declared stack-items. Add entries with `.hooks/new.py entity stack_item`.

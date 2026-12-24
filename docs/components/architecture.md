@@ -37,13 +37,13 @@ tools, and one that writes the agent's trace:
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `search` | `queries` (1 to 4, each with its `query`, and optional `work_ids` and `question_id`), `k` per query (5 by default, 10 at most), `trace_id` (optional) | The best passages of each query, each passage once, with its id, a ready-to-use reference, its verbatim text (or `text_in`, see below) and its rank in each search that found it |
+| `search` | `queries` (1 to 4, each with its `query`, and optional `work_ids`, `question_id` and `from_words`), `k` per query (5 by default, 10 at most), `trace_id` (optional) | The best passages of each query, each passage once, with its id, a ready-to-use reference, its verbatim text (or `text_in`, see below) and its rank in each search that found it |
 | `read_span` | `passage_id`, `start_word` (0 by default), `trace_id` and `question_id` (optional) | Up to 800 words of one passage from that word |
-| `uses_by_work` | `term`, `work_ids` (optional), `family` (true by default), `leads_per_work` (2 by default, 24 at most in all), `trace_id` and `question_id` (optional) | Occurrences and rate per 10,000 words in each work, the forms counted, and leads: passage ids with a 20-word extract |
-| `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
-| `lexical_field` | `terms` (1 to 4, taken together), `mode` (`term` by default, or `concept`), `limit` (20 by default, 50 at most), `trace_id` and `question_id` (optional) | From a term, the nearest words of the corpus with similarity and total; from a concept, the words over-represented in its passages, grouped, with occurrences inside and expected, passages and total, and the expressions that stand out. No passage, nothing by work |
-| `sort_uses` | `term`, `work_ids` (optional), `correct_form` (false by default), `family` (false by default), `trace_id` and `question_id` (optional) | Occurrences grouped by context, 2 to 6 unnamed groups, each with its size, works, forms and 2 to 5 short contexts (leads); the silhouette beside that of a cloud without groups; the link of the groups with forms and works. Under 20 occurrences, contexts only |
-| `write_trace` | `trace_id` (omitted to open), `question`, `types` and `hypothesis` when opening, then `questions`, `relations`, `moves`, `stop` | The trace id, the ids stored, the calls left, the open questions, the passages unaccounted for and the works not covered |
+| `uses_by_work` | `term`, `work_ids` (optional), `family` (true by default), `leads_per_work` (2 by default, 24 at most in all), `trace_id` and `question_id` (required), `from_words` and `looking_for` (optional) | Occurrences and rate per 10,000 words in each work, the forms counted, and leads: passage ids with a 20-word extract |
+| `cooccurrence` | `terms` (1 to 4), `work_ids` (optional), `limit` (10 by default, 24 at most), `trace_id` and `question_id` (required), `from_words` and `looking_for` (optional) | For one term its partners, for several every pair: shared and expected sentences, G2, the same within each work, and leads (one per partner, 12 at most for pairs) |
+| `lexical_field` | `terms` (1 to 4, taken together), `mode` (`term` by default, or `concept`), `limit` (20 by default, 50 at most), `trace_id` and `question_id` (required), `from_words` and `looking_for` (optional) | From a term, the nearest words of the corpus with similarity and total; from a concept, the words over-represented in its passages, grouped, with occurrences inside and expected, passages and total, and the expressions that stand out. No passage, nothing by work |
+| `sort_uses` | `term`, `work_ids` (optional), `correct_form` (false by default), `family` (false by default), `trace_id` and `question_id` (required), `from_words` and `looking_for` (optional) | Occurrences grouped by context, 2 to 6 unnamed groups, each with its size, works, forms and 2 to 5 short contexts (leads); the silhouette beside that of a cloud without groups; the link of the groups with forms and works. Under 20 occurrences, contexts only |
+| `write_trace` | `trace_id` (omitted to open), `question`, `types` and `hypothesis` when opening, then `questions`, `relations`, `moves`, `stop`; last, alone, `answer` | The trace id, the ids stored, the calls left, the open questions, the passages unaccounted for, the works not covered and the children an answer leaves out (`left_out`) |
 
 `search` returns a passage whole up to 800 words, which covers 97 % of the corpus. A longer one is cut to
 its beginning and marked `truncated`; `read_span` with `start_word` set to the returned `end_word` gives
@@ -86,6 +86,26 @@ five passages at most under one reason. When a question of type 4 is in the tree
 (`works`); `uncovered_works` lists those left. Nothing is asked if `uses_by_work` was not called. A natural stop also needs
 every question answered or reshaped, and at least one passage read in each work that a question answers for; a
 stop at the limit of 40 may leave questions open. The server cannot force an agent to close its trace.
+
+Since format 2 (`"format": 2`, 2026-12-24) the trace holds what a display would otherwise have to guess; older
+traces have no `format` and stay readable, an absent field meaning "not recorded":
+
+- a call of a lexical tool keeps its answer (`result`: words, groups, counts, extracts) and, optionally, what is looked
+  for in the texts (`looking_for`). These tools refuse a call without `trace_id` and `question_id`;
+- a query or a lexical call names the words it takes from an earlier lexical call (`from_words`: word and call id), a
+  question the leads it starts from (`from_leads`: passage and call id). The server checks that the call returned them; it
+  cannot tell whether they were the cause, nor whether a link is missing;
+- `repeated_words`, noted by the server: words an earlier lexical call returned and that the call says again, those of the
+  user's question excepted: in the same form, or in an inflected one (`as`: *systèmes* for *système*) when the lexical
+  index gives that form one lemma at least 95 times in 100. Never another word of the family;
+- `verdicts`, on `astonishment` or `answers`: `confirmed`, `partly`, `refuted` or `open` for a question's hypothesis. A move
+  that judges several questions gives each its note and, unless `open`, its evidence. The last verdict holds. A natural stop
+  needs one for each answered question that has a hypothesis;
+- `answer`, once, after the stop: the ranked `passages`, and the page in `parts`, each with the moves it rests on. The
+  server finds the passage of each quote (`src/trace/citations.py`) and refuses a quote that no cited passage holds.
+
+`left_out` is computed, not stored: for each answered question, the settled children on which its answer does not rest,
+directly or not. It is a hint given while the agent can still write the answer again, never a refusal.
 
 **Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
 build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in

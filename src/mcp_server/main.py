@@ -15,7 +15,8 @@ HTTP, an X-Run-Id request header tags each line with the run that made the call.
 
 Given a trace_id and a question_id, search and read_span are logged in that
 trace by the server itself, so the trace says which question led to which call
-and the quote check knows which passages the agent was given.
+and the quote check knows which passages the agent was given. The lexical tools
+require both, and the trace keeps what they return.
 """
 
 from __future__ import annotations
@@ -59,7 +60,7 @@ from src.lexicon.uses import uses_by_work as find_uses
 from src.mcp_server.spans import Span, cut
 from src.retrieval.filtering import filtered_hybrid_search
 from src.retrieval.reranking import DEFAULT_RERANK_CANDIDATES, RerankedChunk, rerank
-from src.trace.model import Move, Question, Relation, Stop
+from src.trace.model import Answer, Move, Question, Relation, Stop, WordRef
 from src.trace.service import MAX_CALLS, MAX_LEAD_CALLS, TraceError, TraceService
 from src.trace.store import JsonTraceStore
 from src.works import WORKS, resolve_paragraph_metadata
@@ -84,9 +85,10 @@ INSTRUCTIONS = (
     "returns words, not passages. Judge what any tool "
     "returns: scores and counts are hints, and some of it is noise; let an unforeseen result "
     "raise the next question, and settle what it is worth after reading. To keep the record of an "
-    "inquiry, open it with write_trace, then pass its trace_id "
+    "inquiry, open it with write_trace, wait for its answer, then pass its trace_id "
     "and the question_id each call serves to the other tools (in search, one per query); the "
-    "server logs those calls. "
+    "server logs those calls. The lexical tools (uses_by_work, cooccurrence, lexical_field, "
+    "sort_uses) answer only within a trace. "
     f"At most {MAX_CALLS} searches, one per query, and {MAX_LEAD_CALLS} lexical calls per trace."
 )
 TRACES = Path("data/traces")
@@ -112,6 +114,25 @@ QuestionId = Annotated[
     str | None, Field(description="With trace_id: the question of the tree this call serves")
 ]
 
+LexicalTraceId = Annotated[
+    str, Field(description="Required: the trace opened with write_trace, which logs this call")
+]
+LexicalQuestionId = Annotated[
+    str, Field(description="Required: the question of the tree this call serves, e.g. q0")
+]
+FromWords = Annotated[
+    list[WordRef],
+    Field(
+        description="Words taken up here, as an earlier lexical call of the trace returned them, "
+        "each with the id of that call. Needed when the word changes (conventionnel, then "
+        "convention): the server notes by itself a word said again, plurals and the like included"
+    ),
+]
+LookingFor = Annotated[
+    str | None,
+    Field(max_length=200, description="In a few words, what is looked for in the texts with this"),
+]
+
 
 class SpanOut(BaseModel):
     passage_id: str
@@ -129,6 +150,7 @@ class SearchQuery(BaseModel):
     work_ids: list[str] | None = Field(
         default=None, description=f"Limit to these works: {', '.join(WORKS)}"
     )
+    from_words: FromWords = []
 
 
 class SearchDone(BaseModel):
@@ -190,7 +212,11 @@ class TraceOut(BaseModel):
         description="Type 4: works where uses_by_work found a term, with no question of their own "
         "nor set aside"
     )
+    left_out: dict[str, list[str]] = Field(
+        description="Per answered question, its settled children on which its answer does not rest"
+    )
     closed: bool
+    answered: bool = Field(description="True once the final answer is recorded")
 
 
 @cache
@@ -249,7 +275,12 @@ def passage_text(passage_id: str) -> str | None:
     return payload["text"] if payload else None
 
 
-traces = TraceService(JsonTraceStore(TRACES), passage_text, CORPUS_ID, WORKS)
+def lemma_of(form: str) -> str | None:
+    """The lemma of a form, when there is no doubt; asked only once a lexical tool has answered."""
+    return get_lexicon().sure_lemmas.get(form)
+
+
+traces = TraceService(JsonTraceStore(TRACES), passage_text, CORPUS_ID, WORKS, lemma_of)
 
 
 def begin_traced(trace_id: str | None, question_id: str | None, tool: str, arguments: dict):
@@ -271,14 +302,14 @@ def begin_searches(
 ) -> list[str]:
     """Reserve one call per query, all or none; returns their ids, none without a trace."""
     if trace_id is None:
-        if any(q.question_id is not None for q in queries):
-            raise ToolError("question_id goes with a trace_id")
+        if any(q.question_id is not None or q.from_words for q in queries):
+            raise ToolError("question_id goes with a trace_id, and so does from_words")
         return []
     if any(q.question_id is None for q in queries):
         raise ToolError("in a traced search, each query names the question it serves (question_id)")
     asked = [(q.question_id, a) for q, a in zip(queries, arguments, strict=True)]
     try:
-        return traces.begin_calls(trace_id, "search", asked)
+        return traces.begin_calls(trace_id, "search", asked, [q.from_words for q in queries])
     except TraceError as error:
         raise ToolError(" | ".join(error.problems)) from error
 
@@ -324,26 +355,32 @@ def lexical_call(
     ctx: Context,
     tool: str,
     arguments: dict,
-    trace_id: str | None,
-    question_id: str | None,
+    trace_id: str,
+    question_id: str,
+    from_words: list[WordRef],
+    looking_for: str | None,
     answer: Callable[[Lexicon], BaseModel],
     leads_of: Callable[[BaseModel], list[str]],
     works_of: Callable[[BaseModel], list[str]] | None = None,
 ) -> dict:
-    """Run a lexical tool, its leads logged apart from the passages returned whole."""
+    """Run a lexical tool in its trace, which keeps what it answers; its leads are logged apart from
+    the passages returned whole."""
     started = time.perf_counter()
     check_works(arguments.get("work_ids"))
-    call_id = begin_traced(trace_id, question_id, tool, arguments)
-    returned, leads, works = None, None, None
+    try:
+        call_id = traces.begin_call(trace_id, question_id, tool, arguments, from_words, looking_for)
+    except TraceError as error:
+        raise ToolError(" | ".join(error.problems)) from error
+    returned, leads, works, result = None, None, None, None
     try:
         out = answer(get_lexicon())
         returned, leads = [], list(dict.fromkeys(leads_of(out)))
         works = works_of(out) if works_of else None
+        result = out.model_dump(mode="json", exclude_defaults=True)
     except LexiconError as error:
         raise ToolError(str(error)) from error
     finally:
-        if call_id:
-            traces.end_call(trace_id, call_id, returned, leads, works=works)
+        traces.end_call(trace_id, call_id, returned, leads, works=works, result=result)
     log_call(ctx, tool, arguments, [], started, leads)
     return {"call_id": call_id, **out.model_dump()}
 
@@ -484,6 +521,8 @@ def uses_by_work(
         str,
         Field(min_length=1, description="A word, or an expression such as « élan vital »"),
     ],
+    trace_id: LexicalTraceId,
+    question_id: LexicalQuestionId,
     work_ids: Annotated[
         list[str] | None, Field(description=f"Limit to these works: {', '.join(WORKS)}")
     ] = None,
@@ -497,8 +536,8 @@ def uses_by_work(
     leads_per_work: Annotated[
         int, Field(ge=0, le=MAX_LEADS, description=f"Passages shown, {MAX_LEADS} at most in all")
     ] = 2,
-    trace_id: TraceId = None,
-    question_id: QuestionId = None,
+    from_words: FromWords = [],  # noqa: B006
+    looking_for: LookingFor = None,
     ctx: Context = None,
 ) -> Annotated[CallToolResult, UsesOut]:
     """In which works does the author use this term? Occurrences and rate per 10,000 words in each
@@ -511,7 +550,7 @@ def uses_by_work(
         "leads_per_work": leads_per_work,
     }
     out = lexical_call(
-        ctx, "uses_by_work", arguments, trace_id, question_id,
+        ctx, "uses_by_work", arguments, trace_id, question_id, from_words, looking_for,
         lambda lexicon: find_uses(lexicon, **arguments),
         lambda uses: [lead.passage_id for w in uses.works for lead in w.leads],
         lambda uses: [w.work_id for w in uses.works if w.occurrences],
@@ -530,6 +569,8 @@ def cooccurrence(
             "expression such as « élan vital »",
         ),
     ],
+    trace_id: LexicalTraceId,
+    question_id: LexicalQuestionId,
     work_ids: Annotated[
         list[str] | None,
         Field(description=f"Count in these works only: {', '.join(WORKS)}"),
@@ -537,8 +578,8 @@ def cooccurrence(
     limit: Annotated[
         int, Field(ge=1, le=MAX_PARTNERS, description="Partners shown, for one term")
     ] = 10,
-    trace_id: TraceId = None,
-    question_id: QuestionId = None,
+    from_words: FromWords = [],  # noqa: B006
+    looking_for: LookingFor = None,
     ctx: Context = None,
 ) -> Annotated[CallToolResult, CooccurrencesOut]:
     """With which words is this term significantly associated, and in which works? Counted by
@@ -548,7 +589,7 @@ def cooccurrence(
     virtuel), partners are not. Leads are to open with read_span before quoting."""
     arguments = {"terms": terms, "work_ids": work_ids, "limit": limit}
     out = lexical_call(
-        ctx, "cooccurrence", arguments, trace_id, question_id,
+        ctx, "cooccurrence", arguments, trace_id, question_id, from_words, looking_for,
         lambda lexicon: find_cooccurrence(lexicon, **arguments),
         lambda found: [p.lead.passage_id for p in found.partners]
         + [lead.passage_id for p in found.pairs for lead in p.leads],
@@ -567,13 +608,15 @@ def lexical_field(
             "together, as one notion said in several words",
         ),
     ],
+    trace_id: LexicalTraceId,
+    question_id: LexicalQuestionId,
     mode: Annotated[
         Literal["term", "concept"],
         Field(description="term: words akin to it. concept: fields that form around it"),
     ] = "term",
     limit: Annotated[int, Field(ge=1, le=MAX_FIELD, description="Words shown")] = 20,
-    trace_id: TraceId = None,
-    question_id: QuestionId = None,
+    from_words: FromWords = [],  # noqa: B006
+    looking_for: LookingFor = None,
     ctx: Context = None,
 ) -> Annotated[CallToolResult, FieldOut]:
     """Which words of the corpus go with this term? Two questions.
@@ -589,7 +632,7 @@ def lexical_field(
     cooccurrence, search and reading. Empty fields are left out."""
     arguments = {"terms": terms, "mode": mode, "limit": limit}
     out = lexical_call(
-        ctx, "lexical_field", arguments, trace_id, question_id,
+        ctx, "lexical_field", arguments, trace_id, question_id, from_words, looking_for,
         lambda _: find_field(get_fields(), **arguments),
         lambda _: [],
     )  # fmt: skip
@@ -602,6 +645,8 @@ def sort_uses(
         str,
         Field(min_length=1, description="A word, or an expression such as « élan vital »"),
     ],
+    trace_id: LexicalTraceId,
+    question_id: LexicalQuestionId,
     work_ids: Annotated[
         list[str] | None, Field(description=f"Limit to these works: {', '.join(WORKS)}")
     ] = None,
@@ -618,8 +663,8 @@ def sort_uses(
             description="Add the family, virtualité to virtuel; groups then often follow the lemma"
         ),
     ] = False,
-    trace_id: TraceId = None,
-    question_id: QuestionId = None,
+    from_words: FromWords = [],  # noqa: B006
+    looking_for: LookingFor = None,
     ctx: Context = None,
 ) -> Annotated[CallToolResult, SortedUsesOut]:
     """What are the different types of use of this term? Its occurrences, grouped by the likeness of
@@ -639,7 +684,7 @@ def sort_uses(
         "family": family,
     }
     out = lexical_call(
-        ctx, "sort_uses", arguments, trace_id, question_id,
+        ctx, "sort_uses", arguments, trace_id, question_id, from_words, looking_for,
         lambda lexicon: find_groups(lexicon, term_vectors, **arguments),
         lambda found: [c.passage_id for g in found.groups for c in (*g.central, *g.drawn)]
         + [c.passage_id for c in found.contexts],
@@ -668,7 +713,9 @@ def write_trace(
     moves: Annotated[
         list[Move], Field(description="Interpretation layer: findings drawn from the passages")
     ] = [],  # noqa: B006
-    stop: Annotated[Stop | None, Field(description="Close the trace; nothing can follow")] = None,
+    stop: Annotated[
+        Stop | None, Field(description="Close the trace; only the answer can follow")
+    ] = None,
     hypothesis: Annotated[
         str | None,
         Field(
@@ -676,21 +723,36 @@ def write_trace(
             description="Opening only: a claim on what the texts answer, and what would refute it",
         ),
     ] = None,
+    answer: Annotated[
+        Answer | None,
+        Field(description="Once, alone, after stop: the page the user is about to read"),
+    ] = None,
 ) -> Annotated[CallToolResult, TraceOut]:
     """Write the record of an inquiry into one question, one level at a time: questions of the
     tree, relations the passages state (each quote checked word for word against its passage, which
     a traced call must have returned), and the findings drawn from them. Each question carries a
     hypothesis about the texts, written before any call for it; an `astonishment` move states what
-    the passages make of it and what in them is astonishing in its light, on
+    the passages make of it (`verdicts`) and what in them is astonishing in its light, on
     which `raises` and `reshapes` may rest. Before stop, every returned passage is
     used, in a relation or a quote, or set aside by a `sets_aside` move that says why, a few
     passages at a time; in a tree with a type 4 question, every work where uses_by_work found a
     term has a question of its own (`work`) or is set aside too. A natural stop also needs every
-    question answered or reshaped, and a passage read in each work a question answers for.
+    question answered or reshaped, a verdict on the hypothesis of each question answered, and a
+    passage read in each work a question answers for. After stop, one last call records the
+    `answer`: its quotes are checked, each against the passages the page cites.
     Append-only; if one item fails, nothing is stored and every problem is listed."""
     try:
         out = traces.write(
-            trace_id, question, types, agent, questions, relations, moves, stop, hypothesis
+            trace_id,
+            question,
+            types,
+            agent,
+            questions,
+            relations,
+            moves,
+            stop,
+            hypothesis,
+            answer,
         )
     except TraceError as error:
         raise ToolError("Nothing stored. " + " | ".join(error.problems)) from error

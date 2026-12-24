@@ -11,7 +11,6 @@ generated: true
 | task-judge-the-unjudged-pooled-passages | p1 | todo | ms-phase1-eval-baseline | Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
 | task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
-| task-record-the-whole-inquiry-in-the-trace | p1 | todo | ms-phase7-agent-harness | Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need. |
 | task-display-the-inquiry | p1 | todo | ms-phase8-interface | Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. |
 | task-collect-beta-data-on-trees-calls-and-satisfaction | p2 | todo | ms-phase7-agent-harness | Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. |
 | task-discuss-an-answer-with-the-agent | p2 | todo | ms-phase7-agent-harness | The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. |

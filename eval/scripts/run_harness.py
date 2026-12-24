@@ -2,15 +2,16 @@
 """Versions of dissect compared, a pair at a time.
 
 v4 with the harness tools against v3: rule in eval/harness/comparison_plan.md, done. v5 against
-v4: rule in eval/harness/comparison_plan_v5.md, done. v6, the skill in use, is v5 reworded: its
-questions carry a `hypothesis`, not `expects`. Each version runs on the server it was written for:
-`run` checks which one answers.
+v4: rule in eval/harness/comparison_plan_v5.md, done. v6 is v5 reworded: its questions carry a
+`hypothesis`, not `expects`. v7, the skill in use, completes the trace: verdicts, links declared to
+the words and leads of the lexical tools, final answer. Each version runs on the server it was
+written for: `run` checks which one answers.
 
 Each session is a fresh `claude -p` from an empty folder outside the repo, with a copy of its
 skill, no built-in tool and only the bergson MCP server that `make mcp` started.
 
 Usage:
-  uv run --group mcp python -m eval.scripts.run_harness run --questions C09 --versions v6
+  uv run --group mcp python -m eval.scripts.run_harness run --questions C09 --versions v7
   uv run python -m eval.scripts.run_harness blind --questions C07 --versions v4 v5
   uv run python -m eval.scripts.run_harness trace --questions C07 C05 --version v5
   uv run python -m eval.scripts.run_harness report [--reveal]
@@ -54,14 +55,21 @@ SKILLS = {
     "v3": REPO_ROOT / "eval" / "harness" / "dissect_v3.md",
     "v4": REPO_ROOT / "eval" / "harness" / "dissect_v4.md",
     "v5": REPO_ROOT / "eval" / "harness" / "dissect_v5.md",
-    "v6": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
+    "v6": REPO_ROOT / "eval" / "harness" / "dissect_v6.md",
+    "v7": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
 }
 READING = ["search", "read_span"]
 HARNESS = ["uses_by_work", "cooccurrence", "lexical_field", "sort_uses", "write_trace"]
-TRACED = ("v4", "v5", "v6")
+TRACED = ("v4", "v5", "v6", "v7")
 TOOLS = {"v3": READING, **dict.fromkeys(TRACED, READING + HARNESS)}
-# What write_trace calls the claim noted with a question, on the server of each version.
-CLAIM = {"v4": None, "v5": "expects", "v6": "hypothesis"}
+# The fields of write_trace that tell the server of each version.
+FIELDS = {"v4": set(), "v5": {"expects"}, "v6": {"hypothesis"}, "v7": {"hypothesis", "answer"}}
+VERDICTS = {
+    "confirmed": "confirmée",
+    "partly": "confirmée en partie",
+    "refuted": "réfutée",
+    "open": "ouverte",
+}
 LENGTH = (
     "The answer itself, what follows the `Passages:` line and its one line per passage, is at "
     "most 500 words."
@@ -191,6 +199,8 @@ def verdict(version: str, messages: list[dict], timed_out: bool) -> tuple[str, s
         trace = trace_of(calls)
         if not trace or not trace.get("stop"):
             return "failed", "trace not closed"
+        if "answer" in FIELDS[version] and not trace.get("answer"):
+            return "failed", "answer not recorded in the trace"
     return "ok", ""
 
 
@@ -267,8 +277,8 @@ def check_server(version: str) -> None:
     """The fields of write_trace tell the servers apart."""
     if version not in TRACED:
         return
-    served = asyncio.run(_trace_fields()) & {"expects", "hypothesis"}
-    if served != {CLAIM[version]} - {None}:
+    served = asyncio.run(_trace_fields()) & set().union(*FIELDS.values())
+    if served != FIELDS[version]:
         raise SystemExit(f"The server at {URL} is not the one {version} was written for.")
 
 
@@ -418,6 +428,17 @@ def loop_summary(record: dict, trace: dict, calls: list[dict], runs: set, reveal
     queries = [c["arguments"]["query"] for c in trace["calls"] if c["tool"] == "search"]
     near = [q for q in queries if copied(q, question, runs, COPIED)]
     print(f"  queries holding a run of the texts: {len(near)} of {len(queries)}")
+    if page := trace.get("answer"):
+        links = [w["word"] for c in trace["calls"] for w in c.get("from_words", [])]
+        leads = sum(len(q.get("from_leads", [])) for q in nodes)
+        given = " ".join(record["answer"].split())
+        changed = [n for n, part in enumerate(page["parts"], 1)
+                   if " ".join(part["text"].split()) not in given]  # fmt: skip
+        noted = [w["word"] for c in trace["calls"] for w in c.get("repeated_words", [])]
+        print(f"  links declared: words {links}, leads {leads}; words said again {noted}")
+        print(
+            f"  parts of the recorded page the user did not get word for word: {changed or 'none'}"
+        )
 
 
 # --- report -------------------------------------------------------------------------------------
@@ -524,7 +545,8 @@ def trace_page(trace: dict) -> str:
 
     def supports(move: dict) -> str:
         out = []
-        for item in move["rests_on"]:
+        own = [ref for v in move.get("verdicts", []) for ref in v["rests_on"]]
+        for item in [*move.get("rests_on", []), *own]:
             if isinstance(item, dict):
                 out.append(f"« {item['quote']} » [{item['passage']}]")
             elif item in relations:
@@ -540,6 +562,8 @@ def trace_page(trace: dict) -> str:
         if move["kind"] == "answers":
             answers.setdefault(move["question"], []).append(move)
     lines = [f"# {trace['question']}", "", f"Types : {trace['types']}", "", "## Arbre", ""]
+    # The last verdict on a question holds.
+    verdicts = {v["question"]: v["verdict"] for m in trace["moves"] for v in m.get("verdicts", [])}
     children: dict[str | None, list[dict]] = {}
     for q in trace["questions"]:
         children.setdefault(q["parent"], []).append(q)
@@ -553,7 +577,8 @@ def trace_page(trace: dict) -> str:
             tag = f" ({', '.join(marks)})" if marks else ""
             lines.append(f"{'  ' * depth}- **{q['id']}** {q['text']}{tag}")
             if noted := claim(q):
-                lines.append(f"{'  ' * depth}  - *Hypothèse* : {noted}")
+                said = f" ({VERDICTS[verdicts[q['id']]]})" if q["id"] in verdicts else ""
+                lines.append(f"{'  ' * depth}  - *Hypothèse*{said} : {noted}")
             walk(q["id"], depth + 1)
 
     walk(None, 0)

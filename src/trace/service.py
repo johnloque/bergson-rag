@@ -20,10 +20,12 @@ from uuid import uuid4
 import yaml
 
 from src.ids import parse_passage_id
-from src.trace.model import End, Evidence, Move, Question, Relation, Stop
-from src.trace.quotes import contains, mismatch, word_count
+from src.trace.citations import find_citations
+from src.trace.model import Answer, End, Evidence, Move, Question, Relation, Stop, WordRef
+from src.trace.quotes import contains, mismatch, normal, word_count
 from src.trace.store import TraceStore
 
+FORMAT = 2  # traces without this field did not record what the lexical tools returned, nor verdicts
 SCHEMA = Path(__file__).resolve().parents[2] / "knowledge" / "schema.yaml"
 MAX_CALLS = 40  # dec-tree-building-beta-then-planned: only ensures the loop stops
 UNCOUNTED_TOOLS = {"read_span"}  # reading on is not a new call (eval/harness/typology_trees.md)
@@ -37,6 +39,9 @@ ACROSS_WORKS = 4  # query type: follow a notion across works
 COMPUTED_MODES = {("mentionne", "simple")}
 IDS = {"question": re.compile(r"q[1-9]\d*"), "relation": re.compile(r"r\d+"),
        "move": re.compile(r"m\d+")}  # fmt: skip
+
+
+_TOKEN = re.compile(r"\w+(?:-\w+)*")
 
 
 class TraceError(Exception):
@@ -56,6 +61,54 @@ def text_relations() -> dict[str, dict]:
     }
 
 
+def words_returned(call: dict) -> set[str]:
+    """The words a lexical call brought, without those it was asked about."""
+    result = call.get("result", {})
+    words = {item["word"] for key in ("neighbours", "alone", "expressions", "partners")
+             for item in result.get(key, ())}  # fmt: skip
+    for group in result.get("groups", ()):  # those of sort_uses hold contexts, not words
+        words.update(item["word"] for item in group.get("words", ()))
+        words.update(group.get("also", ()))
+    words.update(result.get("holding_it", ()))
+    words.update(item["lemma"] for item in result.get("counted", ()))
+    asked = [call["arguments"].get("term"), *(call["arguments"].get("terms") or ())]
+    return {normal(w).lower() for w in words} - {normal(w).lower() for w in asked if w}
+
+
+def _says(text: str, word: str) -> bool:
+    """Whole word, same form: « espace » is not said by « espace-temps » nor by « espaces »."""
+    return bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", normal(text).lower()))
+
+
+def repeated_words(
+    trace: dict, arguments: dict, lemma_of: Callable[[str], str | None] = lambda _: None
+) -> list[dict]:
+    """The words of earlier lexical calls that a query or a lexical call says again, but for those
+    of the user's question. The same form, or, for a single word, an inflected form (`as`) that
+    `lemma_of` gives without doubt; never another word of the family. A fact, not a cause: the word
+    came back, then was used; the agent may have had it from elsewhere."""
+    asked = [arguments.get("query"), arguments.get("term"), *(arguments.get("terms") or ())]
+    text = " ; ".join(a for a in asked if a)
+    brought = [(word, c["id"]) for c in trace["calls"] for word in sorted(words_returned(c))]
+    if not text or not brought:
+        return []
+
+    def inflected(text: str) -> dict[str, str]:
+        forms = _TOKEN.findall(normal(text).lower())
+        return {lemma: form for form in forms if (lemma := lemma_of(form))}
+
+    own, said = inflected(trace["question"]), inflected(text)
+    found = []
+    for word, call in brought:
+        if word in own or _says(trace["question"], word):
+            continue
+        if _says(text, word):
+            found.append({"word": word, "call": call})
+        elif word in said:
+            found.append({"word": word, "call": call, "as": said[word]})
+    return found
+
+
 def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -67,11 +120,13 @@ class TraceService:
         passage_text: Callable[[str], str | None],
         corpus_id: str,
         works: Collection[str],
+        lemma_of: Callable[[str], str | None] = lambda _: None,
     ) -> None:
         self.store = store
         self.passage_text = passage_text
         self.corpus_id = corpus_id
         self.works = works
+        self.lemma_of = lemma_of
         self._lock = threading.Lock()
 
     # --- writing the trace -------------------------------------------------
@@ -87,8 +142,10 @@ class TraceService:
         moves: Iterable[Move] = (),
         stop: Stop | None = None,
         hypothesis: str | None = None,
+        answer: Answer | None = None,
     ) -> dict:
-        """Open a trace (no trace_id) or append to one. Returns a summary."""
+        """Open a trace (no trace_id), append to one, or give a closed one its answer. Returns a
+        summary."""
         with self._lock:
             if trace_id is None:
                 trace = self._new(question, types, agent, hypothesis)
@@ -101,6 +158,12 @@ class TraceService:
                             "new question has its own hypothesis"
                         ]
                     )
+            if answer:
+                if trace_id is None or questions or relations or moves or stop:
+                    raise TraceError(["the answer goes alone, in a call after the one that stops"])
+                self._answer(trace, answer)
+                self.store.save(trace)
+                return {**self.summary(trace), "added": []}
             if trace["stop"]:
                 raise TraceError([f"trace {trace['trace_id']} is closed"])
             added = self._append(trace, list(questions), list(relations), list(moves), stop)
@@ -126,6 +189,7 @@ class TraceService:
             root["hypothesis"] = hypothesis
         return {
             "trace_id": f"t-{datetime.now(UTC):%Y%m%d}-{uuid4().hex[:8]}",
+            "format": FORMAT,
             "question": question,
             "types": list(dict.fromkeys(types)),
             "corpus_id": self.corpus_id,
@@ -165,7 +229,8 @@ class TraceService:
         nodes = {q["id"]: q for q in trace["questions"]}
         for q in questions:
             problems += [f"{q.id}: {p}" for p in self._check_question(q, nodes, moves)]
-            nodes[q.id] = q.model_dump(exclude_none=True)
+            problems += [f"{q.id}: {p}" for p in self._check_leads(trace, q)]
+            nodes[q.id] = self._node(q)
 
         returned = self._returned(trace)
         relation_ids = {r["id"] for r in trace["relations"]} | {r.id for r in relations}
@@ -183,7 +248,7 @@ class TraceService:
         if problems:
             raise TraceError(problems)
 
-        trace["questions"] += [q.model_dump(exclude_none=True) for q in questions]
+        trace["questions"] += [self._node(q) for q in questions]
         trace["relations"] += [
             {**r.model_dump(by_alias=True, exclude_none=True), "layer": "text"} for r in relations
         ]
@@ -195,6 +260,21 @@ class TraceService:
         if stop:
             trace["stop"] = {**stop.model_dump(), "calls": self._counted(trace), "time": now()}
         return [item.id for item in (*questions, *relations, *moves)]
+
+    @staticmethod
+    def _node(q: Question) -> dict:
+        return q.model_dump(exclude_none=True, exclude=None if q.from_leads else {"from_leads"})
+
+    @staticmethod
+    def _check_leads(trace: dict, q: Question) -> list[str]:
+        leads = {c["id"]: c.get("leads") or () for c in trace["calls"]}
+        return [
+            f"unknown call {ref.call}"
+            if ref.call not in leads
+            else f"{ref.call} gave no lead to {ref.passage}"
+            for ref in q.from_leads
+            if ref.passage not in leads.get(ref.call, ())
+        ]
 
     def _check_question(self, q: Question, nodes: dict, moves: list[Move]) -> list[str]:
         if q.parent not in nodes:
@@ -308,8 +388,10 @@ class TraceService:
     def _check_move(
         self, m: Move, nodes: dict, returned: dict, relation_ids: set, move_ids: set
     ) -> list[str]:
-        problems = []
-        for ref in m.rests_on:
+        problems = self._check_verdicts(m, nodes)
+        # A report on several questions keeps its evidence with each verdict.
+        rests_on = [*m.rests_on, *(ref for v in m.verdicts for ref in v.rests_on)]
+        for ref in rests_on:
             if isinstance(ref, Evidence):
                 problems += self._check_quote(ref.passage, ref.quote, returned)
             elif ref == m.id:
@@ -321,10 +403,10 @@ class TraceService:
                 problems.append(f"unknown question {ref}")
         needs = {"astonishment": 1, "raises": 1, "tension": 1, "links": 2, "answers": 1,
                  "reshapes": 0, "sets_aside": 0}[m.kind]  # fmt: skip
-        if len(m.rests_on) < needs:
+        if len(rests_on) < needs:
             problems.append(f"{m.kind} rests on at least {needs} relation, move or quote")
         elif m.kind == "astonishment" and not any(
-            isinstance(ref, Evidence) or ref in relation_ids for ref in m.rests_on
+            isinstance(ref, Evidence) or ref in relation_ids for ref in rests_on
         ):
             problems.append("astonishment rests on a reading: a relation or a {passage, quote}")
         if m.kind in ("tension", "answers") and m.question is None:
@@ -359,6 +441,60 @@ class TraceService:
         elif m.passages or m.works:
             problems.append("passages and works belong to sets_aside")
         return problems
+
+    @staticmethod
+    def _check_verdicts(m: Move, nodes: dict) -> list[str]:
+        if not m.verdicts:
+            return []
+        if m.kind not in ("astonishment", "answers"):
+            return ["verdicts belong to astonishment and answers"]
+        problems = []
+        judged = [v.question for v in m.verdicts]
+        if len(set(judged)) < len(judged):
+            problems.append("one verdict per question")
+        if m.kind == "answers" and judged != [m.question]:
+            problems.append("answers gives the verdict of its own question only")
+        for v in m.verdicts:
+            if v.question not in nodes:
+                problems.append(f"verdict on unknown question {v.question}")
+            elif not nodes[v.question].get("hypothesis"):
+                problems.append(f"verdict on {v.question}, which has no hypothesis")
+            if len(m.verdicts) > 1:
+                if not v.note:
+                    problems.append(f"verdict on {v.question}: several verdicts, each needs a note")
+                if not v.rests_on and v.verdict != "open":
+                    problems.append(
+                        f"verdict on {v.question}: several verdicts, each rests on its own passages"
+                    )
+        return problems
+
+    def _answer(self, trace: dict, answer: Answer) -> None:
+        """Add the page given to the user, its citations found and checked."""
+        if not trace["stop"]:
+            raise TraceError(["close the trace with stop before recording the answer"])
+        if trace.get("answer"):
+            raise TraceError([f"trace {trace['trace_id']} already has its answer"])
+        returned = self._returned(trace)
+        known = {item["id"] for part in ("relations", "moves") for item in trace[part]}
+        problems = [self._not_returned(p, returned)
+                    for p in answer.passages if p not in returned["all"]]  # fmt: skip
+        if len(set(answer.passages)) < len(answer.passages):
+            problems.append("passages: the same passage twice")
+        for number, part in enumerate(answer.parts, 1):
+            problems += [
+                f"part {number}: rests on unknown {r}" for r in part.rests_on if r not in known
+            ]
+        citations, wrong = find_citations(
+            [part.text for part in answer.parts],
+            lambda p: self.passage_text(p) if p in returned["all"] else None,
+        )
+        problems += [
+            f"part {number}: {self._not_returned(problem, returned) if passage else problem}"
+            for number, problem, passage in wrong
+        ]
+        if problems:
+            raise TraceError(problems)
+        trace["answer"] = {**answer.model_dump(), "citations": citations, "time": now()}
 
     def _check_stop(
         self, trace: dict, stop: Stop, nodes: dict, relations: list[dict], moves: list[dict]
@@ -397,6 +533,13 @@ class TraceService:
                 f"stop: {', '.join(still)} still open: answer (the texts may say nothing) or "
                 "reshape each question before a natural stop"
             )
+        judged = {v["question"] for m in trace["moves"] for v in m.get("verdicts") or ()}
+        if unjudged := [q["id"] for q in trace["questions"] if q.get("hypothesis")
+                        and status[q["id"]] == "resolved" and q["id"] not in judged]:  # fmt: skip
+            problems.append(
+                f"stop: no verdict on the hypothesis of {', '.join(unjudged)}: give it in the "
+                "`verdicts` of an astonishment or answers move"
+            )
         read = {parse_passage_id(p).work_id for p in self._returned(trace)["all"]}
         problems += [
             f"stop: {q['id']} is answered but no passage of {q['work']} was read: search it or "
@@ -408,12 +551,30 @@ class TraceService:
 
     # --- calls, logged by the server ----------------------------------------
 
-    def begin_call(self, trace_id: str, question_id: str, tool: str, arguments: dict) -> str:
+    def begin_call(
+        self,
+        trace_id: str,
+        question_id: str,
+        tool: str,
+        arguments: dict,
+        from_words: Iterable[WordRef] = (),
+        looking_for: str | None = None,
+    ) -> str:
         """Reserve a call in the trace before running the tool; returns its id."""
-        return self.begin_calls(trace_id, tool, [(question_id, arguments)])[0]
+        asked = [(question_id, arguments)]
+        return self.begin_calls(trace_id, tool, asked, [from_words], looking_for)[0]
 
-    def begin_calls(self, trace_id: str, tool: str, asked: list[tuple[str, dict]]) -> list[str]:
-        """Reserve one call per (question_id, arguments), all or none; returns their ids."""
+    def begin_calls(
+        self,
+        trace_id: str,
+        tool: str,
+        asked: list[tuple[str, dict]],
+        from_words: Iterable[Iterable[WordRef]] = (),
+        looking_for: str | None = None,
+    ) -> list[str]:
+        """Reserve one call per (question_id, arguments), all or none; returns their ids.
+        `from_words`, one list per call: the words it takes from earlier lexical calls, checked."""
+        taken = [list(words) for words in from_words] or [[] for _ in asked]
         with self._lock:
             trace = self._load(trace_id)
             if trace["stop"]:
@@ -421,6 +582,8 @@ class TraceService:
             known = {q["id"] for q in trace["questions"]}
             if unknown := [q for q, _ in asked if q not in known]:
                 raise TraceError([f"unknown question {q}: write it first" for q in unknown])
+            if wrong := self._check_from_words(trace, [ref for refs in taken for ref in refs]):
+                raise TraceError(wrong)
             counted = tool not in UNCOUNTED_TOOLS | LEAD_TOOLS
             if tool in LEAD_TOOLS and self._lead_calls(trace) >= MAX_LEAD_CALLS:
                 raise TraceError(
@@ -436,14 +599,36 @@ class TraceService:
                     [f"{len(asked)} searches asked, {left} left of {MAX_CALLS}: none was run"]
                 )
             first = len(trace["calls"]) + 1
-            for number, (question_id, arguments) in enumerate(asked, first):
+            repeated = [repeated_words(trace, arguments, self.lemma_of) for _, arguments in asked]
+            for number, ((question_id, arguments), refs, again) in enumerate(
+                zip(asked, taken, repeated, strict=True), first
+            ):
+                named = {(normal(ref.word).lower(), ref.call) for ref in refs}
+                declared = {"from_words": [ref.model_dump() for ref in refs],
+                            "repeated_words": [w for w in again
+                                               if (w["word"], w["call"]) not in named],
+                            "looking_for": looking_for}  # fmt: skip
                 trace["calls"].append({
                     "id": f"c{number}", "question": question_id, "tool": tool,
                     "arguments": arguments, "counted": counted, "time": now(), "returned": None,
-                    "started": time.time(),
+                    "started": time.time(), **{k: v for k, v in declared.items() if v},
                 })  # fmt: skip
             self.store.save(trace)
             return [f"c{number}" for number in range(first, first + len(asked))]
+
+    @staticmethod
+    def _check_from_words(trace: dict, refs: list[WordRef]) -> list[str]:
+        calls = {c["id"]: c for c in trace["calls"]}
+        problems = []
+        for ref in refs:
+            if ref.call not in calls:
+                problems.append(f"from_words: unknown call {ref.call}")
+            elif normal(ref.word).lower() not in words_returned(calls[ref.call]):
+                problems.append(
+                    f"from_words: {ref.call} did not bring «{ref.word}»: give a word as the tool "
+                    "returned it, not one it was asked about, or leave the link out"
+                )
+        return problems
 
     def end_call(
         self,
@@ -453,10 +638,12 @@ class TraceService:
         leads: list[str] | None = None,
         ms: int | None = None,
         works: list[str] | None = None,
+        result: dict | None = None,
     ) -> None:
         """Record the passages the call returned whole, None if it failed, and its leads:
         passages it only pointed to, neither quotable nor to account for. `ms` is the time of
-        this call alone, when it was reserved with others; `works`, those where the term occurs."""
+        this call alone, when it was reserved with others; `works`, those where the term occurs;
+        `result`, what a lexical tool answered: its words, groups, counts and extracts."""
         with self._lock:
             trace = self.store.load(trace_id)
             call = next(c for c in trace["calls"] if c["id"] == call_id)
@@ -467,6 +654,8 @@ class TraceService:
                 call["leads"] = leads
             if works is not None:
                 call["works"] = works
+            if result is not None:
+                call["result"] = result
             if returned is None:
                 call["failed"] = True
             self.store.save(trace)
@@ -513,12 +702,43 @@ class TraceService:
                 if end and end.get("antecedent"):
                     used.add(end["antecedent"]["passage"])
         for m in trace["moves"]:
-            used.update(e["passage"] for e in m.get("rests_on", ()) if isinstance(e, dict))
+            used.update(e["passage"] for e in cls._supports(m) if isinstance(e, dict))
             used.update(m.get("passages", ()))
         returned = []
         for call in trace["calls"]:
             returned += [p for p in call["returned"] or () if p not in returned]
         return [p for p in returned if p not in used]
+
+    @staticmethod
+    def _supports(move: dict) -> list[str | dict]:
+        """All a move rests on, the evidence of its verdicts included."""
+        verdicts = move.get("verdicts") or ()
+        return [*move.get("rests_on", ()), *(r for v in verdicts for r in v.get("rests_on", ()))]
+
+    @classmethod
+    def left_out(cls, trace: dict) -> dict[str, list[str]]:
+        """Per answered question, its settled children that the answer does not take up: it rests,
+        directly or not, on no move about them. A hint for the agent, never a refusal."""
+        moves = {m["id"]: m for m in trace["moves"]}
+        about: dict[str, set[str]] = {}
+        for m in trace["moves"]:
+            for q in {m.get("question"), *(v["question"] for v in m.get("verdicts") or ())}:
+                about.setdefault(q, set()).add(m["id"])
+        answers = {m["question"]: m["id"] for m in trace["moves"] if m["kind"] == "answers"}
+        status = cls.status(trace)
+        out = {}
+        for parent, answer in answers.items():
+            reached, left = set(), [answer]
+            while left:
+                if (move := left.pop()) in moves and move not in reached:
+                    reached.add(move)
+                    left += [r for r in cls._supports(moves[move]) if isinstance(r, str)]
+            missing = [q["id"] for q in trace["questions"] if q.get("parent") == parent
+                       and status[q["id"]] == "resolved"
+                       and not about[q["id"]] & reached]  # fmt: skip
+            if missing:
+                out[parent] = missing
+        return out
 
     @staticmethod
     def uncovered_works(trace: dict) -> list[str]:
@@ -558,5 +778,7 @@ class TraceService:
             "open_questions": [q for q, s in status.items() if s == "open"],
             "unaccounted_passages": self.unaccounted(trace),
             "uncovered_works": self.uncovered_works(trace),
+            "left_out": self.left_out(trace),
             "closed": trace["stop"] is not None,
+            "answered": bool(trace.get("answer")),
         }

@@ -16,6 +16,7 @@ from src.lexicon.families import families
 
 _QUERY_WORD = re.compile(r"[^\W_]+(?:-[^\W_]+)*'?")
 _WORD = re.compile(r"\S+")
+SURE = 0.95  # « dure » goes with the adjective dur 87 times in 100, and is often the verb
 
 
 class LexiconError(Exception):
@@ -107,6 +108,21 @@ class Lexicon:
     @cached_property
     def lemma_of_form(self) -> dict[str, str]:
         return self._most_frequent("form", "lemma")
+
+    @cached_property
+    def sure_lemmas(self) -> dict[str, str]:
+        """Forms that nearly always go with one lemma: systèmes with système."""
+        size = len(self.columns["lemmas"])
+        pairs, counts = np.unique(
+            self.columns["form"].astype(np.int64) * size + self.columns["lemma"],
+            return_counts=True,
+        )
+        totals = np.bincount(self.columns["form"], minlength=len(self.columns["forms"]))
+        forms, lemmas = self.columns["forms"], self.columns["lemmas"]
+        return {
+            str(forms[pair // size]): str(lemmas[pair % size])
+            for pair in pairs[counts >= SURE * totals[pairs // size]]
+        }
 
     @cached_property
     def pos_of_lemma(self) -> dict[str, str]:

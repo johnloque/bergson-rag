@@ -52,10 +52,9 @@ generated: true
   - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
-- Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6. Left: tool docs, beta data.
+- Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7. Left: tool docs, beta data.
 - Success criterion: Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly. Not met: undecided.
 - Open tasks:
-  - `task-record-the-whole-inquiry-in-the-trace` (p1, todo): Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-discuss-an-answer-with-the-agent` (p2, todo): The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.

@@ -15,14 +15,6 @@ generated: true
 - Effort (days): 6-9
 - Open tasks: none yet
 
-## ms-phase1-eval-baseline: Phase 1: evaluation baseline [in_progress]
-- Scope: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
-- Success criterion: At least 30 questions; deterministic replay under 5 min with no network.
-- Effort (days): 3-4
-- Waits for: ms-phase0-spikes
-- Open tasks:
-  - `task-judge-the-unjudged-pooled-passages` (p1, todo): Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2.
-
 ## ms-phase3-retrieval-service: Phase 3: retrieval service and Store [upcoming]
 - Scope: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
 - Success criterion: Replay delta 0 +/- 1; UI unchanged; tests green; search p95 under 1.5 s with reranker.

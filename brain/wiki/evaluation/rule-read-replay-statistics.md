@@ -34,4 +34,4 @@ Implementation: `eval/scripts/stats.py`. The unit is the question; unanswerable 
 - p >= 0.05: the null hypothesis is not rejected, which does not prove it; the set may be too small to detect the gain. 0.05 is a convention: 0.054 and 0.049 say nearly the same thing.
 - The report makes 9 uncorrected comparisons; the strictest correction (Bonferroni) puts the threshold at 0.05 / 9, about 0.006.
 
-Example (40 questions, 36 answerable, hybrid to hybrid + rerank, nDCG@10): +0.057 [-0.000, +0.110], p = 0.054, 23 wins, 9 ties, 4 losses. Encouraging by its size and regularity, not established.
+Example (first replay on 40 questions, before any pooled judgment; 36 answerable, hybrid to hybrid + rerank, nDCG@10): +0.057 [-0.000, +0.110], p = 0.054, 23 wins, 9 ties, 4 losses. Encouraging by its size and regularity, not established.

@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-24). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-25). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -26,7 +26,6 @@ it, then given a complete trace. What remains, in order:
 | Phase | What remains | Waits for | Success criterion |
 |---|---|---|---|
 | 6. Terms and schema | Computed Termes from salient nouns (p1); these and the expressions matched in the query and the passages returned; rule for attested lines (explicit cue and two agreeing runs) | none | No relation without a verbatim quote; attested lines found by two independent runs |
-| 1. Evaluation baseline | Grade the plausible passages among the 526 unjudged of the pooled top 10 (p1, grades optional) | none | Pooled top 10 graded |
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; existing API delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |
 | 5. Text retrieval | Span indexing; BM25 variant and exact phrase inside the hybrid search; embedder; reranker length cut; diversification by work; calibrated abstention; filters by section type and anthology text | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
@@ -44,7 +43,6 @@ Outside the phases (p2): one configuration per corpus (language, linguistic tool
 
 ## Open questions
 
-- Corpus redistribution license (UQAC terms); until then, no whole passage is committed.
 - Reference edition for page citations: text and page numbers come from different editions.
 - Which machine, and which local model runs the tool loop acceptably; providers offered through OpenCode.
 - Can the app run the user's own Claude Code?

@@ -57,15 +57,14 @@ docs/legacy/
 # Spike S11 agent runs (eval/scripts/run_s11.py): transcripts, rerun from the report
 data/s11/
 
-# Whole passages of the corpus: not published while q-corpus-license is open
+# Working sheets of the reviews and extractions
 eval/s4/input_*.md
 eval/s4/review_*.md
-eval/judgments_blind*.md
 eval/s9/input_*.md
 data/s9_calls.jsonl
 data/s9_agent_calls.jsonl
-# Agent traces (dec-trace-format): they hold quotes of the corpus (q-corpus-license)
+# Agent traces (dec-trace-format): local working data
 data/traces/
 
-# Harness comparison runs (corpus text inside: q-corpus-license)
+# Harness comparison runs (local working data)
 data/harness/

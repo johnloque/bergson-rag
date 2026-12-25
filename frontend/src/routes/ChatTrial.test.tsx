@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import type { Outcome } from '../components/Reflection'
+import { question } from '../components/reflectionFixture'
 import { ChatTrial, type ThreadState } from './ChatTrial'
 
 beforeAll(() => {
@@ -12,11 +14,11 @@ beforeAll(() => {
 afterEach(() => vi.restoreAllMocks())
 
 const asked: ThreadState['messages'][number] = { id: 'u1', role: 'user', parts: [{ type: 'text', text: 'Que montre le phare ?' }] }
-const call = (result?: { passages: number } | { interrupted: true }) => ({
-  type: 'tool-call' as const, toolCallId: 'c1', toolName: 'search', args: { arguments: { query: 'phare' } }, ...(result && { result }),
+const reflection = (outcome: Outcome | null): ThreadState['messages'][number]['parts'][number] => ({
+  type: 'data', name: 'reflection', data: { types: [2], questions: [question({ steps: [{ tool: 'search', about: 'phare', works: [], outcome }] })], aside: [], saying: null },
 })
-const running: ThreadState = { messages: [asked, { id: 'a1', role: 'assistant', status: 'running', parts: [call()] }] }
-const stopped: ThreadState = { messages: [asked, { id: 'a1', role: 'assistant', status: 'stopped', parts: [call({ interrupted: true })] }] }
+const running: ThreadState = { messages: [asked, { id: 'a1', role: 'assistant', status: 'running', parts: [reflection(null)] }] }
+const stopped: ThreadState = { messages: [asked, { id: 'a1', role: 'assistant', status: 'stopped', parts: [reflection({ interrupted: true })] }] }
 
 /** An API whose stream stays open after the state it is given. */
 function serve(thread: { running: boolean; state: ThreadState }) {
@@ -53,11 +55,11 @@ function serve(thread: { running: boolean; state: ThreadState }) {
 it('shows the steps as they come, and stops the run on the server', async () => {
   const sent = serve({ running: false, state: { messages: [] } })
   await userEvent.type(await screen.findByPlaceholderText('Poser une question'), 'Que montre le phare ?{Enter}')
-  expect(await screen.findByText('· en cours')).toBeInTheDocument()
+  expect(await screen.findByText('en cours')).toBeInTheDocument()
   expect(sent('send')[0].body).toMatchObject({ commands: [{ type: 'add-message', message: { role: 'user' } }] })
   await userEvent.click(screen.getByRole('button', { name: 'Arrêter' }))
   expect(await screen.findByText('Enquête arrêtée.')).toBeInTheDocument()
-  expect(screen.getByText('· interrompu')).toBeInTheDocument()
+  expect(screen.getByText('interrompu')).toBeInTheDocument()
   expect(sent('stop')).toHaveLength(1)
 })
 

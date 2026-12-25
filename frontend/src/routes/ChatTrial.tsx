@@ -2,21 +2,20 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import {
   AssistantRuntimeProvider, ComposerPrimitive, MessagePrimitive, ThreadPrimitive,
   unstable_createMessageConverter as createMessageConverter, useAssistantTransportRuntime, useAui, useAuiState,
-  type AssistantTransportConnectionMetadata, type MessageStatus, type ToolCallMessagePartProps,
+  type AssistantTransportConnectionMetadata, type DataMessagePartProps, type MessageStatus,
 } from '@assistant-ui/react'
 import { useQuery } from '@tanstack/react-query'
+import { IconLoader2 } from '@tabler/icons-react'
 import ReactMarkdown from 'react-markdown'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { API_BASE, ApiError, request } from '../api/client'
+import { Reflection, type ReflectionData } from '../components/Reflection'
+import { activity } from '../components/reflectionActivity'
 
-// Streaming trial (src/api/chat_trial.py): a recorded inquiry replayed to assistant-ui. The server owns
+// Trial of the chat (src/api/chat_trial.py): the recorded session of an agent replayed to assistant-ui. The server owns
 // the thread; this page mirrors it, and may leave and come back while a run goes on.
 
-type Arguments = { question?: string | null; arguments: { [name: string]: string | number | boolean | null | string[] } }
-type Result = { passages: number } | { interrupted: true }
-type Part =
-  | { type: 'text'; text: string }
-  | { type: 'tool-call'; toolCallId: string; toolName: string; args: Arguments; result?: Result }
+type Part = { type: 'text'; text: string } | { type: 'data'; name: 'reflection'; data: ReflectionData }
 interface Message {
   id: string
   role: 'user' | 'assistant'
@@ -170,6 +169,11 @@ const Written = ({ text }: { text: string }) => (
   </div>
 )
 
+function Reflected({ data }: DataMessagePartProps<ReflectionData>) {
+  const running = useAuiState((s) => s.message.status?.type === 'running' && !s.message.parts.some((p) => p.type === 'text'))
+  return <Reflection data={data} running={running} />
+}
+
 function Asked() {
   return (
     <MessagePrimitive.Root className="my-6 ml-auto w-fit max-w-[85%] rounded-2xl px-4 py-3" style={{ background: 'var(--paper-2)' }}>
@@ -187,43 +191,38 @@ function Answered() {
   else if (status === 'incomplete') note = 'Enquête interrompue par une erreur.'
   return (
     <MessagePrimitive.Root className="my-6" data-status={status}>
-      <MessagePrimitive.Parts components={{ Text: Written, tools: { Fallback: Step } }} />
+      <MessagePrimitive.Parts components={{ Text: Written, data: { by_name: { reflection: Reflected } } }} />
       {note && <p role="status" className="mt-3 text-[13.5px]" style={{ color: 'var(--ink-2)' }}>{note}</p>}
     </MessagePrimitive.Root>
   )
 }
 
-/** The calls come in bursts, a minute apart at worst: says that the silence is not a failure. */
+/** The agent may be silent for a minute: says that it is not a failure. */
 function Waiting() {
-  const parts = useAuiState((s) => s.message.parts.length)
+  // Any change of the message is a sign of life
+  const size = useAuiState((s) => JSON.stringify(s.message.parts).length)
+  const doing = useAuiState((s) => {
+    if (s.message.parts.some((p) => p.type === 'text')) return 'Rédaction de la réponse'
+    const part = s.message.parts.find((p) => p.type === 'data')
+    return part?.type === 'data' ? activity(part.data as ReflectionData) : 'L’agent lit la question'
+  })
   const [seconds, setSeconds] = useState(0)
-  const [seen, setSeen] = useState(parts)
-  if (seen !== parts) {
-    setSeen(parts)
+  const [seen, setSeen] = useState(size)
+  if (seen !== size) {
+    setSeen(size)
     setSeconds(0)
   }
   useEffect(() => {
     const timer = setInterval(() => setSeconds((s) => s + 1), 1000)
     return () => clearInterval(timer)
-  }, [parts])
-  return <>Enquête en cours{seconds > 4 && `, dernière étape il y a ${seconds} s`}</>
-}
-
-function Step({ toolName, ...part }: ToolCallMessagePartProps) {
-  const args = part.args as Arguments
-  const result = part.result as Result | undefined
-  const given = args.arguments
-  const about = given.query ?? given.term ?? given.passage_id ?? (Array.isArray(given.terms) ? given.terms.join(', ') : '')
-  // Told by the server, not by the status of the part: a call stays open under a message that a remark closed.
-  let outcome = 'en cours'
-  if (result && 'interrupted' in result) outcome = 'interrompu'
-  else if (result) outcome = result.passages ? `${result.passages} passage${result.passages > 1 ? 's' : ''}` : 'fait'
+  }, [size])
   return (
-    <div className="my-1.5 border-l-2 pl-3 text-[13.5px]" style={{ borderColor: 'var(--tool-bg)' }} data-step={outcome}>
-      <span className="font-medium">{toolName}</span> {String(about)}
-      <span style={{ color: 'var(--ink-2)' }}> · {outcome}</span>
-      {args.question && <div style={{ color: 'var(--ink-2)' }}>{args.question}</div>}
-    </div>
+    <span className="flex items-center gap-2">
+      <IconLoader2 size={15} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
+      <span className="min-w-0 truncate">{doing}</span>
+      {/* Not read aloud at every second */}
+      {seconds > 4 && <span className="shrink-0" aria-hidden>il y a {seconds} s</span>}
+    </span>
   )
 }
 

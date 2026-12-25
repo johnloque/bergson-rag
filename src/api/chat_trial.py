@@ -1,5 +1,5 @@
-"""Streaming trial (task-replace-the-chat-shell-with-assistant-ui, step 1): a recorded inquiry is
-replayed at its own pace to assistant-ui, with no agent, no model and no cost.
+"""Trial of the chat (task-replace-the-chat-shell-with-assistant-ui): the recorded session of an
+agent is replayed at its own pace to assistant-ui, with no agent, no model and no cost.
 
 The server owns the thread. A run goes on whether or not a browser listens; its bytes are kept, so
 that a page opened again replays them and follows. Stopping and remarks are requests of their own:
@@ -15,6 +15,7 @@ import re
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -30,12 +31,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from src.api.traces import get_trace_store
-from src.trace.store import JsonTraceStore
+from src.api.reflection import Reflection, blocks
 
 router = APIRouter(prefix="/chat-trial", tags=["chat-trial"])
 
-TRACE_VARIABLE = "BERGSON_REPLAY_TRACE"
+SESSION_VARIABLE = "BERGSON_REPLAY_SESSION"
 # Shorter than the 60 s after which common proxies cut a silent response; C09 is silent for 58 s.
 KEEPALIVE_SECONDS = 15
 WORDS_PER_SECOND = 40
@@ -85,40 +85,23 @@ streams = create_resumable_stream_context(
 )
 
 
-def get_replayed_trace(store: JsonTraceStore = Depends(get_trace_store)) -> dict:
-    trace_id = os.environ.get(TRACE_VARIABLE, "")
+def get_transcript() -> list[dict]:
+    """The transcript kept by eval/scripts/run_harness.py. It holds passages: never committed."""
     try:
-        return store.load(trace_id)
-    except KeyError as error:
-        raise HTTPException(503, f"{TRACE_VARIABLE} does not name a recorded trace") from error
+        path = Path(os.environ[SESSION_VARIABLE])
+        return json.loads(path.read_text(encoding="utf-8"))["transcript"]
+    except (KeyError, OSError, json.JSONDecodeError) as error:
+        raise HTTPException(503, f"{SESSION_VARIABLE} does not name a recorded session") from error
 
 
-def schedule(trace: dict) -> list[tuple[float, str, Any]]:
-    """What the replay shows, and when, in seconds from the start of the recorded inquiry. The
-    trace times its calls and its end only: the pace of the answer is made up."""
-    start = datetime.fromisoformat(trace["created"])
-    questions = {q["id"]: q["text"] for q in trace["questions"]}
-    events: list[tuple[float, str, Any]] = []
-    last = 0.0
-    for call in trace["calls"]:
-        at = (datetime.fromisoformat(call["time"]) - start).total_seconds()
-        over = at + (call.get("ms") or 0) / 1000
-        step = {
-            "id": call["id"],
-            "tool": call["tool"],
-            "args": {"arguments": call["arguments"], "question": questions.get(call["question"])},
-        }
-        events.append((at, "call", step))
-        events.append((over, "result", {"id": call["id"], "passages": len(call["returned"] or ())}))
-        last = max(last, over)
-    if stop := trace.get("stop"):
-        if stop.get("time"):
-            ended = (datetime.fromisoformat(stop["time"]) - start).total_seconds()
-            last = max(last, ended)
-    parts = (trace.get("answer") or {}).get("parts", [])
-    words = re.findall(r"\S+\s*", "\n\n".join(p["text"] for p in parts))
-    events += [(last + n / WORDS_PER_SECOND, "text", word) for n, word in enumerate(words)]
-    return sorted(events, key=lambda event: event[0])  # stable: a call stays before its result
+def schedule(transcript: list[dict]) -> list[tuple[float, dict]]:
+    """The blocks of the session, each with its time in seconds from the first."""
+    timed = [
+        (datetime.fromisoformat(event["timestamp"]), block)
+        for event in transcript
+        for block in blocks(event)
+    ]
+    return [((at - timed[0][0]).total_seconds(), block) for at, block in timed]
 
 
 class Replay:
@@ -126,24 +109,15 @@ class Replay:
 
     def __init__(self, controller: RunController, thread: Thread, run: Run) -> None:
         self.controller, self.thread, self.run = controller, thread, run
-        # The calls in progress, by place: a remark may have closed the message that holds them.
-        self.calls: dict[str, tuple[int, int]] = {}
 
     @property
     def messages(self) -> Any:
         return self.controller.state["messages"]
 
-    def answer(self) -> None:
+    def open_message(self) -> None:
         self.messages.append(
             {"id": uuid4().hex, "role": "assistant", "status": "running", "parts": []}
         )
-
-    def add_text(self, text: str) -> None:
-        parts = self.messages[-1]["parts"]
-        if len(parts) and parts[-1]["type"] == "text":
-            parts[-1]["text"] += text
-        else:
-            parts.append({"type": "text", "text": text})
 
     def take_remarks(self) -> None:
         """A remark closes the current message, and the inquiry goes on under it. What an agent
@@ -152,67 +126,69 @@ class Replay:
         for remark in remarks:
             self.messages[-1]["status"] = "complete"
             self.messages.append(remark.model_dump())
-            self.answer()
+            self.open_message()
 
-    def apply(self, kind: str, value: Any) -> None:
-        if kind == "text":
-            self.add_text(value)
-        elif kind == "call":
-            parts = self.messages[-1]["parts"]
-            parts.append(
-                {
-                    "type": "tool-call",
-                    "toolCallId": f"{self.run.stream_id}-{value['id']}",
-                    "toolName": value["tool"],
-                    "args": value["args"],
-                }
-            )
-            self.calls[value["id"]] = (len(self.messages) - 1, len(parts) - 1)
-        else:
-            self.close(value["id"], {"passages": value["passages"]})
+    async def until(self, instant: float) -> bool:
+        """Waits, taking remarks on the way. False when the run is stopped."""
+        clock = asyncio.get_running_loop()
+        while True:
+            if self.run.signal.is_set():
+                self.run.signal.clear()
+                if self.run.stopped:
+                    return False
+                self.take_remarks()
+            left = instant - clock.time()
+            if left <= 0:
+                return True
+            try:
+                await asyncio.wait_for(self.run.signal.wait(), left)
+            except TimeoutError:
+                return True
 
-    def close(self, call_id: str, result: dict) -> None:
-        message, part = self.calls.pop(call_id)
-        self.messages[message]["parts"][part]["result"] = result
-
-    async def play(self, events: list[tuple[float, str, Any]], speed: float) -> None:
+    async def play(
+        self, reflection: Reflection, events: list[tuple[float, dict]], speed: float
+    ) -> None:
         clock = asyncio.get_running_loop()
         start = clock.time()
-        for at, kind, value in events:
-            while True:
-                if self.run.signal.is_set():
-                    self.run.signal.clear()
-                    if self.run.stopped:
-                        return
-                    self.take_remarks()
-                left = start + at / speed - clock.time()
-                if left <= 0:
-                    break
-                try:
-                    await asyncio.wait_for(self.run.signal.wait(), left)
-                except TimeoutError:
-                    break
-            self.apply(kind, value)
+        for at, block in events:
+            if not await self.until(start + at / speed):
+                return
+            reflection.read(block)
+            if reflection.answer is not None:
+                break
+        # The session gives the answer in one piece: its pace is made up.
+        words = re.findall(r"\S+\s*", reflection.answer or "")
+        start = clock.time()
+        for n, word in enumerate(words):
+            if not await self.until(start + n / WORDS_PER_SECOND / speed):
+                return
+            parts = self.messages[-1]["parts"]
+            if len(parts) and parts[-1]["type"] == "text":
+                parts[-1]["text"] += word
+            else:
+                parts.append({"type": "text", "text": word})
 
     async def record(
-        self, sent: list[UserMessage], events: list[tuple[float, str, Any]], speed: float
+        self, sent: list[UserMessage], events: list[tuple[float, dict]], speed: float
     ) -> None:
-        # The whole state first: a page that knows nothing can start from these bytes.
-        self.controller.state = self.thread.state
-        for message in sent:
-            self.messages.append(message.model_dump())
-        self.answer()
         status = "failed"
         try:
-            await self.play(events, speed)
-            status = "stopped" if self.run.stopped else "complete"
+            # The whole state first: a page that knows nothing can start from these bytes.
+            self.controller.state = self.thread.state
+            for message in sent:
+                self.messages.append(message.model_dump())
+            self.open_message()
+            reflection = Reflection(self.messages)
+            try:
+                await self.play(reflection, events, speed)
+                status = "stopped" if self.run.stopped else "complete"
+            finally:
+                reflection.interrupt()
+                self.messages[-1]["status"] = status
+                self.thread.state = json.loads(
+                    json.dumps(self.controller.state, cls=StateProxyJSONEncoder)
+                )
         finally:
-            for call_id in list(self.calls):
-                self.close(call_id, {"interrupted": True})
-            self.messages[-1]["status"] = status
-            self.thread.state = json.loads(
-                json.dumps(self.controller.state, cls=StateProxyJSONEncoder)
-            )
             self.run.done.set()
 
 
@@ -240,7 +216,7 @@ async def read_thread(thread_id: str) -> dict:
 
 @router.post("/{thread_id}/send")
 async def send(
-    thread_id: str, body: SendRequest, trace: dict = Depends(get_replayed_trace)
+    thread_id: str, body: SendRequest, transcript: list[dict] = Depends(get_transcript)
 ) -> StreamingResponse:
     thread = threads.setdefault(thread_id, Thread())
     if thread.run is not None and not thread.run.done.is_set():
@@ -248,7 +224,7 @@ async def send(
     if not body.commands:
         raise HTTPException(422, "nothing was sent")
     run = thread.run = Run()
-    events = schedule(trace)
+    events = schedule(transcript)
     sent = [command.message for command in body.commands]
 
     async def record(controller: RunController) -> None:

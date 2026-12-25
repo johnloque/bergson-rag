@@ -34,7 +34,7 @@ Behaviour of the thread: dec-one-thread-where-the-agent-sorts-each-message. The 
 
 ## Result of the streaming trial (2026-12-25, no paid session)
 
-`src/api/chat_trial.py` replays a recorded trace (`BERGSON_REPLAY_TRACE`), `frontend/src/routes/ChatTrial.tsx` shows it at `/essai-chat`. No text of the corpus in the repo: the trace is read from data/traces.
+`src/api/chat_trial.py` replayed a recorded trace (since the reflection below, a recorded session: `BERGSON_REPLAY_SESSION`), `frontend/src/routes/ChatTrial.tsx` shows it at `/essai-chat`. No text of the corpus in the repo: the trace is read from data/traces.
 
 Protocol: Assistant Transport (the server owns the thread and streams its state), not Data Stream, which has no resume (documentation of 0.16). Seen in Chrome, trace t-20261224-e67b047b at its own pace:
 - steps shown as they come, bursts at 2, 4, 21, 36 to 41 and 99 to 102 s; the pace of the answer is made up;
@@ -64,7 +64,17 @@ Fragile or not shown:
 
 What the recorded C09 session holds for it: its thinking blocks are empty (their text was not kept), and it says one sentence before the answer. The reflection is in the `write_trace` calls: hypotheses and questions (1, 22, 35 s), then astonishments, verdicts and answers (22, 99, 143, 148 s), in batches after the readings. `looking_for` was filled in one call. The stored trace does not time questions nor moves; the session does.
 
-Form agreed on 2026-12-25, to build on the replay of C09 and judge before the rest of step 3: one narrative. First the type of question identified, as a step, like a tool call, not in the body of the answer. Then, for each question: the question, the hypothesis, its searches on one line each (detail on click), what is found, the verdict. In time the dissect skill is to be adjusted (a reason for each search, at least): its text is shown to the user first.
+Form agreed on 2026-12-25, built on the replay of C09, to be judged by the user before the rest of step 3: one narrative. First the type of question identified, as a step, like a tool call, not in the body of the answer. Then, for each question: the question, the hypothesis, its searches on one line each (detail on click), what is found, the verdict. In time the dissect skill is to be adjusted (a reason for each search, at least): its text is shown to the user first.
+
+How it is built: `src/api/reflection.py` reads the stream of `claude -p` (stream-json), here the recorded C09 v7 session, and writes the state of the thread; `frontend/src/components/Reflection.tsx` shows it. The same reader is meant for a live session, not tried. A `write_trace` is shown once the server accepted it. After a remark, a question met again is taken up under it. No text of a passage is sent, only its reference.
+
+Structure asked by the user on 2026-12-25: what depends on a question is set back under it. Sub-questions stand inside their question; the conclusion of a question, and the findings written once its sub-questions were at work, come after them. The moves are in the margin (Je m'attends à, Je cherche, Je trouve, Je conclus), the verdict facing the question.
+
+Asked next, the same day: the reflection is folded from the start, with a line telling how far it has got and what the agent is at; each kind of tool has its ground (search pine, reading saffron, words vermilion, in two shades); a question without its conclusion shows "Conclusion à venir" while the inquiry goes on.
+
+Earlier conclusions (the user chose the first way on 2026-12-25, to be built at step 4; it needs a paid session, asked for beforehand). Measured on C09 v7: the last reading ends at 58 s, the next write_trace comes at 100 s with 5 answers; the following one takes from 109 to 144 s and carries 5 more. The wait is the writing of one long call (about 9,000 characters), not the searches. Two ways, not tried: read the call while it is written (`claude -p --include-partial-messages`), showing it as provisional until the server accepts it, no change of the skill; or have the skill write per question rather than per level (its step 6), at the price of more turns, to be measured, and its text shown to the user first.
+
+Seen on C09: findings come in batches and complete blocks already scrolled past; the whole reflection is several screens long before the answer; the notes hold short ids of passages (s5_p22), not clickable yet; the state proxy of assistant-stream refuses to be held or iterated over across a change.
 
 Material, untracked, never to be committed (real passages): data/harness/chat-mockup (`python3 -m http.server 8766 --bind 127.0.0.1` in its dist folder, screens ?ecran=1 to 4; main.tsx and mock.css are its source) and data/harness/assistant-ui-trial (static thread, assistant-ui 0.16.0, useExternalStoreRuntime).
 

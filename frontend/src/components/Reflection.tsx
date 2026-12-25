@@ -1,0 +1,220 @@
+import type { ReactNode } from 'react'
+import { VERDICTS, fr, toolName } from '../inquiry/model'
+import type { Move, VerdictValue } from '../inquiry/types'
+import { counted } from './reflectionActivity'
+import '../inquiry/inquiry.css'
+
+// The reflection of the agent as the server tells it (src/api/reflection.py), each call under the
+// question it serves.
+
+export type Outcome =
+  | { count: number; unit: 'passage' | 'word' | 'work' | 'group' | 'done'; named: string[] }
+  | { interrupted: true }
+  | { failed: true }
+export interface Step {
+  tool: string
+  about: string
+  works: string[]
+  mode?: string
+  why?: string
+  outcome: Outcome | null
+}
+export interface Finding {
+  kind: Move['kind']
+  note: string
+  /** Written once the sub-questions were at work. */
+  late: boolean
+}
+export interface ReflectedQuestion {
+  id: string
+  parent: string | null
+  text: string
+  type: number | null
+  counter: boolean
+  /** The note of the reading that raised it. */
+  born: string | null
+  hypothesis: string | null
+  /** Already told in an earlier message, before a remark. */
+  again: boolean
+  steps: Step[]
+  found: Finding[]
+  conclusion: string | null
+  verdict: VerdictValue | null
+}
+export interface ReflectionData {
+  types: number[]
+  questions: ReflectedQuestion[]
+  aside: { note: string; passages: number }[]
+  saying: string | null
+}
+
+export interface ReflectionProps {
+  data: ReflectionData
+  /** The inquiry goes on: conclusions may still come. */
+  running?: boolean
+}
+
+// The typology of the dissect skill (dec-query-typology-graph)
+const TYPES: Record<number, string> = {
+  1: 'localiser un passage ou un fait',
+  2: 'définir un terme',
+  3: 'qualifier une notion',
+  4: 'suivre une notion d’une œuvre à l’autre',
+  5: 'mettre deux notions en rapport',
+  6: 'suivre une image',
+  7: 'reconstruire un problème ou un argument',
+  8: 'confronter à un autre auteur',
+  9: 'transposer dans les termes de l’auteur',
+}
+const UNITS = {
+  passage: ['passage', 'passages'], word: ['mot', 'mots'], work: ['œuvre', 'œuvres'], group: ['groupe d’emplois', 'groupes d’emplois'],
+} as const
+const FOUND: Partial<Record<Move['kind'], string>> = { tension: 'Je bute sur', links: 'Je rapproche', reshapes: 'Je remanie' }
+
+// The hue of what each tool looks at: pine for a search, saffron for Bergson's text, vermilion for words,
+// lighter around a word, darker for its uses
+const GROUNDS: Record<string, string> = {
+  read_span: 'color-mix(in srgb, var(--corpus-bg) 60%, var(--sheet))', lexical_field: 'var(--term-bg)', cooccurrence: 'var(--term-bg)',
+  uses_by_work: 'var(--term-bg-2)', sort_uses: 'var(--term-bg-2)',
+}
+
+const quiet = { color: 'var(--ink-2)' }
+
+function told(outcome: Outcome | null): string {
+  if (!outcome) return 'en cours'
+  if ('interrupted' in outcome) return 'interrompu'
+  if ('failed' in outcome) return 'sans résultat, l’outil a échoué'
+  if (outcome.unit === 'done') return 'fait'
+  return `${outcome.count} ${UNITS[outcome.unit][outcome.count > 1 ? 1 : 0]}`
+}
+
+function StepLine({ step }: { step: Step }) {
+  const named = step.outcome && 'named' in step.outcome ? step.outcome.named : []
+  const outcome = step.tool === 'read_span' && named.length ? '' : told(step.outcome)
+  const line = (
+    <>
+      <span className="font-semibold">{toolName(step.tool)}</span>
+      <span className="min-w-0 flex-1 truncate group-open:whitespace-normal">{fr(step.about)}</span>
+      {outcome && <span className="shrink-0" style={quiet}>{outcome}</span>}
+    </>
+  )
+  const more = step.tool !== 'read_span' && (named.length > 0 || step.works.length > 0 || step.why)
+  const ground = { background: GROUNDS[step.tool] ?? 'var(--tool-bg)' }
+  const shape = 'flex items-baseline gap-2 rounded px-2 py-1'
+  if (!more) return <div className={shape} style={ground} data-step={told(step.outcome)}>{line}</div>
+  return (
+    <details className="group rounded" style={ground} data-step={told(step.outcome)}>
+      <summary className={`${shape} cursor-pointer`}>{line}</summary>
+      <div className="px-2 pb-2">
+        {step.why && <p>Pour trouver : {fr(step.why)}</p>}
+        {step.works.length > 0 && <p>Dans : {step.works.join(', ')}</p>}
+        {named.length > 0 && (
+          <ul className={step.outcome && 'unit' in step.outcome && step.outcome.unit === 'word' ? 'flex flex-wrap gap-x-3' : ''}>
+            {named.map((name, i) => <li key={i}>{name}</li>)}
+          </ul>
+        )}
+      </div>
+    </details>
+  )
+}
+
+/** One move of the reflection: what the agent does, in the margin, and what it says. */
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-x-3 sm:grid-cols-[6.75rem_minmax(0,1fr)]">
+      <span className="text-[13px] leading-[1.65] font-semibold" style={{ color: 'var(--agent)' }}>{label}</span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  )
+}
+
+interface QuestionProps {
+  question: ReflectedQuestion
+  all: ReflectedQuestion[]
+  running: boolean
+  /** Type of the question above: told again only when it changes. */
+  above?: number | null
+}
+
+/** A question, and set back under it all that depends on it. Its conclusion rests on its
+ *  sub-questions, so it comes after them. */
+function Question({ question: q, all, running, above }: QuestionProps) {
+  let asks = 'Je me demande'
+  if (q.id === 'q0') asks = 'Question de départ'
+  else if (q.again) asks = 'Je reprends'
+  else if (q.counter) asks = 'Je cherche ce qui me contredirait'
+  const children = all.filter((c) => c.parent === q.id)
+  const findings = (late: boolean) =>
+    q.found.filter((f) => f.late === late).map((f, i) => <Row key={i} label={FOUND[f.kind] ?? 'Je trouve'}>{fr(f.note)}</Row>)
+  return (
+    <details open className="reflected" data-question={q.id}>
+      <summary className="cursor-pointer list-none">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px]">
+          <span className="font-semibold" style={{ color: 'var(--agent)' }}>
+            {asks}
+            {q.type && !q.again && q.type !== above && <span className="font-normal" style={quiet}> : {TYPES[q.type]}</span>}
+          </span>
+          {q.verdict && q.verdict !== 'open' && <span className={`inq-status is-${q.verdict}`}>hypothèse {VERDICTS[q.verdict]}</span>}
+        </span>
+        <span className="block text-[16px] leading-snug font-semibold text-pretty">{fr(q.text)}</span>
+      </summary>
+      <div className="mt-2 ml-1 grid grid-cols-[minmax(0,1fr)] gap-2.5 border-l-2 pl-4" style={{ borderColor: 'var(--hairline)' }}>
+        {q.born && <Row label="Parce que">{fr(q.born)}</Row>}
+        {q.hypothesis && <Row label="Je m’attends à"><span style={quiet}>{fr(q.hypothesis)}</span></Row>}
+        {q.steps.length > 0 && (
+          <Row label="Je cherche">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-1 text-[13.5px]">{q.steps.map((s, i) => <StepLine key={i} step={s} />)}</div>
+          </Row>
+        )}
+        {findings(false)}
+        {children.length > 0 && (
+          <div className="my-3 grid grid-cols-[minmax(0,1fr)] gap-6">
+            {children.map((c) => <Question key={c.id} question={c} all={all} running={running} above={q.type} />)}
+          </div>
+        )}
+        {findings(true)}
+        {q.conclusion && <Row label="Je conclus"><span className="font-medium">{fr(q.conclusion)}</span></Row>}
+        {!q.conclusion && running && (
+          <Row label="Je conclus">
+            <span className="inline-block rounded border border-dashed px-2 text-[13.5px]" style={{ ...quiet, borderColor: 'var(--ink-3)' }}>
+              Conclusion à venir
+            </span>
+          </Row>
+        )}
+      </div>
+    </details>
+  )
+}
+
+/** Folded until the reader opens it: its first line tells how far it has got. */
+export function Reflection({ data, running = false }: ReflectionProps) {
+  const { types, questions, aside } = data
+  const ids = new Set(questions.map((q) => q.id))
+  const calls = questions.reduce((n, q) => n + q.steps.length, 0)
+  const concluded = questions.filter((q) => q.conclusion).length
+  const progress = [
+    counted(questions.length, 'question', 'questions'),
+    counted(concluded, 'conclusion', 'conclusions'),
+    counted(calls, 'recherche ou lecture', 'recherches et lectures'),
+  ].join(', ')
+  return (
+    <details className="inq">
+      <summary className="mb-3 text-[13.5px]" style={quiet}>Réflexion de l’agent : {progress}</summary>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 text-[14.5px] leading-normal">
+        {types.length > 0 && (
+          <div className="flex items-baseline gap-2 rounded px-2 py-1 text-[13.5px]" style={{ background: 'var(--agent-bg)' }} data-testid="types">
+            <span className="shrink-0 font-semibold">{types.length > 1 ? 'Types de question' : 'Type de question'}</span>{' '}
+            <span>{types.map((t) => TYPES[t] ?? t).join(' ; ')}</span>
+          </div>
+        )}
+        {questions.filter((q) => !q.parent || !ids.has(q.parent)).map((q) => <Question key={q.id} question={q} all={questions} running={running} />)}
+        {aside.length > 0 && (
+          <details style={quiet}>
+            <summary className="cursor-pointer">Passages lus et écartés, avec la raison</summary>
+            <ul className="mt-1 list-disc pl-5">{aside.map((a, i) => <li key={i}>{fr(a.note)}</li>)}</ul>
+          </details>
+        )}
+      </div>
+    </details>
+  )
+}

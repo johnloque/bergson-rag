@@ -127,8 +127,9 @@ had answered when the later one was asked. The API reads `data/traces/` (`BERGSO
 The interface shows it at `/enquetes` (`frontend/src/inquiry/`): answer and question tree, then the path of a passage or
 the window of a term. These components take the data as props and emit clicks, so that they fit an assistant-ui thread.
 
-**Streaming trial of the chat** (`src/api/chat_trial.py`, page `/essai-chat`, linked from nowhere). A recorded trace is
-replayed at its own pace to assistant-ui, without an agent: `BERGSON_REPLAY_TRACE=<trace id> uvicorn src.api.main:app`.
+**Streaming trial of the chat** (`src/api/chat_trial.py`, page `/essai-chat`, linked from nowhere). The recorded
+session of an agent is replayed at its own pace to assistant-ui, without an agent:
+`BERGSON_REPLAY_SESSION=<file written by eval/scripts/run_harness.py> uvicorn src.api.main:app`.
 The server owns the thread and streams its state (Assistant Transport); a run goes on without a reader.
 
 | Route, under `/chat-trial/{thread}` | Does |
@@ -140,6 +141,12 @@ The server owns the thread and streams its state (Assistant Transport); a run go
 | `POST /remarks` | Adds a remark to the run in progress |
 
 Threads are kept in memory, for one process, and are lost on restart.
+
+`src/api/reflection.py` turns the messages of the agent (`claude -p`, stream-json) into the reflection shown in the
+thread: the types of the question, then each question with its hypothesis, the calls made for it, what was found and the
+verdict. It reads what the agent writes in the trace, once the server has accepted it, and sends no text of a passage.
+The page nests each sub-question in its question and puts the conclusion after them; the reflection is
+folded until the reader opens it, under a line telling what the agent is at.
 
 The chat will be built on this (decided on 2026-12-25): assistant-ui for the thread and the composer, Assistant Transport
 between it and FastAPI, versions pinned exactly. What remains: the full thread, its storage in the database, the harness

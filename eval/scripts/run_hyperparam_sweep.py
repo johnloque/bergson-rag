@@ -172,7 +172,7 @@ def build_rank_matrix(
             id=item.id,
             query=item.query,
             ranks={
-                config_name: hit_rank(results[config_name][item.id], item.grades)
+                config_name: hit_rank(results[config_name][item.id], item.central)
                 for config_name in CONFIG_NAMES
             },
         )
@@ -208,7 +208,7 @@ def render_aggregate_table(items: list[Question], results: dict[str, dict[str, l
     ]
     for config_name in CONFIG_NAMES:
         metrics = aggregate(
-            [hit_rank(results[config_name][item.id], item.grades) for item in items]
+            [hit_rank(results[config_name][item.id], item.central) for item in items]
         )
         cells = [config_name] + [f"{metrics[f'recall@{k}']:.3f}" for k in RECALL_KS]
         cells += [f"{metrics['mrr']:.3f}", str(len(items))]
@@ -250,8 +250,8 @@ run rather than a third, unverified pass.
 
 ## Part B — per-item rank matrix (primary output)
 
-Rank of the first gold `chunk_id` for each item, per config. `>{matrix_limit}`
-means the gold chunk did not appear in the top {matrix_limit} retrieved for
+Rank of the first central (grade 2) `chunk_id` for each item, per config. `>{matrix_limit}`
+means that no central chunk appeared in the top {matrix_limit} retrieved for
 that config — not necessarily "never retrievable," just outside the depth
 searched here.
 

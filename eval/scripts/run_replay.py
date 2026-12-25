@@ -39,14 +39,15 @@ QDRANT_URL = "http://localhost:6333"
 
 DEPTH = 10
 # Report name -> ranx name. This project's recall@k counts a question as
-# found when any one gold chunk is in the top k (eval/scripts/metrics.py):
+# found when any one central chunk is in the top k (eval/scripts/metrics.py):
 # that is ranx's hit_rate, not its recall (share of the gold chunks found).
+# "-l2" ignores the grade 1 chunks, which only count in nDCG.
 METRICS = {
-    "recall@1": "hit_rate@1",
-    "recall@5": "hit_rate@5",
-    "recall@10": "hit_rate@10",
+    "recall@1": "hit_rate@1-l2",
+    "recall@5": "hit_rate@5-l2",
+    "recall@10": "hit_rate@10-l2",
     "nDCG@10": "ndcg@10",
-    "MRR@10": "mrr@10",
+    "MRR@10": "mrr@10-l2",
 }
 COVERAGE = "work coverage@10"
 TOP_SCORE = "top rerank score"
@@ -111,7 +112,7 @@ def score_rankings(items: list[Question], rankings: Rankings) -> Scores:
 
 
 def work_coverage(item: Question, ranking: list[str]) -> float:
-    """Share of the expected works with at least one expected passage in
+    """Share of the expected works with at least one central passage in
     `ranking`. Another passage of the right work does not count."""
     found = [not chunks.isdisjoint(ranking) for chunks in item.chunks_by_work.values()]
     return sum(found) / len(found)
@@ -192,6 +193,10 @@ def render_report(
             )
 
     answerable = [item for item in items if item.answerable]
+    unjudged = {
+        name: sum(len(item.unjudged(ranking[item.id])) for item in answerable)
+        for name, ranking in rankings.items()
+    }
     unanswerable = [item for item in items if not item.answerable]
     multi = [item for item in items if item.chunks_by_work]
 
@@ -231,10 +236,7 @@ def render_report(
 
     ranks = [
         [item.id, item.type, item.query.replace("|", "\\|")]
-        + [
-            str(hit_rank(rankings[name][item.id], tuple(item.grades)) or f">{DEPTH}")
-            for name in rankings
-        ]
+        + [str(hit_rank(rankings[name][item.id], item.central) or f">{DEPTH}") for name in rankings]
         for item in answerable
     ]
     network = "non-loopback connections blocked" if offline else "network access allowed"
@@ -250,11 +252,13 @@ def render_report(
 
 {table(["config", "hash", *METRICS, "p50 ms", "p95 ms"], means)}
 
-Answerable questions only. recall@k: at least one expected passage in the top k. nDCG@10 uses graded
-judgments (2 central, 1 useful) and expects every passage, so it can be below 1 when recall@1 is 1.
-Passages that were never judged count as irrelevant. Percentile bootstrap over questions
-({N_RESAMPLES} resamples, seed {SEED}). A zero-width interval means every question scored the same,
-not certainty.
+Answerable questions only. recall@k: at least one central passage (grade 2) in the top k; MRR@10
+uses the rank of the first one. nDCG@10 also counts useful passages (grade 1) and expects every
+passage, so it can be below 1 when recall@1 is 1.
+Passages that were never judged count as irrelevant; in the top {DEPTH}, over all questions:
+{", ".join(f"{name} {count}" for name, count in unjudged.items())}.
+Percentile bootstrap over questions ({N_RESAMPLES} resamples, seed {SEED}). A zero-width
+interval means every question scored the same, not certainty.
 
 ## Paired differences
 
@@ -270,7 +274,7 @@ Two-sided paired permutation test, not corrected for the {len(paired)} compariso
 
 {table(["id", *rankings], coverage)}
 
-Share of the expected works with at least one expected passage in the top 10.
+Share of the expected works with at least one central passage in the top 10.
 
 ## Abstention (hybrid_rerank)
 
@@ -282,7 +286,7 @@ src/retrieval/confidence.py. Best scores of the unanswerable questions, then of 
 
 {table(["id", "query", "best score"], abstention)}
 
-## Rank of the first expected passage
+## Rank of the first central passage
 
 {table(["id", "type", "query", *rankings], ranks)}
 """

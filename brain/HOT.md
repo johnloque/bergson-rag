@@ -11,11 +11,14 @@ updated: 2026-12-25
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/assistant-ui-chat, from main)
-- Behaviour settled (dec-one-thread-where-the-agent-sorts-each-message): only messages to send; a shown trace never
-  changes, a revised inquiry gets a complete new version.
+- Behaviour settled (dec-one-thread-where-the-agent-sorts-each-message): only messages to send; a shown trace never changes, a revised inquiry gets a complete new version.
 - dec-assistant-ui-chat-shell active. The reflection as one narrative (src/api/reflection.py) is accepted by the
   user. Step 3 built on the replay (task-replace-the-chat-shell-with-assistant-ui): /new and /c/:id are the thread, stored
   in `chat_messages`; search at /recherche; references open the side panel. To be judged by the user. Next: step 4, the real agent (paid, asked for beforehand); no merge into main before it.
+
+## Judgments (PR #86, merged in main on 2026-12-25)
+- Phase 1 reached: every pooled passage judged, with its origin (dec-sampled-blind-review). Replay 20261214T152929Z:
+  hybrid_rerank nDCG@10 0.840, MRR@10 0.940. The user's 20 targeted grades are in.
 
 ## The inquiry in the interface
 - task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the
@@ -33,9 +36,6 @@ updated: 2026-12-25
   agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
 
 ## Other branches
-- PR #86 (pooled judgments, draft, worktree bergson-rag-wt-pooled): optional grades, task-judge-the-unjudged-
-  pooled-passages. Rebase on main, then run scripts/migrate_ids.py on its judgment files. User grading
-  eval/judgments_blind2.md (untracked copy in the main worktree; grades go back to PR #86).
 - docs/frontend-assistant-ui (legacy ids, conflicts): not to be merged; its frontend notes were taken up by hand.
 
 ## Next step
@@ -45,7 +45,7 @@ updated: 2026-12-25
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
-  (G2 >= 50, ratio >= 3). Never commit whole passages (q-corpus-license).
+  (G2 >= 50, ratio >= 3). Whole passages may be committed (dec-corpus-in-the-public-domain).
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.
@@ -54,7 +54,7 @@ updated: 2026-12-25
 
 ## Open questions
 - dec-opencode-providers to validate; q-claude-code-local-invocation; q-judge-value-with-agent;
-  q-corpus-license; q-mcp-apps-python-host; q-local-model-tool-loop; q-lexical-resource-license.
+  q-mcp-apps-python-host; q-local-model-tool-loop; q-lexical-resource-license.
 
 ## Read first
 - PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends, dec-retrieval-first-eval, dec-ontology-v2-terms-and-affinity, dec-stable-passage-ids, dec-vector-roles, dec-query-time-reasoning-graph, dec-trace-format.

@@ -8,7 +8,6 @@ generated: true
 
 | Task | Priority | Status | Milestone | Summary |
 | --- | --- | --- | --- | --- |
-| task-judge-the-unjudged-pooled-passages | p1 | todo | ms-phase1-eval-baseline | Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
 | task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
 | task-display-the-inquiry | p1 | doing | ms-phase8-interface | Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. |

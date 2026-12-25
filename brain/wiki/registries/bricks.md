@@ -118,7 +118,7 @@ entities:
   - prompts/
 - id: brick-retrieval-metrics
   name: Retrieval metrics
-  summary: 'Offline replay of 40 typed questions: recall@k, graded nDCG@10, MRR, work coverage, abstention, paired tests; no LLM judge.'
+  summary: 'Offline replay of 40 typed questions: recall@k and MRR on central passages, graded nDCG@10, work coverage, abstention, paired tests; no LLM judge.'
   status: operational
   code_paths:
   - eval/scripts/metrics.py

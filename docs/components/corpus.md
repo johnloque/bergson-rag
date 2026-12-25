@@ -47,4 +47,4 @@ Status as of 2026-12-13. Derived from `brain/wiki/corpus/`; the memory is the so
 
 ## Open questions
 
-Corpus redistribution license (UQAC terms), reference edition for page citations, date of the *Essai* (1888 or 1889), scope of the future personal media library.
+Reference edition for page citations, date of the *Essai* (1888 or 1889), scope of the future personal media library.

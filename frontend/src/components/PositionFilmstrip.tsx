@@ -44,7 +44,7 @@ export function PositionFilmstrip({ focusedChunk, anchors, onSelect }: PositionF
 
   return (
     <div
-      className="flex items-stretch gap-3 rounded-xl p-3"
+      className="flex items-stretch gap-3 overflow-x-auto rounded-xl p-3"
       style={{ background: 'var(--paper-2)', border: '1px dashed var(--hairline)' }}
       data-testid="position-filmstrip"
     >

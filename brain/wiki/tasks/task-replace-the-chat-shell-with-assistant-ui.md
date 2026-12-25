@@ -32,7 +32,7 @@ Behaviour of the thread: dec-one-thread-where-the-agent-sorts-each-message. The 
 4. The harness behind it (dec-two-generation-backends). A real session costs (1.36 $ for C09): only with the user's agreement.
 5. Follow-ups on an inquiry (task-discuss-an-answer-with-the-agent): show the text of the skill and the field of the trace to the user before changing them.
 
-## Plan of the rest of step 3 (agreed with the user on 2026-12-25, not started)
+## Plan of the rest of step 3 (agreed with the user, built on 2026-12-25)
 
 On the replay only, no paid session. The form of the reflection does not change, but for its references.
 
@@ -58,6 +58,16 @@ Found while planning:
 - to leave the user's servers alone (8000, 5173), test on 8001 and 5174 (`CORS_ORIGINS`, `VITE_API_BASE`) and on a copy of the base (`BERGSON_DB_PATH`);
 - until step 4 the main page only replays C09; without a session to replay it says so and points to "Chercher des passages". Recommended: no merge into main before step 4.
 
+## Result of the rest of step 3 (2026-12-25, on the replay)
+
+Built as planned; to be judged by the user. Left in this task: steps 4 and 5 of the branch. Seen in Chrome:
+- API killed (kill -9) in the middle of an inquiry: "La connexion a été coupée", then the inquiry shown as interrupted with what was saved; a new message starts it again;
+- a normal stop of uvicorn waits for the end of the inquiry while a page follows it: `--timeout-graceful-shutdown 3` ends it in 3 s;
+- on C09, the 3 ambiguous short ids left stay as written (s5_p8 twice, s3_p14);
+- 390 and 768 px, measured in frames of that width: no page wider than the screen on the thread, /enquetes and the search.
+
+Added, not in the plan: a button "Voir l’arbre des questions" under a finished answer. Not checked: a real phone, a real agent.
+
 ## Result of the streaming trial (2026-12-25, no paid session)
 
 `src/api/chat_trial.py` replayed a recorded trace (since the reflection below, a recorded session: `BERGSON_REPLAY_SESSION`), `frontend/src/routes/ChatTrial.tsx` shows it at `/essai-chat`. No text of the corpus in the repo: the trace is read from data/traces.
@@ -76,12 +86,11 @@ What the library does not do, written by hand:
 
 Fragile or not shown:
 - that a real agent reads a remark on the way, or stops at once: the replay only proves the transport. To try with the harness (step 4);
-- threads and streams are in memory, one process: a restart of the API loses them. To store in the database at step 3;
+- streams are in memory, one process; the threads are in the database since step 3;
 - `useAssistantTransportRuntime` is marked alpha, and the message converter `unstable_`; both sit in one file;
 - the documentation announces a change of the default wire format: the protocol is named explicitly;
 - 58 s without an event in C09: a keepalive goes out every 15 s, not tried behind a proxy;
 - the page of the chat weighs 176 kB compressed, loaded apart (the rest of the app: 154 kB);
-- narrow screens not checked.
 
 ## The user on the trial (2026-12-25)
 

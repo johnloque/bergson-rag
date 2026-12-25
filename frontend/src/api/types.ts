@@ -163,6 +163,8 @@ export interface ConversationSummaryOut {
   created_at: string
   title: string | null
   first_query: string | null
+  /** A thread with an agent, or a search without one. */
+  kind: 'chat' | 'search'
 }
 
 export interface ConversationListResponse {

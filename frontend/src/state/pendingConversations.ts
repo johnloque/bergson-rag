@@ -6,9 +6,9 @@ import { CHUNK_RAIL_TOP_K } from '../lib/retrievalConfig'
 import type { RetrieveFilterParams } from './retrievalFilter'
 
 // A brand-new conversation's first /retrieve call, keyed by the id in the
-// `/new/:draftId` URL (App.tsx) rather than by conversation_id, which
+// `/recherche/nouvelle/:draftId` URL (App.tsx) rather than by conversation_id, which
 // doesn't exist yet. This is what lets the sidebar's pending placeholder
-// (Sidebar.tsx) be a real, clickable link: visiting `/new/:draftId` again —
+// (Sidebar.tsx) be a real, clickable link: visiting `/recherche/nouvelle/:draftId` again —
 // from the sidebar, or the browser back button — reattaches to the one
 // /retrieve call already running under that id instead of firing a second
 // one, wherever the user navigated to in between (state/inFlightRegistry.ts

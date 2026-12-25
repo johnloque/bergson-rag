@@ -17,6 +17,7 @@ from fastapi import HTTPException
 from sqlmodel import Session, select
 
 from src.api.models import (
+    ChatMessageRow,
     Conversation,
     IncludedNeighborChunkRow,
     RetrievedChunkRow,
@@ -177,6 +178,35 @@ def get_first_turn_query(session: Session, conversation_id: int) -> str | None:
     return turn.query if turn is not None else None
 
 
+def get_first_message(session: Session, conversation_id: int) -> str | None:
+    """The question that opened a thread of the chat, or None when the conversation is a search."""
+    first = session.get(ChatMessageRow, (conversation_id, 0))
+    return first and "".join(part["text"] for part in first.parts if part["type"] == "text")
+
+
+def get_chat_messages(session: Session, conversation_id: int) -> list[dict]:
+    """The messages of a thread, as the browser shows them (src/api/chat.py)."""
+    rows = session.exec(
+        select(ChatMessageRow)
+        .where(ChatMessageRow.conversation_id == conversation_id)
+        .order_by(ChatMessageRow.rank)
+    ).all()
+    kept = ("id", "role", "status", "parts", "trace_id")
+    return [
+        {k: v for k in kept if (v := getattr(row, k)) is not None or row.role == "assistant"}
+        for row in rows
+    ]
+
+
+def save_chat_messages(
+    session: Session, conversation_id: int, messages: list[dict], first: int = 0
+) -> None:
+    """Writes messages from the rank `first` on, over what they were."""
+    for rank, message in enumerate(messages, first):
+        session.merge(ChatMessageRow(conversation_id=conversation_id, rank=rank, **message))
+    session.commit()
+
+
 def rename_conversation(session: Session, conversation_id: int, title: str) -> Conversation:
     conversation = get_conversation_or_404(session, conversation_id)
     conversation.title = title
@@ -200,5 +230,9 @@ def delete_conversation(session: Session, conversation_id: int) -> None:
         ).all():
             session.delete(row)
         session.delete(session.get(Turn, turn_id))
+    for message in session.exec(
+        select(ChatMessageRow).where(ChatMessageRow.conversation_id == conversation_id)
+    ).all():
+        session.delete(message)
     session.delete(conversation)
     session.commit()

@@ -78,17 +78,15 @@ export function branch(inquiry: Inquiry, id: string): Question[] {
   return out
 }
 
-export function pages(inquiry: Inquiry, passage: string): string {
-  const found = inquiry.passages[passage]?.pages
-  return found ? `p. ${found}` : 'page inconnue'
+/** What the agent wrote, and the passages given beside it as support (see `cutAtPassages`). */
+export interface Note {
+  note: string
+  on: string[]
 }
-export const shortRef = (inquiry: Inquiry, passage: string) =>
-  `${inquiry.passages[passage]?.work_year ?? passage}, ${pages(inquiry, passage)}`
-export function longRef(inquiry: Inquiry, passage: string): string {
-  const ref = inquiry.passages[passage]
-  if (!ref) return passage
-  const text = ref.text_title ? `« ${ref.text_title} » (${ref.text_year}), ` : ''
-  return `${text}${ref.work_title}, ${pages(inquiry, passage)}`
+export function noteOf(move: Move): Note {
+  const supports = [...(move.rests_on ?? []), ...(move.verdicts ?? []).flatMap((v) => v.rests_on ?? [])]
+  const named = supports.flatMap((s) => (typeof s === 'string' ? [] : [s.passage]))
+  return { note: move.note, on: unique([...named, ...(move.passages ?? [])]) }
 }
 
 /** Words a call takes from earlier lexical answers: named by the agent, or noted by the server. */
@@ -170,10 +168,9 @@ function climb(inquiry: Inquiry, from: string): string[] {
   return settled ?? [from]
 }
 
-export interface Step {
+export interface Step extends Note {
   id: string
   label: string
-  note: string
   question?: string | null
 }
 const judged = (m: Move, support: string | { passage: string; quote: string }) =>
@@ -197,6 +194,7 @@ function stepOf(
       id,
       label: 'Relevé dans le texte',
       note: `${RELATIONS[relation.mode ?? ''] ?? RELATIONS[relation.relation] ?? relation.relation} : ${ends.join(' et ')}`,
+      on: [],
       question: relation.question,
     }
   }
@@ -206,7 +204,8 @@ function stepOf(
   return {
     id,
     label: last ? 'Réponse à la question de départ' : MOVES[move.kind],
-    note: verdict?.note ?? move.note,
+    ...noteOf(move),
+    ...(verdict?.note && { note: verdict.note }),
     question: verdict?.question ?? move.question,
   }
 }
@@ -229,7 +228,7 @@ export interface Path {
   /** Whether the steps end on the answer to the user's question. */
   reaches: boolean
   otherUses: { quote: string; step: Step }[]
-  setAside: string[]
+  setAside: Note[]
   /** Paragraphs of the final page that cite it, and whether they say they rest on one of the steps. */
   parts: { part: number; supported: boolean }[]
 }
@@ -279,10 +278,10 @@ export function pathOf(inquiry: Inquiry, passage: string): Path {
   }
 }
 
-export function asideNotes(inquiry: Inquiry, passage: string): string[] {
+export function asideNotes(inquiry: Inquiry, passage: string): Note[] {
   return inquiry.trace.moves
     .filter((m) => m.kind === 'sets_aside' && m.passages?.includes(passage))
-    .map((m) => m.note)
+    .map(noteOf)
 }
 
 /** The sentences of the final page that name a passage, in Markdown. */
@@ -328,7 +327,7 @@ export interface FlowNode {
     | { type: 'query'; text: string; said: string[]; terms?: string[] }
     | { type: 'passage'; id: string }
     | { type: 'passages'; ids: string[]; used: boolean }
-    | { type: 'finding'; label: string; note: string }
+    | ({ type: 'finding'; label: string } & Note)
 }
 export interface Flow {
   nodes: FlowNode[]
@@ -422,7 +421,7 @@ export function flowOf(inquiry: Inquiry, term: string): Flow {
     const groups = new Map<string, { step: Step | null; ids: string[] }>()
     for (const p of returned) {
       const step = finding(inquiry, p, call.question)
-      const group = step ? `${step.id}:${step.question}` : `aside:${asideNotes(inquiry, p).join()}`
+      const group = step ? `${step.id}:${step.question}` : `aside:${asideNotes(inquiry, p).map((n) => n.note).join()}`
       groups.set(group, { step, ids: [...(groups.get(group)?.ids ?? []), p] })
     }
     for (const [name, { step, ids }] of groups) {
@@ -430,12 +429,12 @@ export function flowOf(inquiry: Inquiry, term: string): Flow {
       link(via, box)
       if (step) link(box, retained(step, aside))
       else
-        for (const note of unique(ids.flatMap((p) => asideNotes(inquiry, p))))
-          link(box, add(`note:${call.id}:${note}`, 7, aside, { type: 'finding', label: 'Mise à l’écart', note }))
+        for (const noted of ids.flatMap((p) => asideNotes(inquiry, p)))
+          link(box, add(`note:${call.id}:${noted.note}`, 7, aside, { type: 'finding', label: 'Mise à l’écart', ...noted }))
     }
   }
   const retained = (step: Step, aside: boolean) =>
-    add(`finding:${aside}:${step.id}:${step.question}`, 7, aside, { type: 'finding', label: step.label, note: step.note })
+    add(`finding:${aside}:${step.id}:${step.question}`, 7, aside, { type: 'finding', label: step.label, note: step.note, on: step.on })
 
   const later = trace.calls.flatMap((call) => {
     const words = wordsTaken(inquiry, call).filter((w) => askedIds.has(w.call))

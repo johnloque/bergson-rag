@@ -1,0 +1,146 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import type { Outcome } from '../components/Reflection'
+import { question } from '../components/reflectionFixture'
+import { inquiry } from '../inquiry/fixture'
+import { Chat, NewChat, type ThreadState } from './Chat'
+
+beforeAll(() => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  Element.prototype.scrollTo = () => {}
+})
+afterEach(() => vi.restoreAllMocks())
+
+const asked: ThreadState['messages'][number] = { id: 'u1', role: 'user', parts: [{ type: 'text', text: 'Que montre le phare ?' }] }
+const reflection = (outcome: Outcome | null): ThreadState['messages'][number]['parts'][number] => ({
+  type: 'data', name: 'reflection', data: { types: [2], questions: [question({ steps: [{ tool: 'search', about: 'phare', works: [], outcome }] })], aside: [], saying: null, passages: inquiry().passages },
+})
+const running: ThreadState = { messages: [asked, { id: 'a1', role: 'assistant', status: 'running', parts: [reflection(null)] }] }
+const stopped: ThreadState = { messages: [asked, { id: 'a1', role: 'assistant', status: 'stopped', parts: [reflection({ interrupted: true })] }] }
+
+interface Kept { kind?: 'chat' | 'search'; running?: boolean; state?: ThreadState }
+
+function Here() {
+  const { pathname, search } = useLocation()
+  return <output>{pathname + search}</output>
+}
+const here = () => document.querySelector('output')!.textContent
+
+/** An API whose stream stays open after the state it is given. */
+function serve(thread: Kept, { at = '/c/7', available = true, trace = inquiry() as object | null } = {}) {
+  const calls: { path: string; body: unknown }[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    const path = String(url).split('/').pop()!
+    calls.push({ path, body: init?.body ? JSON.parse(String(init.body)) : undefined })
+    if (path === 'chat' && init?.method === 'POST') return Response.json({ conversation_id: 7 }, { status: 201 })
+    if (path === 'chat') return Response.json({ available })
+    if (path === '7') return Response.json({ kind: 'chat', running: false, state: { messages: [] }, ...thread })
+    if (path === 't-20260101-00000001') return trace ? Response.json(trace) : Response.json({}, { status: 404 })
+    if (path === 'stop') return Response.json(stopped)
+    if (path === 'remarks') return new Response(null, { status: 204 })
+    const operations = [{ type: 'set', path: [], value: running }]
+    return new Response(
+      new ReadableStream({
+        start: (c) => {
+          c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ type: 'update-state', path: [], operations })}\n\n`))
+          init?.signal?.addEventListener('abort', () => c.error(init.signal!.reason))
+        },
+      }),
+      { headers: { 'Content-Type': 'text/event-stream' } },
+    )
+  })
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[at]}>
+        <Routes>
+          <Route path="/new" element={<NewChat />} />
+          <Route path="/c/:conversationId" element={<Chat />} />
+          <Route path="/recherche/:conversationId?" element={<p>Écran de recherche</p>} />
+        </Routes>
+        <Here />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  return (path: string) => calls.filter((c) => c.path === path && (path !== 'chat' || c.body))
+}
+
+it('shows the steps as they come, and stops the run on the server', async () => {
+  const sent = serve({})
+  await userEvent.type(await screen.findByPlaceholderText('Poser une question'), 'Que montre le phare ?{Enter}')
+  expect(await screen.findByText('en cours')).toBeInTheDocument()
+  expect(sent('send')[0].body).toMatchObject({ commands: [{ type: 'add-message', message: { role: 'user' } }] })
+  await userEvent.click(screen.getByRole('button', { name: 'Arrêter' }))
+  expect(await screen.findByText('Enquête arrêtée.')).toBeInTheDocument()
+  expect(screen.getByText('interrompu')).toBeInTheDocument()
+  expect(sent('stop')).toHaveLength(1)
+})
+
+it('follows a run found in progress, and sends a remark without waiting for its end', async () => {
+  const sent = serve({ running: true })
+  const field = await screen.findByPlaceholderText('Ajouter une remarque')
+  await waitFor(() => expect(sent('resume')).toHaveLength(1))
+  await userEvent.type(field, 'Et la mer ?{Enter}')
+  await waitFor(() => expect(sent('remarks')[0].body).toMatchObject({ parts: [{ text: 'Et la mer ?' }] }))
+  expect(field).toHaveValue('')
+  expect(sent('send')).toHaveLength(0)
+})
+
+it('makes a thread of the first message, and follows its run at its own address', async () => {
+  const sent = serve({ running: true, state: { messages: [asked] } }, { at: '/new?vitesse=4' })
+  await userEvent.type(await screen.findByPlaceholderText('Poser une question'), 'Que montre le phare ?{Enter}')
+  expect(await screen.findByText('en cours')).toBeInTheDocument()
+  expect(here()).toBe('/c/7?vitesse=4')
+  expect(sent('chat')).toHaveLength(1)
+  expect(sent('chat')[0].body).toMatchObject({ speed: 4, commands: [{ message: { parts: [{ text: 'Que montre le phare ?' }] } }] })
+  expect(sent('resume')).toHaveLength(1)
+})
+
+const text = inquiry().trace.answer!.parts.map((p) => p.text).join('\n\n')
+const ended = (status: 'complete' | 'interrupted'): ThreadState => ({
+  messages: [asked, { id: 'a1', role: 'assistant', status, trace_id: 't-20260101-00000001', parts: [reflection(null), { type: 'text', text }] }],
+})
+
+it('opens the path of a passage, then the tree, once the inquiry is finished', async () => {
+  serve({ state: ended('complete') }, { at: '/c/7?vitesse=4' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Lumières, 1900, p.\u00a03, §\u00a01' }))
+  const panel = () => screen.getByRole('dialog')
+  expect(panel()).toHaveAccessibleName('Lumières, 1900, p.\u00a03, §\u00a01')
+  expect(here()).toContain('vitesse=4&enquete=')
+  await userEvent.click(within(panel()).getByRole('button', { name: 'Voir la question dans l’arbre' }))
+  expect(panel()).toHaveAccessibleName('L’arbre des questions')
+  expect(within(panel()).getByRole('status')).toHaveTextContent('Branche de la question choisie')
+  await userEvent.click(within(panel()).getByRole('button', { name: 'Retour' }))
+  await waitFor(() => expect(panel()).toHaveAccessibleName(/^Lumières/))
+  await userEvent.keyboard('{Escape}')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(here()).toBe('/c/7?vitesse=4')
+})
+
+it('names the passages of an interrupted inquiry without opening them, and says what happened', async () => {
+  serve({ state: ended('interrupted') })
+  expect(await screen.findByText(/interrompue par un redémarrage du serveur/)).toBeInTheDocument()
+  expect(screen.getAllByText('Lumières').length).toBeGreaterThan(0)
+  expect(screen.queryByRole('button', { name: /Lumières/ })).not.toBeInTheDocument()
+  expect(screen.queryByText(/arbre des questions/)).not.toBeInTheDocument()
+})
+
+it('says so when the trace cannot be read', async () => {
+  serve({ state: ended('complete') }, { trace: null })
+  expect(await screen.findByText(/ses références ne s’ouvrent pas/)).toBeInTheDocument()
+  expect(screen.getAllByText('Lumières').length).toBeGreaterThan(0)
+})
+
+it('sends the address of an earlier search to the search', async () => {
+  serve({ kind: 'search' })
+  expect(await screen.findByText('Écran de recherche')).toBeInTheDocument()
+  expect(here()).toBe('/recherche/7')
+})
+
+it('points to the search when nothing can answer', async () => {
+  serve({}, { at: '/new', available: false })
+  expect(await screen.findByRole('link', { name: 'chercher des passages' })).toHaveAttribute('href', '/recherche')
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+})

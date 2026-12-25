@@ -4,19 +4,26 @@ verdict. Reads the stream of `claude -p --output-format stream-json`, live or re
 
 What the agent writes (`write_trace`) is shown once the server has accepted it: a refused trace is
 written again, and would appear twice. Nothing is worded here; a call names its question, or none.
+
+A passage is told by its id. `passages` gives the reference of each one met so far, and `on` the
+passages a note names as its support: a display needs both to read the short ids the agent writes
+(`s5_p22`), which several works may share.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterator
 from typing import Any
 
+from src.api.references import reference
 from src.works import WORKS
 
 ROOT = "q0"
 # Citations shown on demand under a call; the texts themselves are never sent.
 LISTED = 12
+_PAGES = re.compile(r"\bp\. ([^\[\]]+?) \[")
 
 
 def blocks(event: dict) -> Iterator[dict]:
@@ -45,9 +52,25 @@ def _works(work_ids: list[str] | None) -> list[str]:
     return [WORKS[w].title if w in WORKS else w for w in work_ids or ()]
 
 
-def _citation(passage: dict) -> str:
-    """Without the author, always the same, nor the id."""
-    return passage["citation"].split(" [")[0].split(", ", 1)[-1]
+def _met(answer: Any) -> Iterator[tuple[str, str | None]]:
+    """Each passage an answer names, wherever it stands in it, and its pages when it is cited: a
+    lexical tool only points to a passage."""
+    if isinstance(answer, dict):
+        if passage := answer.get("passage_id"):
+            pages = _PAGES.search(answer.get("citation") or "")
+            yield passage, pages and pages[1]
+        answer = list(answer.values())
+    if isinstance(answer, list):
+        for inner in answer:
+            yield from _met(inner)
+
+
+def _noted(move: dict) -> dict:
+    supports = [*(move.get("rests_on") or ())]
+    supports += (s for v in move.get("verdicts") or () for s in v.get("rests_on") or ())
+    named = [s["passage"] for s in supports if isinstance(s, dict)]
+    named += move.get("passages") or ()
+    return {"note": move["note"], "on": list(dict.fromkeys(named))}
 
 
 def steps(tool: str, given: dict) -> list[dict]:
@@ -84,10 +107,10 @@ def outcome(tool: str, answer: dict | None, rank: int = 0) -> dict:
         return {
             "count": search["found"],
             "unit": "passage",
-            "named": [_citation(p) for p in found[:LISTED]],
+            "named": [p["passage_id"] for p in found[:LISTED]],
         }
     if tool == "read_span":
-        return {"count": 1, "unit": "passage", "named": [_citation(answer)]}
+        return {"count": 1, "unit": "passage", "named": [answer["passage_id"]]}
     if tool == "lexical_field":
         groups = answer.get("groups", ())
         words = [*answer.get("neighbours", ()), *(w for g in groups for w in g.get("words", ()))]
@@ -120,6 +143,8 @@ class Reflection:
     def __init__(self, messages: Any) -> None:
         self.messages = messages
         self.questions: dict[str, dict] = {}
+        self.passages: dict[str, dict] = {}
+        self.trace_id: str | None = None
         # Of the message being written: its place, and that of each question in it.
         self.at = -1
         self.places: dict[str, int] = {}
@@ -130,7 +155,13 @@ class Reflection:
     def _shown(self) -> Any:
         if self.at != len(self.messages) - 1:
             self.at, self.places = len(self.messages) - 1, {}
-            data = {"types": [], "questions": [], "aside": [], "saying": None}
+            data = {
+                "types": [],
+                "questions": [],
+                "aside": [],
+                "saying": None,
+                "passages": {**self.passages},
+            }
             self.messages[self.at]["parts"].append(
                 {"type": "data", "name": "reflection", "data": data}
             )
@@ -193,13 +224,23 @@ class Reflection:
         tool, given, opened = self.calls.pop(call)
         if tool == "write_trace":
             if answer is not None:
+                self.trace_id = answer.get("trace_id") or self.trace_id
                 self._written(given)
             return
+        self._meet(answer, {self.at, *(message for message, _, _ in opened)})
         for rank, place in enumerate(opened):
             step = self._step(place)
             step["outcome"] = outcome(tool, answer, rank)
-            if tool == "read_span" and answer is not None:
-                step["about"] = _citation(answer)
+
+    def _meet(self, answer: dict | None, shown: set[int]) -> None:
+        for passage, pages in _met(answer):
+            known = self.passages.get(passage)
+            if known and (known["pages"] or not pages):
+                continue
+            self.passages[passage] = reference(passage, pages).model_dump()
+            for message in shown:
+                data = self.messages[message]["parts"][0]["data"]
+                data["passages"][passage] = {**self.passages[passage]}
 
     def interrupt(self) -> None:
         for _, _, opened in self.calls.values():
@@ -220,7 +261,7 @@ class Reflection:
         moves = given.get("moves") or []
         # A finding written once the sub-questions were at work comes after them, not before.
         unfolded = {q.get("parent") for q in self.questions.values()}
-        born = {m["creates"]: m["note"] for m in moves if m.get("creates")}
+        born = {m["creates"]: _noted(m) for m in moves if m.get("creates")}
         for question in given.get("questions") or ():
             if question["id"] not in self.questions:
                 self.questions[question["id"]] = {
@@ -236,17 +277,16 @@ class Reflection:
             self.answer = "\n\n".join(part["text"] for part in written["parts"])
 
     def _move(self, move: dict, unfolded: set[str | None]) -> None:
-        kind, note = move["kind"], move["note"]
+        kind, noted = move["kind"], _noted(move)
         if kind == "sets_aside":
-            count = len(move.get("passages") or ())
-            self._shown()["aside"].append({"note": note, "passages": count})
+            self._shown()["aside"].append(noted)
         elif kind == "answers":
-            self._question(move.get("question"))["conclusion"] = note
+            self._question(move.get("question"))["conclusion"] = noted
         elif kind != "raises":  # shown with the question it creates
             about = move.get("question") or next(iter(move.get("questions") or ()), None)
             block = self._question(about)
             late = block["id"] in unfolded
-            block["found"].append({"kind": kind, "note": note, "late": late})
+            block["found"].append({"kind": kind, **noted, "late": late})
         for verdict in move.get("verdicts") or ():
             if verdict["question"] in self.questions:
                 self._question(verdict["question"])["verdict"] = verdict["verdict"]

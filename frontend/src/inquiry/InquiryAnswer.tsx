@@ -1,7 +1,8 @@
 import Markdown, { defaultUrlTransform } from 'react-markdown'
-import { linked, readLink } from './markup'
-import { Cite, Term } from './bits'
-import { fr, index } from './model'
+import { linkTo, linked, readLink } from './markup'
+import { Cite, Press, Said, Term } from './bits'
+import { fr, index, noteOf } from './model'
+import { cutAtPassages, type References } from './references'
 import type { Inquiry, OnOpen, Target } from './types'
 import './inquiry.css'
 
@@ -32,29 +33,44 @@ export function PageText({ inquiry, part, text, onOpen, selected, terms = true }
               </Term>
             )
           if (link.kind === 'cite')
-            return <Cite inquiry={inquiry} passage={link.value} onOpen={onOpen} pressed={isOpen('passage', link.value)} />
-          const open = () => onOpen({ kind: 'passage', id: link.value })
+            return <Cite passages={inquiry.passages} passage={link.value} onOpen={onOpen} pressed={isOpen('passage', link.value)} />
           return (
-            <span
-              role="button"
-              tabIndex={0}
+            <Press
               className="inq-quote"
-              aria-pressed={isOpen('passage', link.value)}
-              onClick={open}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter' && e.key !== ' ') return
-                e.preventDefault()
-                open()
-              }}
+              pressed={isOpen('passage', link.value)}
+              onPress={() => onOpen({ kind: 'passage', id: link.value })}
             >
               {children}
-            </span>
+            </Press>
           )
         },
       }}
     >
       {linked(inquiry, part, text, terms)}
     </Markdown>
+  )
+}
+
+/** The final page before its trace is at hand, while it is written or when the inquiry was cut: its passages are named
+ *  in full, and nothing opens. */
+export function AnswerDraft({ passages, text }: { passages: References; text: string }) {
+  // The end of the text may stop in the middle of an id
+  const whole = text.replace(/\[[^\]]*$/, '')
+  const marked = cutAtPassages(passages, whole).map((p) => (p.passage ? `[ref](${linkTo('cite', p.passage)})` : p.said))
+  return (
+    <div className="inq inq-answer">
+      <Markdown
+        urlTransform={(url) => (readLink(url) ? url : defaultUrlTransform(url))}
+        components={{
+          a({ href, children }) {
+            const link = readLink(href)
+            return link ? <Cite passages={passages} passage={link.value} /> : <a href={href}>{children}</a>
+          },
+        }}
+      >
+        {fr(marked.join(''))}
+      </Markdown>
+    </div>
   )
 }
 
@@ -87,7 +103,9 @@ export function InquiryAnswer({ inquiry, onOpen, selected }: InquiryAnswerProps)
       </p>
       {noted && (
         <div className="inq-answer">
-          <p>{fr(noted.note)}</p>
+          <p>
+            <Said inquiry={inquiry} text={noted.note} on={noteOf(noted).on} onOpen={onOpen} />
+          </p>
         </div>
       )}
     </div>

@@ -1,0 +1,365 @@
+"""The chat (src/api/chat.py), its threads kept in a temporary base, and the reflection drawn from a
+session (src/api/reflection.py). An invented session, replayed fast. The routes are called as
+functions on one event loop, since a run must outlive the request that started it."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+
+import pytest
+from fastapi import HTTPException
+from sqlmodel import Session, SQLModel, create_engine, select
+
+from src.api import chat, main, persistence
+from src.api.models import ChatMessageRow, Conversation, Turn
+from src.api.reflection import Reflection
+
+
+def use(second: float, id: str, tool: str, **given) -> dict:
+    block = {"type": "tool_use", "id": id, "name": f"mcp__bergson__{tool}", "input": given}
+    return event("assistant", second, block)
+
+
+def result(second: float, id: str, answer: dict | None) -> dict:
+    block = {
+        "type": "tool_result",
+        "tool_use_id": id,
+        "content": json.dumps("refused" if answer is None else answer),
+    }
+    return event("user", second, {**block, "is_error": answer is None})
+
+
+def event(role: str, second: float, block: dict) -> dict:
+    stamp = f"2026-01-01T10:00:{second:06.3f}Z"
+    return {"type": role, "timestamp": stamp, "message": {"content": [block]}}
+
+
+def passage(id: str, *searches: str) -> dict:
+    citation = f"Fable, Les Phares (1900), p. 3-4 [{id}]"
+    ranks = {search: 1 for search in searches}
+    return {"passage_id": id, "citation": citation, "text": "Secret.", "ranks": ranks}
+
+
+P1, P2, P3 = "fable_1900_PHA_s1_p1", "fable_1900_PHA_s1_p2", "fable_1910_NAV_s1_p2"
+SEA = {"id": "q1", "parent": "q0", "type": 2, "text": "Et la mer ?", "hypothesis": "Sombre."}
+FOG = {"id": "q2", "parent": "q1", "kind": "counter_check", "text": "Et la brume ?",
+       "hypothesis": "Rien."}  # fmt: skip
+OPENING = {"question": "Que montre le phare ?", "types": [5, 2], "hypothesis": "La côte."}
+SESSION = [
+    {"type": "system", "subtype": "init"},
+    use(0, "w1", "write_trace", **OPENING),
+    result(0.5, "w1", {"trace_id": "t"}),
+    use(1, "w2", "write_trace", trace_id="t", questions=[SEA]),
+    result(1.5, "w2", {}),
+    use(2, "s1", "search", queries=[
+        {"query": "phare", "question_id": "q0"},
+        {"query": "mer", "question_id": "q1", "work_ids": ["1896_MM"]}]),
+    use(2, "r1", "read_span", passage_id=P1, question_id="q1"),
+    result(2.1, "r1", passage(P1)),
+    result(5, "s1", {"searches": [{"id": "c1", "found": 2}, {"id": "c2", "found": 1}],
+                     "passages": [passage(P1, "c1", "c2"), passage(P2, "c1")]}),
+    event("assistant", 6, {"type": "text", "text": "Les passages sont lus."}),
+    use(7, "w3", "write_trace", trace_id="t", moves=[
+        {"kind": "answers", "question": "q1", "note": "Refusé."}]),
+    result(7.1, "w3", None),
+    use(8, "w4", "write_trace", trace_id="t", questions=[FOG], moves=[
+        {"kind": "astonishment", "question": "q1", "note": "La mer éclaire (s1_p1).",
+         "rests_on": ["r1", {"passage": P1, "quote": "la mer"}],
+         "verdicts": [{"question": "q1", "verdict": "open",
+                       "rests_on": [{"passage": P2, "quote": "luit"}]}]},
+        {"kind": "raises", "note": "Et sans lumière ?", "creates": "q2"},
+        {"kind": "sets_aside", "note": "Hors sujet.", "passages": [P2]},
+        {"kind": "answers", "question": "q1", "note": "Elle éclaire.",
+         "verdicts": [{"question": "q1", "verdict": "refuted"}]}]),
+    result(8.1, "w4", {}),
+    use(9, "w6", "write_trace", trace_id="t", moves=[
+        {"kind": "tension", "question": "q1", "note": "La brume gêne."}]),
+    result(9.1, "w6", {}),
+    use(20, "w5", "write_trace", trace_id="t",
+        answer={"passages": [P1], "parts": [{"text": "Le phare montre."}, {"text": "La côte."}]}),
+    result(20.1, "w5", {}),
+    event("assistant", 25, {"type": "text", "text": "La réponse, dite une seconde fois."}),
+]  # fmt: skip
+
+
+def message(text: str, id: str = "u1") -> dict:
+    return {"id": id, "role": "user", "parts": [{"type": "text", "text": text}]}
+
+
+def request(speed: float) -> chat.SendRequest:
+    command = {"type": "add-message", "message": message("Que montre le phare ?")}
+    return chat.SendRequest(commands=[command], speed=speed)
+
+
+def apply(state, frame: bytes):
+    """The two operations of the protocol, as the browser applies them."""
+    for line in frame.decode().splitlines():
+        if not line.startswith("data: {"):
+            continue
+        for op in json.loads(line[6:]).get("operations", ()):
+            *path, last = op["path"] or [None]
+            if last is None:
+                state = json.loads(json.dumps(op["value"]))
+                continue
+            at = state
+            for key in path:
+                at = at[int(key)] if isinstance(at, list) else at[key]
+            if isinstance(at, list):
+                last = int(last)
+                if last == len(at):
+                    at.append(None)
+            at[last] = at[last] + op["value"] if op["type"] == "append-text" else op["value"]
+    return state
+
+
+async def read(response, until=lambda state: False):
+    state = None
+    async for frame in response.body_iterator:
+        state = apply(state, frame)
+        if state and until(state):
+            await response.body_iterator.aclose()  # the browser goes away
+            break
+    return state
+
+
+def reflected(message: dict) -> dict:
+    return message["parts"][0]["data"]
+
+
+def questions(message: dict) -> dict[str, dict]:
+    return {q["id"]: q for q in reflected(message)["questions"]}
+
+
+@pytest.fixture()
+def engine(tmp_path):
+    made = create_engine(
+        f"sqlite:///{tmp_path / 'app.db'}", connect_args={"check_same_thread": False}
+    )
+    SQLModel.metadata.create_all(made)
+    yield made
+    chat.runs.clear()
+
+
+def saved(engine, thread: int) -> list[dict]:
+    with Session(engine) as session:
+        return persistence.get_chat_messages(session, thread)
+
+
+async def opened(engine, speed: float) -> int:
+    return (await chat.open_thread(request(speed), SESSION, engine))["conversation_id"]
+
+
+def written(session: list[dict]) -> dict:
+    messages = [{"parts": []}]
+    reflection = Reflection(messages)
+    for _, block in chat.schedule(session):
+        reflection.read(block)
+    return messages[0]
+
+
+def test_the_types_come_first_then_each_question_with_its_calls():
+    start = reflected(written(SESSION[:3]))
+    assert start["types"] == [5, 2]
+    assert [(q["id"], q["hypothesis"]) for q in start["questions"]] == [("q0", "La côte.")]
+
+    shown = questions(written(SESSION))
+    (query,) = shown["q0"]["steps"]
+    assert (query["about"], query["outcome"]["count"]) == ("phare", 2)
+    query, reading = shown["q1"]["steps"]
+    assert query["works"] == ["Matière et mémoire"]
+    assert query["outcome"]["named"] == reading["outcome"]["named"] == [P1]
+
+
+def test_what_is_found_joins_its_question_and_a_refused_trace_is_not_shown():
+    message = written(SESSION)
+    sea, fog = questions(message)["q1"], questions(message)["q2"]
+    note = {"note": "La mer éclaire (s1_p1).", "on": [P1, P2]}
+    assert sea["found"][:1] == [{"kind": "astonishment", **note, "late": False}]
+    # Written after the sub-question it raised: told after it.
+    assert sea["found"][1]["late"]
+    assert sea["conclusion"] == {"note": "Elle éclaire.", "on": []}
+    assert sea["verdict"] == "refuted"
+    assert fog["born"] == {"note": "Et sans lumière ?", "on": []}
+    assert (fog["counter"], fog["parent"]) == (True, "q1")
+    assert reflected(message)["aside"] == [{"note": "Hors sujet.", "on": [P2]}]
+
+
+def test_each_passage_met_has_its_reference_even_when_only_pointed_to():
+    pointing = {"groups": [{"words": [], "central": [{"passage_id": P3, "extract": "Secret."}]}]}
+    session = [
+        *SESSION,
+        use(26, "l1", "lexical_field", terms=["phare"]),
+        result(27, "l1", pointing),
+    ]
+    met = reflected(written(session))["passages"]
+    assert {passage: ref["pages"] for passage, ref in met.items()} == {
+        P1: "3-4",
+        P2: "3-4",
+        P3: None,
+    }
+    assert met[P1]["work_id"] == "1900_PHA"
+    assert "Secret" not in json.dumps(written(session))  # never the text
+
+
+def test_a_run_streams_the_reflection_then_the_answer_and_is_kept(engine):
+    async def scenario():
+        thread = await opened(engine, 1000)
+        await chat.runs[thread].done.wait()
+        state = await read(await chat.send(thread, request(1000), SESSION, engine))
+        read_again = await chat.read_thread(thread, engine)
+        assert read_again == {"kind": "chat", "running": False, "state": state}
+        return thread, state["messages"]
+
+    thread, messages = asyncio.run(scenario())
+    assert [m["role"] for m in messages] == ["user", "assistant"] * 2
+    asked, answer = messages[2:]
+    assert asked == message("Que montre le phare ?")
+    assert (answer["status"], answer["trace_id"]) == ("complete", "t")
+    assert answer["parts"][0] == written(SESSION[:-1])["parts"][0]
+    assert answer["parts"][1] == {"type": "text", "text": "Le phare montre.\n\nLa côte."}
+    assert saved(engine, thread) == messages
+
+
+def test_a_run_goes_on_without_a_reader_and_is_taken_up_whole(engine):
+    async def scenario():
+        thread = await opened(engine, 100)
+        first = await chat.resume(thread)
+        partial = await read(first, lambda s: len(s["messages"]) == 2 and s["messages"][1]["parts"])
+        assert len(questions(partial["messages"][1])) == 1
+        assert (await chat.read_thread(thread, engine))["running"]
+        assert questions(saved(engine, thread)[1])  # saved on the way
+        with pytest.raises(HTTPException):  # one run at a time
+            await chat.send(thread, request(100), SESSION, engine)
+        resumed = await read(await chat.resume(thread))
+        return resumed, (await chat.read_thread(thread, engine))["state"]
+
+    resumed, kept = asyncio.run(scenario())
+    assert resumed == kept
+    assert resumed["messages"][1]["status"] == "complete"
+
+
+def test_stopping_ends_the_run_and_keeps_what_was_done(engine):
+    async def scenario():
+        thread = await opened(engine, 20)
+        reading = asyncio.create_task(read(await chat.resume(thread)))
+        await asyncio.sleep(0.17)  # 3.4 s of the session: the search is still open
+        state = await chat.stop(thread, engine)
+        assert await reading == state
+        with pytest.raises(HTTPException):
+            await chat.stop(thread, engine)
+        assert saved(engine, thread) == state["messages"]
+        return state["messages"]
+
+    answer = asyncio.run(scenario())[1]
+    assert answer["status"] == "stopped"
+    query, reading = questions(answer)["q1"]["steps"]
+    assert query["outcome"] == {"interrupted": True}
+    assert reading["outcome"]["count"] == 1
+
+
+def test_after_a_remark_the_reflection_goes_on_under_it(engine):
+    async def scenario():
+        thread = await opened(engine, 20)
+        reading = asyncio.create_task(read(await chat.resume(thread)))
+        await asyncio.sleep(0.17)
+        await chat.remark(thread, chat.UserMessage(**message("Et la mer ?", "u2")))
+        messages = (await reading)["messages"]
+        assert saved(engine, thread) == messages
+        return messages
+
+    asked, before, remark, after = asyncio.run(scenario())
+    assert remark["parts"][0]["text"] == "Et la mer ?"
+    # The search in progress ends where it began; what is found next is told under the remark.
+    assert questions(before)["q1"]["steps"][0]["outcome"]["count"] == 1
+    assert questions(before)["q1"]["conclusion"] is None
+    sea = questions(after)["q1"]
+    assert (sea["again"], sea["hypothesis"]) == (True, None)
+    assert sea["conclusion"]["note"] == "Elle éclaire."
+    assert [(m["status"], m["trace_id"]) for m in (before, after)] == [("complete", "t")] * 2
+    # Both messages can name what each of them tells
+    assert P2 in reflected(before)["passages"] and P2 in reflected(after)["passages"]
+
+
+def test_a_restart_ends_the_inquiry_and_a_new_message_starts_it_again(engine):
+    async def before_restart():
+        thread = await opened(engine, 20)
+        await asyncio.sleep(0.17)
+        with Session(engine) as session:  # what the base holds when the process is killed
+            return thread, session.exec(select(ChatMessageRow)).all()
+
+    async def after_restart(thread):
+        first = await chat.read_thread(thread, engine)
+        assert (await chat.read_thread(thread, engine)) == first
+        await read(await chat.send(thread, request(1000), SESSION, engine))
+        return first, saved(engine, thread)
+
+    thread, rows = asyncio.run(before_restart())
+    assert saved(engine, thread)[1]["status"] == "interrupted"  # stopped in good order
+    with Session(engine) as session:
+        for row in rows:
+            session.merge(ChatMessageRow(**row.model_dump()))
+        session.commit()
+    assert saved(engine, thread)[1]["status"] == "running"
+
+    first, messages = asyncio.run(after_restart(thread))
+    cut = first["state"]["messages"][1]
+    assert (first["running"], cut["status"]) == (False, "interrupted")
+    assert questions(cut)["q1"]["steps"][0]["outcome"] == {"interrupted": True}
+    assert [m.get("status") for m in messages] == [None, "interrupted", None, "complete"]
+    assert questions(messages[3])["q0"]["again"] is False
+
+
+def test_a_search_is_told_from_a_thread_and_takes_no_message(engine):
+    async def scenario():
+        with Session(engine) as session:
+            search = Conversation()
+            session.add(search)
+            session.flush()
+            session.add(Turn(conversation_id=search.id, query="phare"))
+            session.commit()
+            number = search.id
+        thread = await opened(engine, 1000)
+        await chat.runs[thread].done.wait()
+        assert (await chat.read_thread(number, engine))["kind"] == "search"
+        with pytest.raises(HTTPException):
+            await chat.send(number, request(1000), SESSION, engine)
+        with pytest.raises(HTTPException):
+            await chat.read_thread(99, engine)
+
+    asyncio.run(scenario())
+    with Session(engine) as session:
+        listed = main.list_conversations(session).conversations
+    assert [(c.kind, c.first_query) for c in listed] == [
+        ("chat", "Que montre le phare ?"),
+        ("search", "phare"),
+    ]
+
+
+def test_deleting_a_thread_ends_its_run_and_deletes_its_messages(engine):
+    async def scenario():
+        thread = await opened(engine, 20)
+        await asyncio.sleep(0.05)
+        await chat.end_run(thread)
+        with Session(engine) as session:
+            main.delete_conversation(thread, session)
+        await asyncio.sleep(0.05)
+        assert thread not in chat.runs
+
+    asyncio.run(scenario())
+    with Session(engine) as session:
+        assert not session.exec(select(ChatMessageRow)).all()
+        assert not session.exec(select(Conversation)).all()
+
+
+def test_without_a_session_to_replay_the_chat_says_so(monkeypatch, tmp_path):
+    monkeypatch.delenv(chat.SESSION_VARIABLE, raising=False)
+    assert chat.read_chat() == {"available": False}
+    with pytest.raises(HTTPException) as refused:
+        chat.get_transcript()
+    assert refused.value.status_code == 503
+    session = tmp_path / "session.json"
+    session.write_text(json.dumps({"transcript": SESSION}))
+    monkeypatch.setenv(chat.SESSION_VARIABLE, str(session))
+    assert chat.read_chat() == {"available": True}
+    assert chat.get_transcript() == SESSION

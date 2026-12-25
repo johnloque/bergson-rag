@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { PageText } from './InquiryAnswer'
-import { Legend, Said, Terms, Tool } from './bits'
-import { branch, fr, index, longRef, pathOf, sentencesCiting, termsBehind, termsSaid, wordsTaken } from './model'
+import { Legend, Noted, Reference, Said, Terms, Tool } from './bits'
+import { branch, fr, index, pathOf, sentencesCiting, termsBehind, termsSaid, wordsTaken } from './model'
 import type { Call, Inquiry, OnOpen, PassageText } from './types'
 import './inquiry.css'
 
@@ -53,7 +53,9 @@ export function PassagePath({ inquiry, passage, onOpen, text, textError, onRead 
       )}
       <div className="inq-step is-passage">
         <span className="inq-label">Passage</span>
-        <strong>{longRef(inquiry, passage)}</strong>
+        <strong>
+          <Reference passages={inquiry.passages} passage={passage} long />
+        </strong>
         <details onToggle={(e) => e.currentTarget.open && onRead?.(passage)}>
           <summary className="inq-small">Lire le passage</summary>
           {text ? <Text text={text} /> : <p className="inq-small">{textError ?? 'Chargement…'}</p>}
@@ -64,7 +66,7 @@ export function PassagePath({ inquiry, passage, onOpen, text, textError, onRead 
           <div className="inq-by">{i === 0 && path.use && <span className="inq-agent">{fr(`« ${path.use.quote} »`)}</span>}</div>
           <div className="inq-step is-agent">
             <span className="inq-label">{s.label}</span>
-            <Said inquiry={inquiry} text={s.note} onOpen={onOpen} />
+            <Said inquiry={inquiry} text={s.note} on={s.on} onOpen={onOpen} />
           </div>
         </div>
       ))}
@@ -73,7 +75,11 @@ export function PassagePath({ inquiry, passage, onOpen, text, textError, onRead 
           <div className="inq-by" />
           <div className="inq-step is-agent">
             <span className="inq-label">Mis à l’écart</span>
-            {path.setAside.join(' ')}
+            {path.setAside.map((n, i) => (
+              <span key={i}>
+                <Noted passages={inquiry.passages} text={n.note} on={n.on} onOpen={onOpen} />{' '}
+              </span>
+            ))}
           </div>
         </>
       )}

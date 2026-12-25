@@ -13,9 +13,9 @@ updated: 2026-12-25
 ## In progress (branch feat/assistant-ui-chat, from main)
 - Behaviour settled (dec-one-thread-where-the-agent-sorts-each-message): only messages to send; a shown trace never
   changes, a revised inquiry gets a complete new version.
-- Step 1 done, replay at /essai-chat: task-replace-the-chat-shell-with-assistant-ui.
 - dec-assistant-ui-chat-shell active. The reflection as one narrative (src/api/reflection.py) is accepted by the
-  user. Next: the rest of step 3, plan agreed and not started (same task note); references: rule-form-of-a-passage-reference.
+  user. Step 3 built on the replay (task-replace-the-chat-shell-with-assistant-ui): /new and /c/:id are the thread, stored
+  in `chat_messages`; search at /recherche; references open the side panel. To be judged by the user. Next: step 4, the real agent (paid, asked for beforehand); no merge into main before it.
 
 ## The inquiry in the interface
 - task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the

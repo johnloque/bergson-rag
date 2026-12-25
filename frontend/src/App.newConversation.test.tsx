@@ -13,13 +13,13 @@ function jsonResponse(body: unknown) {
 // Regression test for the "nouvelle conversation" inactive-button bug
 // (docs/legacy/ROADMAP.md, Sprint 10): react-router does not remount a route's
 // element just because navigate() was called to the path it's already
-// showing, so a second "Nouvelle conversation" click while already on /new
+// showing, so a second "Chercher des passages" click while already on /recherche
 // used to be a no-op — Conversation's own `drafts`/`pendingCount` state
 // (routes/Conversation.tsx) survived untouched instead of starting a
-// genuinely fresh turn. Fixed by keying /new's <Conversation> on
+// genuinely fresh turn. Fixed by keying /recherche's <Conversation> on
 // `location.key` (App.tsx), which changes on every navigation regardless of
 // path.
-describe('"Nouvelle conversation" while already on /new', () => {
+describe('"Chercher des passages" while already on /recherche', () => {
   it('remounts Conversation and discards an in-flight draft instead of being a router no-op', async () => {
     const user = userEvent.setup()
     let resolveRetrieve: (value: unknown) => void = () => {}
@@ -40,7 +40,7 @@ describe('"Nouvelle conversation" while already on /new', () => {
     render(
       <QueryClientProvider client={client}>
         <TurnUiProvider>
-          <MemoryRouter initialEntries={['/new']}>
+          <MemoryRouter initialEntries={['/recherche']}>
             <AppRoutes />
           </MemoryRouter>
         </TurnUiProvider>
@@ -53,9 +53,9 @@ describe('"Nouvelle conversation" while already on /new', () => {
     // The draft is live: /retrieve is in flight and never resolved yet.
     await screen.findByText('Recherche des passages pertinents')
 
-    // Still nominally on /new — click "Nouvelle conversation" again, the
+    // Still nominally on /recherche — click "Chercher des passages" again, the
     // exact reported scenario.
-    await user.click(screen.getByText('Nouvelle conversation'))
+    await user.click(screen.getByRole('button', { name: 'Chercher des passages' }))
 
     // A genuinely fresh turn: the stale in-flight draft's processing step
     // is gone, and the composer is usable again immediately (not stuck

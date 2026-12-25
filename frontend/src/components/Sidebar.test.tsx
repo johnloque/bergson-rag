@@ -104,7 +104,7 @@ describe('Sidebar', () => {
       'fetch',
       vi.fn(async () =>
         jsonResponse({
-          conversations: [{ conversation_id: 3, created_at: 'now', title: 'Une conversation', first_query: 'Q' }],
+          conversations: [{ conversation_id: 3, created_at: 'now', title: 'Une conversation', first_query: 'Q', kind: 'chat' }],
         }),
       ),
     )

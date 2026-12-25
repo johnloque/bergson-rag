@@ -17,10 +17,10 @@ Two kinds of client:
 
 ## In place
 
-- **HTTP API.** FastAPI (`src/api/`): retrieval, neighbors, conversation history, and the traces of inquiries, read only.
-- **Persistence.** SQLite (SQLModel): conversations, turns, retrieved chunks (`src/api/models.py`).
+- **HTTP API.** FastAPI (`src/api/`): retrieval, neighbors, conversation history, the chat (a replay for now), and the traces of inquiries, read only.
+- **Persistence.** SQLite (SQLModel): conversations, chat messages, turns, retrieved chunks (`src/api/models.py`).
 - **Web interface.** React 19, Vite, Tailwind 4, TanStack Query (`frontend/`): search with filters by
-  work and date, a chunk rail, a chunk detail view with its neighbors, curation, conversation history, and the display of an inquiry (`/enquetes`).
+  work and date, a chunk rail, a chunk detail view with its neighbors, curation, conversation history, the chat, and the display of an inquiry (`/enquetes`).
   Fonts served by the app (Bricolage Grotesque, Literata); colours are tokens in `src/index.css`.
 - **Native ML service** for the embedders and the reranker (`src/ml_service/`).
 - **Docker Compose stack**: Qdrant, API, frontend.
@@ -126,23 +126,37 @@ had answered when the later one was asked. The API reads `data/traces/` (`BERGSO
 
 The interface shows it at `/enquetes` (`frontend/src/inquiry/`): answer and question tree, then the path of a passage or
 the window of a term. These components take the data as props and emit clicks, so that they fit an assistant-ui thread.
-What remains there: every reference shown is to name the work, the year, the page and the paragraph number (for now the
-year and the page in the answer and the tree, the title and the page in the side panel).
+Every reference shown names the work, the year, the page and the paragraph number (`frontend/src/inquiry/references.ts`).
+A short id written by the agent in a note (`s5_p22`) takes this form when it names one passage only, or when the supports
+of its move settle it; otherwise it stays as written.
+Not covered yet: the cards of the passage search, which give the section and the paragraph without a page.
 
-**Streaming trial of the chat** (`src/api/chat_trial.py`, page `/essai-chat`, linked from nowhere). The recorded
-session of an agent is replayed at its own pace to assistant-ui, without an agent:
-`BERGSON_REPLAY_SESSION=<file written by eval/scripts/run_harness.py> uvicorn src.api.main:app`.
+**Chat** (`src/api/chat.py`, pages `/new` and `/c/:id`). No agent answers yet: the recorded session of an agent is
+replayed at its own pace to assistant-ui (`?vitesse=4` in the address of the page goes four times faster):
+`BERGSON_REPLAY_SESSION=<file written by eval/scripts/run_harness.py> uvicorn src.api.main:app --timeout-graceful-shutdown 3`.
+Without a session the page says so and points to the search. Without the last option, stopping the API waits for the end
+of an inquiry that a page follows.
 The server owns the thread and streams its state (Assistant Transport); a run goes on without a reader.
 
-| Route, under `/chat-trial/{thread}` | Does |
+| Route | Does |
 |---|---|
-| `GET` | The thread, and whether a run is in progress |
-| `POST /send` | Starts a run and streams it; one run at a time |
-| `POST /resume` | Streams the run in progress again, from its start |
-| `POST /stop` | Ends the run; closing the stream does not |
-| `POST /remarks` | Adds a remark to the run in progress |
+| `GET /chat` | Whether there is a session to replay |
+| `POST /chat` | Creates a conversation with its first message and starts the run |
+| `GET /chat/{id}` | The thread, its kind, and whether a run is in progress |
+| `POST /chat/{id}/send` | Starts a run and streams it; one run at a time |
+| `POST /chat/{id}/resume` | Streams the run in progress again, from its start |
+| `POST /chat/{id}/stop` | Ends the run; closing the stream does not |
+| `POST /chat/{id}/remarks` | Adds a remark to the run in progress |
 
-Threads are kept in memory, for one process, and are lost on restart.
+The table `chat_messages` holds one row per message, with the trace of its inquiry. It is written on sending, at each
+event of the agent, at most once a second while the answer comes, and at the end. After a restart of the API an inquiry
+in progress is shown as interrupted, with what was saved; it does not start again by itself. Deleting a conversation
+deletes its messages, never the trace. A conversation without a chat message is an earlier search: `GET /conversations`
+gives the `kind` of each, and the search opens at `/recherche/:id`, where its old address leads.
+
+Once an inquiry is finished, its references open the path of the passage beside the thread, then the question tree; a term
+opens its flow over the page (`frontend/src/components/InquiryPanel.tsx`, shared with `/enquetes`). Below 1,024 px the
+sidebar is a drawer; below 1,100 px the panel takes the whole screen.
 
 `src/api/reflection.py` turns the messages of the agent (`claude -p`, stream-json) into the reflection shown in the
 thread: the types of the question, then each question with its hypothesis, the calls made for it, what was found and the
@@ -150,9 +164,8 @@ verdict. It reads what the agent writes in the trace, once the server has accept
 The page nests each sub-question in its question and puts the conclusion after them; the reflection is
 folded until the reader opens it, under a line telling what the agent is at.
 
-The chat will be built on this (decided on 2026-12-25): assistant-ui for the thread and the composer, Assistant Transport
-between it and FastAPI, versions pinned exactly. What remains: the full thread, its storage in the database, the harness
-behind it. Not established: that a real agent takes a remark into account on the way, or stops at once.
+What remains: the harness behind it. Not established: that a real agent takes a remark into account on the way, or stops at
+once.
 
 **Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
 build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in
@@ -296,8 +309,8 @@ FastAPI.
   - Display spans and the channel each result comes from.
   - Display of an inquiry: built, to be judged by the user on C09. Left: map of `sort_uses`, tree of the groups of
     `lexical_field`, journal of the calls.
-  - Chat on assistant-ui (decided on 2026-12-25): static and streamed threads tried with 0.16.0; the full thread, its
-    storage and the harness remain (see the streaming trial above). One thread without a mode to choose: the agent sorts
+  - Chat on assistant-ui (decided on 2026-12-25): the thread, its storage and its side panel are built on a
+    replayed session; the harness remains (see the chat above). One thread without a mode to choose: the agent sorts
     each message, answers directly or opens an inquiry, asks when a message is ambiguous, and takes follow-ups; an
     inquiry that changes is shown as a complete new version, the old one staying as it was.
   - Screens `/graph` (Cytoscape.js candidate), `/review` and `/monitoring`.

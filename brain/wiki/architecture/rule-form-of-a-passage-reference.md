@@ -25,7 +25,8 @@ Asked by the user on 2026-12-25 ("always"). Everywhere a passage is named to the
 
 - The paragraph number is that of the passage id (`..._s5_p22`: § 22). It starts again in each section (src/ids.py), so it does not identify a passage without the page.
 - A short id written by the agent in a note (`s5_p22`) is shown in this form when it names one passage only. Otherwise it stays as written: never guessed (task-replace-the-chat-shell-with-assistant-ui).
-- Not applied yet: `shortRef` in frontend/src/inquiry/model.ts gives the year and the page only, `longRef` the title and the page. To do at step 3 of that task; /enquetes changes too, since it shares them.
+- Applied on 2026-12-25 by frontend/src/inquiry/references.ts, in the chat and at /enquetes. When several passages fit a short id, the supports of the move (`rests_on`, `passages`) settle it if exactly one is among them.
+- Not covered: the cards of "Chercher des passages" still say "Section 5, paragraphe 17", without a page.
 
 ## Rationale
 

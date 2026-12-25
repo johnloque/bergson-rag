@@ -24,8 +24,9 @@
 .inq button.inq-link:hover { text-decoration-thickness: 2px; }
 
 /* things named in the text */
-.inq button.inq-cite { font: 550 12.5px/1.3 var(--font-sans, sans-serif); white-space: nowrap; padding: 2px 6px; border-radius: 5px; background: var(--inq-corpus-bg); vertical-align: 1px; }
-.inq button.inq-cite:hover, .inq button.inq-cite[aria-pressed="true"] { background: var(--inq-corpus); }
+.inq-cite { font: 550 12.5px/1.3 var(--font-sans, sans-serif); padding: 2px 6px; border-radius: 5px; background: var(--inq-corpus-bg); vertical-align: 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.inq-cite.is-open { cursor: pointer; }
+.inq-cite.is-open:hover, .inq-cite[aria-pressed="true"] { background: var(--inq-corpus); }
 /* A quote runs over several lines: a span with a button's role, since a real button would not break */
 .inq-quote { cursor: pointer; background: linear-gradient(transparent 58%, var(--inq-corpus-bg) 58% 94%, transparent 94%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .inq-quote:hover, .inq-quote[aria-pressed="true"] { background: var(--inq-corpus-bg); }
@@ -143,6 +144,12 @@ button.inq-term:hover, button.inq-term[aria-pressed="true"] { color: var(--term,
 .inq .inq-sort button { border-radius: 7px; padding: 4px 11px; font-size: 14px; }
 .inq .inq-sort button:hover { background: var(--inq-ground-2); }
 .inq .inq-sort button[aria-pressed="true"] { background: var(--inq-tool-bg); font-weight: 600; }
+
+/* beside a page, or alone on a narrow screen: the status goes under the title */
+.panel.is-beside .inq button.inq-head { flex-wrap: wrap; row-gap: 3px; }
+.panel.is-beside .inq-title { flex: 1 1 85%; }
+.panel.is-beside .inq-status, .panel.is-beside .inq-mark { margin-left: 20px; }
+.panel.is-beside .inq-body { padding-left: 20px; padding-right: 0; }
 
 @media (max-width: 640px) {
   .inq button.inq-head { flex-wrap: wrap; }

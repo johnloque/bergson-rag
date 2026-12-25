@@ -83,9 +83,9 @@ function renderChunkDetail(initialChunkId = 'bergson_1907_EC_s1_c1') {
   return render(
     <QueryClientProvider client={queryClient}>
       <TurnUiProvider>
-        <MemoryRouter initialEntries={[`/c/1/turn/1/chunk/${initialChunkId}`]}>
+        <MemoryRouter initialEntries={[`/recherche/1/turn/1/chunk/${initialChunkId}`]}>
           <Routes>
-            <Route path="/c/:conversationId/turn/:turnId/chunk/:chunkId" element={<ChunkDetail />} />
+            <Route path="/recherche/:conversationId/turn/:turnId/chunk/:chunkId" element={<ChunkDetail />} />
           </Routes>
         </MemoryRouter>
       </TurnUiProvider>
@@ -195,9 +195,9 @@ describe('ChunkDetail — master-detail', () => {
       return (
         <QueryClientProvider client={queryClient}>
           <TurnUiProvider>
-            <MemoryRouter initialEntries={['/c/1/turn/1/chunk/bergson_1907_EC_s1_c1']}>
+            <MemoryRouter initialEntries={['/recherche/1/turn/1/chunk/bergson_1907_EC_s1_c1']}>
               <Routes>
-                <Route path="/c/:conversationId/turn/:turnId/chunk/:chunkId" element={<ChunkDetail />} />
+                <Route path="/recherche/:conversationId/turn/:turnId/chunk/:chunkId" element={<ChunkDetail />} />
               </Routes>
             </MemoryRouter>
             {/* Simulates Screen 3's own rail, sharing the same TurnUiProvider

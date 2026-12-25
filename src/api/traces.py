@@ -16,6 +16,7 @@ from qdrant_client.http.exceptions import ApiException
 
 from src.api.dependencies import COLLECTION_NAME, get_qdrant_client
 from src.api.lexicon import load_lexicon
+from src.api.references import reference
 from src.api.schemas import (
     PassageMark,
     TraceHeading,
@@ -24,11 +25,10 @@ from src.api.schemas import (
     TracePassageText,
     TraceResponse,
 )
-from src.ids import parse_passage_id
 from src.lexicon.index import LexiconError
 from src.trace import view
 from src.trace.store import JsonTraceStore
-from src.works import WORKS, resolve_paragraph_metadata
+from src.works import WORKS
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/traces", tags=["traces"])
@@ -71,20 +71,11 @@ def _payloads(client: QdrantClient, passages: list[str]) -> dict[str, dict]:
 
 
 def _passage(passage: str, payload: dict | None) -> TracePassage:
-    work_id = parse_passage_id(passage).work_id
-    meta = resolve_paragraph_metadata(work_id, passage)
     pages = None
     if payload:
         first, last = payload["page_start"]["display"], payload["page_end"]["display"]
         pages = first if first == last else f"{first}-{last}"
-    return TracePassage(
-        work_id=work_id,
-        work_title=meta.work_title,
-        work_year=meta.work_year,
-        text_title=meta.text_title,
-        text_year=meta.text_year,
-        pages=pages,
-    )
+    return reference(passage, pages)
 
 
 @router.get("", response_model=TraceListResponse)

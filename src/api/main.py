@@ -20,7 +20,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
 from src.api import persistence
-from src.api.chat_trial import router as chat_trial_router
+from src.api.chat import end_run
+from src.api.chat import router as chat_router
 from src.api.converters import (
     confidence_preview_chunk_to_selected_chunk,
     fetch_chunk_input,
@@ -35,6 +36,7 @@ from src.api.dependencies import (
     get_sparse_embedder,
 )
 from src.api.lexicon import router as lexicon_router
+from src.api.models import Conversation
 from src.api.schemas import (
     ChunkNeighborsResponse,
     ChunkNeighborSummary,
@@ -84,7 +86,7 @@ app.add_middleware(
 )
 app.include_router(traces_router)
 app.include_router(lexicon_router)
-app.include_router(chat_trial_router)
+app.include_router(chat_router)
 
 
 @app.post("/retrieve", response_model=RetrieveResponse)
@@ -290,6 +292,17 @@ def get_turn(turn_id: int, session: Session = Depends(get_session)) -> TurnDetai
     )
 
 
+def _summary(session: Session, conversation: Conversation) -> ConversationSummaryOut:
+    message = persistence.get_first_message(session, conversation.id)
+    return ConversationSummaryOut(
+        conversation_id=conversation.id,
+        created_at=conversation.created_at,
+        title=conversation.title,
+        first_query=message or persistence.get_first_turn_query(session, conversation.id),
+        kind="search" if message is None else "chat",
+    )
+
+
 @app.get("/conversations", response_model=ConversationListResponse)
 def list_conversations(session: Session = Depends(get_session)) -> ConversationListResponse:
     """Sprint 8 (frontend) addition: newest-first conversation summaries for
@@ -297,17 +310,7 @@ def list_conversations(session: Session = Depends(get_session)) -> ConversationL
     docstring's "Sprint 8 additions" note) — Sprint 7 only shipped
     lookup-by-id."""
     conversations = persistence.list_conversations(session)
-    return ConversationListResponse(
-        conversations=[
-            ConversationSummaryOut(
-                conversation_id=c.id,
-                created_at=c.created_at,
-                title=c.title,
-                first_query=persistence.get_first_turn_query(session, c.id),
-            )
-            for c in conversations
-        ]
-    )
+    return ConversationListResponse(conversations=[_summary(session, c) for c in conversations])
 
 
 @app.patch("/conversations/{conversation_id}", response_model=ConversationSummaryOut)
@@ -317,19 +320,14 @@ def rename_conversation(
     """Sprint 8 (frontend) addition: the sidebar's rename action. 404 if
     `conversation_id` is unknown."""
     conversation = persistence.rename_conversation(session, conversation_id, body.title)
-    return ConversationSummaryOut(
-        conversation_id=conversation.id,
-        created_at=conversation.created_at,
-        title=conversation.title,
-        first_query=persistence.get_first_turn_query(session, conversation.id),
-    )
+    return _summary(session, conversation)
 
 
-@app.delete("/conversations/{conversation_id}", status_code=204)
+@app.delete("/conversations/{conversation_id}", status_code=204, dependencies=[Depends(end_run)])
 def delete_conversation(conversation_id: int, session: Session = Depends(get_session)) -> None:
     """Sprint 8 (frontend) addition: the sidebar's delete action, cascading
     through every child row (module docstring). 404 if `conversation_id` is
-    unknown."""
+    unknown. An inquiry in progress in it is stopped first; its trace stays."""
     persistence.delete_conversation(session, conversation_id)
 
 

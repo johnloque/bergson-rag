@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Term, Tool } from './bits'
+import { Noted, Reference, Term, Tool } from './bits'
 import { GAP, LEFT, TOTAL, WIDTHS, layout, type Layout } from './layout'
-import { asideNotes, connected, flowOf, fr, index, key, longRef, shortRef, type FlowNode } from './model'
+import { asideNotes, connected, flowOf, fr, index, key, type FlowNode } from './model'
+import { refText } from './references'
 import type { Inquiry, OnOpen } from './types'
 
 const HEADS = ['', '', 'Mot repris', 'Pour répondre à', 'Requête', '', 'Passage', 'Ce que l’agent en retient']
@@ -154,10 +155,10 @@ function Content({ inquiry, node, onOpen, unfolded, onFold }: {
         <button
           type="button"
           className="inq-box is-text"
-          title={longRef(inquiry, content.id)}
+          title={refText(inquiry.passages, content.id, true)}
           onClick={() => onOpen({ kind: 'passage', id: content.id })}
         >
-          {shortRef(inquiry, content.id)}
+          <Reference passages={inquiry.passages} passage={content.id} />
         </button>
       )
     case 'passages':
@@ -171,7 +172,7 @@ function Content({ inquiry, node, onOpen, unfolded, onFold }: {
               key={id}
               onClick={() => onOpen({ kind: 'passage', id })}
             >
-              {shortRef(inquiry, id)}
+              <Reference passages={inquiry.passages} passage={id} />
             </button>
           ))}
         </div>
@@ -182,7 +183,7 @@ function Content({ inquiry, node, onOpen, unfolded, onFold }: {
       return (
         <div className="inq-bubble">
           <span className="inq-label">{content.label}</span>
-          {fr(unfolded ? content.note : first)}{' '}
+          <Noted passages={inquiry.passages} text={unfolded ? content.note : first} on={content.on} onOpen={onOpen} />{' '}
           {more && (
             <button type="button" className="inq-link" aria-expanded={unfolded} onClick={onFold}>
               {unfolded ? 'Réduire' : 'Lire la suite'}

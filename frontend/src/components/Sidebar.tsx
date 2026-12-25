@@ -5,6 +5,7 @@ import {
   IconChevronRight,
   IconLoader2,
   IconMessagePlus,
+  IconListSearch,
   IconListTree,
   IconPencil,
   IconSettings,
@@ -12,6 +13,8 @@ import {
 } from '@tabler/icons-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
+import type { ConversationSummaryOut } from '../api/types'
+import { conversationPath } from '../lib/entry'
 import { deriveTitle } from '../lib/title'
 import { usePendingConversationsList } from '../state/pendingConversations'
 import { Wordmark } from './Wordmark'
@@ -50,6 +53,23 @@ function SectionHeader({ icon, title, open, onToggle }: SectionHeaderProps) {
   )
 }
 
+const PAGES = [
+  { path: '/enquetes', name: 'Enquêtes', Icon: IconListTree },
+  { path: '/recherche', name: 'Chercher des passages', Icon: IconListSearch },
+]
+
+function List({ rows, none }: { rows: ReactNode[]; none: string }) {
+  return (
+    <nav className="flex flex-col gap-0.5 pl-[19px] pr-1">
+      {rows.length ? rows : (
+        <p className="px-2 py-1.5 text-xs" style={{ color: 'var(--ink-2)' }}>
+          {none}
+        </p>
+      )}
+    </nav>
+  )
+}
+
 export function Sidebar() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -61,6 +81,7 @@ export function Sidebar() {
   const [width, setWidth] = useState(readStoredWidth)
   const [guideOpen, setGuideOpen] = useState(true)
   const [conversationsOpen, setConversationsOpen] = useState(true)
+  const [searchesOpen, setSearchesOpen] = useState(true)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const resizing = useRef(false)
 
@@ -76,10 +97,10 @@ export function Sidebar() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => api.deleteConversation(id),
-    onSuccess: (_data, id) => {
+    mutationFn: ({ conversation_id }: ConversationSummaryOut) => api.deleteConversation(conversation_id),
+    onSuccess: (_data, { conversation_id, kind }) => {
       queryClient.invalidateQueries({ queryKey: ['conversations'] })
-      if (activeConversationId === id) navigate('/new')
+      if (activeConversationId === conversation_id) navigate(kind === 'chat' ? '/new' : '/recherche')
     },
   })
 
@@ -105,9 +126,75 @@ export function Sidebar() {
     }
   }, [])
 
+  const rows = (kind: ConversationSummaryOut['kind']) =>
+    (data?.conversations ?? []).filter((conv) => conv.kind === kind).map((conv) => {
+      const title =
+        conv.title ?? (conv.first_query ? deriveTitle(conv.first_query) : 'Nouvelle conversation')
+      const isActive = conv.conversation_id === activeConversationId
+      const isRenaming = renamingId === conv.conversation_id
+      return (
+        <div
+          key={conv.conversation_id}
+          className="group flex items-center gap-1 rounded-md px-2 py-1.5"
+          style={{ background: isActive ? 'var(--paper)' : 'transparent' }}
+        >
+          {isRenaming ? (
+            <input
+              autoFocus
+              value={renameValue}
+              onChange={(e) => setRenameValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && renameValue.trim()) {
+                  renameMutation.mutate({ id: conv.conversation_id, title: renameValue.trim() })
+                  setRenamingId(null)
+                }
+                if (e.key === 'Escape') setRenamingId(null)
+              }}
+              onBlur={() => setRenamingId(null)}
+              className="min-w-0 flex-1 rounded border bg-transparent px-1 text-xs"
+              style={{ borderColor: 'var(--hairline)', color: 'var(--ink)' }}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate(conversationPath(conv))}
+              className="min-w-0 flex-1 truncate text-left text-xs"
+              style={{ color: 'var(--ink)' }}
+              title={title}
+            >
+              {title}
+            </button>
+          )}
+          <div className="flex shrink-0 gap-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
+            <button
+              type="button"
+              aria-label="Renommer"
+              onClick={() => {
+                setRenamingId(conv.conversation_id)
+                setRenameValue(title)
+              }}
+              className="rounded p-1"
+              style={{ color: 'var(--ink-3)' }}
+            >
+              <IconPencil size={13} />
+            </button>
+            <button
+              type="button"
+              aria-label="Supprimer"
+              onClick={() => deleteMutation.mutate(conv)}
+              className="rounded p-1"
+              style={{ color: 'var(--ink-3)' }}
+            >
+              <IconTrash size={13} />
+            </button>
+          </div>
+        </div>
+      )
+    })
+
   return (
     <aside
-      className="on-dark relative flex h-screen shrink-0 flex-col gap-3 p-3"
+      className="on-dark relative flex h-full shrink-0 flex-col gap-3 p-3"
       style={{ width, background: 'var(--paper-2)' }}
     >
       {/* Always goes to the Presentation screen, the app's default landing
@@ -169,18 +256,23 @@ export function Sidebar() {
         Nouvelle conversation
       </button>
 
-      <button
-        type="button"
-        onClick={() => navigate('/enquetes')}
-        className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium"
-        style={{
-          color: location.pathname.startsWith('/enquetes') ? 'var(--ink)' : 'var(--ink-2)',
-          background: location.pathname.startsWith('/enquetes') ? 'var(--paper)' : 'transparent',
-        }}
-      >
-        <IconListTree size={14} />
-        Enquêtes
-      </button>
+      <div className="flex flex-col gap-0.5">
+        {PAGES.map(({ path, name, Icon }) => {
+          const here = location.pathname.startsWith(path)
+          return (
+            <button
+              key={path}
+              type="button"
+              onClick={() => navigate(path)}
+              className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium"
+              style={{ color: here ? 'var(--ink)' : 'var(--ink-2)', background: here ? 'var(--paper)' : 'transparent' }}
+            >
+              <Icon size={14} />
+              {name}
+            </button>
+          )
+        })}
+      </div>
 
       <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
         <SectionHeader
@@ -188,15 +280,17 @@ export function Sidebar() {
           open={conversationsOpen}
           onToggle={() => setConversationsOpen((o) => !o)}
         />
-        {conversationsOpen && (
-          <div className="flex flex-1 flex-col gap-2 overflow-y-auto pl-[19px] pr-1">
-            <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
-              {pendingConversations.map((pending) => (
+        {conversationsOpen && <List rows={rows('chat')} none="Aucune conversation." />}
+        <SectionHeader title="Recherches" open={searchesOpen} onToggle={() => setSearchesOpen((o) => !o)} />
+        {searchesOpen && (
+          <List
+            rows={[
+              ...pendingConversations.map((pending) => (
                 <button
                   key={pending.draftId}
                   type="button"
-                  onClick={() => navigate(`/new/${pending.draftId}`)}
-                  className="flex items-center gap-2 rounded-md px-2 py-1.5"
+                  onClick={() => navigate(`/recherche/nouvelle/${pending.draftId}`)}
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5"
                   title="Création de la conversation en cours… — cliquer pour la rouvrir"
                 >
                   <IconLoader2 size={13} className="shrink-0 animate-spin" style={{ color: 'var(--ink-3)' }} />
@@ -204,79 +298,11 @@ export function Sidebar() {
                     {deriveTitle(pending.query)}
                   </span>
                 </button>
-              ))}
-
-              {data?.conversations.length === 0 && pendingConversations.length === 0 && (
-                <p className="px-2 py-1.5 text-xs" style={{ color: 'var(--ink-2)' }}>
-                  Aucune conversation.
-                </p>
-              )}
-              {(data?.conversations ?? []).map((conv) => {
-                const title =
-                  conv.title ?? (conv.first_query ? deriveTitle(conv.first_query) : 'Nouvelle conversation')
-                const isActive = conv.conversation_id === activeConversationId
-                const isRenaming = renamingId === conv.conversation_id
-                return (
-                  <div
-                    key={conv.conversation_id}
-                    className="group flex items-center gap-1 rounded-md px-2 py-1.5"
-                    style={{ background: isActive ? 'var(--paper)' : 'transparent' }}
-                  >
-                    {isRenaming ? (
-                      <input
-                        autoFocus
-                        value={renameValue}
-                        onChange={(e) => setRenameValue(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && renameValue.trim()) {
-                            renameMutation.mutate({ id: conv.conversation_id, title: renameValue.trim() })
-                            setRenamingId(null)
-                          }
-                          if (e.key === 'Escape') setRenamingId(null)
-                        }}
-                        onBlur={() => setRenamingId(null)}
-                        className="min-w-0 flex-1 rounded border bg-transparent px-1 text-xs"
-                        style={{ borderColor: 'var(--hairline)', color: 'var(--ink)' }}
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/c/${conv.conversation_id}`)}
-                        className="min-w-0 flex-1 truncate text-left text-xs"
-                        style={{ color: 'var(--ink)' }}
-                        title={title}
-                      >
-                        {title}
-                      </button>
-                    )}
-                    <div className="flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100">
-                      <button
-                        type="button"
-                        aria-label="Renommer"
-                        onClick={() => {
-                          setRenamingId(conv.conversation_id)
-                          setRenameValue(title)
-                        }}
-                        className="rounded p-1"
-                        style={{ color: 'var(--ink-3)' }}
-                      >
-                        <IconPencil size={13} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Supprimer"
-                        onClick={() => deleteMutation.mutate(conv.conversation_id)}
-                        className="rounded p-1"
-                        style={{ color: 'var(--ink-3)' }}
-                      >
-                        <IconTrash size={13} />
-                      </button>
-                    </div>
-                  </div>
-                )
-              })}
-            </nav>
-          </div>
+              )),
+              ...rows('search'),
+            ]}
+            none="Aucune recherche."
+          />
         )}
       </div>
 
@@ -300,7 +326,7 @@ export function Sidebar() {
         onMouseDown={() => {
           resizing.current = true
         }}
-        className="absolute top-0 right-0 h-full w-1 cursor-col-resize"
+        className="absolute top-0 right-0 hidden h-full w-1 cursor-col-resize lg:block"
         data-testid="sidebar-resize-handle"
       />
     </aside>

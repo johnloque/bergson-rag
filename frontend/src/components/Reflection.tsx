@@ -1,11 +1,13 @@
-import type { ReactNode } from 'react'
-import { VERDICTS, fr, toolName } from '../inquiry/model'
-import type { Move, VerdictValue } from '../inquiry/types'
+import { createContext, useContext, type ReactNode } from 'react'
+import { Cite, Noted } from '../inquiry/bits'
+import { VERDICTS, fr, toolName, type Note } from '../inquiry/model'
+import type { References } from '../inquiry/references'
+import type { Move, OnOpen, VerdictValue } from '../inquiry/types'
 import { counted } from './reflectionActivity'
 import '../inquiry/inquiry.css'
 
 // The reflection of the agent as the server tells it (src/api/reflection.py), each call under the
-// question it serves.
+// question it serves. A passage is told by its id, and shown by its reference.
 
 export type Outcome =
   | { count: number; unit: 'passage' | 'word' | 'work' | 'group' | 'done'; named: string[] }
@@ -19,9 +21,8 @@ export interface Step {
   why?: string
   outcome: Outcome | null
 }
-export interface Finding {
+export interface Finding extends Note {
   kind: Move['kind']
-  note: string
   /** Written once the sub-questions were at work. */
   late: boolean
 }
@@ -32,27 +33,37 @@ export interface ReflectedQuestion {
   type: number | null
   counter: boolean
   /** The note of the reading that raised it. */
-  born: string | null
+  born: Note | null
   hypothesis: string | null
   /** Already told in an earlier message, before a remark. */
   again: boolean
   steps: Step[]
   found: Finding[]
-  conclusion: string | null
+  conclusion: Note | null
   verdict: VerdictValue | null
 }
 export interface ReflectionData {
   types: number[]
   questions: ReflectedQuestion[]
-  aside: { note: string; passages: number }[]
+  aside: Note[]
   saying: string | null
+  /** The passages met so far. */
+  passages: References
 }
 
 export interface ReflectionProps {
   data: ReflectionData
   /** The inquiry goes on: conclusions may still come. */
   running?: boolean
+  /** The references of the whole inquiry, once its trace is at hand. */
+  passages?: References
+  /** With it, a click on a passage or a term is told to the host. */
+  onOpen?: OnOpen
 }
+
+const Host = createContext<{ passages: References; onOpen?: OnOpen }>({ passages: {} })
+const Told = ({ text, on }: { text: string; on?: string[] }) => <Noted {...useContext(Host)} text={text} on={on} />
+const Named = ({ passage }: { passage: string }) => <Cite {...useContext(Host)} passage={passage} />
 
 // The typology of the dissect skill (dec-query-typology-graph)
 const TYPES: Record<number, string> = {
@@ -94,7 +105,11 @@ function StepLine({ step }: { step: Step }) {
   const line = (
     <>
       <span className="font-semibold">{toolName(step.tool)}</span>
-      <span className="min-w-0 flex-1 truncate group-open:whitespace-normal">{fr(step.about)}</span>
+      {step.tool === 'read_span' && named.length ? (
+        <span className="min-w-0 flex-1"><Named passage={named[0]} /></span>
+      ) : (
+        <span className="min-w-0 flex-1 truncate group-open:whitespace-normal">{fr(step.about)}</span>
+      )}
       {outcome && <span className="shrink-0" style={quiet}>{outcome}</span>}
     </>
   )
@@ -106,11 +121,13 @@ function StepLine({ step }: { step: Step }) {
     <details className="group rounded" style={ground} data-step={told(step.outcome)}>
       <summary className={`${shape} cursor-pointer`}>{line}</summary>
       <div className="px-2 pb-2">
-        {step.why && <p>Pour trouver : {fr(step.why)}</p>}
+        {step.why && <p>Pour trouver : <Told text={step.why} /></p>}
         {step.works.length > 0 && <p>Dans : {step.works.join(', ')}</p>}
         {named.length > 0 && (
           <ul className={step.outcome && 'unit' in step.outcome && step.outcome.unit === 'word' ? 'flex flex-wrap gap-x-3' : ''}>
-            {named.map((name, i) => <li key={i}>{name}</li>)}
+            {named.map((name, i) => (
+              <li key={i}>{step.tool === 'search' ? <Named passage={name} /> : name}</li>
+            ))}
           </ul>
         )}
       </div>
@@ -145,7 +162,7 @@ function Question({ question: q, all, running, above }: QuestionProps) {
   else if (q.counter) asks = 'Je cherche ce qui me contredirait'
   const children = all.filter((c) => c.parent === q.id)
   const findings = (late: boolean) =>
-    q.found.filter((f) => f.late === late).map((f, i) => <Row key={i} label={FOUND[f.kind] ?? 'Je trouve'}>{fr(f.note)}</Row>)
+    q.found.filter((f) => f.late === late).map((f, i) => <Row key={i} label={FOUND[f.kind] ?? 'Je trouve'}><Told text={f.note} on={f.on} /></Row>)
   return (
     <details open className="reflected" data-question={q.id}>
       <summary className="cursor-pointer list-none">
@@ -159,8 +176,8 @@ function Question({ question: q, all, running, above }: QuestionProps) {
         <span className="block text-[16px] leading-snug font-semibold text-pretty">{fr(q.text)}</span>
       </summary>
       <div className="mt-2 ml-1 grid grid-cols-[minmax(0,1fr)] gap-2.5 border-l-2 pl-4" style={{ borderColor: 'var(--hairline)' }}>
-        {q.born && <Row label="Parce que">{fr(q.born)}</Row>}
-        {q.hypothesis && <Row label="Je m’attends à"><span style={quiet}>{fr(q.hypothesis)}</span></Row>}
+        {q.born && <Row label="Parce que"><Told text={q.born.note} on={q.born.on} /></Row>}
+        {q.hypothesis && <Row label="Je m’attends à"><span style={quiet}><Told text={q.hypothesis} /></span></Row>}
         {q.steps.length > 0 && (
           <Row label="Je cherche">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-1 text-[13.5px]">{q.steps.map((s, i) => <StepLine key={i} step={s} />)}</div>
@@ -173,7 +190,7 @@ function Question({ question: q, all, running, above }: QuestionProps) {
           </div>
         )}
         {findings(true)}
-        {q.conclusion && <Row label="Je conclus"><span className="font-medium">{fr(q.conclusion)}</span></Row>}
+        {q.conclusion && <Row label="Je conclus"><span className="font-medium"><Told text={q.conclusion.note} on={q.conclusion.on} /></span></Row>}
         {!q.conclusion && running && (
           <Row label="Je conclus">
             <span className="inline-block rounded border border-dashed px-2 text-[13.5px]" style={{ ...quiet, borderColor: 'var(--ink-3)' }}>
@@ -187,7 +204,7 @@ function Question({ question: q, all, running, above }: QuestionProps) {
 }
 
 /** Folded until the reader opens it: its first line tells how far it has got. */
-export function Reflection({ data, running = false }: ReflectionProps) {
+export function Reflection({ data, running = false, passages = data.passages, onOpen }: ReflectionProps) {
   const { types, questions, aside } = data
   const ids = new Set(questions.map((q) => q.id))
   const calls = questions.reduce((n, q) => n + q.steps.length, 0)
@@ -198,23 +215,25 @@ export function Reflection({ data, running = false }: ReflectionProps) {
     counted(calls, 'recherche ou lecture', 'recherches et lectures'),
   ].join(', ')
   return (
-    <details className="inq">
-      <summary className="mb-3 text-[13.5px]" style={quiet}>Réflexion de l’agent : {progress}</summary>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 text-[14.5px] leading-normal">
-        {types.length > 0 && (
-          <div className="flex items-baseline gap-2 rounded px-2 py-1 text-[13.5px]" style={{ background: 'var(--agent-bg)' }} data-testid="types">
-            <span className="shrink-0 font-semibold">{types.length > 1 ? 'Types de question' : 'Type de question'}</span>{' '}
-            <span>{types.map((t) => TYPES[t] ?? t).join(' ; ')}</span>
-          </div>
-        )}
-        {questions.filter((q) => !q.parent || !ids.has(q.parent)).map((q) => <Question key={q.id} question={q} all={questions} running={running} />)}
-        {aside.length > 0 && (
-          <details style={quiet}>
-            <summary className="cursor-pointer">Passages lus et écartés, avec la raison</summary>
-            <ul className="mt-1 list-disc pl-5">{aside.map((a, i) => <li key={i}>{fr(a.note)}</li>)}</ul>
-          </details>
-        )}
-      </div>
-    </details>
+    <Host value={{ passages, onOpen }}>
+      <details className="inq">
+        <summary className="mb-3 text-[13.5px]" style={quiet}>Réflexion de l’agent : {progress}</summary>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 text-[14.5px] leading-normal">
+          {types.length > 0 && (
+            <div className="flex items-baseline gap-2 rounded px-2 py-1 text-[13.5px]" style={{ background: 'var(--agent-bg)' }} data-testid="types">
+              <span className="shrink-0 font-semibold">{types.length > 1 ? 'Types de question' : 'Type de question'}</span>{' '}
+              <span>{types.map((t) => TYPES[t] ?? t).join(' ; ')}</span>
+            </div>
+          )}
+          {questions.filter((q) => !q.parent || !ids.has(q.parent)).map((q) => <Question key={q.id} question={q} all={questions} running={running} />)}
+          {aside.length > 0 && (
+            <details style={quiet}>
+              <summary className="cursor-pointer">Passages lus et écartés, avec la raison</summary>
+              <ul className="mt-1 list-disc pl-5">{aside.map((a, i) => <li key={i}><Told text={a.note} on={a.on} /></li>)}</ul>
+            </details>
+          )}
+        </div>
+      </details>
+    </Host>
   )
 }

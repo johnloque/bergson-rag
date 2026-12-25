@@ -244,6 +244,8 @@ class ConversationSummaryOut(BaseModel):
     created_at: datetime
     title: str | None
     first_query: str | None
+    # A conversation with an agent, or a search without one (`/retrieve`)
+    kind: Literal["chat", "search"]
 
 
 class ConversationListResponse(BaseModel):

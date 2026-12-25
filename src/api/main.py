@@ -14,12 +14,15 @@ surface as 404s from `src/api/persistence.py`.
 from __future__ import annotations
 
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
 from src.api import persistence
+from src.api.agent import ClaudeCode
 from src.api.chat import end_run
 from src.api.chat import router as chat_router
 from src.api.converters import (
@@ -35,6 +38,7 @@ from src.api.dependencies import (
     get_reranker,
     get_sparse_embedder,
 )
+from src.api.guard import sweep
 from src.api.lexicon import router as lexicon_router
 from src.api.models import Conversation
 from src.api.schemas import (
@@ -76,7 +80,14 @@ FRONTEND_DEV_ORIGIN = "http://localhost:5173"
 # FRONTEND_DEV_ORIGIN.
 _EXTRA_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
 
-app = FastAPI(title="bergson-rag API")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    sweep(ClaudeCode().home)  # an inquiry whose server and guard were both killed
+    yield
+
+
+app = FastAPI(title="bergson-rag API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

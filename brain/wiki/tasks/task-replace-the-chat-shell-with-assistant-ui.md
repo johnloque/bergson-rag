@@ -68,6 +68,28 @@ Built as planned; to be judged by the user. Left in this task: steps 4 and 5 of 
 
 Added, not in the plan: a button "Voir l’arbre des questions" under a finished answer. Not checked: a real phone, a real agent.
 
+## Result of step 4 (2026-12-25, the user's Claude Code behind the chat)
+
+Built: src/api/agent.py, runs.py, guard.py; use in docs/components/architecture.md. Left in this task: step 5. Agreed with the user: the
+agent decides from its memory and the message what to do next; after a stop or a failure, a yes/no choice to take the inquiry up.
+
+Seen in Chrome with real sessions (Opus 5.6, medium effort; three processes, about 2.07 $ in all):
+- C09 whole: 282 s, 1.72 $ (t-20261225-fa40d2ae). Provisional conclusions came 12 to 16 s before the server accepted them in the
+  first group, 3 to 7 s in the second;
+- the server refused the first answer (a quotation not word for word): the provisional text disappeared, a corrected one was accepted
+  35 s later. The page does not say why the text disappears;
+- a follow-up answered from memory, without a new inquiry: 4 s, 0.07 $;
+- a remark sent during a search was read 4 s later and opened two questions of its own (t-20261225-09d3796b, left unfinished);
+- API killed (kill -9): the agent was gone in 2.4 s, the thread proposed to take the inquiry up; "Non" tried. About 0.29 $ spent, not
+  shown on the page: Claude Code gives no cost when it is killed.
+
+Established on Claude Code 2.1.358 with a fake model, no paid session:
+- without a guard, `claude -p` goes on to the end of the inquiry when the process that started it is killed;
+- a remark sent while the agent writes its last text opens a new turn after it;
+- `--resume` works after an interruption and after a kill; the budget cap counts for each process.
+
+Not tried with a real model: "Oui" after a stop or a failure, an inquiry finished after a remark, budget or time reached.
+
 ## Result of the streaming trial (2026-12-25, no paid session)
 
 `src/api/chat_trial.py` replayed a recorded trace (since the reflection below, a recorded session: `BERGSON_REPLAY_SESSION`), `frontend/src/routes/ChatTrial.tsx` shows it at `/essai-chat`. No text of the corpus in the repo: the trace is read from data/traces.

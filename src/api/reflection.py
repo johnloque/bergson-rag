@@ -2,8 +2,9 @@
 the question, then each question with its hypothesis, the calls made for it, what was found and the
 verdict. Reads the stream of `claude -p --output-format stream-json`, live or recorded.
 
-What the agent writes (`write_trace`) is shown once the server has accepted it: a refused trace is
-written again, and would appear twice. Nothing is worded here; a call names its question, or none.
+What the agent writes (`write_trace`) is told once the server has accepted it: a refused trace is
+written again, and would appear twice. While it is written, `with_draft` tells it apart, marked
+`draft`. Nothing is worded here; a call names its question, or none.
 
 A passage is told by its id. `passages` gives the reference of each one met so far, and `on` the
 passages a note names as its support: a display needs both to read the short ids the agent writes
@@ -12,10 +13,13 @@ passages a note names as its support: a display needs both to read the short ids
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 from collections.abc import Iterator
 from typing import Any
+
+from pydantic_core import from_json
 
 from src.api.references import reference
 from src.works import WORKS
@@ -34,7 +38,7 @@ def blocks(event: dict) -> Iterator[dict]:
             yield from (b for b in content if b["type"] in ("text", "tool_use", "tool_result"))
 
 
-def _result(block: dict) -> dict | None:
+def tool_answer(block: dict) -> dict | None:
     """The answer of a tool, or None when it failed."""
     content = block.get("content")
     if isinstance(content, list):
@@ -134,23 +138,56 @@ Place = tuple[int, int, int]
 
 
 class Reflection:
-    """Writes into `messages`, the list of the thread's state, or its proxy. The last message is the
-    one being written. A question met again after a remark is taken up under it, marked `again`.
+    """Writes into `messages`, the thread. The last message is the one being written. A question met
+    again after a remark is taken up under it, marked `again`."""
 
-    Everything is reached by its place, from `messages`: the proxy of assistant-stream refuses to be
-    iterated over, or held, across a change."""
-
-    def __init__(self, messages: Any) -> None:
+    def __init__(self, messages: list[dict]) -> None:
         self.messages = messages
+        self.drafting = False
         self.questions: dict[str, dict] = {}
         self.passages: dict[str, dict] = {}
         self.trace_id: str | None = None
         # Of the message being written: its place, and that of each question in it.
         self.at = -1
+        # By message, where its reflection stands among its parts.
+        self.parts: dict[int, int] = {}
         self.places: dict[str, int] = {}
         # Calls in progress: their tool, their arguments, and the place of each of their steps.
         self.calls: dict[str, tuple[str, dict, list[Place]]] = {}
         self.answer: str | None = None
+
+    def remember(self, messages: list[dict]) -> None:
+        """What earlier messages of the thread told of the inquiry the agent takes up again."""
+        for message in messages:
+            for data in (p["data"] for p in message["parts"] if p.get("name") == "reflection"):
+                if message.get("trace_id") != self.trace_id:
+                    self.questions = {}
+                self.trace_id = message.get("trace_id")
+                self.passages |= copy.deepcopy(data["passages"])
+                for question in (q for q in data["questions"] if not q["again"]):
+                    kind = "counter_check" if question["counter"] else None
+                    self.questions[question["id"]] = {**question, "kind": kind, "shown": True}
+
+    @property
+    def telling(self) -> bool:
+        """The message being written already tells something."""
+        return self.at == len(self.messages) - 1
+
+    def with_draft(self, given: dict) -> tuple[list[dict], str | None]:
+        """The messages and the answer, were the server to accept what is being written."""
+        ahead = copy.deepcopy(self)
+        # Another inquiry in the same thread: it gets a message of its own once accepted
+        if "question" not in given or not ahead.questions:
+            ahead.drafting = True
+            ahead.answer = None
+            # The agent may write its findings before the questions they are about
+            known = {*ahead.questions, *(q["id"] for q in given.get("questions") or ())}
+            moves = [m for m in given.get("moves") or () if m.get("question", ROOT) in known]
+            ahead._written({**given, "moves": moves})
+        return ahead.messages, ahead.answer if ahead.drafting else None
+
+    def _data(self, message: int) -> dict:
+        return self.messages[message]["parts"][self.parts[message]]["data"]
 
     def _shown(self) -> Any:
         if self.at != len(self.messages) - 1:
@@ -162,10 +199,10 @@ class Reflection:
                 "saying": None,
                 "passages": {**self.passages},
             }
-            self.messages[self.at]["parts"].append(
-                {"type": "data", "name": "reflection", "data": data}
-            )
-        return self.messages[self.at]["parts"][0]["data"]
+            parts = self.messages[self.at]["parts"]
+            self.parts[self.at] = len(parts)
+            parts.append({"type": "data", "name": "reflection", "data": data})
+        return self._data(self.at)
 
     def _question(self, question: str | None) -> Any:
         question = question if question in self.questions else ROOT
@@ -190,14 +227,14 @@ class Reflection:
                 "found": [],
                 "conclusion": None,
                 "verdict": None,
+                **({"draft": True} if known.get("draft") else {}),
             }
         )
         return shown[self.places[question]]
 
     def _step(self, place: Place) -> Any:
         message, question, step = place
-        data = self.messages[message]["parts"][0]["data"]
-        return data["questions"][question]["steps"][step]
+        return self._data(message)["questions"][question]["steps"][step]
 
     def read(self, block: dict) -> None:
         if block["type"] == "text":
@@ -205,7 +242,7 @@ class Reflection:
             if self.answer is None:
                 self._shown()["saying"] = block["text"]
         elif block["type"] == "tool_result":
-            self._close(block["tool_use_id"], _result(block))
+            self._close(block["tool_use_id"], tool_answer(block))
         else:
             self._open(block["id"], block["name"].split("__")[-1], block["input"])
 
@@ -239,8 +276,7 @@ class Reflection:
                 continue
             self.passages[passage] = reference(passage, pages).model_dump()
             for message in shown:
-                data = self.messages[message]["parts"][0]["data"]
-                data["passages"][passage] = {**self.passages[passage]}
+                self._data(message)["passages"][passage] = {**self.passages[passage]}
 
     def interrupt(self) -> None:
         for _, _, opened in self.calls.values():
@@ -248,8 +284,12 @@ class Reflection:
                 self._step(place)["outcome"] = {"interrupted": True}
         self.calls = {}
 
+    def _noted(self, move: dict) -> dict:
+        return {**_noted(move), **({"draft": True} if self.drafting else {})}
+
     def _written(self, given: dict) -> None:
         if "question" in given:
+            self.questions = {}
             self._shown()["types"] = given.get("types") or []
             self.questions[ROOT] = {
                 "id": ROOT,
@@ -261,13 +301,14 @@ class Reflection:
         moves = given.get("moves") or []
         # A finding written once the sub-questions were at work comes after them, not before.
         unfolded = {q.get("parent") for q in self.questions.values()}
-        born = {m["creates"]: _noted(m) for m in moves if m.get("creates")}
+        born = {m["creates"]: self._noted(m) for m in moves if m.get("creates")}
         for question in given.get("questions") or ():
             if question["id"] not in self.questions:
                 self.questions[question["id"]] = {
                     **question,
                     "parent": question.get("parent") or ROOT,
                     "born": born.get(question["id"]),
+                    "draft": self.drafting,
                 }
                 self._question(question["id"])
         for move in moves:
@@ -277,7 +318,7 @@ class Reflection:
             self.answer = "\n\n".join(part["text"] for part in written["parts"])
 
     def _move(self, move: dict, unfolded: set[str | None]) -> None:
-        kind, noted = move["kind"], _noted(move)
+        kind, noted = move["kind"], self._noted(move)
         if kind == "sets_aside":
             self._shown()["aside"].append(noted)
         elif kind == "answers":
@@ -289,4 +330,33 @@ class Reflection:
             block["found"].append({"kind": kind, **noted, "late": late})
         for verdict in move.get("verdicts") or ():
             if verdict["question"] in self.questions:
-                self._question(verdict["question"])["verdict"] = verdict["verdict"]
+                block = self._question(verdict["question"])
+                block["verdict"] = verdict["verdict"]
+                if self.drafting:
+                    block["verdict_draft"] = True
+
+
+def drafted(written: str) -> dict:
+    """What can be told of a `write_trace` call from its input so far: whole questions and moves,
+    and the answer as it comes."""
+    try:
+        return json.loads(written)
+    except json.JSONDecodeError:
+        pass
+    try:
+        given = from_json(written, allow_partial="trailing-strings")
+    except ValueError:
+        return {}
+    if not isinstance(given, dict) or not given:
+        return {}
+    last = next(reversed(given))  # the only field still being written
+    told = {k: v for k, v in given.items() if k in ("questions", "moves") and isinstance(v, list)}
+    if last in told:
+        told[last] = told[last][:-1]
+    if "question" in given and last not in ("question", "hypothesis"):
+        told |= {k: given[k] for k in ("question", "types", "hypothesis") if k in given}
+    if isinstance(answer := given.get("answer"), dict) and isinstance(answer.get("parts"), list):
+        parts = [p for p in answer["parts"] if isinstance(p, dict) and p.get("text")]
+        if parts:
+            told["answer"] = {"parts": parts}
+    return told

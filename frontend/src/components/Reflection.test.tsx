@@ -68,3 +68,11 @@ it('is folded at first, tells how far it has got, and keeps the place of a concl
   rerender(<Reflection data={data} />)
   expect(screen.queryByText('Conclusion à venir')).toBeNull()
 })
+
+it('marks what the server has not accepted yet', () => {
+  const written = question({ draft: true, conclusion: { note: 'Elle éclaire.', on: [], draft: true }, found: [{ kind: 'tension', note: 'La brume gêne.', on: [], late: false }] })
+  render(<Reflection data={{ types: [], questions: [written], aside: [], saying: null, passages: PASSAGES }} running />)
+  expect(screen.getAllByText('provisoire')).toHaveLength(2)
+  expect(screen.getByText('Elle éclaire.').closest('div')).toHaveTextContent('provisoire')
+  expect(screen.getByText('La brume gêne.').closest('div')).not.toHaveTextContent('provisoire')
+})

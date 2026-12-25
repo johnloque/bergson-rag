@@ -29,7 +29,7 @@ it, then given a complete trace. What remains, in order:
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; existing API delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |
 | 5. Text retrieval | Span indexing; BM25 variant and exact phrase inside the hybrid search; embedder; reranker length cut; diversification by work; calibrated abstention; filters by section type and anthology text | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
-| 8. Interface (low priority) | Chat on assistant-ui: the harness behind the thread, which only replays a recorded inquiry for now, one thread where the agent sorts each message; the other screens brought up to the new look; works, spans and channels; monitoring; generation through OpenCode or the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
+| 8. Interface (low priority) | Chat on assistant-ui: sorting of each message by the agent, new versions of an inquiry; the other screens brought up to the new look; works, spans and channels; monitoring; generation through OpenCode next to the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
 
 Outside the phases (p2): one configuration per corpus (language, linguistic tools, segmentation, references).
 
@@ -39,13 +39,13 @@ Outside the phases (p2): one configuration per corpus (language, linguistic tool
 |---|---|
 | S2 | BM25 for French inside the hybrid search: Snowball stems, spaCy lemmas or raw tokens; exact phrase search |
 | S3 | Why does BGE-M3 miss framed queries? Short spans, query without framing words, Qwen3-Embedding. Its success criterion is already met: raise it first, or drop the spike |
-| S8 | OpenCode headless and `claude -p` with the MCP server: tool calls, cited ids, latency, permissions. The local model waits for hardware |
+| S8 | OpenCode headless with the MCP server (`claude -p` is in place): tool calls, cited ids, latency, permissions. The local model waits for hardware |
 
 ## Open questions
 
 - Reference edition for page citations: text and page numbers come from different editions.
 - Which machine, and which local model runs the tool loop acceptably; providers offered through OpenCode.
-- Can the app run the user's own Claude Code?
+- May a distributed app run each user's own Claude Code? In place for the owner's use; Anthropic's approval to ask for.
 - Value of an independent judge next to the agent.
 - Scope of the media library.
 

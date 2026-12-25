@@ -51,9 +51,9 @@ export function PageText({ inquiry, part, text, onOpen, selected, terms = true }
   )
 }
 
-/** The final page before its trace is at hand, while it is written or when the inquiry was cut: its passages are named
- *  in full, and nothing opens. */
-export function AnswerDraft({ passages, text }: { passages: References; text: string }) {
+/** A text of the agent that is not the page of a trace: a plain reply, or that page while it is written or when the
+ *  inquiry was cut. Its passages are named in full, and open with `onOpen`. */
+export function AnswerDraft({ passages, text, onOpen }: { passages: References; text: string; onOpen?: OnOpen }) {
   // The end of the text may stop in the middle of an id
   const whole = text.replace(/\[[^\]]*$/, '')
   const marked = cutAtPassages(passages, whole).map((p) => (p.passage ? `[ref](${linkTo('cite', p.passage)})` : p.said))
@@ -64,7 +64,7 @@ export function AnswerDraft({ passages, text }: { passages: References; text: st
         components={{
           a({ href, children }) {
             const link = readLink(href)
-            return link ? <Cite passages={passages} passage={link.value} /> : <a href={href}>{children}</a>
+            return link ? <Cite passages={passages} passage={link.value} onOpen={onOpen} /> : <a href={href}>{children}</a>
           },
         }}
       >

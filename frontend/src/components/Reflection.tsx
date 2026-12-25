@@ -21,31 +21,36 @@ export interface Step {
   why?: string
   outcome: Outcome | null
 }
-export interface Finding extends Note {
+/** Being written: the server may still refuse it. */
+interface Draft {
+  draft?: boolean
+}
+export interface Finding extends Note, Draft {
   kind: Move['kind']
   /** Written once the sub-questions were at work. */
   late: boolean
 }
-export interface ReflectedQuestion {
+export interface ReflectedQuestion extends Draft {
   id: string
   parent: string | null
   text: string
   type: number | null
   counter: boolean
   /** The note of the reading that raised it. */
-  born: Note | null
+  born: (Note & Draft) | null
   hypothesis: string | null
   /** Already told in an earlier message, before a remark. */
   again: boolean
   steps: Step[]
   found: Finding[]
-  conclusion: Note | null
+  conclusion: (Note & Draft) | null
   verdict: VerdictValue | null
+  verdict_draft?: boolean
 }
 export interface ReflectionData {
   types: number[]
   questions: ReflectedQuestion[]
-  aside: Note[]
+  aside: (Note & Draft)[]
   saying: string | null
   /** The passages met so far. */
   passages: References
@@ -135,12 +140,18 @@ function StepLine({ step }: { step: Step }) {
   )
 }
 
+export const Provisional = () => (
+  <span className="ml-1.5 inline-block rounded border border-dashed px-1.5 text-[12px] font-normal whitespace-nowrap" style={{ ...quiet, borderColor: 'var(--ink-3)' }}>
+    provisoire
+  </span>
+)
+
 /** One move of the reflection: what the agent does, in the margin, and what it says. */
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({ label, draft, children }: { label: string; draft?: boolean; children: ReactNode }) {
   return (
     <div className="grid gap-x-3 sm:grid-cols-[6.75rem_minmax(0,1fr)]">
       <span className="text-[13px] leading-[1.65] font-semibold" style={{ color: 'var(--agent)' }}>{label}</span>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">{children}{draft && <Provisional />}</div>
     </div>
   )
 }
@@ -162,7 +173,7 @@ function Question({ question: q, all, running, above }: QuestionProps) {
   else if (q.counter) asks = 'Je cherche ce qui me contredirait'
   const children = all.filter((c) => c.parent === q.id)
   const findings = (late: boolean) =>
-    q.found.filter((f) => f.late === late).map((f, i) => <Row key={i} label={FOUND[f.kind] ?? 'Je trouve'}><Told text={f.note} on={f.on} /></Row>)
+    q.found.filter((f) => f.late === late).map((f, i) => <Row key={i} label={FOUND[f.kind] ?? 'Je trouve'} draft={f.draft}><Told text={f.note} on={f.on} /></Row>)
   return (
     <details open className="reflected" data-question={q.id}>
       <summary className="cursor-pointer list-none">
@@ -170,8 +181,9 @@ function Question({ question: q, all, running, above }: QuestionProps) {
           <span className="font-semibold" style={{ color: 'var(--agent)' }}>
             {asks}
             {q.type && !q.again && q.type !== above && <span className="font-normal" style={quiet}> : {TYPES[q.type]}</span>}
+            {q.draft && <Provisional />}
           </span>
-          {q.verdict && q.verdict !== 'open' && <span className={`inq-status is-${q.verdict}`}>hypothèse {VERDICTS[q.verdict]}</span>}
+          {q.verdict && q.verdict !== 'open' && <span className={`inq-status is-${q.verdict}`}>hypothèse {VERDICTS[q.verdict]}{q.verdict_draft && <Provisional />}</span>}
         </span>
         <span className="block text-[16px] leading-snug font-semibold text-pretty">{fr(q.text)}</span>
       </summary>
@@ -190,7 +202,7 @@ function Question({ question: q, all, running, above }: QuestionProps) {
           </div>
         )}
         {findings(true)}
-        {q.conclusion && <Row label="Je conclus"><span className="font-medium"><Told text={q.conclusion.note} on={q.conclusion.on} /></span></Row>}
+        {q.conclusion && <Row label="Je conclus" draft={q.conclusion.draft}><span className="font-medium"><Told text={q.conclusion.note} on={q.conclusion.on} /></span></Row>}
         {!q.conclusion && running && (
           <Row label="Je conclus">
             <span className="inline-block rounded border border-dashed px-2 text-[13.5px]" style={{ ...quiet, borderColor: 'var(--ink-3)' }}>
@@ -229,7 +241,7 @@ export function Reflection({ data, running = false, passages = data.passages, on
           {aside.length > 0 && (
             <details style={quiet}>
               <summary className="cursor-pointer">Passages lus et écartés, avec la raison</summary>
-              <ul className="mt-1 list-disc pl-5">{aside.map((a, i) => <li key={i}><Told text={a.note} on={a.on} /></li>)}</ul>
+              <ul className="mt-1 list-disc pl-5">{aside.map((a, i) => <li key={i}><Told text={a.note} on={a.on} />{a.draft && <Provisional />}</li>)}</ul>
             </details>
           )}
         </div>

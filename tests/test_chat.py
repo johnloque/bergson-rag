@@ -13,7 +13,8 @@ from sqlmodel import Session, SQLModel, create_engine, select
 
 from src.api import chat, main, persistence
 from src.api.models import ChatMessageRow, Conversation, Turn
-from src.api.reflection import Reflection
+from src.api.reflection import Reflection, drafted
+from src.api.runs import part, patch, schedule
 
 
 def use(second: float, id: str, tool: str, **given) -> dict:
@@ -124,7 +125,7 @@ async def read(response, until=lambda state: False):
 
 
 def reflected(message: dict) -> dict:
-    return message["parts"][0]["data"]
+    return part(message, "reflection")
 
 
 def questions(message: dict) -> dict[str, dict]:
@@ -153,7 +154,7 @@ async def opened(engine, speed: float) -> int:
 def written(session: list[dict]) -> dict:
     messages = [{"parts": []}]
     reflection = Reflection(messages)
-    for _, block in chat.schedule(session):
+    for _, block in schedule(session):
         reflection.read(block)
     return messages[0]
 
@@ -216,8 +217,9 @@ def test_a_run_streams_the_reflection_then_the_answer_and_is_kept(engine):
     asked, answer = messages[2:]
     assert asked == message("Que montre le phare ?")
     assert (answer["status"], answer["trace_id"]) == ("complete", "t")
-    assert answer["parts"][0] == written(SESSION[:-1])["parts"][0]
-    assert answer["parts"][1] == {"type": "text", "text": "Le phare montre.\n\nLa côte."}
+    assert part(answer, "run") == {"engine": "replay", "answered": True}
+    assert answer["parts"][1] == written(SESSION[:-1])["parts"][0]
+    assert answer["parts"][2] == {"type": "text", "text": "Le phare montre.\n\nLa côte."}
     assert saved(engine, thread) == messages
 
 
@@ -225,7 +227,9 @@ def test_a_run_goes_on_without_a_reader_and_is_taken_up_whole(engine):
     async def scenario():
         thread = await opened(engine, 100)
         first = await chat.resume(thread)
-        partial = await read(first, lambda s: len(s["messages"]) == 2 and s["messages"][1]["parts"])
+        partial = await read(
+            first, lambda s: len(s["messages"]) == 2 and s["messages"][1]["parts"][1:]
+        )
         assert len(questions(partial["messages"][1])) == 1
         assert (await chat.read_thread(thread, engine))["running"]
         assert questions(saved(engine, thread)[1])  # saved on the way
@@ -352,14 +356,43 @@ def test_deleting_a_thread_ends_its_run_and_deletes_its_messages(engine):
         assert not session.exec(select(Conversation)).all()
 
 
-def test_without_a_session_to_replay_the_chat_says_so(monkeypatch, tmp_path):
+def test_what_answers_is_named_and_never_changed_for_another(monkeypatch, tmp_path):
+    monkeypatch.delenv(chat.ENGINE_VARIABLE, raising=False)
     monkeypatch.delenv(chat.SESSION_VARIABLE, raising=False)
-    assert chat.read_chat() == {"available": False}
+    assert chat.read_chat() == {"engine": None, "model": None, "problem": "no_engine"}
     with pytest.raises(HTTPException) as refused:
-        chat.get_transcript()
-    assert refused.value.status_code == 503
+        chat.get_answerer()
+    assert (refused.value.status_code, refused.value.detail) == (503, "no_engine")
+    monkeypatch.setenv(chat.ENGINE_VARIABLE, "replay")
+    assert chat.read_chat()["problem"] == "no_session"
     session = tmp_path / "session.json"
     session.write_text(json.dumps({"transcript": SESSION}))
     monkeypatch.setenv(chat.SESSION_VARIABLE, str(session))
-    assert chat.read_chat() == {"available": True}
-    assert chat.get_transcript() == SESSION
+    assert chat.read_chat() == {"engine": "replay", "model": None, "problem": None}
+    assert chat.get_answerer() == SESSION
+    # A session at hand does not stand in for an agent that cannot start
+    monkeypatch.setenv(chat.ENGINE_VARIABLE, "claude")
+    monkeypatch.setenv("BERGSON_CLAUDE", str(tmp_path / "absent"))
+    assert chat.read_chat()["problem"] == "claude_missing"
+
+
+def test_the_state_goes_from_one_to_the_next_by_its_smallest_changes():
+    old = {"a": [1, {"t": "La mer"}], "b": {"x": 1}, "c": [1, 2]}
+    new = {"a": [1, {"t": "La mer luit", "n": None}, 3], "b": {"y": 2}, "c": []}
+    at = json.loads(json.dumps(old))
+    patch(at, old, new)
+    assert at == new
+
+
+def test_a_draft_holds_only_whole_questions_and_moves():
+    whole = json.dumps({"trace_id": "t", "moves": [
+        {"kind": "answers", "question": "q1", "note": "Elle éclaire."},
+        {"kind": "answers", "question": "q0", "note": "Le phare montre."}],
+        "questions": [SEA]})  # fmt: skip
+    seen = [drafted(whole[:end]) for end in range(len(whole) + 1)]
+    counts = [len(d.get("moves", ())) for d in seen]
+    assert counts == sorted(counts) and set(counts) == {0, 1, 2}
+    assert all(m["note"].endswith(".") for d in seen for m in d.get("moves", ()))
+    assert seen[-1] == json.loads(whole)
+    answer = json.dumps({"answer": {"passages": [P1], "parts": [{"text": "Le phare"}]}})
+    assert drafted(answer[:-8])["answer"]["parts"] == [{"text": "Le ph"}]

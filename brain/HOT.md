@@ -13,8 +13,8 @@ updated: 2026-12-25
 ## In progress (branch feat/assistant-ui-chat, from main)
 - Behaviour settled (dec-one-thread-where-the-agent-sorts-each-message): only messages to send; a shown trace never changes, a revised inquiry gets a complete new version.
 - dec-assistant-ui-chat-shell active. The reflection as one narrative (src/api/reflection.py) is accepted by the
-  user. Step 3 built on the replay (task-replace-the-chat-shell-with-assistant-ui): /new and /c/:id are the thread, stored
-  in `chat_messages`; search at /recherche; references open the side panel. To be judged by the user. Next: step 4, the real agent (paid, asked for beforehand); no merge into main before it.
+  user. Steps 3 and 4 built (task-replace-the-chat-shell-with-assistant-ui): the user's Claude Code
+  answers in the thread, tried on real sessions (C09: 1.72 $). To be judged by the user, then the merge is decided with them. Next: step 5 (skill and trace: text shown first).
 
 ## Judgments (PR #86, merged in main on 2026-12-25)
 - Phase 1 reached: every pooled passage judged, with its origin (dec-sampled-blind-review). Replay 20261214T152929Z:

@@ -12,14 +12,15 @@ updated: 2026-12-25
 
 ## In progress (branch feat/assistant-ui-chat, from main)
 - Behaviour settled (dec-one-thread-where-the-agent-sorts-each-message): only messages to send; a shown trace never
-  changes, a revised inquiry gets a complete new version. The mock-up (data/harness/chat-mockup) predates the versions.
-- Nothing coded yet. Start at the plan in task-replace-the-chat-shell-with-assistant-ui: streaming trial, no paid session.
+  changes, a revised inquiry gets a complete new version.
+- Step 1 done, not committed: a recorded trace replayed at /essai-chat (BERGSON_REPLAY_TRACE). Display, stop, leaving and
+  coming back, remark: all work. Results in task-replace-the-chat-shell-with-assistant-ui.
+- dec-assistant-ui-chat-shell active, over Assistant Transport. Next, on the user's go: step 3, searches inside the reflection.
 
 ## The inquiry in the interface
 - task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the
   third mock-up (data/harness/C09-v6-maquette-3.html, untracked, drawn on the older trace t-20261224-ac11aa02).
   Built: four read-only API routes, page /enquetes, components in frontend/src/inquiry/ (dec-standalone-graph-component).
-  421 Python and 163 frontend tests pass.
 - New look accepted as a starting point; `repeated_terms` noted by the server, analyses on request (/lexicon).
 
 ## Merged in main (PR #92 to #105; #93 closed, redone in #105)
@@ -39,8 +40,7 @@ updated: 2026-12-25
 
 ## Next step
 - Left on C09: the unaided reading (criterion in task-display-the-inquiry).
-- Frontend: one short branch each, from main: feat/assistant-ui-chat (dec-assistant-ui-chat-shell, still proposed),
-  feat/lexical-charts, style/app-screens. Also task-trace-metrics.
+- Frontend: one short branch each, from main: feat/lexical-charts, style/app-screens. Also task-trace-metrics.
 - To watch: v7 declares no lead yet; v5 cites fewer works than v4; what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

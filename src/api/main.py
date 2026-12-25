@@ -20,6 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
 from src.api import persistence
+from src.api.chat_trial import router as chat_trial_router
 from src.api.converters import (
     confidence_preview_chunk_to_selected_chunk,
     fetch_chunk_input,
@@ -83,6 +84,7 @@ app.add_middleware(
 )
 app.include_router(traces_router)
 app.include_router(lexicon_router)
+app.include_router(chat_trial_router)
 
 
 @app.post("/retrieve", response_model=RetrieveResponse)

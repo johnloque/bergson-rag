@@ -56,6 +56,19 @@ wheels = [
 ]
 
 [[package]]
+name = "assistant-stream"
+version = "0.0.42"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "starlette" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/58/0f/97dc9e44d8158bb8ecb15fc864a560c8b758baaf626046407382a11bcf12/assistant_stream-0.0.42.tar.gz", hash = "sha256:be651e30291e22146d428ae319819f006c343204635303cfde40d4136dc25e31", size = 303996, upload-time = "2026-12-24T04:00:34.637Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ce/0f/4b4e8b32bc91912d66f647fa7f2d89f4f4431678b444bbeffddaa6795f20/assistant_stream-0.0.42-py3-none-any.whl", hash = "sha256:241fbe49b3cf9c56d7d3a617ad9fbfad5b067ec8f9e8d7c66bff003dbaffbd50", size = 85871, upload-time = "2026-12-24T04:00:33.376Z" },
+]
+
+[[package]]
 name = "attrs"
 version = "26.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -69,6 +82,7 @@ name = "bergson-rag"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "assistant-stream" },
     { name = "fastapi" },
     { name = "fastembed" },
     { name = "fr-core-news-lg" },
@@ -102,6 +116,7 @@ mcp = [
 
 [package.metadata]
 requires-dist = [
+    { name = "assistant-stream", specifier = "==0.0.42" },
     { name = "fastapi", specifier = "==0.141.1" },
     { name = "fastembed", specifier = "==0.8.0" },
     { name = "fr-core-news-lg", url = "https://github.com/explosion/spacy-models/releases/download/fr_core_news_lg-3.8.0/fr_core_news_lg-3.8.0-py3-none-any.whl" },

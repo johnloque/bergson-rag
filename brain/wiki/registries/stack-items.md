@@ -197,15 +197,19 @@ entities:
   license: CC BY-SA 3.0
 - id: stack-assistant-ui
   name: assistant-ui
-  summary: React primitives for the chat shell (threads, composer, streaming, tool-call rendering); 0.16.0 tried
-    with React 19 and Vite 8.
-  status: candidate
+  summary: React primitives for the chat shell (threads, composer, streaming, tool-call rendering); static and
+    streamed threads tried with React 19 and Vite 8.
+  status: selected
   nature: library
+  version: 0.16.0
+  license: MIT
 - id: stack-assistant-stream
   name: assistant-stream
-  summary: Python package emitting assistant-ui's data stream protocol from FastAPI (DataStreamResponse).
-  status: candidate
+  summary: Python package emitting assistant-ui's protocols from FastAPI; state streaming and resumable streams tried.
+  status: selected
   nature: library
+  version: 0.0.42
+  license: MIT
 - id: stack-react-markdown
   name: react-markdown
   summary: Renders the Markdown of the final page of an inquiry, its quotes and references turned into buttons.

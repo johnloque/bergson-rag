@@ -127,6 +127,24 @@ had answered when the later one was asked. The API reads `data/traces/` (`BERGSO
 The interface shows it at `/enquetes` (`frontend/src/inquiry/`): answer and question tree, then the path of a passage or
 the window of a term. These components take the data as props and emit clicks, so that they fit an assistant-ui thread.
 
+**Streaming trial of the chat** (`src/api/chat_trial.py`, page `/essai-chat`, linked from nowhere). A recorded trace is
+replayed at its own pace to assistant-ui, without an agent: `BERGSON_REPLAY_TRACE=<trace id> uvicorn src.api.main:app`.
+The server owns the thread and streams its state (Assistant Transport); a run goes on without a reader.
+
+| Route, under `/chat-trial/{thread}` | Does |
+|---|---|
+| `GET` | The thread, and whether a run is in progress |
+| `POST /send` | Starts a run and streams it; one run at a time |
+| `POST /resume` | Streams the run in progress again, from its start |
+| `POST /stop` | Ends the run; closing the stream does not |
+| `POST /remarks` | Adds a remark to the run in progress |
+
+Threads are kept in memory, for one process, and are lost on restart.
+
+The chat will be built on this (decided on 2026-12-25): assistant-ui for the thread and the composer, Assistant Transport
+between it and FastAPI, versions pinned exactly. What remains: the full thread, its storage in the database, the harness
+behind it. Not established: that a real agent takes a remark into account on the way, or stops at once.
+
 **Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
 build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in
 `data/processed/lexicon/` (4.5 MB, 4 s); an index older than the chunks is refused. A word is counted with its
@@ -269,8 +287,8 @@ FastAPI.
   - Display spans and the channel each result comes from.
   - Display of an inquiry: built, to be judged by the user on C09. Left: map of `sort_uses`, tree of the groups of
     `lexical_field`, journal of the calls.
-  - Chat on assistant-ui (proposed): 0.16.0 tried in a static thread with the components of the inquiry; a streamed
-    answer from FastAPI is still to try, then versions to pin. One thread without a mode to choose: the agent sorts
+  - Chat on assistant-ui (decided on 2026-12-25): static and streamed threads tried with 0.16.0; the full thread, its
+    storage and the harness remain (see the streaming trial above). One thread without a mode to choose: the agent sorts
     each message, answers directly or opens an inquiry, asks when a message is ambiguous, and takes follow-ups; an
     inquiry that changes is shown as a complete new version, the old one staying as it was.
   - Screens `/graph` (Cytoscape.js candidate), `/review` and `/monitoring`.

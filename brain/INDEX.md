@@ -37,8 +37,8 @@ generated: true
 - `brick-work-metadata` Work metadata table [operational]: Titles and years of works and anthology texts (src/works.py), hand-mirrored in frontend/src/lib/works.ts.
 
 ### stack-items (34)
-- `stack-assistant-stream` assistant-stream [candidate]: Python package emitting assistant-ui's data stream protocol from FastAPI (DataStreamResponse).
-- `stack-assistant-ui` assistant-ui [candidate]: React primitives for the chat shell (threads, composer, streaming, tool-call rendering); 0.16.0 tried with React 19 and Vite 8.
+- `stack-assistant-stream` assistant-stream [selected]: Python package emitting assistant-ui's protocols from FastAPI; state streaming and resumable streams tried.
+- `stack-assistant-ui` assistant-ui [selected]: React primitives for the chat shell (threads, composer, streaming, tool-call rendering); static and streamed threads tried with React 19 and Vite 8.
 - `stack-bge-m3` BGE-M3 [selected]: BAAI multilingual dense embedding model.
 - `stack-bge-reranker` bge-reranker-v2-m3 [selected]: BAAI cross-encoder reranker.
 - `stack-claude-code` Claude Code [candidate]: Agent harness for generation and extraction through MCP; also a generation backend of the app.
@@ -106,7 +106,7 @@ generated: true
 
 ### architecture/
 - [dec-api-and-mcp-fronts](wiki/architecture/dec-api-and-mcp-fronts.md) One LLM-free retrieval service; MCP for agents, HTTP /v1 for the interface; the agent writes its trace through one MCP tool that checks quotes. `decision/active`
-- [dec-assistant-ui-chat-shell](wiki/architecture/dec-assistant-ui-chat-shell.md) assistant-ui replaces the hand-built chat shell; the rest of the React SPA stays; FastAPI streams to it. `decision/proposed`
+- [dec-assistant-ui-chat-shell](wiki/architecture/dec-assistant-ui-chat-shell.md) assistant-ui replaces the hand-built chat shell; the rest of the React SPA stays; FastAPI streams to it. `decision/active`
 - [dec-backend-computed-visualisations](wiki/architecture/dec-backend-computed-visualisations.md) The model picks a tool and its arguments; the tool computes the numbers from the corpus and a React component draws them. `decision/proposed`
 - [dec-corpus-to-hosted-agent](wiki/architecture/dec-corpus-to-hosted-agent.md) The service stays local, but excerpts go to the connected agent, including for relation extraction. `decision/active`
 - [dec-keep-frontend-low-priority](wiki/architecture/dec-keep-frontend-low-priority.md) The React UI stays and is enriched as phase 8 plans, generating through the agent if feasible; not a priority. `decision/active`
@@ -396,7 +396,7 @@ generated: true
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
 - [task-bring-the-other-screens-up-to-the-new-look](wiki/tasks/task-bring-the-other-screens-up-to-the-new-look.md) Presentation, guide, sources and search only got the new colours and fonts; narrow screens never checked. `p2/todo`
 - [task-charts-of-the-lexical-tools](wiki/tasks/task-charts-of-the-lexical-tools.md) Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits. `p2/todo`
-- [task-check-assistant-ui-with-the-current-frontend-stack](wiki/tasks/task-check-assistant-ui-with-the-current-frontend-stack.md) Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. `p2/todo`
+- [task-check-assistant-ui-with-the-current-frontend-stack](wiki/tasks/task-check-assistant-ui-with-the-current-frontend-stack.md) Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. `p2/done`
 - [task-collect-beta-data-on-trees-calls-and-satisfaction](wiki/tasks/task-collect-beta-data-on-trees-calls-and-satisfaction.md) Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. `p2/todo`
 - [task-compare-the-harness-with-dissect-v3](wiki/tasks/task-compare-the-harness-with-dissect-v3.md) A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. `p1/done`
 - [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
@@ -419,7 +419,7 @@ generated: true
 - [task-record-the-whole-inquiry-in-the-trace](wiki/tasks/task-record-the-whole-inquiry-in-the-trace.md) Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need. `p1/done`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-render-the-tool-widgets-through-mcp-apps](wiki/tasks/task-render-the-tool-widgets-through-mcp-apps.md) Optional: same widgets in Claude Desktop and in the app, through a restricted host route. `p3/todo`
-- [task-replace-the-chat-shell-with-assistant-ui](wiki/tasks/task-replace-the-chat-shell-with-assistant-ui.md) Threads, composer and streaming on assistant-ui, fed by a FastAPI data stream endpoint; one component per retrieval tool. `p2/todo`
+- [task-replace-the-chat-shell-with-assistant-ui](wiki/tasks/task-replace-the-chat-shell-with-assistant-ui.md) Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool. `p2/doing`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
 - [task-reword-dissect-past-the-reasoning-extraction-refusal](wiki/tasks/task-reword-dissect-past-the-reasoning-extraction-refusal.md) Support blames the wording about expectations, astonishment and the trace of reasoning; reword them as hypotheses on the texts, probe, then rename in code. `p1/done`
 - [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served, with lighter calls; C01 rerun with them. `p1/done`

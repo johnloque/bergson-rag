@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { TurnUiProvider } from './state/turnUi'
@@ -10,6 +11,9 @@ import { InquiryPage } from './routes/InquiryPage'
 import { Landing } from './routes/Landing'
 import { Presentation } from './routes/Presentation'
 import { Sources } from './routes/Sources'
+
+// Streaming trial, reached by its address only; loaded apart so that the app does not carry it.
+const ChatTrial = lazy(() => import('./routes/ChatTrial').then((m) => ({ default: m.ChatTrial })))
 
 const queryClient = new QueryClient()
 
@@ -43,6 +47,7 @@ export function AppRoutes() {
         <Route path="/enquetes/:traceId" element={<InquiryPage />} />
         <Route path="/guide/utilisation" element={<GuideUtilisation />} />
         <Route path="/guide/sources" element={<Sources />} />
+        <Route path="/essai-chat/:threadId?" element={<Suspense><ChatTrial /></Suspense>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

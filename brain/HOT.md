@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Hot context
@@ -10,19 +10,19 @@ updated: 2026-12-24
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/corpus-config-mcp-texts, from main)
-- task-per-corpus-configuration-layer: MCP texts come from src/corpora/bergson.toml; the rest is still in code.
-- task-discuss-an-answer-with-the-agent: how the chat and the inquiries live together, mock-up under discussion.
+## In progress (branch feat/assistant-ui-chat, from main)
+- Behaviour settled (dec-one-thread-where-the-agent-sorts-each-message): only messages to send; a shown trace never
+  changes, a revised inquiry gets a complete new version. The mock-up (data/harness/chat-mockup) predates the versions.
+- Nothing coded yet. Start at the plan in task-replace-the-chat-shell-with-assistant-ui: streaming trial, no paid session.
 
 ## The inquiry in the interface
 - task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the
   third mock-up (data/harness/C09-v6-maquette-3.html, untracked, drawn on the older trace t-20261224-ac11aa02).
   Built: four read-only API routes, page /enquetes, components in frontend/src/inquiry/ (dec-standalone-graph-component).
-  421 Python and 163 frontend tests pass; the 15 local traces open.
-- After the user's first look: functions good, look redone (frontend-design skill, one hue per voice), terms clickable
-  everywhere, `repeated_terms` noted by the server (dec-trace-format), analyses computed on request (/lexicon).
+  421 Python and 163 frontend tests pass.
+- New look accepted as a starting point; `repeated_terms` noted by the server, analyses on request (/lexicon).
 
-## Merged in main (PR #92 to #104, all but #93, redone since)
+## Merged in main (PR #92 to #105; #93 closed, redone in #105)
 - Ontology: schema v2 tested on passages 21-30, agreement 0.81 between two runs, 25 lines right of 29
   (dec-ontology-v2-terms-and-affinity). Never ask for another review sheet (dec-no-more-line-by-line-review-by-the-user).
 - Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
@@ -38,9 +38,9 @@ updated: 2026-12-24
 - docs/frontend-assistant-ui (legacy ids, conflicts): not to be merged; its frontend notes were taken up by hand.
 
 ## Next step
-- New look: "excellent starting point" (user). Left on C09: the unaided reading (criterion in task-display-the-inquiry).
-- Frontend: one short branch per subject, each from main: feat/assistant-ui-chat first (streaming trial, then
-  dec-assistant-ui-chat-shell, still proposed), feat/lexical-charts, style/app-screens. Also task-trace-metrics.
+- Left on C09: the unaided reading (criterion in task-display-the-inquiry).
+- Frontend: one short branch each, from main: feat/assistant-ui-chat (dec-assistant-ui-chat-shell, still proposed),
+  feat/lexical-charts, style/app-screens. Also task-trace-metrics.
 - To watch: v7 declares no lead yet; v5 cites fewer works than v4; what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

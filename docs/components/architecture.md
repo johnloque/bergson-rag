@@ -270,7 +270,9 @@ FastAPI.
   - Display of an inquiry: built, to be judged by the user on C09. Left: map of `sort_uses`, tree of the groups of
     `lexical_field`, journal of the calls.
   - Chat on assistant-ui (proposed): 0.16.0 tried in a static thread with the components of the inquiry; a streamed
-    answer from FastAPI is still to try, then versions to pin.
+    answer from FastAPI is still to try, then versions to pin. One thread without a mode to choose: the agent sorts
+    each message, answers directly or opens an inquiry, asks when a message is ambiguous, and takes follow-ups; an
+    inquiry that changes is shown as a complete new version, the old one staying as it was.
   - Screens `/graph` (Cytoscape.js candidate), `/review` and `/monitoring`.
   - Generation through a backend interface with two adapters, OpenCode (HTTP API and SDK) and
     Claude Code (`claude -p`, streamed JSON): provider choice, streaming, citations; permissions limited

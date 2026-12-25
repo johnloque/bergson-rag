@@ -153,8 +153,12 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   this loop (above).
 - The display of the inquiry is built (page `/enquetes`, see `architecture.md`): the user's unaided reading of C09
   remains. Then charts of the lexical tools.
-- Discussing an answer with the agent: the trace is closed and takes its answer only once, so an objection has nowhere to
-  go yet; method open.
+- Discussing an answer with the agent (method settled, not coded). The agent sorts each message on an inquiry already
+  made. An explanation, a justification or a rewording is answered from the trace. An objection sends it back to the
+  passages: it holds its position with a quote, or corrects itself. An ambiguous message gets a request for clarification.
+  A trace once shown never changes: when the tree, a verdict or the answer changes, a complete new version is made, which
+  names the message that caused it and marks what is taken over, revised or new. Needs a change of the skill and of the
+  trace.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

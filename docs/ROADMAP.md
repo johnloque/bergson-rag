@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-24). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-25). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -19,7 +19,7 @@ it, then given a complete trace. What remains, in order:
 2. Charts of the lexical tools (p2, phase 8): specificities, groups of `lexical_field`, map of the uses sorted by `sort_uses`.
 3. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
 4. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
-5. Discussing an answer with the agent: an objection reopens the inquiry (p2, method open, to settle with the user).
+5. Discussing an answer with the agent: the agent sorts each message, and an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled; text of the skill and trace format to show to the user first).
 
 ## Next
 
@@ -30,7 +30,7 @@ it, then given a complete trace. What remains, in order:
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; existing API delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |
 | 5. Text retrieval | Span indexing; BM25 variant and exact phrase inside the hybrid search; embedder; reranker length cut; diversification by work; calibrated abstention; filters by section type and anthology text | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
-| 8. Interface (low priority) | Chat on assistant-ui (a static thread tried, streaming left); the other screens brought up to the new look; works, spans and channels; monitoring; generation through OpenCode or the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
+| 8. Interface (low priority) | Chat on assistant-ui (a static thread tried, streaming left), one thread where the agent sorts each message; the other screens brought up to the new look; works, spans and channels; monitoring; generation through OpenCode or the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
 
 Outside the phases (p2): one configuration per corpus (language, linguistic tools, segmentation, references).
 

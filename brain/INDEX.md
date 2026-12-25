@@ -98,6 +98,7 @@ generated: true
 ## Notes
 
 ### (root)
+- [dec-one-thread-where-the-agent-sorts-each-message](wiki/dec-one-thread-where-the-agent-sorts-each-message.md) No mode to choose: the agent sorts each message and does the least work that answers it; an inquiry that changes gets a complete new version, the old one stays. `decision/active`
 - [rule-component-docs-in-sync](wiki/rule-component-docs-in-sync.md) docs/components/<theme>.md is updated in the same commit as any change to the notes of brain/wiki/<theme>/. `rule/active`
 - [rule-fast-tests-no-processed-data](wiki/rule-fast-tests-no-processed-data.md) data/processed is gitignored, so CI has none of it; fast tests build their own fixtures under tmp_path. `rule/active`
 - [rule-measured-experiments](wiki/rule-measured-experiments.md) A retrieval or prompt change becomes the baseline only after a measured comparison on the question set. `rule/active`
@@ -401,7 +402,7 @@ generated: true
 - [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/done`
-- [task-discuss-an-answer-with-the-agent](wiki/tasks/task-discuss-an-answer-with-the-agent.md) The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. `p2/todo`
+- [task-discuss-an-answer-with-the-agent](wiki/tasks/task-discuss-an-answer-with-the-agent.md) Follow-ups on an inquiry already made, and complete new versions of its trace; method settled in dec-one-thread-where-the-agent-sorts-each-message. `p2/todo`
 - [task-display-the-inquiry](wiki/tasks/task-display-the-inquiry.md) Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. `p1/doing`
 - [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/done`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/dropped`

@@ -13,7 +13,7 @@ generated: true
 | task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
 | task-display-the-inquiry | p1 | doing | ms-phase8-interface | Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. |
 | task-collect-beta-data-on-trees-calls-and-satisfaction | p2 | todo | ms-phase7-agent-harness | Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. |
-| task-discuss-an-answer-with-the-agent | p2 | todo | ms-phase7-agent-harness | The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. |
+| task-discuss-an-answer-with-the-agent | p2 | todo | ms-phase7-agent-harness | Follow-ups on an inquiry already made, and complete new versions of its trace; method settled in dec-one-thread-where-the-agent-sorts-each-message. |
 | task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-agent-harness | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |
 | task-bring-the-other-screens-up-to-the-new-look | p2 | todo | ms-phase8-interface | Presentation, guide, sources and search only got the new colours and fonts; narrow screens never checked. |
 | task-charts-of-the-lexical-tools | p2 | todo | ms-phase8-interface | Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits. |

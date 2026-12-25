@@ -32,6 +32,32 @@ Behaviour of the thread: dec-one-thread-where-the-agent-sorts-each-message. The 
 4. The harness behind it (dec-two-generation-backends). A real session costs (1.36 $ for C09): only with the user's agreement.
 5. Follow-ups on an inquiry (task-discuss-an-answer-with-the-agent): show the text of the skill and the field of the trace to the user before changing them.
 
+## Plan of the rest of step 3 (agreed with the user on 2026-12-25, not started)
+
+On the replay only, no paid session. The form of the reflection does not change, but for its references.
+
+Storage:
+- one new table in data/app.db, `chat_messages`, one row per message: conversation, rank, id, role, status, parts (JSON), `trace_id`, date;
+- a thread is a row of the present `conversations` table, whose schema does not change; deleting a thread deletes its messages, never the trace;
+- `trace_id` sits on the message, not on the thread: a new version of an inquiry will have its own;
+- saved on sending, at each event of the agent, at most once a second while the answer is written, and at the end;
+- restart of the API during an inquiry: it stops and does not start again by itself (a real one would cost). The thread keeps what was saved, with "Enquête interrompue par un redémarrage du serveur"; a new message starts it again from the beginning.
+
+Existing conversations: none deleted, migrated or changed. On 2026-12-25 the base holds one ("Quel est l'âge du capitaine ?", no passage); the backup of 2026-12-24 is not touched. A conversation without a chat message is an earlier search: it opens in "Chercher des passages" and is listed under "Recherches", apart from "Conversations".
+
+Steps:
+1. Base and API: table, saving, state after a restart; `/chat-trial` becomes `/chat`; `GET /conversations` tells the kind of each row. Tests on a temporary base.
+2. Pages: `/new` and `/c/:id` become the thread, the present screen moves to `/recherche`, the old address of a search leads there; `/essai-chat` goes, `?vitesse=` stays.
+3. Clickable references once the inquiry is finished: the side panel shows the path of the passage, then the question tree. The panel of InquiryPage.tsx is taken out to serve both pages; the flow of a term opens over the page. Form of a reference: rule-form-of-a-passage-reference.
+4. Narrow screens (390 and 768 px): sidebar as a drawer, panel over the full screen, flow of a term scrolled sideways; on the thread, /enquetes and the search.
+5. Checks in Chrome, with a stop of the API in the middle of an inquiry; then brain/ and docs/; shown to the user before any commit.
+
+Found while planning:
+- short ids are ambiguous: on C09, 6 of the 22 references in the notes of the moves match two works (s5_p22, s5_p8, s3_p14, s6_p26). The passages in `rests_on` settle 3; the other 3, in `sets_aside` notes, stay plain text rather than guessed;
+- the text of a passage comes from Qdrant, which did not answer on 2026-12-25: the user agreed to Docker and its container being started;
+- to leave the user's servers alone (8000, 5173), test on 8001 and 5174 (`CORS_ORIGINS`, `VITE_API_BASE`) and on a copy of the base (`BERGSON_DB_PATH`);
+- until step 4 the main page only replays C09; without a session to replay it says so and points to "Chercher des passages". Recommended: no merge into main before step 4.
+
 ## Result of the streaming trial (2026-12-25, no paid session)
 
 `src/api/chat_trial.py` replayed a recorded trace (since the reflection below, a recorded session: `BERGSON_REPLAY_SESSION`), `frontend/src/routes/ChatTrial.tsx` shows it at `/essai-chat`. No text of the corpus in the repo: the trace is read from data/traces.

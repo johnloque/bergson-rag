@@ -126,6 +126,8 @@ had answered when the later one was asked. The API reads `data/traces/` (`BERGSO
 
 The interface shows it at `/enquetes` (`frontend/src/inquiry/`): answer and question tree, then the path of a passage or
 the window of a term. These components take the data as props and emit clicks, so that they fit an assistant-ui thread.
+What remains there: every reference shown is to name the work, the year, the page and the paragraph number (for now the
+year and the page in the answer and the tree, the title and the page in the side panel).
 
 **Streaming trial of the chat** (`src/api/chat_trial.py`, page `/essai-chat`, linked from nowhere). The recorded
 session of an agent is replayed at its own pace to assistant-ui, without an agent:

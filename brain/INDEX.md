@@ -131,6 +131,7 @@ generated: true
 - [q-sqlite-history-migration](wiki/architecture/q-sqlite-history-migration.md) Migrate the SQLite history (47 turns, 53 generations) to new ids, or reset it? `question/open`
 - [q-ui-drives-agent](wiki/architecture/q-ui-drives-agent.md) Can the frontend trigger generation by the agent (e.g. Claude Agent SDK behind the API)? `question/resolved`
 - [q-ui-generation](wiki/architecture/q-ui-generation.md) Should generation stay in the UI or give way to a search-and-read mode only? `question/resolved`
+- [rule-form-of-a-passage-reference](wiki/architecture/rule-form-of-a-passage-reference.md) Every reference shown to the user names the work, the year, the page and the paragraph number. `rule/active`
 
 ### corpus/
 - [dec-corpus-quotations-untagged](wiki/corpus/dec-corpus-quotations-untagged.md) bergson-synoptique #3 not fixed: quote marks cover Bergson's own voices too, and footnote text is missing from the source. `decision/active`

@@ -57,10 +57,10 @@ async def mcp_rankings(target) -> list[list[str]]:
         print(f"  handshake {time.perf_counter() - started:.1f} s, {client.protocol_version}")
         for query in QUERIES:
             before = time.perf_counter()
-            result = await client.call_tool("search", {"query": query, "k": 10})
+            result = await client.call_tool("search", {"queries": [{"query": query}], "k": 10})
             latencies.append(time.perf_counter() - before)
             assert not result.is_error, result.content
-            results = result.structured_content["results"]
+            results = result.structured_content["passages"]
             rankings.append([r["passage_id"] for r in results])
             for r in results:
                 assert r["end_word"] - r["start_word"] <= 800

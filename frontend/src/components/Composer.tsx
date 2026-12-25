@@ -60,7 +60,7 @@ export function Composer({ onSubmit, disabled, filterState, onFilterStateChange 
         disabled={disabled || !value.trim()}
         aria-label="Envoyer"
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white disabled:opacity-50"
-        style={{ background: 'var(--red)' }}
+        style={{ background: 'var(--accent)' }}
       >
         <IconSend size={16} />
       </button>

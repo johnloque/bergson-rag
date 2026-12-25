@@ -168,7 +168,7 @@ entities:
   - brick-stable-passage-ids
 - id: brick-mcp-server
   name: MCP server
-  summary: MCP tools over the retrieval engine; trial with search and read_span, neighbors and list_works to come.
+  summary: MCP tools over the retrieval engine; search, read_span, uses_by_work, cooccurrence, lexical_field, sort_uses and write_trace served.
   status: in_progress
   code_paths:
   - src/mcp_server/
@@ -194,20 +194,21 @@ entities:
   - brick-stable-passage-ids
 - id: brick-call-tracing
   name: Call tracing
-  summary: tool_calls table in SQLite plus OpenTelemetry spans, latency per stage, no external export.
-  status: planned
+  summary: Calls logged in the reasoning traces (JSON) and an optional JSONL log; metrics to come, SQLite later.
+  status: in_progress
   depends_on:
   - brick-retrieval-service
 - id: brick-ontology-graph
   name: Ontology graph
-  summary: Passage-anchored entities and relations in knowledge/, extraction, status rules and review queue.
+  summary: Passage-anchored entities and relations in knowledge/, extraction and automatic status rules.
   status: planned
   depends_on:
   - brick-stable-passage-ids
 - id: brick-graph-channel
   name: Graph channel (associate)
-  summary: PPR over validated relations returning evidence passages, optionally fused with search.
-  status: planned
+  summary: PPR over validated relations returning evidence passages, optionally fused with search. Retired
+    2026-12-17 (dec-query-time-reasoning-graph).
+  status: retired
   depends_on:
   - brick-ontology-graph
   - brick-retrieval-service

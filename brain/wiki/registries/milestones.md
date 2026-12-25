@@ -4,8 +4,9 @@ entity_type: milestone
 entities:
 - id: ms-phase0-spikes
   name: 'Phase 0: feasibility spikes'
-  summary: Spikes S1-S8 on exp/ branches, each with a short verdict note and numbers.
-  status: upcoming
+  summary: 'Spikes on exp/ branches, each with a verdict note and numbers. Left: S2, S3, and S8 (OpenCode, waits for
+    q-hardware).'
+  status: in_progress
   success_criterion: Eight spike notes and a store decision record; S1 capped at 3 days.
   effort_days: 6-9
 - id: ms-phase1-eval-baseline
@@ -19,12 +20,10 @@ entities:
 - id: ms-phase2-stable-corpus
   name: 'Phase 2: corpus as source of truth'
   summary: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
-  status: upcoming
-  success_criterion: Two rebuilds give identical ids and hashes; replay delta recall@10 = 0 +/- 1 item; rebuild
-    time measured.
+  status: reached
+  success_criterion: Two rebuilds give identical ids and hashes; replay delta recall@10 = 0 +/- 1 item;
+    rebuild time measured.
   effort_days: 4-6
-  depends_on:
-  - ms-phase1-eval-baseline
   delivers:
   - brick-stable-passage-ids
 - id: ms-phase3-retrieval-service
@@ -39,10 +38,11 @@ entities:
   - brick-retrieval-service
 - id: ms-phase4-mcp-server
   name: 'Phase 4: MCP server and tracing'
-  summary: MCP tools for the agent, Claude Code first; every call traced.
-  status: upcoming
-  success_criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct ranking;
-    100% calls traced.
+  summary: 'MCP tools, every call traced. Served: search, read_span, the four harness tools, write_trace. Left: trace metrics,
+    server over the phase 3 service.'
+  status: in_progress
+  success_criterion: Claude Code calls the tools and cites returned passage ids; MCP replay matches direct
+    ranking; 100% calls traced.
   effort_days: 3-4
   depends_on:
   - ms-phase3-retrieval-service
@@ -51,20 +51,21 @@ entities:
   - brick-call-tracing
 - id: ms-phase5-text-retrieval
   name: 'Phase 5: text retrieval improvements'
-  summary: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
+  summary: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention,
+    filters.
   status: upcoming
-  success_criterion: +2 items recall@10 or +0.05 nDCG@10 on targeted types, at most 1 item lost elsewhere, p95 in
-    target.
+  success_criterion: +2 items recall@10 or +0.05 nDCG@10 on targeted types, at most 1 item lost elsewhere,
+    p95 in target.
   effort_days: 4-8
   depends_on:
   - ms-phase4-mcp-server
 - id: ms-phase6-ontology
-  name: 'Phase 6: ontology extraction and review'
-  summary: Validated schema, gazetteers, extraction (agent allowed), status rules, review queue; EC and PM first.
-  status: upcoming
-  success_criterion: Auto precision >= 0.90 (Wilson low >= 0.85); no relation without verbatim quote; review queue
-    <= 300 for 2 works.
-  effort_days: 8-12
+  name: 'Phase 6: terms and schema'
+  summary: 'Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule
+    for attested lines.'
+  status: in_progress
+  success_criterion: No relation without verbatim quote; attested lines found by two independent runs;
+    no loss on the lines already reviewed.
   depends_on:
   - ms-phase2-stable-corpus
   - ms-phase0-spikes
@@ -72,10 +73,11 @@ entities:
   - brick-ontology-graph
 - id: ms-phase7-graph-channel
   name: 'Phase 7: graph channel'
-  summary: 'associate tool: PPR over auto and validated relations, returns evidence passages.'
-  status: upcoming
-  success_criterion: +2 of 12 items on work coverage@10 and recall@10 for relational and multi-work questions, no
-    loss elsewhere.
+  summary: 'associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17
+    (dec-query-time-reasoning-graph).'
+  status: dropped
+  success_criterion: +2 of 12 items on work coverage@10 and recall@10 for relational and multi-work questions,
+    no loss elsewhere.
   effort_days: 4-6
   depends_on:
   - ms-phase6-ontology
@@ -83,22 +85,31 @@ entities:
   - brick-graph-channel
 - id: ms-phase8-interface
   name: 'Phase 8: interface enrichment'
-  summary: GET /works, spans and channels, /graph, /review, /monitoring, generation through OpenCode. Low priority.
+  summary: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's
+    Claude Code. Low priority.
   status: upcoming
-  success_criterion: A batch of 20 reviewed in 10 min or less; 200-node subgraph under 1 s; existing tests green.
+  success_criterion: The graphical display of the traces succeeds (user, 2026-12-18); existing tests green.
   effort_days: 5-8
   depends_on:
   - ms-phase4-mcp-server
-  - ms-phase7-graph-channel
+  - ms-phase7-agent-harness
   delivers:
   - brick-frontend
   - brick-generation-harness
 - id: ms-phase9-local-llm-cleanup
   name: 'Phase 9: local LLM removal and cleanup'
-  summary: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
+  summary: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM,
+    update docs.
   status: reached
   success_criterion: uv sync pulls no ragas, langchain or litellm; CI faster; replay unchanged.
   effort_days: 2-3
+- id: ms-phase7-agent-harness
+  name: 'Phase 7: agent harness'
+  summary: 'Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7.
+    Left: tool docs, beta data.'
+  status: in_progress
+  success_criterion: 'Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly.
+    Not met: undecided.'
 ---
 
 Declared milestones. Add entries with `.hooks/new.py entity milestone`.

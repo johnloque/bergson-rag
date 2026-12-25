@@ -9,31 +9,44 @@
    prefers-color-scheme or [data-theme="dark"] block until that design pass
    happens. */
 :root {
-  --paper: #faf6ee;
-  --paper-2: #f3eddf;
-  --ink: #201e1a;
-  --ink-2: #6b675f;
-  --ink-3: #a8a296;
-  --hairline: #e4ddcb;
+  /* One hue per voice: saffron for the corpus, blue for the agent, pine for the tools and the
+     actions of the app, vermilion for a term. Grounds are a cold mist, never plain white. */
+  --paper: #edf2f1;
+  --paper-2: #dfe8e6;
+  --sheet: #f8fbfa;
+  --ink: #12302d;
+  --ink-2: #4b635f;
+  --ink-3: #8ba19d;
+  --hairline: #c9d7d4;
 
-  --red: #a32d2d;
-  --red-bg: #f3e3e1;
+  --accent: #0b5c53;
+  --tool-bg: #cde5df;
+  --corpus: #f5bd38;
+  --corpus-bg: #ffe7a6;
+  --on-corpus: #2b2205;
+  --agent: #35539c;
+  --agent-bg: #dbe4f7;
+  --term: #b23a12;
+
+  --red: #a8291f;
+  --red-bg: #f6deda;
 
   --green: #3b6d11;
   --green-bg: #eaf3de;
   --amber: #854f0b;
   --amber-bg: #faeeda;
 
-  --gray-light: #8c887e;
-  --gray-light-bg: #edeae0;
-  --blue: #2f5c8a;
-  --blue-bg: #e4edf4;
-  --gray-dark: #4a4844;
-  --gray-dark-bg: #e3dfd3;
+  --gray-light: #6a807c;
+  --gray-light-bg: #e2eae8;
+  --blue: #35539c;
+  --blue-bg: #dbe4f7;
+  --gray-dark: #38504c;
+  --gray-dark-bg: #d3dfdc;
 
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-wordmark: Georgia, "Times New Roman", serif;
+    "Bricolage Grotesque Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* For the words of Bergson and the page written on them; the interface speaks in sans */
+  --font-serif: "Literata Variable", Georgia, serif;
 }
 
 @theme {
@@ -44,6 +57,8 @@
   --color-ink-3: var(--ink-3);
   --color-hairline: var(--hairline);
 
+  --color-sheet: var(--sheet);
+  --color-accent: var(--accent);
   --color-red: var(--red);
   --color-red-bg: var(--red-bg);
   --color-green: var(--green);
@@ -66,8 +81,105 @@ body {
   font-family: var(--font-sans);
 }
 
-.font-wordmark {
-  font-family: var(--font-wordmark);
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button {
+  cursor: pointer;
+}
+
+.font-wordmark,
+.font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.018em;
+}
+
+/* The same tokens, on dark pine */
+.on-dark {
+  --paper: #1d5049;
+  --paper-2: #103d38;
+  --ink: #f1f7f5;
+  --ink-2: #b5cdc8;
+  --ink-3: #8fb0a9;
+  --hairline: #2c5f58;
+  color: var(--ink);
+}
+.on-dark :focus-visible {
+  outline-color: var(--corpus);
+}
+
+/* Panel of an inquiry: beside the page for a passage, over it for a term */
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  padding: 0 22px 36px;
+  background: var(--paper-2);
+  scrollbar-width: thin;
+  animation: panel-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 -22px 6px;
+  padding: 20px 22px 12px;
+  background: inherit;
+}
+.panel.is-over {
+  background: var(--paper);
+}
+.panel .panel-head {
+  background: var(--paper-2);
+}
+.panel.is-over .panel-head {
+  background: var(--paper);
+}
+.panel-button {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.panel-button:hover {
+  background: var(--tool-bg);
+}
+.panel-scrim {
+  background: rgb(9 40 36 / 0.55);
+}
+@media (min-width: 1100px) {
+  .panel.is-beside {
+    position: sticky;
+    inset: 0 auto auto;
+    width: 440px;
+    height: 100vh;
+    flex: none;
+  }
+}
+@media (min-width: 700px) {
+  .panel.is-over {
+    inset: 16px 16px 16px auto;
+    width: min(1262px, calc(100vw - 32px));
+    border-radius: 20px;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
 }
 
 /* Two-thumb range slider (components/FilterControl.tsx): both

@@ -166,7 +166,7 @@ export function Sources() {
             href={ZENODO_URL}
             target="_blank"
             rel="noopener"
-            style={{ color: 'var(--red)' }}
+            style={{ color: 'var(--accent)' }}
           >
             lien vers la référence Zenodo
           </a>

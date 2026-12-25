@@ -1,3 +1,4 @@
+import type { Analysed, Analysis, Inquiry, PassageText } from '../inquiry'
 import type {
   ChunkNeighborsResponse,
   ConfidencePreviewRequest,
@@ -9,6 +10,7 @@ import type {
   RetrieveResponse,
   SetChunkIdsRequest,
   SetChunkIdsResponse,
+  TraceListResponse,
   TurnDetailResponse,
 } from './types'
 
@@ -70,6 +72,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+
+  listTraces: () => request<TraceListResponse>('/traces'),
+
+  getTrace: (traceId: string) => request<Inquiry>(`/traces/${encodeURIComponent(traceId)}`),
+
+  getTracePassage: (traceId: string, passageId: string) =>
+    request<PassageText>(
+      `/traces/${encodeURIComponent(traceId)}/passages/${encodeURIComponent(passageId)}`,
+    ),
+
+  analyseTerm: (analysis: Analysis, term: string) =>
+    request<Analysed>(`/lexicon/${analysis}?term=${encodeURIComponent(term)}`),
 
   getChunkNeighbors: (chunkId: string) =>
     request<ChunkNeighborsResponse>(`/chunks/${chunkId}/neighbors`),

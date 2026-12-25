@@ -5,7 +5,7 @@ title: Proximity and distinction layer for graph traversal
 summary: Concept kinship (apparente_a), ordinary-language term proximity (proche_de) and typed antagonism paths let traversal escape rigid terminology.
 status: active
 created: &id001 2026-12-03
-updated: 2026-12-09
+updated: 2026-12-16
 verified: unchecked
 entities:
 - brick-ontology-graph
@@ -45,3 +45,9 @@ Amends dec-ontology-v1 (proposed); details follow its validation (q-ontology-sch
   - the words of the question are also matched against each term's label, gloss and paraphrases.
 
   The matches are the term entry points of `s` in the propagation, next to the passages closest by the dense vector. An MCP `lookup_terms` tool shows them to the agent, which can restate the question in Bergson's vocabulary. They never expand the normal search. Measured in spikes S4 and S6 and on terminological questions.
+
+2026-12-16 (dec-ontology-v2-terms-and-affinity): `exprime`, `apparente_a`, `pole_de` and `s_oppose_a` become one relation, `affinite`, with a mode; kinship suggested by vectors stays a suggested `affinite` in mode parente. Difference and opposition are never suggested.
+
+2026-12-16, third case of `lookup_terms`, agreed by the user: a word present in the corpus but no Terme (« outil », 15 passages). The tool returns both its own passages, found by word search, and its nearest fastText neighbours among the Termes, with a low weight, for the agent to prune. Over the salient nouns, « outil » gives instrument first (0.62), then système (0.52); « accoutumance » gives illusion and excitation (0.45) before habitude (0.42), so the neighbours cannot be followed blindly.
+
+2026-12-18: `lookup_terms` is absorbed by `lexical_field` from a term (dec-separate-harness-tools).

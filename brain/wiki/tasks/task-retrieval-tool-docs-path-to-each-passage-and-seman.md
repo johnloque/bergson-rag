@@ -7,16 +7,16 @@ summary: Tool docs must make the agent keep how it reached each passage and show
 status: todo
 priority: p2
 created: &id001 2026-12-09
-updated: *id001
+updated: 2026-12-24
 entities:
 - brick-mcp-server
 - brick-graph-channel
 - brick-frontend
 - stack-fasttext
 - stack-bge-m3
-- ms-phase7-graph-channel
+- ms-phase7-agent-harness
 milestone:
-- ms-phase7-graph-channel
+- ms-phase7-agent-harness
 ---
 
 
@@ -29,3 +29,5 @@ Decided by the user on 2026-12-09 (src-user-direction-on-the-dissect-skill-draft
 To settle: which tool returns what (MCP output, a trace, the interface), and the chart's form.
 
 Already in the dissect draft (2026-12-09): the answer lists the path to each passage kept. The tool docs still have to give the agent what it needs to report it.
+
+2026-12-24: `concept_trend`, a tool giving the occurrences of a concept over the works (proposed on 2026-12-08, src-user-direction-on-the-frontend), belongs here for the diachronic reading. What counts as an occurrence, word forms or ontology mentions, is not decided.

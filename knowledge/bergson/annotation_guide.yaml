@@ -1,0 +1,263 @@
+# Annotation guide of the Bergson corpus for ontology schema v2 (knowledge/schema.yaml).
+# Language-specific cues, plus one example and one counter-example per extracted type and relation, each quoting
+# its passage verbatim (checked by tests/test_schema.py). Extractor and reviewer label against both files.
+
+corpus: bergson
+language: French
+schema_version: 2
+locuteur_cues:
+  rapporte:
+  - selon
+  - nous dit-on
+  - on dit
+  - on objectera
+  - on nous objecterait
+  - a cru que
+  - prétendent
+  not_rapporte:
+  # Borrows a word, not a view: the locuteur stays `auteur`.
+  - comme on dit
+types:
+  Oeuvre:
+    example:
+      metadata: L'Évolution créatrice (1907); Introduction à la métaphysique (1903), part of La Pensée et le mouvant
+  Version:
+    example:
+      metadata: The French text of L'Évolution créatrice
+  Edition:
+    example:
+      metadata: The edition whose pages the corpus records for L'Évolution créatrice
+  Terme:
+    example:
+      passage: bergson_1934_PM_s8_p6
+      quote: Nous appelons ici intuition la sympathie par laquelle on se transporte à l'intérieur d'un objet
+    counter_example:
+      passage: bergson_1932_2S_s2_p28
+      quote: laissez faire l'accoutumance
+      why: Nothing here defines « accoutumance » or relates it to another term; reading « habitude » in it is an
+        interpretation.
+  Personne:
+    example:
+      passage: bergson_1934_PM_s6_p16
+      quote: La métaphysique est née, en effet, des arguments de Zénon d'Élée
+    counter_example:
+      passage: bergson_1934_PM_s7_p5
+      quote: Demandons alors à Achille de commenter sa course
+      why: Achilles is a character the author makes speak, not a Personne.
+  Doctrine:
+    cues:
+    - -isme
+    - la doctrine de
+    - la théorie de
+    - les <nom>iens
+    - les <nom>istes
+    - l'école
+    example:
+      passage: bergson_1907_EC_s3_p42
+      quote: Le mécanisme radical implique une métaphysique
+    counter_example:
+      passage: bergson_1932_2S_s3_p19
+      quote: Le mysticisme complet est en effet celui des grands mystiques chrétiens
+      why: An -isme that nobody holds as a position; « mysticisme complet » is a Terme.
+    examples_more:
+    - passage: bergson_1907_EC_s3_p104
+      quote: les mécanistes prétendent l'obtenir petit à petit
+      why: The holders of mechanism; same node as « le mécanisme ».
+    - passage: bergson_1888_EDIC_s3_p15
+      quote: L'école anglaise s'efforce en effet de ramener les rapports d'étendue
+      why: A group named as holding a view.
+    - passage: bergson_1919_ES_s6_p42
+      quote: La psychologie contemporaine incline à résoudre en sensations périphériques
+      why: A field speaking through its practitioners. The date of the passage tells which « contemporaine ».
+    - passage: bergson_1907_EC_s6_p89
+      quote: en suivant jusqu'au bout la conception nouvelle
+      why: 'Counter-example: nothing says whose conception it is; no Doctrine, and no `affinite` with the ancient one.'
+relations:
+  auteur_de:
+    example:
+      metadata: Henri Bergson auteur_de L'Évolution créatrice
+  partie_de:
+    example:
+      metadata: Introduction à la métaphysique partie_de La Pensée et le mouvant
+  version_de:
+    example:
+      metadata: The French text version_de L'Évolution créatrice
+  edition_de:
+    example:
+      metadata: The paginated edition of the French text of L'Évolution créatrice
+  proche_de:
+    example:
+      computed: Nearest fastText neighbours of a lemma
+  affinite:
+    cues:
+      identite:
+      - c'est-à-dire
+      - ce qui revient au même
+      - autrement dit
+      analogie:
+      - analogue à
+      - ressemble à
+      - de même que
+      parente:
+      - se rattache à
+      - voisin de
+      - parenté
+      difference:
+      - distinguer
+      - distinction
+      - différence de nature
+      - différence de degré
+      - ligne de démarcation
+      - n'a aucune analogie avec
+      opposition:
+      - en sens contraire
+      - antagoniste
+    example:
+      passage: bergson_1934_PM_s8_p36
+      quote: Là est la ligne de démarcation bien nette entre l'intuition et l'analyse.
+      why: '`mode: difference`.'
+    counter_example:
+      passage: bergson_1888_EDIC_s3_p17
+      quote: Mais il y a ici une importante distinction à faire.
+      why: Announces a distinction whose terms are not in the quote; it is extracted where they are.
+    examples_more:
+    - passage: bergson_1934_PM_s8_p36
+      quote: l'intuition se place dans la mobilité ou, ce qui revient au même, dans la durée
+      why: '`mode: identite` between « mobilité » and « durée ».'
+    - passage: bergson_1919_ES_s5_p1
+      quote: n'est pas indissolublement liée à la fausse reconnaissance ; elle s'y rattache cependant
+      why: '`mode: parente`. Polarity trap: the link is denied as necessary, then asserted as a kinship.'
+    - passage: bergson_1932_2S_s4_p1
+      quote: distinguer profondément, dans le domaine social, le clos de l'ouvert
+      why: '`mode: difference`.'
+    - passage: bergson_1907_EC_s5_p69
+      quote: dans la vie un effort pour remonter la pente que la matière descend
+      why: '`mode: opposition` between « vie » and « matière »: movements in opposite directions.'
+    - passage: bergson_1896_MM_s2_p20
+      quote: une simple différence de degré, et non pas de nature, entre être et être consciemment perçues
+      why: '`mode: difference`; « de degré » stays in the quote.'
+    - passage: bergson_1896_MM_s2_p51
+      quote: à ne trouver entre la perception et le souvenir qu'une différence de degré, et non plus de nature
+      why: '`mode: difference`, locuteur `rapporte`: the author calls it an error.'
+    - passage: bergson_1888_EDIC_s3_p16
+      quote: l'erreur de ceux qui considèrent la pure durée comme chose analogue à l'espace
+      why: '`mode: analogie` with locuteur `rapporte`; the quote keeps the rejection. Not an identity: the text goes
+        on « mais de nature plus simple ».'
+    - passage: bergson_1888_EDIC_s2_p27
+      quote: Dans le monde moral, comme dans le monde physique, l'attraction sert à expliquer le mouvement
+      why: '`mode: analogie` between « monde moral » and « monde physique »: a parallel stated as true, not an image.'
+  mentionne:
+    cues:
+      definition:
+      - nous appelons
+      - j'appelle
+      - entendons par
+      - en cela consiste
+    example:
+      passage: bergson_1934_PM_s8_p6
+      quote: Nous appelons ici intuition la sympathie par laquelle on se transporte à l'intérieur d'un objet pour
+        coïncider avec ce qu'il a d'unique
+      why: '`mode: definition`.'
+    counter_example:
+      passage: bergson_1919_ES_s6_p38
+      quote: ressemble beaucoup à ce que nous appelions un schéma
+      why: '"ce que nous appelions" refers back to a definition given elsewhere.'
+    examples_more:
+    - passage: bergson_1919_ES_s1_p5
+      quote: Toute action est un empiétement sur l'avenir.
+      why: '`mode: definition`: a general statement of what the thing is counts, even short and figurative.'
+    - passage: bergson_1934_PM_s6_p16
+      quote: La métaphysique est née, en effet, des arguments de Zénon d'Élée
+      why: '`mode: simple`, to a Personne.'
+    - passage: bergson_1888_EDIC_s3_p20
+      quote: chacun des pas d'Achille est un acte simple
+      why: 'Counter-example: Achilles is not a Personne.'
+  renvoie_a:
+    cues:
+    - comme nous l'avons montré dans
+    - dans un travail antérieur
+    - dans une étude antérieure
+    example:
+      passage: bergson_1907_EC_s4_p102
+      quote: c'est ce que nous avons essayé de prouver, dans un travail antérieur, par l'étude des faits
+    counter_example:
+      passage: bergson_1907_EC_s3_p13
+      quote: Nous y reviendrons au cours de la présente étude.
+      why: An announcement of what follows in the same work.
+  illustre:
+    example:
+      passage: bergson_1907_EC_s3_p100
+      quote: S'il veut faire une machine, il en découpera les pièces une à une, puis les assemblera
+    counter_example:
+      passage: bergson_1888_EDIC_s2_p27
+      quote: Dans le monde moral, comme dans le monde physique, l'attraction sert à expliquer le mouvement
+      why: 'A parallel stated as true, not an image: the passage says « on ne fait pas une métaphore ».'
+    examples_more:
+    - passage: bergson_1907_EC_s3_p15
+      quote: Si je veux me préparer un verre d'eau sucrée, j'ai beau faire, je dois attendre que le sucre fonde.
+      why: The extract is « verre d'eau sucrée », not the sentence.
+    - passage: bergson_1919_ES_s1_p5
+      quote: cette traction ininterrompue, qui nous fait avancer sur la route du temps
+      why: Two images in passing, two lines; « route » illustrates « temps », « traction » illustrates « avenir ».
+    - passage: bergson_1934_PM_s7_p18
+      quote: chez l'alpiniste qui glisse au fond d'un précipice, chez des noyés et chez des pendus
+      why: Three examples, three lines; the first extract is « alpiniste ».
+    - passage: bergson_1896_MM_s2_p6
+      quote: J'appelle matière l'ensemble des images
+      why: 'Counter-example: « images » is a technical term of a definition.'
+  questionne:
+    cues:
+    - le problème de
+    - la question est de savoir
+    - faux problème
+    - pseudo-problème
+    - né d'un malentendu
+    - dépourvue de sens
+    example:
+      passage: bergson_1888_EDIC_s1_p2
+      quote: le problème de la liberté
+    counter_example:
+      passage: bergson_1900_R_s2_p37
+      quote: Quelles sont ces directions ?
+      why: A question of exposition that the next sentences answer.
+    examples_more:
+    - passage: bergson_1907_EC_s6_p31
+      quote: une question dépourvue de sens, un pseudo-problème soulevé autour d'une pseudo-idée
+      why: '`mode: recusee`.'
+    - passage: bergson_1932_2S_s3_p36
+      quote: les mystiques laissent de côté ce que nous appelions les " faux problèmes "
+      why: 'Counter-example: refers back to false problems in general.'
+  attribue:
+    example:
+      passage: bergson_1934_PM_s8_p66
+      quote: Kant n'a pas de peine à montrer que notre science est toute relative et notre métaphysique tout artificielle
+    counter_example:
+      passage: bergson_1888_EDIC_s3_p16
+      quote: l'erreur de ceux qui considèrent la pure durée comme chose analogue à l'espace
+      why: The holders are not named; no `attribue`, no `critique`.
+    examples_more:
+    - passage: bergson_1907_EC_s4_p72
+      quote: Spencer, qui a cru que l'intelligence était suffisamment expliquée quand on la ramenait à l'empreinte
+      why: The view is ascribed to Spencer, and rejected by a separate `critique`.
+    - passage: bergson_1934_PM_s10_p2
+      quote: On comprendrait mal le pragmatisme de James
+      why: Ties a Doctrine to a Personne.
+    - passage: bergson_1907_EC_s3_p81
+      quote: un des représentants les plus éminents de la doctrine, le naturaliste américain Cope
+      why: Ties a Doctrine to a Personne; « la doctrine » takes its `antecedent`.
+    - passage: bergson_1932_2S_s3_p16
+      quote: comparable à celle que les fervents de Dionysos demandaient au vin
+      why: 'Counter-example: followers of a cult, no position named; neither Doctrine nor `attribue`.'
+  critique:
+    cues:
+    - inacceptable
+    - illusion
+    - erreur
+    - dupes
+    example:
+      passage: bergson_1907_EC_s3_p43
+      quote: Mais le finalisme radical nous paraît tout aussi inacceptable
+    counter_example:
+      passage: bergson_1907_EC_s3_p87
+      quote: ce que chacune des trois grandes formes actuelles de l'évolutionnisme nous paraît apporter de positif
+      why: A partial approval.

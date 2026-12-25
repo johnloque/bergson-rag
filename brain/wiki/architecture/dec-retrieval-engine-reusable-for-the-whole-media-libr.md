@@ -23,7 +23,7 @@ Bergson-RAG is the test bench of the media library (concept-mediatheque), which 
 
 ## Choice
 
-Long-term goal, not the implementation to target now: the retrieval engine becomes generic (future `kb-core`) and Bergson's works one corpus among others. The engine moves to its own repo only when a second consumer needs it. Changes now: task-prefix-passage-ids-with-the-corpus-id, task-per-corpus-configuration-layer, task-two-level-ontology-core-and-philosophy, task-configurable-author-references-mcp-tool-texts-incl, task-corpus-id-in-the-retrieval-trace.
+Long-term goal, not the implementation to target now: the retrieval engine becomes generic (future `kb-core`) and Bergson's works one corpus among others. The engine moves to its own repo only when a second consumer needs it. Changes now: task-prefix-passage-ids-with-the-corpus-id, task-per-corpus-configuration-layer, task-two-level-ontology-core-and-philosophy, task-corpus-id-in-the-retrieval-trace.
 
 ## Alternatives
 

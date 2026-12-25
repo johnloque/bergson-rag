@@ -5,6 +5,7 @@ import {
   IconChevronRight,
   IconLoader2,
   IconMessagePlus,
+  IconListTree,
   IconPencil,
   IconSettings,
   IconTrash,
@@ -106,8 +107,8 @@ export function Sidebar() {
 
   return (
     <aside
-      className="relative flex h-screen shrink-0 flex-col gap-3 p-3"
-      style={{ width, background: 'var(--paper-2)', borderRight: '0.5px solid var(--hairline)' }}
+      className="on-dark relative flex h-screen shrink-0 flex-col gap-3 p-3"
+      style={{ width, background: 'var(--paper-2)' }}
     >
       {/* Always goes to the Presentation screen, the app's default landing
           spot once inside (docs/legacy/frontend.md) — never back to Landing
@@ -161,11 +162,24 @@ export function Sidebar() {
       <button
         type="button"
         onClick={() => navigate('/new')}
-        className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium text-white"
-        style={{ background: 'var(--red)' }}
+        className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold"
+        style={{ background: 'var(--corpus)', color: 'var(--on-corpus)' }}
       >
         <IconMessagePlus size={16} />
         Nouvelle conversation
+      </button>
+
+      <button
+        type="button"
+        onClick={() => navigate('/enquetes')}
+        className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium"
+        style={{
+          color: location.pathname.startsWith('/enquetes') ? 'var(--ink)' : 'var(--ink-2)',
+          background: location.pathname.startsWith('/enquetes') ? 'var(--paper)' : 'transparent',
+        }}
+      >
+        <IconListTree size={14} />
+        Enquêtes
       </button>
 
       <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
@@ -192,6 +206,11 @@ export function Sidebar() {
                 </button>
               ))}
 
+              {data?.conversations.length === 0 && pendingConversations.length === 0 && (
+                <p className="px-2 py-1.5 text-xs" style={{ color: 'var(--ink-2)' }}>
+                  Aucune conversation.
+                </p>
+              )}
               {(data?.conversations ?? []).map((conv) => {
                 const title =
                   conv.title ?? (conv.first_query ? deriveTitle(conv.first_query) : 'Nouvelle conversation')

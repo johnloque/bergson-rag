@@ -20,7 +20,7 @@ The new direction is set:
 - generation and interpretation move to the agent (Claude Code, or OpenCode for app users);
 - the repository holds no LLM code; local models remain an option through OpenCode;
 - the service becomes retrieval-only and gets an MCP server;
-- a passage-anchored ontology adds a graph channel.
+- the agent builds, for each question, a passage-anchored graph that traces its reasoning.
 
 The phases are in [`docs/ROADMAP.md`](docs/ROADMAP.md). A trial MCP server is
 the first piece of the new architecture.
@@ -45,14 +45,14 @@ the first piece of the new architecture.
 
 - **Unstable ids.** Paragraph and chunk ids are sequential, so any corpus correction shifts them.
   Stable ids come first in the plan.
-- **Small question set.** 40 typed questions, not all retrieved passages judged yet: the differences
-  measured between configurations remain provisional.
+- **Small question set.** 40 typed questions, 3 to 9 per type; most grades are an agent's, checked by the
+  user on samples.
 - **No standalone HTTP search.** The API creates a conversation turn for every search; only the MCP trial
   server searches without storing anything.
 - **Editions.** The text comes from UQAC reprints while page numbers follow Gallica facsimiles; not yet
   checked against the facsimiles.
 - **Unsupported questions.** Questions that span several works or concern relations between concepts
-  are not well served yet; the graph channel targets them.
+  are not well served yet; the agent harness of phase 7 targets them.
 
 Details per component: [`docs/components/`](docs/components/).
 
@@ -87,9 +87,8 @@ Requires Docker, `uv` and `git`. `make quickstart` does the following:
 The code is under the MIT license (see [`LICENSE`](LICENSE)).
 
 Bergson died in January 1941, so his works have been in the public domain in France since 2012. The
-digital text comes from the UQAC "Classiques des sciences sociales", whose terms of use have not been
-checked yet. Redistributing the derived corpus therefore waits for that check. This is not legal
-advice.
+digital text comes from the UQAC "Classiques des sciences sociales", and the project treats
+the derived corpus as public domain. This is not legal advice.
 
 ## Contributing
 

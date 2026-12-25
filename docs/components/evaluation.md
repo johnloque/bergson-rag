@@ -133,7 +133,7 @@ Details: `rule-read-replay-statistics` and `dec-sampled-blind-review` in `brain/
 - **Steps.**
   - Priorities (decided on 2026-12-04): P0 retrieval metrics with intervals (phase 1), P1 judge-free
     trace metrics (phase 4); P2 claim-level citation support and P3 per-question rubrics stay leads.
-  - Phase 1: the questions and the 4-configuration baseline are done; the pooled judgments remain.
+  - Phase 1: the questions and the 4-configuration baseline are done, with every pooled passage judged.
 
 ## Open questions
 

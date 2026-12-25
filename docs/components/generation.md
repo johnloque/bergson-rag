@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-09. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-24. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -35,18 +35,62 @@ Kept from the v0 code:
   exist, no fabricated title, no title/year mismatch. They form the basis of judge-free citation
   checks (see `evaluation.md`).
 
-Answer method (revised 2026-12-11 after S11): `.claude/skills/dissect/SKILL.md`. It names no author:
-the corpus tools give the author, the works and the language. It calls only the corpus tools the agent
-actually has: the skill says when a kind of tool helps, each tool's description
-says how, so later tools (lookup_terms, word grouping, graph) need no rewrite; today that means `search`
-and `read_span` only. Steps: triage setting the number of sub-questions, the raw question first, framing
-(problem, rejected framings, background, terms, history of each notion), one pass of 0 to 4
-sub-questions (5 searches at most, no second round), at most 10 passages ranked by how directly each
-answers and listed before the answer (which cites them in the order of its argument), admitting when
-the corpus is silent, then the answer. Reading rules
-from the history of philosophy: who speaks, place in the argument, notions read in order of publication,
-implicit interlocutors given as context and never as evidence, no anachronism, tensions stated. The
-answer ends with the ranked passage ids and the path that led to each one (which query, which notion).
+Answer method, as of v4 (2026-12-17; v5 to v7 below): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
+`eval/harness/dissect_v3.md` as the point of comparison. It names no author and calls only the corpus tools the
+agent has. Beside `search`, four tools are served (decided on 2026-12-18, see `architecture.md`): the type
+of each question tells the agent which of `uses_by_work`, `cooccurrence`, `lexical_field` and `sort_uses` helps.
+`lexical_field` returns words only. The others return leads: not quotable until read, nothing to account for, and a limit of 40 calls apart from the searches. To follow a notion across
+works, the default order is `lexical_field`, `uses_by_work`, `sort_uses` if needed, then `search` work by work. Steps: type the question (nine types, brain note dec-query-typology-graph), open the trace with
+`write_trace`, search the question as typed, frame it, unfold the skeleton one level at a time (each
+`search` carries the trace_id and up to four queries, each with the question it serves; a
+passage whose text an earlier call of the trace gave comes back without it, `text_in` naming that call, and
+`read_span` gives it again if it is no longer in context), extract at reading the relations the passages
+state under an explicit cue, write the agent's moves signed as interpretation, one `write_trace` per
+level, every returned passage used or set aside with a reason, at least one counter-check written
+against the answer that forms, natural stop or 40 searches, then
+the answer from the trace: ranked passages first, then problem, the author's reasons with verbatim
+quotes, tensions and what the counter-check found, silences and inferences marked as such. The reading
+rules of v3 stay, plus one: a distinction the question names may be the commentators' and not the
+author's. First run: C01, 7 calls, natural stop, every write accepted at first try. Second run, in an
+isolated session with the harness tools: 10 searches, the three passages missed the first time cited, but
+`lexical_field` and `sort_uses` not called, and a search of four queries cut to a preview by Claude Code
+(fixed since). After it, on 2026-12-21: `sort_uses` is to be run before a move states that a word has several
+uses, and the server checks one question per work (type 4), a passage read in each of these works, no question left
+open at a natural stop, and five passages at most per reason to set aside.
+These checks held on their first real runs, the comparison with v3 (2026-12-21, three questions, blind reading by
+the user, rule in `eval/harness/comparison_plan.md`, runner `eval/scripts/run_harness.py`): undecided on the
+answers (one clear preference for v4, one slight for v3, one tie); v4 is kept for its trace and its coverage (47
+passages cited against 28), at 2.4 times the cost. `lexical_field` was never called.
+
+**Dissect v5** (2026-12-21, brain note dec-more-philosophical-dissect) replaced v4;
+v4 is frozen in `eval/harness/dissect_v4.md`. What changes:
+
+- before reading, the agent notes with each question what it expects and what would deny it (`expects`); after each
+  level, a report of astonishment (move `astonishment`) says what surprised it and what becomes of the questions;
+- the tree starts from the problem, in general philosophical questions; questions per work come below;
+- `lexical_field` from a term is the way into the corpus, through the everyday synonyms of the question's words; from a
+  concept, it characterises the author's actual use by the words around it. `sort_uses` then tells uses apart;
+- a query is never a sentence remembered from the texts; the author's writing is attended to on every question;
+- the answer is carried by a thesis: problem, decisive distinction, consequences, difficulty left, with two or three
+  quotes analysed.
+
+Blind test against v4 (`eval/harness/comparison_plan_v5.md`, C07 and C05): v5 slightly preferred on both, for the way it
+states the problem, at a similar or lower cost. `lexical_field` is called in both modes; what it brings is not established.
+
+**Dissect v6** (2026-12-24, brain note dec-reports-on-the-texts-not-on-the-agent) is v5 reworded, frozen in `eval/harness/dissect_v6.md`.
+v5 is frozen in `eval/harness/dissect_v5.md`. Since 2026-12-22 the API refused v5 on Opus 5.5 as a request for the model's own
+reasoning. Everything written in the trace now bears on the texts: a `hypothesis` with each question instead of `expects`,
+and a report of what is astonishing in the passages in the light of the hypotheses, not of what surprised the agent. Its
+sessions start on Opus 5.5 and 5.6; one whole session was run, on Opus 5.6 (C09, 2026-12-24), without a refusal. Its
+reports opened two questions, judged legitimate by the user; none was reworded.
+
+**Dissect v7** (2026-12-24, brain note dec-trace-format) is the skill in use: v6 with a complete trace, described in
+[architecture.md](architecture.md). The agent gives a verdict on each hypothesis, names the words and leads a query or a
+question starts from, takes up the settled children in the answer of their parent, and records its page before giving it.
+Tried on two short capped sessions on Opus 5.6 (0.53 $ and 0.48 $) and on the first call on Opus 5.5: no refusal. One
+whole session on Opus 5.6 (C09, 184 s, 1.36 $): a verdict on each of its 11 questions, the page recorded, no child left
+out, but no link declared. The server has since noted by itself the words a query says again, and the terms already looked into
+(`repeated_words`, `repeated_terms`).
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -82,8 +126,35 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   not told, and never cited sentence by sentence. Which local model is good enough is unmeasured; the test
   waits for a Mac mini with 48 GB.
 
+- **The API may refuse a skill for its wording**: v3 to v5 were refused on Opus 5.5 from 2026-12-22. v6 ran one
+  whole session on Opus 5.6, v7 one and two short ones; on Opus 5.5 both were only probed up to their first tool call.
+- **Declared links may be missing**: the server checks the words and leads that the agent says it takes up, it cannot see
+  those left undeclared. On C09, v7 declared none. Words said again, inflected forms included, are noted by the server; a word
+  turned into another (*conventionnel*, then *convention*), or the lead a question starts from, is lost if the agent does not name it.
+- **The page is written twice**: once in the trace, once for the user, who might get a different text. The runner compares
+  the two; the server cannot. Both trials gave the same text.
+
 ## To implement
 
+- Agent harness (phase 7, started on 2026-12-17). Queries get one of nine types: locate (a passage, a work or a
+  bibliographic fact), define, qualify a notion, follow a notion across works, relate two notions, follow an image,
+  reconstruct a problem, confront another author, transpose. A graph of dependencies between types gives the skeleton
+  of the question tree, which sets the depth of the loop and the budget; it opens a type only when the sub-question
+  needs it, never unfolds a type twice on one path, and the readings may reshape the tree. Only locating runs
+  without a loop. Trees of the ten S9 questions were unfolded on paper with proposed budgets for the user's
+  judgement (`eval/harness/typology_trees.md`); the user judged them very relevant. In the beta the tree is built
+  level by level, each level steered by the calls of the previous one, until a natural stop (no new cited passage,
+  no new question) or a hard limit of 40 searches, one per query (a `search` takes up to four); a counter-check can be inserted in any node, at least one per tree.
+  Tree structures, calls and a one-click satisfaction signal are kept, to plan production: an a priori tree pruned
+  by the agent under a budget of about 20 calls (decided on 2026-12-17). The trace is in place (decided on
+  2026-12-17, see `architecture.md`): the agent writes, through `write_trace`, the question tree rooted in the
+  user's question, the relations the passages state (each quote checked against a passage a traced call
+  returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
+  this loop (above).
+- The display of the inquiry is built (page `/enquetes`, see `architecture.md`): the user's unaided reading of C09
+  remains. Then charts of the lexical tools.
+- Discussing an answer with the agent: the trace is closed and takes its answer only once, so an objection has nowhere to
+  go yet; method open.
 - Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.

@@ -9,10 +9,14 @@ generated: true
 | Task | Priority | Status | Milestone | Summary |
 | --- | --- | --- | --- | --- |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
-| task-propose-the-ontology-schema-with-a-problem-type | p1 | todo | ms-phase6-ontology | Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. |
-| task-expose-the-grouping-of-words-around-a-concept-as-a | p2 | todo | ms-phase7-graph-channel | Over-represented words around a concept, grouped by fastText kinship, each group usable as a field; after S10 is judged. |
-| task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-graph-channel | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |
-| task-configurable-author-references-mcp-tool-texts-incl | p2 | todo |  | Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. |
-| task-corpus-id-in-the-retrieval-trace | p2 | todo |  | Every traced call records the corpus_id it searched. |
-| task-per-corpus-configuration-layer | p2 | todo |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |
-| task-two-level-ontology-core-and-philosophy | p2 | todo |  | A core media-library ontology plus a philosophy extension that describes the history of thought in general, not Bergson. |
+| task-compute-the-termes-from-salient-nouns | p1 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
+| task-display-the-inquiry | p1 | doing | ms-phase8-interface | Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. |
+| task-collect-beta-data-on-trees-calls-and-satisfaction | p2 | todo | ms-phase7-agent-harness | Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. |
+| task-discuss-an-answer-with-the-agent | p2 | todo | ms-phase7-agent-harness | The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. |
+| task-retrieval-tool-docs-path-to-each-passage-and-seman | p2 | todo | ms-phase7-agent-harness | Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. |
+| task-bring-the-other-screens-up-to-the-new-look | p2 | todo | ms-phase8-interface | Presentation, guide, sources and search only got the new colours and fonts; narrow screens never checked. |
+| task-charts-of-the-lexical-tools | p2 | todo | ms-phase8-interface | Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits. |
+| task-check-assistant-ui-with-the-current-frontend-stack | p2 | todo | ms-phase8-interface | Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. |
+| task-replace-the-chat-shell-with-assistant-ui | p2 | todo | ms-phase8-interface | Threads, composer and streaming on assistant-ui, fed by a FastAPI data stream endpoint; one component per retrieval tool. |
+| task-per-corpus-configuration-layer | p2 | doing |  | One configuration per corpus: language, linguistic tools, segmentation rules, reference format. |
+| task-render-the-tool-widgets-through-mcp-apps | p3 | todo | ms-phase8-interface | Optional: same widgets in Claude Desktop and in the app, through a restricted host route. |

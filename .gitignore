@@ -23,11 +23,15 @@ models_cache/
 
 # SQLite persistence (src/api/db.py) — runtime state, not source
 data/app.db
+data/backups/
 data/app.db-journal
 data/app.db-wal
 data/app.db-shm
 # Retrieval replay history (eval/scripts/run_replay.py); reports are versioned
 data/eval.db*
+
+# Background MCP server (make mcp): log and pid
+data/mcp/
 
 # Notebooks
 .ipynb_checkpoints/
@@ -52,3 +56,15 @@ docs/audit/
 docs/legacy/
 # Spike S11 agent runs (eval/scripts/run_s11.py): transcripts, rerun from the report
 data/s11/
+
+# Working sheets of the reviews and extractions
+eval/s4/input_*.md
+eval/s4/review_*.md
+eval/s9/input_*.md
+data/s9_calls.jsonl
+data/s9_agent_calls.jsonl
+# Agent traces (dec-trace-format): local working data
+data/traces/
+
+# Harness comparison runs (local working data)
+data/harness/

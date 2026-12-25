@@ -1,47 +1,57 @@
 ---
 type: hot
-updated: 2026-12-14
+updated: 2026-12-25
 ---
 
 # Hot context
 
-## Done 2026-12-02/11
-- Corpus pinned at bergson-synoptique 039143d (2,164 chunks); generation via OpenCode or Claude Code
-  (dec-two-generation-backends). Replay: `uv run --group eval python -m eval.scripts.run_replay`
-  (exp-s7-eval-tool), 40 questions in eval/questions.yaml (rule-read-replay-statistics).
-- S5 passed (exp-s5-mcp, dec-whole-passages); S1: Qdrant stays (dec-store-interface); S10 passed (PR #88);
-  S8 waits for hardware (q-hardware). Graph: dec-ppr-propagation, dec-ppr-modes, dec-vector-roles.
-- S11 merged (PR #90, exp-s11-agent-query-strategy, dec-dissect-skill): dissect v3 nDCG@10 0.867 vs 0.752.
-  Not yet decided: split dissect (advised: no).
-- dec-retrieval-engine-reusable-for-the-whole-media-libr (proposed): four tasks in order, see Next step.
-
-## Done 2026-12-13/14
-- Stable passage ids (dec-stable-passage-ids): bergson_1907_EC_s3_p15; scripts/migrate_ids.py rewrites stored ids.
-- dec-sampled-blind-review: random blind review of 20 accepted (kappa 0.62); targeted review of the 20 passages
-  weighing most on rerank vs hybrid done by the user (16/20 agree, kappa 0.73).
+## Done
+- Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
+- Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
+- S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/pooled-judgments, PR #86, worktree bergson-rag-wt-pooled)
-- Phase 1 reached: every pooled passage judged in questions.yaml with its origin (eval/scripts/merge_judgments.py);
-  replay 20261214T152929Z in 260 s: hybrid_rerank nDCG@10 0.840, MRR@10 0.940; the rerank gain over hybrid is
-  significant and robust to the agent's grading errors. PR #86 ready for review.
-- This worktree has no data of its own: data/processed/* are symlinks to the main worktree; pass
-  `--db ../bergson-rag/data/eval.db` to the replay and the simulation. Qdrant runs in Docker (docker compose up -d qdrant).
+- Phase 1 reached: every pooled passage judged, with its origin (dec-sampled-blind-review). Replay 20261214T152929Z:
+  hybrid_rerank nDCG@10 0.840, MRR@10 0.940. The user's 20 targeted grades are in. main merged on 2026-12-25.
+
+## The inquiry in the interface
+- task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the
+  third mock-up (data/harness/C09-v6-maquette-3.html, untracked, drawn on the older trace t-20261224-ac11aa02).
+  Built: four read-only API routes, page /enquetes, components in frontend/src/inquiry/ (dec-standalone-graph-component).
+  421 Python and 163 frontend tests pass; the 15 local traces open.
+- After the user's first look: functions good, look redone (frontend-design skill, one hue per voice), terms clickable
+  everywhere, `repeated_terms` noted by the server (dec-trace-format), analyses computed on request (/lexicon).
+
+## Merged in main (PR #92 to #104, all but #93, redone since)
+- Ontology: schema v2 tested on passages 21-30, agreement 0.81 between two runs, 25 lines right of 29
+  (dec-ontology-v2-terms-and-affinity). Never ask for another review sheet (dec-no-more-line-by-line-review-by-the-user).
+- Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
+  (dec-token-vectors-sort-the-uses-of-a-term); terms matched at query time (dec-term-inventory-matched-at-query-time).
+- Four lexical tools served (dec-separate-harness-tools). lexical_field: grouping threshold not validated.
+- Dissect v7 and trace format 2 (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
+  agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
+
+## Other branches
+- feat/assistant-ui-chat: chat on a replayed session; merged only after its step 4, the real agent.
 
 ## Next step
-- After #86 is merged: phase 0 spikes left (S2, S3, S4 under way, S6, GLiNER), then phase 3 (Store, p95 under 1.5 s;
-  rerank p95 is 4.3 s).
+- New look: "excellent starting point" (user). Left on C09: the unaided reading (criterion in task-display-the-inquiry).
+- Frontend: one short branch per subject, each from main: feat/assistant-ui-chat first (streaming trial, then
+  dec-assistant-ui-chat-shell, still proposed), feat/lexical-charts, style/app-screens. Also task-trace-metrics.
+- To watch: v7 declares no lead yet; v5 cites fewer works than v4; what lexical_field brings is not established.
+- Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
+  read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
+- Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
+  (G2 >= 50, ratio >= 3). Whole passages may be committed (dec-corpus-in-the-public-domain).
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.
 - Search p95 with reranker is 4.1 s on 40 questions; phase 3 targets 1.5 s.
-- tests/test_indexing.py writes to the real Qdrant collection; a separate test collection would be safer.
-- One unidentified flaky frontend test (1 failure in 10 runs).
+- tests/test_indexing.py writes to the real Qdrant collection: always pass --ignore. One model-loading pytest at a time. One flaky frontend test, not identified (failed once in 11 runs on 2026-12-24).
 
-## Open questions to settle first
-- Validate dec-opencode-providers; q-claude-code-local-invocation; q-judge-value-with-agent;
-  q-ontology-schema-validation; q-review-budget; q-corpus-license; q-local-model-tool-loop;
-  q-lexical-resource-license.
+## Open questions
+- dec-opencode-providers to validate; q-claude-code-local-invocation; q-judge-value-with-agent;
+  q-mcp-apps-python-host; q-local-model-tool-loop; q-lexical-resource-license.
 
 ## Read first
-- PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends,
-  dec-retrieval-first-eval, dec-stable-passage-ids, dec-vector-roles, dec-ppr-propagation.
+- PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends, dec-retrieval-first-eval, dec-ontology-v2-terms-and-affinity, dec-stable-passage-ids, dec-vector-roles, dec-query-time-reasoning-graph, dec-trace-format.

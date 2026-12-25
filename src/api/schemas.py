@@ -252,3 +252,62 @@ class ConversationListResponse(BaseModel):
 
 class RenameConversationRequest(BaseModel):
     title: str = Field(min_length=1)
+
+
+class TraceHeading(BaseModel):
+    """One line of the list of inquiries. `format` is null for a trace older than format 2."""
+
+    trace_id: str
+    question: str
+    created: str
+    agent: str | None
+    format: int | None
+    state: Literal["answered", "closed", "unfinished"]
+    questions: int
+    calls: int
+
+
+class TraceListResponse(BaseModel):
+    traces: list[TraceHeading]
+
+
+class TracePassage(BaseModel):
+    """The reference of a passage; `pages` is null when the index does not give it."""
+
+    work_id: str
+    work_title: str
+    work_year: int | None
+    text_title: str | None
+    text_year: int | None
+    pages: str | None
+
+
+class TraceResponse(BaseModel):
+    """`trace` is the stored file, unchanged: a field it lacks was not recorded. `computed` is what
+    the API works out for the display (`src/trace/view.py`)."""
+
+    trace: dict
+    computed: dict
+    passages: dict[str, TracePassage]
+    works: dict[str, str]
+    passages_available: bool
+
+
+class PassageMark(BaseModel):
+    kind: Literal["answer", "inquiry"]
+    start: int
+    end: int
+
+
+class TracePassageText(BaseModel):
+    passage_id: str
+    text: str
+    marks: list[PassageMark]
+
+
+class LexicalAnalysis(BaseModel):
+    """An analysis the reader asked for; the agent of the inquiry did not see it."""
+
+    tool: str
+    arguments: dict
+    result: dict

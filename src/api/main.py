@@ -33,6 +33,7 @@ from src.api.dependencies import (
     get_reranker,
     get_sparse_embedder,
 )
+from src.api.lexicon import router as lexicon_router
 from src.api.schemas import (
     ChunkNeighborsResponse,
     ChunkNeighborSummary,
@@ -51,6 +52,7 @@ from src.api.schemas import (
     SetChunkIdsResponse,
     TurnDetailResponse,
 )
+from src.api.traces import router as traces_router
 from src.ids import parse_passage_id, passage_id
 from src.paragraph_chunk_map import resolve_chunk_ids
 from src.retrieval.confidence import retrieval_confidence_tier
@@ -79,6 +81,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(traces_router)
+app.include_router(lexicon_router)
 
 
 @app.post("/retrieve", response_model=RetrieveResponse)

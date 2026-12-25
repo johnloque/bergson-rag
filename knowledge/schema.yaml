@@ -1,0 +1,209 @@
+# Ontology schema v2: written definitions (step 1 of the MATTER cycle).
+# Decision: brain/wiki/ontology/dec-ontology-v2-terms-and-affinity.md
+# Protocol: brain/wiki/ontology/dec-schema-canonicalisation-protocol.md
+#
+# Generic: no author, no corpus, no language. Cue words, examples and counter-examples belong to each
+# corpus's annotation guide (knowledge/<corpus>/annotation_guide.yaml), checked against this file by
+# tests/test_schema.py.
+# `level`: core (any text of the media library) or history_of_thought.
+# `source`: text (extracted from passages), metadata (corpus configuration) or computed (by a script).
+# "The author" is the author of the text the passage belongs to.
+
+version: 2
+status: draft
+
+# Guiding principle: what is fixed beforehand is the few operations a text performs, never its vocabulary.
+# The graph finds passages; the reader and the agent interpret them. When two types or relations are hard to
+# tell apart, they are merged: a vaguer graph is better than a wrong one.
+extraction_rules:
+  - Precision before recall. When in doubt, extract nothing; a passage with no line is a normal result.
+  - The extractor only highlights. Every end of a relation is made of words of the passage, copied exactly; it
+    names, rephrases and identifies nothing.
+  - An end is the shortest phrase of the passage that names the thing, without its relative clause or its
+    framing ("the climber", not "the climber who slips"). The quote keeps the rest.
+  - A phrase that points to something the passage and its neighbours do not identify ("the new conception") is no
+    end, so a relation that needs it is not extracted.
+  - Without an explicit cue in the passage, a line is at best suggested, never attested.
+  - Neighbouring passages may be read to resolve an anaphora ("the former"); the end keeps the words of the
+    passage, and `antecedent` the words they stand for, with their passage.
+  - Connectives (therefore, for, since) prove no inference; arguments and the author's own theses are not
+    extracted.
+
+evidence:
+  # One line of evidence.jsonl per passage, relation and extraction run.
+  fields: [relation, mode, from, to, passage, quote, locuteur, rapporte, indice, run, model, prompt_hash]
+  ends: >-
+    `from` and `to` are {type, words}, plus `antecedent: {passage, words}` when needed, or {type: Passage} for
+    the passage itself. A script groups ends of the same type by lemma; the grouping is recomputed, so it is
+    always reversible.
+  locuteur:
+    auteur: The author asserts the content in their own name, including through a voice they stage to make
+      their own point (an imagined speaker, a character).
+    rapporte: The author sets out someone else's view, named or anonymous. `rapporte` copies the words that name
+      the holder, when the text does; `indice` keeps the cue.
+  locuteur_rules:
+    - Quotation marks do not settle the locuteur; cues of reported speech do.
+    - A reported view the author goes on to reject keeps `rapporte`; the rejection is a separate `critique`
+      with `auteur`.
+    - An `attribue` line whose extract states the view keeps `rapporte`, since the view is the holder's.
+
+# Ends that are not entities: they have no identity beyond their passage and are never merged.
+ends:
+  Passage: The passage the line belongs to.
+  Extrait: Words of the passage (an image, a question, a view, a reference). Two extracts are brought together
+    only through the terms, persons and doctrines they share.
+
+types:
+  Oeuvre:
+    level: core
+    source: metadata
+    definition: A work as a unit of creation, independent of language and edition. A text published inside an
+      anthology is a work of its own, part of the anthology.
+    not: A chapter or section of a work, which is a passage range of a Version.
+  Version:
+    level: core
+    source: metadata
+    definition: The text of a work in one language and one state (LRMoo F2 Expression). A passage is a fragment of
+      a version.
+    not: A reprint with another pagination, which is another Édition of the same version.
+  Edition:
+    level: core
+    source: metadata
+    definition: A publication of a version, which fixes the pagination cited in answers.
+    not: The text itself, which is the Version.
+  Terme:
+    level: core
+    source: text
+    definition: A word or phrase that the corpus defines at least once, absolutely (`mentionne` in
+      mode definition) or relatively to another term (`affinite`), or a noun a script finds unusually frequent in one section
+      of the corpus (dec-ontology-v2-terms-and-affinity). It is a lexical form with its variants, not a meaning. Its senses are not told
+      apart; they show in its definitions and affinities, work by work.
+    not: A word that meets none of these conditions. It stays searchable, but is no node.
+  Personne:
+    level: core
+    source: text
+    definition: A real human individual named in the text.
+    not: A fictional or legendary character, even one the author makes speak.
+  Doctrine:
+    level: history_of_thought
+    source: text
+    definition: A position named as such, or the group named as holding it (school, movement, followers, a field
+      speaking through its practitioners). The content and its holders are one node.
+    not: A state, a practice or a faculty that nobody holds as a position, which can only be a Terme; a thinker
+      named alone, who is a Personne.
+
+relations:
+  # --- metadata ---
+  auteur_de:
+    level: core
+    source: metadata
+    domain: [Personne]
+    range: [Oeuvre]
+    definition: The person created the work.
+    not: The editor of an edition.
+  partie_de:
+    level: core
+    source: metadata
+    domain: [Oeuvre]
+    range: [Oeuvre]
+    definition: A work published inside another (a text in an anthology).
+    not: A chapter of a book.
+  version_de:
+    level: core
+    source: metadata
+    domain: [Version]
+    range: [Oeuvre]
+    definition: The version is a text of the work.
+    not: A commentary on the work, which is another work.
+  edition_de:
+    level: core
+    source: metadata
+    domain: [Edition]
+    range: [Version]
+    definition: The edition publishes the version and gives its pagination.
+    not: A translation, which is another Version.
+
+  # --- computed, never extracted, never evidence ---
+  proche_de:
+    level: core
+    source: computed
+    domain: [Terme]
+    range: [Terme]
+    definition: Ordinary-language proximity, from word vectors.
+    not: A proximity stated in a passage, which is `affinite`.
+
+  # --- extracted ---
+  affinite:
+    level: core
+    source: text
+    domain: [Terme, Doctrine, Personne]
+    range: [Terme, Doctrine, Personne]
+    same_type: true
+    symmetric: true
+    attributes: {mode: [identite, analogie, parente, difference, opposition]}
+    definition: The passage defines two entities of the same type relatively to each other, with both present in it.
+      Neither needs to be known beforehand; the line is enough to create both terms.
+    modes:
+      identite: The text takes one for the other (in other words, that is to say, which amounts to the same).
+      analogie: The text likens them, or states a parallel between them, without taking one for the other.
+      parente: The text ties them (kinship, dependence of one on the other, common origin) without likening them.
+      difference: The text distinguishes them or denies their likeness. The default when it is not clear that they are
+        contraries. The kind of difference (of nature, of degree) is left to the quote.
+      opposition: The text makes them contraries, or forces or movements in opposite directions.
+    not: Two words that merely occur together; an image and what it makes grasped, which is `illustre`.
+  # Weights of the links: brain/wiki/ontology/dec-ppr-propagation.md
+  mentionne:
+    level: core
+    source: text
+    domain: [Passage]
+    range: [Terme, Personne, Doctrine, Oeuvre]
+    attributes: {mode: [simple, definition]}
+    mode_range: {simple: [Personne, Doctrine, Oeuvre], definition: [Terme]}
+    definition: The passage names the entity.
+    modes:
+      simple: It names it, at whatever length. For a term, this is computed by a script from its forms and never
+        extracted; it says nothing of whether the passage is about the term.
+      definition: It states what the term means or what the thing it names is; the quote holds the words of the
+        definition. The line is enough to create the term.
+    not: As a definition, a reference back to one given elsewhere, or a property among others.
+  renvoie_a:
+    level: core
+    source: text
+    domain: [Passage]
+    range: [Extrait, Oeuvre]
+    definition: The author sends the reader to another place for the point at hand. The extract keeps the words of the
+      reference; its target is resolved outside the extraction.
+    not: An announcement of what follows in the same work.
+  illustre:
+    level: history_of_thought
+    source: text
+    domain: [Extrait]
+    range: [Terme]
+    definition: The extract is an example, metaphor, comparison or thought experiment the author uses to make the term
+      grasped. One line per image, a metaphor in passing included. The line creates no term; without a definition or affinity elsewhere, the target stays a plain word.
+    not: A parallel the author states as literally true; an image of an idea that no word of the passage names.
+  questionne:
+    level: history_of_thought
+    source: text
+    domain: [Passage]
+    range: [Extrait]
+    attributes: {mode: [posee, recusee]}
+    definition: The passage poses a question or problem to work on, or declares it false, ill-posed or meaningless.
+      The extract holds the words of the question.
+    not: A question of exposition that the next sentences answer; a reference back to a problem posed earlier.
+  attribue:
+    level: history_of_thought
+    source: text
+    domain: [Extrait, Doctrine]
+    range: [Personne, Doctrine]
+    definition: The author ascribes the view stated in the extract to a named holder, or ties a doctrine to a person
+      (who holds it, founded it or belongs to it; the quote says which).
+    not: A view whose holders are not named; a view of the author; a person and a doctrine merely named in the same
+      passage; a doctrine ascribed to another.
+  critique:
+    level: history_of_thought
+    source: text
+    domain: [Passage]
+    range: [Personne, Doctrine]
+    definition: The author rejects or judges false the position of a named target.
+    not: The rejection of a view whose holder is not named; a partial approval, with no judgment of rejection.

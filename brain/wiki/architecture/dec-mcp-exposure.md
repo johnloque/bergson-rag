@@ -5,7 +5,7 @@ title: Expose the corpus to the agent through MCP
 summary: MCP tools search, read_span, neighbors, list_works; stdio first, bounded results with citation strings.
 status: active
 created: 2026-12-02
-updated: 2026-12-07
+updated: 2026-12-18
 verified: partial
 verified_on: 2026-12-07
 entities:
@@ -26,3 +26,5 @@ justified_by:
 ---
 
 Keep 3-4 tools and k <= 10; result size is set by dec-whole-passages. The trial server has `search` and `read_span`; `neighbors` and `list_works` come in phase 4. Claude Code works over stdio (exp-s5-mcp); the second client, OpenCode, is checked in spike S8.
+
+2026-12-18: the tool list is now that of dec-separate-harness-tools; `neighbors` and `list_works` are dropped.

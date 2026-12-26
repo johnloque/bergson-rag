@@ -850,6 +850,7 @@ def test_the_answer_comes_once_after_the_stop(service):
         (page("Rien.", passages=["bergson_1934_PM_s4_p10"]), "returned by no call"),
         (page("Rien.", passages=[PURE.passage] * 2), "same passage twice"),
         (page(f"« Cet autre état » [{PURE.passage}]"), "in no passage cited"),
+        (page("Le début seul."), "the page cites 0 of the 1 passages"),
     ):
         assert expected in problems(service, trace_id, answer=answer)
     assert service.write(trace_id, answer=good)["answered"]

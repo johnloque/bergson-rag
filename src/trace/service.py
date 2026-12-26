@@ -575,6 +575,15 @@ class TraceService:
                     for p in answer.passages if p not in returned["all"]]  # fmt: skip
         if len(set(answer.passages)) < len(answer.passages):
             problems.append("passages: the same passage twice")
+        # A page holds every paragraph; an agent once sent its first two, and it is kept only once.
+        page = " ".join(part.text for part in answer.parts)
+        ranked, absent = len(answer.passages), [p for p in answer.passages if p not in page]
+        if len(absent) * 2 > ranked:
+            problems.append(
+                f"the page cites {ranked - len(absent)} of the {ranked} passages "
+                f"said to answer best, {', '.join(absent)} left out: send the whole page, "
+                "every paragraph in `parts`, each passage with its id; it is recorded only once"
+            )
         for number, part in enumerate(answer.parts, 1):
             problems += [
                 f"part {number}: rests on unknown {r}" for r in part.rests_on if r not in known

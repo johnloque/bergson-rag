@@ -6,7 +6,7 @@ summary: 'One trace per question: verified relations of the text apart from sign
   a tree rooted in q0, calls logged by the server; JSON in beta.'
 status: active
 created: &id001 2026-12-17
-updated: 2026-12-26
+updated: 2026-12-27
 decided_on: *id001
 verified: checked
 verified_on: *id001
@@ -71,3 +71,5 @@ Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display throug
 2026-12-24, wanted by the user: the server also notes in `repeated_terms` the terms put to an earlier lexical call that a query says again (`term`, `calls`, `as` for an inflected form). Unlike `repeated_words`, the terms of the user's question count: the agent chose to look into them. On C09 v7 the only query that says "fictif" again is the user's question word for word, which the display says.
 
 2026-12-26, format 3 (dec-every-sub-question-says-what-it-starts-from): every new question is created by one `raises` move resting on one starting point, a passage, a lexical result (`call`, and a `word`, `work` or `group`) or an earlier conclusion. `origin` and `from_leads` are no longer written.
+
+2026-12-27, agreed with the user after conversation 7 showed only two paragraphs: in t-20261226-1703ade2 the agent recorded the beginning of its page, the only one kept, and said so in its last message, which nobody relayed. The server now refuses a page that cites fewer than half of the passages it ranks (7 of 7 missing there, 1 at most in the eight other pages). A page without its end may still pass; in the chat, where the agent is stopped once its page is recorded, the rest would then be lost. The trace is untouched; the conversation holds the whole answer (`partial_page` in its part `run`).

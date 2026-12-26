@@ -106,7 +106,9 @@ traces have no `format` and stay readable, an absent field meaning "not recorded
   that judges several questions gives each its note and, unless `open`, its evidence. The last verdict holds. A natural stop
   needs one for each answered question that has a hypothesis;
 - `answer`, once, after the stop: the ranked `passages`, and the page in `parts`, each with the moves it rests on. The
-  server finds the passage of each quote (`src/trace/citations.py`) and refuses a quote that no cited passage holds.
+  server finds the passage of each quote (`src/trace/citations.py`) and refuses a quote that no cited passage holds. It also
+  refuses a page that cites fewer than half of the passages it ranks: an agent once sent only its first two paragraphs. A
+  page that lacks only its end may still pass.
 
 Since format 3 (`"format": 3`, 2026-12-26) every new question, counter-checks included, says what it starts from. It is
 created by exactly one `raises` move of the same call, whose `note` says what there calls for the question and whose

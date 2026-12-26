@@ -46,6 +46,7 @@ Criterion in task-make-the-questions-of-the-tree-follow-from-one-ano, written be
 - Starting points: nine passages, one conclusion, no tool result. No sub-question searched before its parent. The tree is smaller on C09.
 - Every quote with an id is exact in both v8 answers. The API refused neither session.
 - C09 v8 cites one work less (1907).
+- Cavalcade v8 recorded only the first two paragraphs of its page, with one inexact quote without id. The blind page came from the whole final message, so the preference stands (dec-trace-format, 2026-12-27).
 
 ## Limits
 

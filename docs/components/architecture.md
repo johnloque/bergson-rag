@@ -95,7 +95,7 @@ traces have no `format` and stay readable, an absent field meaning "not recorded
 - a call of a lexical tool keeps its answer (`result`: words, groups, counts, extracts) and, optionally, what is looked
   for in the texts (`looking_for`). These tools refuse a call without `trace_id` and `question_id`;
 - a query or a lexical call names the words it takes from an earlier lexical call (`from_words`: word and call id), a
-  question the leads it starts from (`from_leads`: passage and call id). The server checks that the call returned them; it
+  question, in format 2 only, the leads it starts from (`from_leads`: passage and call id). The server checks that the call returned them; it
   cannot tell whether they were the cause, nor whether a link is missing;
 - `repeated_words`, noted by the server: words an earlier lexical call returned and that the call says again, those of the
   user's question excepted: in the same form, or in an inflected one (`as`: *systèmes* for *système*) when the lexical
@@ -107,6 +107,19 @@ traces have no `format` and stay readable, an absent field meaning "not recorded
   needs one for each answered question that has a hypothesis;
 - `answer`, once, after the stop: the ranked `passages`, and the page in `parts`, each with the moves it rests on. The
   server finds the passage of each quote (`src/trace/citations.py`) and refuses a quote that no cited passage holds.
+
+Since format 3 (`"format": 3`, 2026-12-26) every new question, counter-checks included, says what it starts from. It is
+created by exactly one `raises` move of the same call, whose `note` says what there calls for the question and whose
+`rests_on` holds exactly one starting point:
+
+| Starting point | Written as | The server checks that |
+|---|---|---|
+| A passage | `{passage, quote}`, or the id of a relation | the quote is in the passage, which an earlier call returned |
+| A result without passage | `{call}`, with at most one of `word`, `work`, `group` | the lexical call has answered, and gave that word, work or group |
+| A conclusion of the agent | the id of an `astonishment`, `tension`, `links` or `answers` move | the move is older than the question |
+
+The kind is deduced, never declared. `origin` and `from_leads` are no longer written; older traces keep theirs. The server
+cannot check that the starting point gave rise to the question: one found afterwards passes.
 
 `left_out` is computed, not stored: for each answered question, the settled children on which its answer does not rest,
 directly or not. It is a hint given while the agent can still write the answer again, never a refusal.
@@ -121,7 +134,10 @@ directly or not. It is a hint given while the agent can still write the answer a
 
 `computed` (`src/trace/view.py`) stays apart so that the display never passes a deduction for a record: last verdict and
 last answer of each question; words taken up, `recorded` by the server or `recomputed` by the same rule for an older
-trace; leads later opened by `read_span`; terms, with the forms the final page says. A call counts as earlier only if it
+trace; leads later opened by `read_span`; terms, with the forms the final page says; `starts`, what each question starts
+from and the questions that share it (`src/trace/starts.py`; a question left out did not record it); `near_copies`, the
+queries that nearly repeat a passage the inquiry had not met: six words in a row, or 70 % of at least five words of its
+own within 30 words of the text. On the 157 queries recorded by 2026-12-26 it marks 23, about 2 wrongly. A call counts as earlier only if it
 had answered when the later one was asked. The API reads `data/traces/` (`BERGSON_TRACES` to change it).
 
 The interface shows it beside its conversation, or alone at `/enquetes/:id`, an address no page links to: it is the way

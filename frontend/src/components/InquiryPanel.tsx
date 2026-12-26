@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { api } from '../api/client'
 import {
-  MarkedText, PassagePath, QuestionTree, Reference, TermWindow, type Analysis, type Inquiry, type OnOpen, type References, type Target,
+  MarkedText, PassagePath, QuestionTree, Reference, TermWindow, type Analysis, type Inquiry, type OnOpen, type References, type Target, type TermView,
 } from '../inquiry'
 import { reasonOf } from '../state/inquiryTarget'
 
@@ -26,7 +26,7 @@ export function InquiryPanel({ inquiry, target, onOpen, onClose, onBack, reveal 
   return (
     <Panel title={title} wide={target.kind === 'term'} onBack={onBack} onClose={onClose} key={target.kind} shown={shown}>
       {target.kind === 'passage' && <Passage key={target.id} inquiry={inquiry} passage={target.id} onOpen={onOpen} />}
-      {target.kind === 'term' && <TermPanel key={target.term} inquiry={inquiry} term={target.term} onOpen={onOpen} />}
+      {target.kind === 'term' && <TermPanel key={`${target.term} ${target.view}`} inquiry={inquiry} term={target.term} view={target.view} onOpen={onOpen} />}
       {target.kind === 'questions' && (
         <QuestionTree
           inquiry={inquiry}
@@ -87,7 +87,7 @@ function Passage({ inquiry, passage, onOpen }: { inquiry: Inquiry; passage: stri
 }
 
 /** Computes an analysis the trace does not hold, and only once the reader asks. */
-function TermPanel({ inquiry, term, onOpen }: { inquiry: Inquiry; term: string; onOpen: OnOpen }) {
+function TermPanel({ inquiry, term, view, onOpen }: { inquiry: Inquiry; term: string; view?: TermView; onOpen: OnOpen }) {
   const [asked, setAsked] = useState<Analysis[]>([])
   const results = useQueries({
     queries: asked.map((analysis) => ({
@@ -108,7 +108,7 @@ function TermPanel({ inquiry, term, onOpen }: { inquiry: Inquiry; term: string; 
     if (at < 0) setAsked([...asked, analysis])
     else void results[at].refetch()
   }
-  return <TermWindow inquiry={inquiry} term={term} onOpen={onOpen} onCompute={compute} computed={computed} />
+  return <TermWindow inquiry={inquiry} term={term} view={view} onOpen={onOpen} onCompute={compute} computed={computed} />
 }
 
 interface PanelProps {

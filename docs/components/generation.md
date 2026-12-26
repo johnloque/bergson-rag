@@ -89,13 +89,17 @@ and a report of what is astonishing in the passages in the light of the hypothes
 sessions start on Opus 5.5 and 5.6; one whole session was run, on Opus 5.6 (C09, 2026-12-24), without a refusal. Its
 reports opened two questions, judged legitimate by the user; none was reworded.
 
-**Dissect v7** (2026-12-24, brain note dec-trace-format) is the skill in use: v6 with a complete trace, described in
+**Dissect v7** (2026-12-24, brain note dec-trace-format) is v6 with a complete trace, frozen in `eval/harness/dissect_v7.md`, described in
 [architecture.md](architecture.md). The agent gives a verdict on each hypothesis, names the words and leads a query or a
 question starts from, takes up the settled children in the answer of their parent, and records its page before giving it.
 Tried on two short capped sessions on Opus 5.6 (0.53 $ and 0.48 $) and on the first call on Opus 5.5: no refusal. One
 whole session on Opus 5.6 (C09, 184 s, 1.36 $): a verdict on each of its 11 questions, the page recorded, no child left
 out, but no link declared. The server has since noted by itself the words a query says again, and the terms already looked into
 (`repeated_words`, `repeated_terms`).
+
+**Dissect v8** (2026-12-26, brain note dec-every-sub-question-says-what-it-starts-from) is the skill in use: v7 where every
+question below the first starts from one thing already in the inquiry, a passage, a tool result or a conclusion, and names it
+(trace format 3). Not yet run: neither its effect on the questions and the answers nor its acceptance by the API is known.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -136,7 +140,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - **Declared links may be missing**: the server checks the words and leads that the agent says it takes up, it cannot see
   those left undeclared. On C09, v7 declared none. Words said again, inflected forms included, are noted by the server; a word
   turned into another (*conventionnel*, then *convention*), or the lead a question starts from, is lost if the agent does not name it.
-- **Sub-questions rarely say where they come from**: on the 20 traces of 2026-12-26, 119 of 140 name no reading they were
+- **A starting point may be found afterwards**: v8 makes every sub-question name what it starts from, and the server checks
+  that it exists and is older, not that it gave rise to the question. Before v8, on the 20 traces of 2026-12-26, 119 of 140 name no reading they were
   born of, and they often seem to know their answer. One query said a sentence of the texts nearly word for word before any
   call had returned it. Below the first level, 33 of 60 were searched before their parent question, 30 of them questions
   about one work (dec-every-sub-question-says-what-it-starts-from).

@@ -8,12 +8,13 @@ taken up, never that it was the cause (dec-trace-format).
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime, timedelta
 
 from src.trace.citations import locate_citation
 from src.trace.quotes import locate, normal
 from src.trace.service import LEAD_TOOLS, TraceService, repeated_terms, repeated_words
+from src.trace.starts import starts
 
 _WORD = re.compile(r"[^\W_]+(?:-[^\W_]+)*")
 LemmaOf = Callable[[str], str | None]
@@ -93,6 +94,60 @@ def leads_opened(trace: dict) -> dict[str, list[str]]:
     return out
 
 
+# A query nearly repeats a passage when it shares a run of words with it, or most of its own words
+# with some thirty words in a row. Set on the 157 queries recorded on 2026-12-26: 23 marked, 2 of
+# them for a common phrase or a shared subject.
+RUN, SHARE, LEAST, WINDOW = 6, 0.7, 5, 30
+_LETTERS = re.compile(r"[^\W\d_]+")
+_COMMON = set(
+    "dans pour avec sans mais plus comme elle elles nous vous sont être cette leur leurs dont tout "
+    "tous toute toutes même aussi bien entre quel quelle quels sens autre autres encore fait faire "
+    "peut".split()
+)
+
+
+def _letters(text: str) -> list[str]:
+    return _LETTERS.findall(normal(text).lower())
+
+
+def _longest_run(a: list[str], b: list[str]) -> int:
+    best, before = 0, [0] * (len(b) + 1)
+    for word in a:
+        now = [0, *(before[j] + 1 if word == other else 0 for j, other in enumerate(b))]
+        best, before = max(best, *now), now
+    return best
+
+
+def _nearness(query: list[str], own: set[str], text: list[str]) -> tuple[int, float]:
+    run = _longest_run(query, text)
+    if len(own) < LEAST:
+        return run, 0
+    windows = (text[i : i + WINDOW] for i in range(max(1, len(text) - WINDOW + 1)))
+    most = max(len(own.intersection(w)) for w in windows)
+    return run, most / len(own) if most >= LEAST else 0
+
+
+def near_copies(trace: dict, texts: Mapping[str, str]) -> dict[str, str]:
+    """Per query that nearly repeats a passage it was the first to bring, that passage. A likeness,
+    not a proof that the agent wrote from memory; the user's question is left out."""
+    asked = _letters(trace["question"])
+    out = {}
+    for n, call in enumerate(trace["calls"]):
+        if call["tool"] != "search" or not call["arguments"].get("query"):
+            continue
+        query = _letters(call["arguments"]["query"])
+        if query == asked:
+            continue
+        own = {w for w in query if len(w) > 3} - _COMMON - set(asked)
+        met = set(passage_ids({"calls": [c for c in trace["calls"][:n] if _over_before(c, call)]}))
+        found = [(*_nearness(query, own, _letters(texts[p])), p) for p in call["returned"] or ()
+                 if p in texts and p not in met]  # fmt: skip
+        near = [f for f in found if f[0] >= RUN or f[1] >= SHARE]
+        if near:
+            out[call["id"]] = max(near)[2]
+    return out
+
+
 def _terms_asked(call: dict) -> list[str]:
     asked = [call["arguments"].get("term"), *(call["arguments"].get("terms") or ())]
     return [t for t in asked if t]
@@ -136,7 +191,7 @@ def locate_word(word: str, text: str) -> bool:
     return bool(re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", normal(text).lower()))
 
 
-def computed(trace: dict, lemma_of: LemmaOf) -> dict:
+def computed(trace: dict, lemma_of: LemmaOf, texts: Mapping[str, str] | None = None) -> dict:
     return {
         "state": state(trace),
         "statuses": TraceService.status(trace),
@@ -146,6 +201,8 @@ def computed(trace: dict, lemma_of: LemmaOf) -> dict:
         "terms_said_again": terms_said_again(trace, lemma_of),
         "leads_opened": leads_opened(trace),
         "terms": terms(trace, lemma_of),
+        "starts": starts(trace),
+        "near_copies": near_copies(trace, texts or {}),
     }
 
 
@@ -156,7 +213,7 @@ def _evidence(trace: dict, passage: str) -> Iterable[str]:
     for m in trace["moves"]:
         for support in (m, *(m.get("verdicts") or ())):
             for e in support.get("rests_on", ()):
-                if isinstance(e, dict) and e["passage"] == passage:
+                if isinstance(e, dict) and e.get("passage") == passage:
                     yield e["quote"]
 
 

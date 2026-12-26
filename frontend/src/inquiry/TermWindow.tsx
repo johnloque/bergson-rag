@@ -4,12 +4,14 @@ import { Asked, TermFlow } from './TermFlow'
 import { ToolNote } from './ToolGuide'
 import { flowOf, fr, nodesOf, type Flow } from './model'
 import { PATH_TEXT, toolText, type Explanation } from './tools'
-import type { Analysed, Analysis, Inquiry, OnOpen } from './types'
+import type { Analysed, Analysis, Inquiry, OnOpen, TermView } from './types'
 import './inquiry.css'
 
 export interface TermWindowProps {
   inquiry: Inquiry
   term: string
+  /** The analysis to show first. */
+  view?: TermView
   onOpen: OnOpen
   /** Asked when the trace holds no such analysis: the host computes it. Without it, no button. */
   onCompute?: (analysis: Analysis) => void
@@ -17,8 +19,7 @@ export interface TermWindowProps {
   computed?: Partial<Record<Analysis, Analysed | 'pending' | 'failed'>>
 }
 
-type Tab = Analysis | 'types'
-const TABS: { id: Tab; name: string; text: Explanation }[] = [
+const TABS: { id: TermView; name: string; text: Explanation }[] = [
   { id: 'specificities', name: 'Spécificités', text: toolText('lexical_field', 'spécificités') },
   { id: 'neighbours', name: 'Mots voisins', text: toolText('lexical_field', 'mots voisins') },
   { id: 'uses', name: 'Emplois par œuvre', text: toolText('uses_by_work') },
@@ -26,8 +27,8 @@ const TABS: { id: Tab; name: string; text: Explanation }[] = [
   { id: 'types', name: 'Types d’emploi', text: toolText('sort_uses') },
 ]
 
-/** What the lexical tools gave on a term, and where it led. Key it by term. */
-export function TermWindow({ inquiry, term, onOpen, onCompute, computed }: TermWindowProps) {
+/** What the lexical tools gave on a term, and where it led. Key it by term and view. */
+export function TermWindow({ inquiry, term, view, onOpen, onCompute, computed }: TermWindowProps) {
   const flow = useMemo(() => flowOf(inquiry, term), [inquiry, term])
   const lexical = (mode: string) =>
     flow.asked.filter((c) => c.tool === 'lexical_field' && (c.arguments.mode ?? 'term') === mode)
@@ -41,8 +42,8 @@ export function TermWindow({ inquiry, term, onOpen, onCompute, computed }: TermW
   }
   const led = flow.rows.length > 0
   // A term that led nowhere opens on its first analysis, if the trace holds one
-  const [open, setOpen] = useState<'flow' | Tab>(() =>
-    led ? 'flow' : (TABS.find((a) => found[a.id].some((c) => c.result))?.id ?? 'flow'),
+  const [open, setOpen] = useState<'flow' | TermView>(() =>
+    view && (view !== 'types' || found.types.length) ? view : led ? 'flow' : (TABS.find((a) => found[a.id].some((c) => c.result))?.id ?? 'flow'),
   )
   // Sorting the uses needs a model and up to 25 s: shown when the agent did it, never computed here
   const tabs = [

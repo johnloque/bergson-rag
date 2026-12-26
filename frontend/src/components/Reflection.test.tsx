@@ -16,7 +16,7 @@ it('tells the type first, then each question under its parent, with its calls an
             found: [{ kind: 'astonishment', note: 'La mer luit (s1_p1).', on: ['fable_1900_PHA_s1_p1'], late: false }, { kind: 'tension', note: 'La brume la cache (s1_p2).', on: [], late: true }],
             steps: [{ tool: 'search', about: 'mer', works: ['Les Phares'], outcome: { count: 1, unit: 'passage', named: ['fable_1900_PHA_s1_p1'] } }] }),
           question({ id: 'q2', parent: 'q0', text: 'Et le port ?' }),
-          question({ id: 'q3', parent: 'q1', text: 'Et la brume ?', counter: true, born: { note: 'Une brume passe.', on: [] } }),
+          question({ id: 'q3', parent: 'q1', text: 'Et la brume ?', counter: true, work: 'Navires', start: { note: 'Une brume passe.', points: [{ kind: 'passage', passage: 'fable_1900_PHA_s1_p2' }] } }),
         ],
         aside: [], saying: null, passages: PASSAGES,
       }}
@@ -27,8 +27,10 @@ it('tells the type first, then each question under its parent, with its calls an
   expect(shown.map((q) => q.dataset.question)).toEqual(['q0', 'q1', 'q3', 'q2'])
   // Sub-questions stand inside their question; what rests on them comes after
   expect(shown[1]).toContainElement(shown[2])
-  expect(shown[1]).toHaveTextContent(/Je m’attends à.*Je cherche.*Je trouve.*Et la brume.*Parce que.*Je bute sur.*Je conclus/)
+  expect(shown[1]).toHaveTextContent(/Je m’attends à.*Je cherche.*Je trouve.*Et la brume.*Navires.*Je pars.*D’un passage.*Les Phares, 1900.*Une brume passe.*Je bute sur.*Je conclus/)
   expect(shown[1]).toHaveTextContent('hypothèse réfutée')
+  // The user's question starts from nothing; one that did not record it says so
+  expect(screen.getAllByText('Provenance non enregistrée')).toHaveLength(2)
   const sea = within(shown[1])
   await userEvent.click(sea.getByText('Recherche'))
   const [found] = sea.getAllByText('Les Phares').map((title) => title.parentElement!)

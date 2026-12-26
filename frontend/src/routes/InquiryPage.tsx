@@ -36,7 +36,7 @@ function Loaded({ inquiry }: { inquiry: Inquiry }) {
   const known = new Set(trace.questions.map((q) => q.id))
   const asked = (opened.questions ?? []).filter((q) => known.has(q))
   const selected: Target | null =
-    passage && inquiry.passages[passage] ? { kind: 'passage', id: passage } : term ? { kind: 'term', term } : null
+    passage && inquiry.passages[passage] ? { kind: 'passage', id: passage } : term ? { kind: 'term', term, view: opened.view } : null
   const open = (target: Target) =>
     // The tree stays visible beside the path of a passage, not under the window of a term
     openTarget(target, { beside: selected?.kind === 'passage' && window.innerWidth >= 1100 ? selected.id : undefined })

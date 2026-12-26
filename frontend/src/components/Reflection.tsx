@@ -1,9 +1,10 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { Cite, Noted } from '../inquiry/bits'
-import { VERDICTS, fr, type Note } from '../inquiry/model'
+import { VERDICTS, fr, workOf, type Note } from '../inquiry/model'
 import { toolName } from '../inquiry/tools'
 import type { References } from '../inquiry/references'
-import type { Move, OnOpen, VerdictValue } from '../inquiry/types'
+import { NoStart, StartsFrom } from '../inquiry/Start'
+import type { Inquiry, Move, OnOpen, Start, VerdictValue } from '../inquiry/types'
 import { counted } from './reflectionActivity'
 import '../inquiry/inquiry.css'
 
@@ -37,8 +38,10 @@ export interface ReflectedQuestion extends Draft {
   text: string
   type: number | null
   counter: boolean
-  /** The note of the reading that raised it. */
-  born: (Note & Draft) | null
+  /** The work it is about, by its title. */
+  work?: string | null
+  /** What it starts from; absent from the messages kept before 2026-12-26. */
+  start?: Start | null
   hypothesis: string | null
   /** Already told in an earlier message, before a remark. */
   again: boolean
@@ -63,13 +66,21 @@ export interface ReflectionProps {
   running?: boolean
   /** The references of the whole inquiry, once its trace is at hand. */
   passages?: References
+  /** With it, what a question starts from is told in full and can be opened. */
+  inquiry?: Inquiry
   /** With it, a click on a passage or a term is told to the host. */
   onOpen?: OnOpen
 }
 
-const Host = createContext<{ passages: References; onOpen?: OnOpen }>({ passages: {} })
-const Told = ({ text, on }: { text: string; on?: string[] }) => <Noted {...useContext(Host)} text={text} on={on} />
-const Named = ({ passage }: { passage: string }) => <Cite {...useContext(Host)} passage={passage} />
+const Host = createContext<{ passages: References; inquiry?: Inquiry; onOpen?: OnOpen }>({ passages: {} })
+const Told = ({ text, on }: { text: string; on?: string[] }) => {
+  const { passages, onOpen } = useContext(Host)
+  return <Noted passages={passages} onOpen={onOpen} text={text} on={on} />
+}
+const Named = ({ passage }: { passage: string }) => {
+  const { passages, onOpen } = useContext(Host)
+  return <Cite passages={passages} onOpen={onOpen} passage={passage} />
+}
 
 // The typology of the dissect skill (dec-query-typology-graph)
 const TYPES: Record<number, string> = {
@@ -165,9 +176,29 @@ interface QuestionProps {
   above?: number | null
 }
 
+/** What a question starts from. Not a word on it while the question is being written. */
+function From({ question: q, all, running }: Pick<QuestionProps, 'question' | 'all' | 'running'>) {
+  const { passages, inquiry, onOpen } = useContext(Host)
+  const start = inquiry?.computed.starts[q.id] ?? q.start
+  if (!q.parent || q.again || (!start && (running || q.draft))) return null
+  if (!start) return <NoStart />
+  return (
+    <Row label="Je pars">
+      <StartsFrom
+        short start={start} passages={passages} works={inquiry?.works ?? {}} results={!!inquiry} onOpen={onOpen}
+        asked={(id) => all.find((o) => o.id === id)?.text ?? inquiry?.trace.questions.find((o) => o.id === id)?.text}
+      />
+    </Row>
+  )
+}
+
 /** A question, and set back under it all that depends on it. Its conclusion rests on its
  *  sub-questions, so it comes after them. */
 function Question({ question: q, all, running, above }: QuestionProps) {
+  const { inquiry } = useContext(Host)
+  const kept = inquiry?.trace.questions.find((o) => o.id === q.id)
+  // The messages kept before 2026-12-26 do not name the work
+  const work = q.work ?? (inquiry && kept && workOf(inquiry, kept)?.title)
   let asks = 'Je me demande'
   if (q.id === 'q0') asks = 'Question de départ'
   else if (q.again) asks = 'Je reprends'
@@ -186,10 +217,12 @@ function Question({ question: q, all, running, above }: QuestionProps) {
           </span>
           {q.verdict && q.verdict !== 'open' && <span className={`inq-status is-${q.verdict}`}>hypothèse {VERDICTS[q.verdict]}{q.verdict_draft && <Provisional />}</span>}
         </span>
-        <span className="block text-[16px] leading-snug font-semibold text-pretty">{fr(q.text)}</span>
+        <span className="block text-[16px] leading-snug font-semibold text-pretty">
+          {fr(q.text)}{work && !q.text.includes(work) && <small className="inq-work"> <em>{work}</em></small>}
+        </span>
       </summary>
       <div className="mt-2 ml-1 grid grid-cols-[minmax(0,1fr)] gap-2.5 border-l-2 pl-4" style={{ borderColor: 'var(--hairline)' }}>
-        {q.born && <Row label="Parce que"><Told text={q.born.note} on={q.born.on} /></Row>}
+        <From question={q} all={all} running={running} />
         {q.hypothesis && <Row label="Je m’attends à"><span style={quiet}><Told text={q.hypothesis} /></span></Row>}
         {q.steps.length > 0 && (
           <Row label="Je cherche">
@@ -217,7 +250,7 @@ function Question({ question: q, all, running, above }: QuestionProps) {
 }
 
 /** Folded until the reader opens it: its first line tells how far it has got. */
-export function Reflection({ data, running = false, passages = data.passages, onOpen }: ReflectionProps) {
+export function Reflection({ data, running = false, passages = data.passages, inquiry, onOpen }: ReflectionProps) {
   const { types, questions, aside } = data
   const ids = new Set(questions.map((q) => q.id))
   const calls = questions.reduce((n, q) => n + q.steps.length, 0)
@@ -228,7 +261,7 @@ export function Reflection({ data, running = false, passages = data.passages, on
     counted(calls, 'recherche ou lecture', 'recherches et lectures'),
   ].join(', ')
   return (
-    <Host value={{ passages, onOpen }}>
+    <Host value={{ passages, inquiry, onOpen }}>
       <details className="inq">
         <summary className="mb-3 text-[13.5px]" style={quiet}>Réflexion de l’agent : {progress}</summary>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 text-[14.5px] leading-normal">

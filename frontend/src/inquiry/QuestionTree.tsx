@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Cite, Noted, Said, Terms, Tool } from './bits'
+import { NoStart, StartsFrom } from './Start'
 import {
-  LEXICAL_TOOLS, asideNotes, branch, doorsOf, fr, index, noteOf, statusOf, termsBehind, termsOf, termsSaid, wordsTaken, type Note,
+  LEXICAL_TOOLS, asideNotes, branch, doorsOf, fr, index, noteOf, statusOf, termsBehind, termsOf, termsSaid, wordsTaken, workOf, type Note,
 } from './model'
 import { toolName } from './tools'
 import type { Call, Inquiry, OnOpen, Question } from './types'
@@ -47,7 +48,8 @@ export function QuestionTree({ inquiry, onOpen, highlight, reveal, onClear }: Qu
   const node = (q: Question): React.ReactNode => {
     const children = inquiry.trace.questions.filter((c) => c.parent === q.id)
     const status = statusOf(inquiry, q)
-    const born = inquiry.trace.moves.some((m) => m.creates === q.id)
+    const start = inquiry.computed.starts[q.id]
+    const work = workOf(inquiry, q)
     const on = ids.includes(q.id) || (only !== null && above.has(q.id))
     return (
       <li key={q.id}>
@@ -56,11 +58,21 @@ export function QuestionTree({ inquiry, onOpen, highlight, reveal, onClear }: Qu
             <span className="inq-sign" aria-hidden="true">
               {open.has(q.id) ? '−' : '+'}
             </span>
-            <span className="inq-title">{fr(q.parent ? q.text : `Question de départ : ${q.text}`)}</span>
-            {(born || q.origin === 'reading') && <span className="inq-mark">née d’une lecture</span>}
+            <span className="inq-title">
+              {fr(q.parent ? q.text : `Question de départ : ${q.text}`)}
+              {work && <small className="inq-work"> <em>{work.title}</em>{work.year && `, ${work.year}`}</small>}
+            </span>
             {q.kind === 'counter_check' && <span className="inq-mark">contre-épreuve</span>}
             {status && <span className={`inq-status is-${inquiry.computed.verdicts[q.id]?.verdict ?? 'none'}`}>{status.text}</span>}
           </button>
+          {start ? (
+            <StartsFrom
+              start={start} passages={inquiry.passages} works={inquiry.works} onOpen={onOpen} results
+              asked={(id) => index(inquiry).questions.get(id)?.text}
+            />
+          ) : (
+            q.parent && <NoStart />
+          )}
           {open.has(q.id) && <Body inquiry={inquiry} question={q} onOpen={onOpen} />}
         </div>
         {children.length > 0 && <ul className="inq-kids">{children.map(node)}</ul>}
@@ -99,7 +111,6 @@ function Body({ inquiry, question, onOpen }: { inquiry: Inquiry; question: Quest
   const judged = moves.get(computed.verdicts[question.id]?.move ?? '')
   const verdictNote = judged?.verdicts?.filter((v) => v.question === question.id).at(-1)?.note
   const reports = about.filter((m) => ['astonishment', 'tension', 'links'].includes(m.kind))
-  const born = trace.moves.filter((m) => m.creates === question.id)
   const reshaped = trace.moves.filter((m) => m.kind === 'reshapes' && m.questions?.includes(question.id))
   const calls = trace.calls.filter((c) => c.question === question.id)
   const hypothesis = question.hypothesis ?? question.expects
@@ -117,18 +128,6 @@ function Body({ inquiry, question, onOpen }: { inquiry: Inquiry; question: Quest
   return (
     <div className="inq-body">
       {answer && block('Réponse', [noteOf(answer)])}
-      {block('Ce qui l’a fait naître', born.map(noteOf))}
-      {(question.from_leads ?? []).length > 0 && (
-        <p>
-          Partie de passages signalés, selon l’agent :{' '}
-          {question.from_leads!.map((l, i) => (
-            <span key={i}>
-              {i > 0 && ' ; '}
-              <Cite passages={inquiry.passages} passage={l.passage} onOpen={onOpen} /> ({termsBehind(inquiry, [l.call]).join(', ')})
-            </span>
-          ))}
-        </p>
-      )}
       {block('Hypothèse', hypothesis ? [{ note: hypothesis, on: [] }] : [])}
       {block('Compte rendu des lectures', [
         ...(judged && verdictNote ? [{ ...noteOf(judged), note: verdictNote }] : []),
@@ -158,6 +157,7 @@ function CallLine({ inquiry, call, onOpen }: { inquiry: Inquiry; call: Call; onO
   const { cited, calls } = index(inquiry)
   const words = wordsTaken(inquiry, call)
   const signalled = inquiry.computed.leads_opened[call.id] ?? []
+  const near = inquiry.computed.near_copies[call.id]
   const returned = call.returned ?? []
   const shown = returned.filter((p) => cited.has(p))
   const others = returned.filter((p) => !cited.has(p))
@@ -191,6 +191,12 @@ function CallLine({ inquiry, call, onOpen }: { inquiry: Inquiry; call: Call; onO
           {w.as && ` (« ${w.as} »)`}, rendu autour de <Terms terms={termsBehind(inquiry, [w.call])} onOpen={onOpen} />
         </p>
       ))}
+      {near && (
+        <p className="inq-small">
+          Reprend presque les mots d’un passage que l’agent n’avait pas encore lu :{' '}
+          <Cite passages={inquiry.passages} passage={near} onOpen={onOpen} />
+        </p>
+      )}
       {termsSaid(inquiry, call).map((t) => (
         <p className="inq-small" key={t.term}>
           Terme étudié plus tôt, redit ici : <Terms terms={[t.term]} onOpen={onOpen} />

@@ -4,7 +4,7 @@ type: task
 title: Make the questions of the tree follow from one another
 summary: 'Sub-questions often look incongruous: say what each one brings to its parent, and test whether
   the tree reads better.'
-status: todo
+status: doing
 priority: p1
 created: &id001 2026-12-26
 updated: *id001
@@ -40,9 +40,13 @@ Points 2 to 4 change the skill and the trace format: text shown to the user firs
 
 Existing pieces: `from_leads` on a question, `raises` (`creates`, `rests_on`), `from_words` on calls only (src/trace/model.py, checks in src/trace/service.py), "Ce qui l'a fait naître" in frontend/src/inquiry/QuestionTree.tsx. Old traces must stay readable, and show that no source was recorded.
 
-Proposed to the user, neither accepted nor refused:
-- a search for the parent question before its one-question-per-work children;
-- hypotheses that set two defensible answers against each other;
-- a mark on a query that nearly repeats a passage not yet returned.
+Settled by the user on 2026-12-26:
+- a search for the parent question before its one-question-per-work children: yes, after the trial, to know what caused what;
+- hypotheses that set two defensible answers against each other: tried alone, later;
+- a mark on a query that nearly repeats a passage not yet returned: built.
+
+Built on 2026-12-26: skill v8, trace format 3, display in the tree, the thread and the guide. Left: the paid trial (C09 and "la grande chevauchée", 2.20 to 3.20 $ estimated), to be agreed by the user. It fails if three or four of the usual first questions of C09 come back with a starting point merely added; the three full C09 runs with v7 ask the same four.
+
+Criterion, written before the trial. The questions change if at least two of those four disappear or bear on something else, and at most one question in four could be asked as it stands without its starting point. The answers stay as good if the user, reading blind, judges neither new answer worse than the old one; exactness of the quotes and number of works cited are checked too. Two inquiries give a sign, not a proof.
 
 Test: besides the answers, see whether the questions themselves change, since a source may be found afterwards.

@@ -2,7 +2,9 @@
 // one call to the next. Pure functions; a link is given only when the trace or the server's
 // computation holds it, and says which.
 
-import type { Call, Inquiry, Lead, Move, Question, Support, TermSaid, Verdict, WordLink } from './types'
+import type {
+  Call, Evidence, Inquiry, Lead, Move, Question, ResultPoint, StartPoint, Support, TermSaid, TermView, Verdict, WordLink,
+} from './types'
 
 export const LEXICAL_TOOLS = ['uses_by_work', 'cooccurrence', 'lexical_field', 'sort_uses']
 
@@ -78,6 +80,16 @@ export function branch(inquiry: Inquiry, id: string): Question[] {
   return out
 }
 
+const isEvidence = (support: Support): support is Evidence => typeof support !== 'string' && 'passage' in support
+
+/** The work a question is about, unless its own words name it. */
+export function workOf(inquiry: Inquiry, question: Question): { title: string; year: number | null } | null {
+  const title = question.work && inquiry.works[question.work]
+  if (!title || question.text.includes(title)) return null
+  const met = Object.values(inquiry.passages).find((p) => p.work_id === question.work)
+  return { title, year: met?.work_year ?? null }
+}
+
 /** What the agent wrote, and the passages given beside it as support (see `cutAtPassages`). */
 export interface Note {
   note: string
@@ -85,7 +97,7 @@ export interface Note {
 }
 export function noteOf(move: Move): Note {
   const supports = [...(move.rests_on ?? []), ...(move.verdicts ?? []).flatMap((v) => v.rests_on ?? [])]
-  const named = supports.flatMap((s) => (typeof s === 'string' ? [] : [s.passage]))
+  const named = supports.filter(isEvidence).map((s) => s.passage)
   return { note: move.note, on: unique([...named, ...(move.passages ?? [])]) }
 }
 
@@ -129,7 +141,7 @@ export function usesOf(inquiry: Inquiry, passage: string): Use[] {
   const { trace } = inquiry
   const quotes = (supports: Support[] | undefined, node: string, question?: string | null) =>
     (supports ?? []).flatMap((s) =>
-      typeof s !== 'string' && s.passage === passage ? [{ node, quote: s.quote, question }] : [],
+      isEvidence(s) && s.passage === passage ? [{ node, quote: s.quote, question }] : [],
     )
   return [
     ...trace.relations
@@ -170,7 +182,7 @@ export interface Step extends Note {
 const judged = (m: Move, support: string | { passage: string; quote: string }) =>
   (m.verdicts ?? []).find((v) =>
     (v.rests_on ?? []).some((s) =>
-      typeof s === 'string' || typeof support === 'string'
+      !isEvidence(s) || typeof support === 'string'
         ? s === support
         : s.passage === support.passage && s.quote === support.quote,
     ),
@@ -294,6 +306,10 @@ export function sentencesCiting(inquiry: Inquiry, passage: string): { part: numb
   )
 }
 
+const KINDS = { passage: 'passage', result: 'résultat', conclusion: 'conclusion' } as const
+/** « Part d’un passage », said of a question. */
+export const startsFrom = (kind: StartPoint['kind']) => `part d’un${kind === 'conclusion' ? 'e' : ''} ${KINDS[kind]}`
+
 export function statusOf(inquiry: Inquiry, question: Question): { text: string; refuted: boolean } | null {
   const verdict = inquiry.computed.verdicts[question.id]
   if (verdict)
@@ -311,6 +327,8 @@ export interface FlowNode {
   content:
     | { type: 'word'; word: string; said?: string; own?: boolean; from: string[]; kind: LinkKind }
     | { type: 'lead'; extract: string | null; occurrences?: number; from: string[]; kind: LinkKind }
+    /** What a question starts from, when it is no single word. */
+    | { type: 'result'; point: ResultPoint; from: string[]; kind: LinkKind }
     | { type: 'question'; id: string }
     | { type: 'call'; tool: string; detail: string; query?: string; said: string[]; terms?: string[]; returned?: number; failed?: boolean }
     | { type: 'passage'; id: string; rank?: number }
@@ -340,9 +358,14 @@ export const nodesOf = <T extends FlowNode['content']['type']>(row: FlowRow, typ
 const TOOL_DETAIL: Record<string, string> = {
   uses_by_work: 'par œuvre', cooccurrence: 'dans la phrase', sort_uses: 'par contexte',
 }
-export function toolDetail(call: Call): string {
-  if (call.tool !== 'lexical_field') return TOOL_DETAIL[call.tool] ?? ''
-  return call.arguments.mode === 'concept' ? 'spécificités' : 'mots voisins'
+export function toolDetail(tool: string, mode?: string): string {
+  if (tool !== 'lexical_field') return TOOL_DETAIL[tool] ?? ''
+  return mode === 'concept' ? 'spécificités' : 'mots voisins'
+}
+/** Where the window of a term shows what a tool gave. */
+export function viewOf(tool: string, mode?: string): TermView {
+  if (tool === 'lexical_field') return mode === 'concept' ? 'specificities' : 'neighbours'
+  return tool === 'cooccurrence' ? 'associations' : tool === 'sort_uses' ? 'types' : 'uses'
 }
 
 export function leadOf(call: Call, passage: string) {
@@ -389,7 +412,7 @@ export function flowOf(inquiry: Inquiry, term: string): Flow {
       if (!edges.some((e) => e.from === from && e.to === to)) edges.push({ from, to, kind })
     }
     const why = add('question', { type: 'question', id: question })
-    const back = (name: string, content: Content<'word'> | Content<'lead'>) => {
+    const back = (name: string, content: Content<'word'> | Content<'lead'> | Content<'result'>) => {
       const there = nodes.get(name)?.content
       if (there?.type === 'word') there.from = unique([...there.from, ...content.from])
       else link(add(name, content), why, content.kind)
@@ -425,7 +448,7 @@ export function flowOf(inquiry: Inquiry, term: string): Flow {
       })
     }
     const does = add('call', {
-      type: 'call', tool: call.tool, detail: lexical ? toolDetail(call) : '',
+      type: 'call', tool: call.tool, detail: lexical ? toolDetail(call.tool, call.arguments.mode) : '',
       query: call.arguments.query,
       said: unique([...words.map((w) => w.as ?? w.word), ...again.map((t) => t.as ?? t.term)]),
       terms: lexical ? termsOf(call) : undefined,
@@ -449,16 +472,15 @@ export function flowOf(inquiry: Inquiry, term: string): Flow {
       }
     return [row()]
   })
-  // Questions the agent says it opened from a lead of these calls
+  // Questions the agent says start from a result of these calls
   const born = trace.questions.flatMap((q) => {
-    const refs = (q.from_leads ?? []).filter((l) => askedIds.has(l.call))
-    if (!refs.length) return []
+    const results = (computed.starts[q.id]?.points ?? []).filter((p) => p.kind === 'result').filter((p) => askedIds.has(p.call))
+    if (!results.length) return []
     const { back, row } = rowOf(q.id, q.id, false)
-    for (const ref of refs) {
-      const lead = leadOf(calls.get(ref.call)!, ref.passage)
-      back(`lead:${ref.passage}`, {
-        type: 'lead', extract: lead?.extract ?? null, occurrences: lead?.occurrences, from: tools([ref.call]), kind: 'declared',
-      })
+    for (const point of results) {
+      const more = { from: tools([point.call]), kind: 'declared' as const }
+      if (point.word) back(`word:${key(point.word)}`, { type: 'word', word: point.word, ...more })
+      else back('result', { type: 'result', point, ...more })
     }
     return [row()]
   })

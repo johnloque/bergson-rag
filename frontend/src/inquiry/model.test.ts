@@ -59,13 +59,13 @@ describe('flow of a term', () => {
       [`passage:${LIGHT}>finding:m1:q1`]: 'recorded',
     })
     expect(kinds('c4')['lead>question']).toBe('noted')
-    expect(kinds('q3')).toEqual({ [`lead:${SEA}>question`]: 'declared' })
+    expect(kinds('q4')).toEqual({ 'result>question': 'declared' })
   })
 
   it('sets apart, last, the calls that brought nothing cited, with what became of it', () => {
     const { rows, recomputed } = flowOf(inquiry(), 'phare')
     expect(recomputed).toBe(true)
-    expect(rows.map((r) => [r.id, r.aside])).toEqual([['c3', false], ['c4', false], ['q3', false], ['c5', true]])
+    expect(rows.map((r) => [r.id, r.aside])).toEqual([['c3', false], ['c4', false], ['q4', false], ['c5', true]])
     const last = rows.at(-1)!
     expect(nodesOf(last, 'passage').map((n) => [n.content.id, n.content.rank])).toEqual([[FOG, 1], [BOAT, 2]])
     expect(nodesOf(last, 'finding').map((n) => n.content.label)).toEqual(['Compte rendu', 'Mise à l’écart'])

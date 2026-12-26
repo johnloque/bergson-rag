@@ -13,7 +13,7 @@ updated: 2026-12-26
 ## In progress (branch feat/where-each-question-comes-from, from feat/tools-around-a-word)
 - For: every sub-question shows what it starts from, a passage, a tool result without passage or a partial conclusion
   (dec-every-sub-question-says-what-it-starts-from, task-make-the-questions-of-the-tree-follow-from-one-ano).
-  Nothing coded: plan, text of the skill and mock-up shown first; any paid run is asked for.
+  Built: skill v8, trace format 3, display in tree, thread and guide. Not yet run: the trial (2.20 to 3.20 $) is asked for.
 - PR #108 (tools around a word, path of a term) is open; the merge is the user's.
 - Then task-keep-off-topic-answers-short, follow-ups and versions.
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
@@ -35,14 +35,14 @@ updated: 2026-12-26
 - Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
   (dec-token-vectors-sort-the-uses-of-a-term); terms matched at query time (dec-term-inventory-matched-at-query-time).
 - Four lexical tools served (dec-separate-harness-tools). lexical_field: grouping threshold not validated.
-- Dissect v7 and trace format 2 (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
+- Dissect v7 (now v8) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
   agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
 - docs/frontend-assistant-ui (legacy ids, conflicts): not to be merged; its frontend notes were taken up by hand.
 
 ## Next step
 - Left on C09: the unaided reading, at /enquetes/t-20261224-e67b047b, before the guide is read (criterion in task-display-the-inquiry).
 - Later: feat/lexical-charts, task-trace-metrics.
-- To watch: v7 declares no lead yet; v5 cites fewer works than v4; what lexical_field brings is not established.
+- To watch: whether v8 changes the questions or only their label; v5 cites fewer works than v4; what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Whole passages may be committed (dec-corpus-in-the-public-domain).

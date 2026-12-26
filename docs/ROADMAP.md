@@ -12,11 +12,11 @@ interprets: Claude Code, or OpenCode driven by the interface.
 
 ## Now: phase 7, agent harness
 
-Dissect v7 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
-it, then given a complete trace. The chat, with the user's Claude Code behind it, was tried on real conversations on
+Dissect v8 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
+it, then given a complete trace, then made to say what each sub-question starts from (not yet tried). The chat, with the user's Claude Code behind it, was tried on real conversations on
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
-1. The skill (p1), its text shown to the user first: short answers off the corpus; every sub-question shows what it starts from (a passage, a tool result, a partial conclusion) and what it brings to the question above.
+1. The skill (p1), its text shown to the user first: a paid trial of v8, whose criterion is written before (do the questions themselves change, are the answers as good); short answers off the corpus.
 2. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
 3. The user's unaided reading of C09 (p1), then charts of the lexical tools (p2).
 4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).

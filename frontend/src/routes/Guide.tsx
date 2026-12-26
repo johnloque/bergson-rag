@@ -44,8 +44,13 @@ export function Guide() {
         <li>
           <p><strong><Marked text="Quelle thèse Bergson explique-t-il par cette image ?" /></strong> <span className="inq-status is-partly">hypothèse confirmée en partie</span></p>
           <ul>
-            <li><p><Marked text="Des êtres multiples peuvent-ils être unis sans l’être par un but commun ?" /></p></li>
-            <li><p><Marked text="Ce qui traverse les vivants peut-il l’emporter sur la mort ?" /> <span className="inq-mark">née d’une lecture</span></p></li>
+            <li>
+              <p><Marked text="Ce qui traverse les vivants peut-il l’emporter sur la mort ?" /></p>
+              <div className="inq-from is-conclusion">
+                <div className="inq-from-line"><b className="is-conclusion">Part d’une conclusion</b> compte rendu de lecture</div>
+                <p><Marked text="La mort surgit au terme de l’image avec un « peut-être » que le passage n’explique pas." /></p>
+              </div>
+            </li>
             <li><p><Marked text="L’auteur décrit-il ailleurs l’unité de la vie comme incomplète, ou son image comme trompeuse ?" /> <span className="inq-mark">contre-épreuve</span></p></li>
           </ul>
         </li>
@@ -53,8 +58,16 @@ export function Guide() {
       <dl className="guide-keys">
         <dt>Hypothèse</dt>
         <dd>Ce que l’agent attendait avant de chercher, et ce qui l’aurait démenti. Elle finit confirmée, confirmée en partie, réfutée ou ouverte.</dd>
-        <dt>Née d’une lecture</dt>
-        <dd><Marked text="La question n’était pas prévue : un passage l’a fait naître." /></dd>
+        <dt><b className="inq-kind is-passage">Part d’un passage</b></dt>
+        <dd>La question part de mots de Bergson que l’agent venait de lire.</dd>
+        <dt><b className="inq-kind is-result">Part d’un résultat</b></dt>
+        <dd>Elle part de ce qu’un outil a rendu sans donner de passage : un mot, un nombre d’emplois, un groupe d’emplois.</dd>
+        <dt><b className="inq-kind is-conclusion">Part d’une conclusion</b></dt>
+        <dd>Elle part de ce que l’agent venait d’écrire après ses lectures.</dd>
+        <dt>Ce que cela garantit</dt>
+        <dd>Le point de départ existe, et il précède la question : le serveur le vérifie. Rien ne prouve en revanche qu’il l’a fait naître. L’agent a pu avoir la question en tête et trouver ensuite de quoi l’appuyer. Les enquêtes anciennes ne notaient pas cette provenance.</dd>
+        <dt>Mots d’un passage non lu</dt>
+        <dd>Une recherche peut reprendre presque mot pour mot un passage que l’agent n’avait pas encore lu. L’arbre le signale : il connaît sans doute ce texte de mémoire, mais la ressemblance peut être fortuite.</dd>
         <dt>Contre-épreuve</dt>
         <dd>L’agent cherche exprès des textes contraires à ce qu’il avance.</dd>
       </dl>

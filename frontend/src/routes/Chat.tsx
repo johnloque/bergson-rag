@@ -250,9 +250,9 @@ const Shown = createContext<{ opened: Opened | null; open: ReturnType<typeof use
   opened: null, open: () => {},
 })
 
-function targetOf({ passage, term, questions, reason }: Opened, inquiry: Inquiry): Target | null {
+function targetOf({ passage, term, view, questions, reason }: Opened, inquiry: Inquiry): Target | null {
   if (passage && inquiry.passages[passage]) return { kind: 'passage', id: passage }
-  if (term) return { kind: 'term', term }
+  if (term) return { kind: 'term', term, view }
   return questions && { kind: 'questions', ids: questions, reason }
 }
 
@@ -434,7 +434,7 @@ function Written({ text }: { text: string }) {
 function Reflected({ data }: DataMessagePartProps<ReflectionData>) {
   const running = useAuiState((s) => s.message.status?.type === 'running' && !s.message.parts.some((p) => p.type === 'text'))
   const { inquiry, onOpen } = useOpening()
-  return <Reflection data={data} running={running} passages={inquiry?.passages} onOpen={onOpen} />
+  return <Reflection data={data} running={running} passages={inquiry?.passages} inquiry={inquiry} onOpen={onOpen} />
 }
 
 /** What the agent said before going on to search. */

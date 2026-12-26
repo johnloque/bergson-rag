@@ -45,3 +45,11 @@ The provenance must be clearly visible to the user, for first-level questions as
 ## Consequences
 
 Amends dec-trace-format, where only questions of origin `reading` need a `raises` move. The form in the trace, the server checks and the display are to be settled in task-make-the-questions-of-the-tree-follow-from-one-ano. The server can check that the source exists and is older than the question, not that it truly gave rise to it: a source found afterwards remains possible.
+
+2026-12-26, plan approved by the user and built (trace format 3, dissect v8, not yet run):
+
+- One `raises` move per new question, in the same call, resting on one starting point. The kind is deduced by the server, not declared; `origin` and `from_leads` (never used in 20 traces) are dropped. A second mechanism beside `raises` was avoided.
+- The interface says "Part de", never "causée par", under each title of the tree and in the thread; old traces say "Provenance non enregistrée".
+- Limits on a source found afterwards: one starting point only, older than the question, a note on what in it calls for the question, questions sharing a starting point marked.
+- A query that nearly repeats a passage not yet met is marked at display; the agent is not told, so that it does not learn to reword. On 157 recorded queries: 23 marked, about 2 wrongly (read one by one by the agent, not by the user).
+- Lead only, not a planned step (user): replay an inquiry without the passage a question names, and see whether the question comes back. It would test causality, which reading a trace cannot.

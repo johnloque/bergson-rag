@@ -76,7 +76,9 @@ def get_trace(
         payloads, available = {}, False
     return TraceResponse(
         trace=trace,
-        computed=view.computed(trace, lemma_of),
+        computed=view.computed(
+            trace, lemma_of, {p: found["text"] for p, found in payloads.items()}
+        ),
         passages={p: reference_of(p, payloads.get(p)) for p in passages},
         works={work_id: work.title for work_id, work in WORKS.items()},
         passages_available=available,

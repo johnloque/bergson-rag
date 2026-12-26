@@ -23,10 +23,8 @@ export function inquiry(): Inquiry {
         { id: 'q0', parent: null, kind: 'question', text: 'Que montre le phare ?', hypothesis: 'La côte.' },
         { id: 'q1', parent: 'q0', kind: 'question', type: 2, text: 'Éclaire-t-il la mer ?', hypothesis: 'Oui.' },
         { id: 'q2', parent: 'q0', kind: 'counter_check', text: 'Et par temps de brume ?', hypothesis: 'Rien.' },
-        {
-          id: 'q3', parent: 'q1', kind: 'question', type: 2, origin: 'reading', text: 'Qui le voit ?',
-          from_leads: [{ passage: SEA, call: 'c2' }],
-        },
+        { id: 'q3', parent: 'q1', kind: 'question', type: 2, work: '1900_LUM', text: 'Qui le voit ?' },
+        { id: 'q4', parent: 'q0', kind: 'question', type: 2, text: 'Que sait-on des navires ?' },
       ],
       calls: [
         {
@@ -81,6 +79,7 @@ export function inquiry(): Inquiry {
           rests_on: [{ passage: FOG, quote: 'on ne voit rien' }],
           verdicts: [{ question: 'q2', verdict: 'refuted' }],
         },
+        { id: 'm8', kind: 'raises', note: 'Les navires n’en parlent pas.', creates: 'q4', rests_on: [{ call: 'c2', work: '1910_NAV' }] },
         { id: 'm7', kind: 'answers', question: 'q0', note: 'La mer, à qui la regarde.', rests_on: ['m4'] },
       ],
       stop: { reason: 'natural', note: 'Fini.' },
@@ -101,7 +100,7 @@ export function inquiry(): Inquiry {
     },
     computed: {
       state: 'answered',
-      statuses: { q0: 'resolved', q1: 'resolved', q2: 'open', q3: 'open' },
+      statuses: { q0: 'resolved', q1: 'resolved', q2: 'open', q3: 'open', q4: 'open' },
       verdicts: { q1: { verdict: 'confirmed', move: 'm1' }, q2: { verdict: 'refuted', move: 'm6' } },
       answers: { q0: 'm7', q1: 'm4' },
       words_taken_up: {
@@ -110,6 +109,17 @@ export function inquiry(): Inquiry {
       },
       terms_said_again: {},
       leads_opened: { c4: ['c2'] },
+      starts: {
+        q3: {
+          note: 'Il faut quelqu’un pour voir.', shared: [],
+          points: [{ kind: 'conclusion', move: 'm1', of: 'astonishment', question: 'q1', note: 'Note générale.', on: [] }],
+        },
+        q4: {
+          note: 'Les navires n’en parlent pas.', shared: ['q3'],
+          points: [{ kind: 'result', call: 'c2', work: '1910_NAV', tool: 'uses_by_work', terms: ['phare'], count: 0, total: 30 }],
+        },
+      },
+      near_copies: { c5: FOG },
       terms: [{ term: 'phare', calls: ['c1', 'c2'], forms: ['phares', 'phare'] }],
     },
     passages: {
@@ -137,10 +147,9 @@ export function olderInquiry(): Inquiry {
   for (const q of old.trace.questions) {
     q.expects = q.hypothesis
     delete q.hypothesis
-    delete q.from_leads
   }
   old.computed = {
-    ...old.computed, state: 'closed', verdicts: {}, words_taken_up: {},
+    ...old.computed, state: 'closed', starts: {}, near_copies: {}, verdicts: {}, words_taken_up: {},
     terms: [{ term: 'phare', calls: ['c1', 'c2'], forms: [] }],
   }
   return old

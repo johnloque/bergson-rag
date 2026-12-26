@@ -61,11 +61,10 @@ entities:
   - ms-phase4-mcp-server
 - id: ms-phase6-ontology
   name: 'Phase 6: terms and schema'
-  summary: 'Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule
-    for attested lines.'
+  summary: 'Schema v2 (relations of a trace) and expressions in place. Left, not a priority: Termes from salient nouns,
+    matching both at query time.'
   status: in_progress
-  success_criterion: No relation without verbatim quote; attested lines found by two independent runs;
-    no loss on the lines already reviewed.
+  success_criterion: No relation without verbatim quote.
   depends_on:
   - ms-phase2-stable-corpus
   - ms-phase0-spikes

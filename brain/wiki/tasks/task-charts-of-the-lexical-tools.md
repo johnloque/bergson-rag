@@ -24,3 +24,5 @@ Asked by the user on 2026-12-24. Form proposed, not agreed:
 - sort_uses: map of the occurrences in two dimensions, coloured by group, a click opens the context; works and forms per group next to it. The coordinates are not returned today. A flat map distorts distances, and k-means cuts anything: always show the silhouette against its landmark, and say when there are no clear groups.
 
 Data served by the retrieval service, with no LLM. Up to 25 s for 500 occurrences in sort_uses: keep the result rather than compute it at each display. See also task-retrieval-tool-docs-path-to-each-passage-and-seman, which asks for the diachronic chart.
+
+2026-12-26: cooccurrence and sort_uses are shown in words and counts, without a chart (dec-the-path-of-a-term-reads-as-rows).

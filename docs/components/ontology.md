@@ -1,11 +1,15 @@
 # Ontology and graph
 
-Status as of 2026-12-18 (roadmap after S9). Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-26. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
-Nothing is built. The design below comes from the audit of 2026-11-30 (ontology proposal), a proposal
-under review.
+One use: the schema (`knowledge/schema.yaml`) is the closed list of the relations an agent may write in the trace of an
+inquiry. The server refuses any other, and any quote that is not in the passage; it does not judge the reading. No graph
+of the whole corpus exists or is planned. That these relations improve the answers is not established: they make an
+inquiry checkable. `knowledge/bergson/annotation_guide.yaml` is kept as an archive of the trials.
+
+The design below is mostly history: it comes from the audit of 2026-11-30 and the trials that followed.
 
 ## Proposed design
 
@@ -42,12 +46,12 @@ under review.
   - The extractor copies words of the passage; a script groups them by lemma, reversibly. Without an explicit
     cue, a line is at best suggested.
   - Each line keeps its quote, cue, `locuteur` (`auteur`, or `rapporte` with who), run, model and prompt hash.
-- **Graduated validation.**
+- **Graduated validation** (made for a graph of the whole corpus; not applied to the relations of a trace).
   - A relation is accepted automatically only if:
     - its quote is verbatim;
     - its ends have valid types and resolve to a single entity;
     - it carries an explicit cue or is attested in several passages;
-    - it comes out of two independent extractions (agreed on 2026-12-16);
+    - it comes out of two independent extractions (agreed on 2026-12-16, dropped on 2026-12-26);
     - it conflicts with no validated relation.
   - The other cases are only suggested. There is no review queue: the user reviews no more lines (decided on
     2026-12-16). Lines already reviewed serve as a regression set.
@@ -152,9 +156,9 @@ under review.
 - **Phase 6, terms and schema.** No extraction over the whole corpus (removed on 2026-12-17): relations are
   extracted only at query time. The schema v2 definitions are in place. The multi-word terms are computed at ingestion
   since 2026-12-18 (901 expressions, see `architecture.md`), each linked to its head word and its modifier by a
-  computed relation, never evidence. Remaining: the computed Termes, the rule for attested lines, and the matching of
-  this vocabulary in the query and in the passages returned, whose matches are the harness's keywords. Target: no relation without a verbatim quote, attested lines found
-  by two runs.
+  computed relation, never evidence. Remaining, no longer a priority (2026-12-26): the computed Termes, and the matching
+  of this vocabulary in the query and in the passages returned. The rule for attested lines (two agreeing runs) is
+  dropped: the agent reads once, for one question. Target: no relation without a verbatim quote.
 - **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17): the typology of queries, the
   trace (question tree and graph built at query time) and the reasoning loop with its counter-check and stopping rule
   are in place (see `generation.md`). Remaining first: serve the tools beyond search, which alone missed three useful
@@ -170,7 +174,7 @@ punctuation or sentence length.
 
 ## Risks and limitations
 
-- **Polarity.** Negations and concessions (e.g. ES p. 117) are attested only with an explicit cue and two agreeing runs.
+- **Polarity.** Negations and concessions (e.g. ES p. 117) are easily misread: the relation needs an explicit cue.
 - **Quotations not marked up.** A thesis Bergson reports can be attributed to him.
 - **Footnotes absent.** References to scholars are largely lost.
 - **Over-extraction** of trivial concepts. The S9 pilot gives about 6 lines per passage, and the two runs agree least on

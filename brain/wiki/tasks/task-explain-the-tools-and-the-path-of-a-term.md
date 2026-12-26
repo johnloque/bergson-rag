@@ -4,7 +4,8 @@ type: task
 title: Explain the tools and the path of a term
 summary: A plain description at each tool around a word, and a flow that reads from the question to the
   tool, the word asked and its results.
-status: todo
+status: done
+done_on: 2026-12-26
 priority: p1
 created: &id001 2026-12-26
 updated: *id001
@@ -30,3 +31,5 @@ Proposed:
 A mock-up on this trace is shown to the user before the code. Neighbours: task-charts-of-the-lexical-tools.
 
 2026-12-26: the texts exist, approved by the user, in frontend/src/inquiry/tools.ts, and the guide shows them. `question` and `short` are meant to stand beside a result. Left: showing them around a word, and the flow. cooccurrence and sort_uses have no display of their own yet.
+
+Done on 2026-12-26: dec-the-path-of-a-term-reads-as-rows. Checked in Chrome on copies of the data: "impulsion", C09, "femme" (declared link), "corps" (older trace), 390 px wide.

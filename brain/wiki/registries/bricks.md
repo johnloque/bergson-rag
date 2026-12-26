@@ -200,8 +200,8 @@ entities:
   - brick-retrieval-service
 - id: brick-ontology-graph
   name: Ontology graph
-  summary: Passage-anchored entities and relations in knowledge/, extraction and automatic status rules.
-  status: planned
+  summary: Closed list of relations in knowledge/schema.yaml, which write_trace checks. No graph of the whole corpus.
+  status: operational
   depends_on:
   - brick-stable-passage-ids
 - id: brick-graph-channel

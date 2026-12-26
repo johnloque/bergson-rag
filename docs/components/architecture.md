@@ -117,7 +117,7 @@ directly or not. It is a hint given while the agent can still write the answer a
 |---|---|
 | `GET /traces/{id}` | `trace`, the stored file unchanged; `computed`; the reference of each passage met, without its text |
 | `GET /traces/{id}/passages/{pid}` | The text of a passage the trace met, with the places of the quotes of the answer and of the inquiry |
-| `GET /lexicon/{analysis}?term=` | `specificities`, `neighbours` or `uses` of a term, computed at the reader's request, never written in a trace |
+| `GET /lexicon/{analysis}?term=` | `specificities`, `neighbours`, `uses` or `associations` of a term, computed at the reader's request, never written in a trace; `passages`, the references of the leads of the associations |
 
 `computed` (`src/trace/view.py`) stays apart so that the display never passes a deduction for a record: last verdict and
 last answer of each question; words taken up, `recorded` by the server or `recomputed` by the same rule for an older
@@ -131,13 +131,26 @@ Every reference shown names the work, the year, the page and the paragraph numbe
 A short id written by the agent in a note (`s5_p22`) takes this form when it names one passage only, or when the supports
 of its move settle it; otherwise it stays as written.
 
+**Window of a term** (`TermWindow.tsx`). Each tab opens on the question its tool answers and one sentence; what it
+computes, how to read it and what it does not prove unfold on a click (`ToolNote`, texts of `tools.ts`).
+
+- "Parcours" (`TermFlow.tsx`): the tools asked about the word, then one row per later search or reading that takes
+  something up. `flowOf` (`model.ts`) gives each row its boxes and links: words or lead, question, call, passages, what the
+  agent kept. A line is solid when recorded, dashed when the agent declared it, dotted when a word only comes back. A box
+  under the pointer dims the other branches of its row. Calls none of whose passages is cited are folded; without the
+  final page nothing is said to be uncited. Under 1,080 px, a row is a card read downwards, without the lines.
+- "Associations": shared sentences against what chance would give, by work, with an extract. An extract opens its passage
+  only when the inquiry met it.
+- "Types d'emploi": the groups of `sort_uses`, after the clearness of the cut and that of a set without groups. The tab
+  exists only when the agent sorted the uses: nothing here computes it.
+
 **Uses by work** are sorted by date of the work, number of uses or rate per 10,000 words; the bars show the measure
 sorted by.
 
 **Guide and sources** (`frontend/src/routes/Guide.tsx`, `Sources.tsx`). What the interface says of each tool is written
 once, in `frontend/src/inquiry/tools.ts`: name, question it answers, one sentence, what it computes, how to read it,
 what it does not prove, what no trial has established, and an example computed on the index on 2026-12-26 (to check
-again when the corpus or a tool changes). `ToolGuide.tsx` shows them. No text of the guide supposes that a conversation
+again when the corpus or a tool changes). `ToolGuide.tsx` shows them, whole in the guide, without the example around a word. No text of the guide supposes that a conversation
 is known. The sources repeat titles, dates, editions, facsimiles and lengths in `frontend/src/lib/works.ts`, which
 `tests/test_works_ts.py` checks against `src/works.py`, the XML and the chunks.
 

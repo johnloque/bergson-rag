@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Neighbours, Specificities, UsesByWork } from './Analyses'
-import { TermFlow } from './TermFlow'
-import { Legend, Tool } from './bits'
-import { flowOf, key, termsOf } from './model'
+import { Associations, Neighbours, SortedUses, Specificities, UsesByWork } from './Analyses'
+import { Asked, TermFlow } from './TermFlow'
+import { ToolNote } from './ToolGuide'
+import { flowOf, fr, nodesOf, type Flow } from './model'
+import { PATH_TEXT, toolText, type Explanation } from './tools'
 import type { Analysed, Analysis, Inquiry, OnOpen } from './types'
 import './inquiry.css'
 
@@ -16,33 +17,48 @@ export interface TermWindowProps {
   computed?: Partial<Record<Analysis, Analysed | 'pending' | 'failed'>>
 }
 
-const ANALYSES: { id: Analysis; name: string }[] = [
-  { id: 'specificities', name: 'Spécificités' },
-  { id: 'neighbours', name: 'Mots voisins' },
-  { id: 'uses', name: 'Emplois par œuvre' },
+type Tab = Analysis | 'types'
+const TABS: { id: Tab; name: string; text: Explanation }[] = [
+  { id: 'specificities', name: 'Spécificités', text: toolText('lexical_field', 'spécificités') },
+  { id: 'neighbours', name: 'Mots voisins', text: toolText('lexical_field', 'mots voisins') },
+  { id: 'uses', name: 'Emplois par œuvre', text: toolText('uses_by_work') },
+  { id: 'associations', name: 'Associations', text: toolText('cooccurrence') },
+  { id: 'types', name: 'Types d’emploi', text: toolText('sort_uses') },
 ]
 
 /** What the lexical tools gave on a term, and where it led. Key it by term. */
 export function TermWindow({ inquiry, term, onOpen, onCompute, computed }: TermWindowProps) {
   const flow = useMemo(() => flowOf(inquiry, term), [inquiry, term])
-  const calls = inquiry.trace.calls.filter((c) => termsOf(c).some((t) => key(t) === key(term)))
   const lexical = (mode: string) =>
-    calls.filter((c) => c.tool === 'lexical_field' && (c.arguments.mode ?? 'term') === mode)
+    flow.asked.filter((c) => c.tool === 'lexical_field' && (c.arguments.mode ?? 'term') === mode)
+  const by = (tool: string) => flow.asked.filter((c) => c.tool === tool)
   const found = {
     specificities: lexical('concept'),
     neighbours: lexical('term'),
-    uses: calls.filter((c) => c.tool === 'uses_by_work'),
+    uses: by('uses_by_work'),
+    associations: by('cooccurrence'),
+    types: by('sort_uses'),
   }
-  const led = flow.questions.length > 0
+  const led = flow.rows.length > 0
   // A term that led nowhere opens on its first analysis, if the trace holds one
-  const [open, setOpen] = useState<'flow' | Analysis>(() =>
-    led ? 'flow' : (ANALYSES.find((a) => found[a.id].some((c) => c.result))?.id ?? 'flow'),
+  const [open, setOpen] = useState<'flow' | Tab>(() =>
+    led ? 'flow' : (TABS.find((a) => found[a.id].some((c) => c.result))?.id ?? 'flow'),
   )
-  const tabs = [{ id: 'flow' as const, name: 'Rebonds' }, ...ANALYSES]
-  const draw = (call: Analysed) =>
-    open === 'specificities' ? <Specificities call={call} />
-      : open === 'neighbours' ? <Neighbours call={call} />
-        : <UsesByWork inquiry={inquiry} call={call} />
+  // Sorting the uses needs a model and up to 25 s: shown when the agent did it, never computed here
+  const tabs = [
+    { id: 'flow' as const, name: 'Parcours', text: PATH_TEXT },
+    ...TABS.filter((t) => t.id !== 'types' || found.types.length),
+  ]
+  const current = tabs.find((t) => t.id === open)!
+  const draw = (call: Analysed) => {
+    switch (open) {
+      case 'specificities': return <Specificities call={call} />
+      case 'neighbours': return <Neighbours call={call} />
+      case 'associations': return <Associations inquiry={inquiry} call={call} term={term} onOpen={onOpen} />
+      case 'types': return <SortedUses inquiry={inquiry} call={call} onOpen={onOpen} />
+      default: return <UsesByWork inquiry={inquiry} call={call} />
+    }
+  }
   const recorded = open === 'flow' ? [] : found[open].filter((c) => c.result)
   return (
     <div className="inq">
@@ -53,42 +69,62 @@ export function TermWindow({ inquiry, term, onOpen, onCompute, computed }: TermW
           </button>
         ))}
       </div>
-      <div role="tabpanel" aria-label={tabs.find((t) => t.id === open)!.name}>
-        {open === 'flow' && !led && <Nowhere inquiry={inquiry} term={term} calls={calls} />}
-        {open === 'flow' && led && (
+      <div role="tabpanel" aria-label={current.name}>
+        <ToolNote key={open} text={current.text} />
+        {open === 'flow' && (
           <>
-            <p>
-              Ce terme, ou ce qui fut rendu pour lui, est repris dans{' '}
-              {flow.questions.length > 1 ? `${flow.questions.length} questions` : 'une question'} de l’arbre.{' '}
-              <button
-                type="button"
-                className="inq-link"
-                onClick={() =>
-                  onOpen({ kind: 'questions', ids: flow.questions, reason: `Questions qui reprennent « ${term} » ou ce qui fut rendu pour lui` })
-                }
-              >
-                {flow.questions.length > 1 ? 'Les voir' : 'La voir'} dans l’arbre
-              </button>
-            </p>
-            <TermFlow inquiry={inquiry} term={term} onOpen={onOpen} />
-            <Legend recomputed={flow.recomputed} />
+            {flow.asked.length > 0 && <Asked inquiry={inquiry} term={term} calls={flow.asked} onOpen={onOpen} />}
+            {led ? (
+              <>
+                <h4 className="inq-next">Ce qui revient ensuite</h4>
+                <Back flow={flow} term={term} onOpen={onOpen} />
+                <TermFlow inquiry={inquiry} flow={flow} onOpen={onOpen} />
+              </>
+            ) : (
+              <Nowhere inquiry={inquiry} term={term} calls={flow.asked} />
+            )}
           </>
         )}
         {recorded.map((c) => (
           <div key={c.id} style={{ marginBottom: 28 }}>
+            {!!c.arguments.work_ids?.length && (
+              <p className="inq-small">Demandé pour : {c.arguments.work_ids.map((w) => inquiry.works[w] ?? w).join(', ')}.</p>
+            )}
             {draw(c)}
           </div>
         ))}
         {open !== 'flow' && !recorded.length && (
           <OnRequest
             asked={found[open].length > 0}
-            state={computed?.[open]}
-            onCompute={onCompute && (() => onCompute(open))}
+            state={open === 'types' ? undefined : computed?.[open]}
+            onCompute={onCompute && open !== 'types' ? () => onCompute(open) : undefined}
             draw={draw}
           />
         )}
       </div>
     </div>
+  )
+}
+
+/** The words that come back, named once before the rows. */
+function Back({ flow, term, onOpen }: { flow: Flow; term: string; onOpen: OnOpen }) {
+  const words = [...new Set(flow.rows.flatMap((r) => nodesOf(r, 'word').filter((w) => !w.content.own).map((w) => w.content.word)))]
+  const many = flow.questions.length > 1
+  return (
+    <p className="inq-small">
+      {words.length > 0 &&
+        fr(`${words.length > 1 ? `${words.length} des mots rendus reviennent` : 'Un des mots rendus revient'} : ${words.join(', ')}. `)}
+      {many ? `${flow.questions.length} questions de l’arbre sont` : 'Une question de l’arbre est'} concernée{many && 's'}.{' '}
+      <button
+        type="button"
+        className="inq-link"
+        onClick={() =>
+          onOpen({ kind: 'questions', ids: flow.questions, reason: `Questions qui reprennent « ${term} » ou ce qui fut rendu pour lui` })
+        }
+      >
+        {many ? 'Les voir' : 'La voir'} dans l’arbre
+      </button>
+    </p>
   )
 }
 
@@ -126,23 +162,15 @@ function OnRequest({ asked, state, onCompute, draw }: {
   )
 }
 
-function Nowhere({ inquiry, term, calls }: { inquiry: Inquiry; term: string; calls: Inquiry['trace']['calls'] }) {
-  if (!calls.length) return <p>L’agent n’a interrogé aucun outil lexical sur « {term} ».</p>
+function Nowhere({ inquiry, term, calls }: { inquiry: Inquiry; term: string; calls: Flow['asked'] }) {
+  if (!calls.length) return <p>L’agent n’a interrogé aucun outil sur « {term} ».</p>
   const recorded = calls.every((c) => c.result)
   return (
     <>
       <p>
-        {[...new Set(calls.map((c) => c.tool))].map((t) => (
-          <span key={t}>
-            <Tool name={t} />{' '}
-          </span>
-        ))}
-        {calls.length > 1 ? 'ont été interrogés' : 'a été interrogé'} sur « {term} ».
-      </p>
-      <p>
         {recorded
-          ? 'Aucune requête ne redit ce terme ni un mot rendu pour lui (les mots rendus que la question de départ contient déjà ne sont pas comptés), et aucun passage signalé n’a été ouvert ensuite. L’agent a pu s’en servir autrement : la trace ne le dit pas.'
-          : 'Cette trace n’enregistrait pas les réponses des outils lexicaux : on ne peut pas savoir si leurs mots ont été repris.'}
+          ? 'Aucune recherche ne redit ensuite ce mot ni un mot rendu pour lui (les mots que la question de départ contient déjà ne sont pas comptés), et aucun passage signalé n’a été ouvert. L’agent a pu s’en servir autrement : la trace ne le dit pas.'
+          : 'Cette trace n’enregistrait pas les réponses de ces outils : on ne peut pas savoir si leurs mots ont été repris.'}
       </p>
       {inquiry.trace.format === undefined && <p className="inq-small">Trace d’un format ancien.</p>}
     </>

@@ -1,22 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  IconChevronDown,
-  IconChevronRight,
-  IconLoader2,
-  IconMessagePlus,
-  IconListSearch,
-  IconListTree,
-  IconPencil,
-  IconSettings,
-  IconTrash,
-} from '@tabler/icons-react'
+import { IconMessagePlus, IconPencil, IconTrash } from '@tabler/icons-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
-import type { ConversationSummaryOut } from '../api/types'
-import { conversationPath } from '../lib/entry'
 import { deriveTitle } from '../lib/title'
-import { usePendingConversationsList } from '../state/pendingConversations'
 import { Wordmark } from './Wordmark'
 
 const WIDTH_KEY = 'bergson_sidebar_width'
@@ -30,45 +17,10 @@ function readStoredWidth(): number {
   return DEFAULT_WIDTH
 }
 
-interface SectionHeaderProps {
-  icon?: ReactNode
-  title: string
-  open: boolean
-  onToggle: () => void
-}
-
-function SectionHeader({ icon, title, open, onToggle }: SectionHeaderProps) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={open}
-      className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium"
-      style={{ color: 'var(--ink-2)' }}
-    >
-      {icon}
-      <span className="flex-1 text-left">{title}</span>
-      {open ? <IconChevronDown size={13} /> : <IconChevronRight size={13} />}
-    </button>
-  )
-}
-
 const PAGES = [
-  { path: '/enquetes', name: 'Enquêtes', Icon: IconListTree },
-  { path: '/recherche', name: 'Chercher des passages', Icon: IconListSearch },
+  { path: '/guide', name: 'Guide' },
+  { path: '/guide/sources', name: 'Sources' },
 ]
-
-function List({ rows, none }: { rows: ReactNode[]; none: string }) {
-  return (
-    <nav className="flex flex-col gap-0.5 pl-[19px] pr-1">
-      {rows.length ? rows : (
-        <p className="px-2 py-1.5 text-xs" style={{ color: 'var(--ink-2)' }}>
-          {none}
-        </p>
-      )}
-    </nav>
-  )
-}
 
 export function Sidebar() {
   const navigate = useNavigate()
@@ -79,17 +31,12 @@ export function Sidebar() {
   const [renamingId, setRenamingId] = useState<number | null>(null)
   const [renameValue, setRenameValue] = useState('')
   const [width, setWidth] = useState(readStoredWidth)
-  const [guideOpen, setGuideOpen] = useState(true)
-  const [conversationsOpen, setConversationsOpen] = useState(true)
-  const [searchesOpen, setSearchesOpen] = useState(true)
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const resizing = useRef(false)
 
   const { data } = useQuery({
     queryKey: ['conversations'],
     queryFn: () => api.listConversations(),
   })
-  const pendingConversations = usePendingConversationsList()
 
   const renameMutation = useMutation({
     mutationFn: ({ id, title }: { id: number; title: string }) => api.renameConversation(id, title),
@@ -97,10 +44,10 @@ export function Sidebar() {
   })
 
   const deleteMutation = useMutation({
-    mutationFn: ({ conversation_id }: ConversationSummaryOut) => api.deleteConversation(conversation_id),
-    onSuccess: (_data, { conversation_id, kind }) => {
+    mutationFn: (id: number) => api.deleteConversation(id),
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: ['conversations'] })
-      if (activeConversationId === conversation_id) navigate(kind === 'chat' ? '/new' : '/recherche')
+      if (activeConversationId === id) navigate('/new')
     },
   })
 
@@ -126,8 +73,7 @@ export function Sidebar() {
     }
   }, [])
 
-  const rows = (kind: ConversationSummaryOut['kind']) =>
-    (data?.conversations ?? []).filter((conv) => conv.kind === kind).map((conv) => {
+  const rows = (data?.conversations ?? []).map((conv) => {
       const title =
         conv.title ?? (conv.first_query ? deriveTitle(conv.first_query) : 'Nouvelle conversation')
       const isActive = conv.conversation_id === activeConversationId
@@ -157,7 +103,7 @@ export function Sidebar() {
           ) : (
             <button
               type="button"
-              onClick={() => navigate(conversationPath(conv))}
+              onClick={() => navigate(`/c/${conv.conversation_id}`)}
               className="min-w-0 flex-1 truncate text-left text-xs"
               style={{ color: 'var(--ink)' }}
               title={title}
@@ -181,7 +127,7 @@ export function Sidebar() {
             <button
               type="button"
               aria-label="Supprimer"
-              onClick={() => deleteMutation.mutate(conv)}
+              onClick={() => deleteMutation.mutate(conv.conversation_id)}
               className="rounded p-1"
               style={{ color: 'var(--ink-3)' }}
             >
@@ -197,54 +143,14 @@ export function Sidebar() {
       className="on-dark relative flex h-full shrink-0 flex-col gap-3 p-3"
       style={{ width, background: 'var(--paper-2)' }}
     >
-      {/* Always goes to the Presentation screen, the app's default landing
-          spot once inside (docs/legacy/frontend.md) — never back to Landing
-          itself, which is only reached via the automatic per-session show
-          (routes/Landing.tsx). */}
       <button
         type="button"
-        onClick={() => navigate('/presentation')}
+        onClick={() => navigate('/guide')}
         className="w-fit rounded px-1 pt-1 text-left"
-        aria-label="Présentation de Bergson-RAG"
+        aria-label="Guide de Bergson-RAG"
       >
         <Wordmark size={20} />
       </button>
-
-      <div className="flex flex-col gap-0.5">
-        <SectionHeader
-          title="Guide & Sources"
-          open={guideOpen}
-          onToggle={() => setGuideOpen((o) => !o)}
-        />
-        {guideOpen && (
-          <div className="flex flex-col gap-0.5 pl-[19px]">
-            <button
-              type="button"
-              onClick={() => navigate('/presentation')}
-              className="rounded-md px-2 py-1.5 text-left text-xs"
-              style={{ color: location.pathname === '/presentation' ? 'var(--ink)' : 'var(--ink-2)' }}
-            >
-              Présentation
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/guide/utilisation')}
-              className="rounded-md px-2 py-1.5 text-left text-xs"
-              style={{ color: location.pathname === '/guide/utilisation' ? 'var(--ink)' : 'var(--ink-2)' }}
-            >
-              Guide d'utilisation
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/guide/sources')}
-              className="rounded-md px-2 py-1.5 text-left text-xs"
-              style={{ color: location.pathname === '/guide/sources' ? 'var(--ink)' : 'var(--ink-2)' }}
-            >
-              Sources
-            </button>
-          </div>
-        )}
-      </div>
 
       <button
         type="button"
@@ -256,71 +162,34 @@ export function Sidebar() {
         Nouvelle conversation
       </button>
 
-      <div className="flex flex-col gap-0.5">
-        {PAGES.map(({ path, name, Icon }) => {
-          const here = location.pathname.startsWith(path)
+      <nav aria-label="Pages" className="flex flex-col gap-0.5">
+        {PAGES.map(({ path, name }) => {
+          const here = location.pathname === path
           return (
             <button
               key={path}
               type="button"
               onClick={() => navigate(path)}
-              className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium"
+              aria-current={here ? 'page' : undefined}
+              className="w-full rounded-md px-2 py-1.5 text-left text-[13px] font-medium"
               style={{ color: here ? 'var(--ink)' : 'var(--ink-2)', background: here ? 'var(--paper)' : 'transparent' }}
             >
-              <Icon size={14} />
               {name}
             </button>
           )
         })}
-      </div>
+      </nav>
 
-      <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
-        <SectionHeader
-          title="Conversations"
-          open={conversationsOpen}
-          onToggle={() => setConversationsOpen((o) => !o)}
-        />
-        {conversationsOpen && <List rows={rows('chat')} none="Aucune conversation." />}
-        <SectionHeader title="Recherches" open={searchesOpen} onToggle={() => setSearchesOpen((o) => !o)} />
-        {searchesOpen && (
-          <List
-            rows={[
-              ...pendingConversations.map((pending) => (
-                <button
-                  key={pending.draftId}
-                  type="button"
-                  onClick={() => navigate(`/recherche/nouvelle/${pending.draftId}`)}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5"
-                  title="Création de la conversation en cours… — cliquer pour la rouvrir"
-                >
-                  <IconLoader2 size={13} className="shrink-0 animate-spin" style={{ color: 'var(--ink-3)' }} />
-                  <span className="min-w-0 flex-1 truncate text-left text-xs" style={{ color: 'var(--ink-3)' }}>
-                    {deriveTitle(pending.query)}
-                  </span>
-                </button>
-              )),
-              ...rows('search'),
-            ]}
-            none="Aucune recherche."
-          />
-        )}
-      </div>
-
-      {/* Pinned at the bottom, always visible — placeholder only, no
-          controls (functional content is feat/settings-panel). */}
-      <div className="border-t pt-1" style={{ borderColor: 'var(--hairline)' }}>
-        <SectionHeader
-          icon={<IconSettings size={14} />}
-          title="Réglages"
-          open={settingsOpen}
-          onToggle={() => setSettingsOpen((o) => !o)}
-        />
-        {settingsOpen && (
-          <p className="px-2 pb-1 pl-[27px] text-xs" style={{ color: 'var(--ink-3)' }}>
-            Aucun réglage disponible pour le moment.
+      <h2 id="conversations" className="px-2 text-[13px] font-medium" style={{ color: 'var(--ink-2)' }}>
+        Conversations
+      </h2>
+      <nav aria-labelledby="conversations" className="-mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+        {rows.length ? rows : (
+          <p className="px-2 py-1.5 text-xs" style={{ color: 'var(--ink-2)' }}>
+            Aucune conversation.
           </p>
         )}
-      </div>
+      </nav>
 
       <div
         onMouseDown={() => {

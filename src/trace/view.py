@@ -26,19 +26,6 @@ def state(trace: dict) -> str:
     return "closed" if trace.get("stop") else "unfinished"
 
 
-def heading(trace: dict) -> dict:
-    return {
-        "trace_id": trace["trace_id"],
-        "question": trace["question"],
-        "created": trace["created"],
-        "agent": trace.get("agent"),
-        "format": trace.get("format"),
-        "state": state(trace),
-        "questions": len(trace["questions"]),
-        "calls": len(trace["calls"]),
-    }
-
-
 def passage_ids(trace: dict) -> list[str]:
     """Every passage the trace met: returned, or only pointed to by a lexical tool."""
     met = (p for c in trace["calls"] for p in (*(c["returned"] or ()), *c.get("leads", ())))

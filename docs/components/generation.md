@@ -160,7 +160,7 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
-- The display of the inquiry is built (page `/enquetes`, see `architecture.md`): the user's unaided reading of C09
+- The display of the inquiry is built (`/enquetes/:id`, see `architecture.md`): the user's unaided reading of C09
   remains. Then charts of the lexical tools.
 - Discussing an answer with the agent (method settled; the chat sends the message to the same session, the sorting and the
   versions below are not coded). The agent sorts each message on an inquiry already

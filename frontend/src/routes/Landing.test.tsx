@@ -30,18 +30,19 @@ describe('Landing', () => {
     expect(screen.queryByText('Commencer')).not.toBeInTheDocument()
   })
 
-  it('"Commencer" navigates to the Presentation screen, not directly into the app', async () => {
+  it('"Commencer" opens a new conversation, with the guide one click away', async () => {
     const user = userEvent.setup()
     render(
       <MemoryRouter initialEntries={['/']}>
         <Routes>
           <Route path="/" element={<Landing />} />
-          <Route path="/presentation" element={<div>Écran de présentation</div>} />
+          <Route path="/new" element={<div>Nouveau fil</div>} />
         </Routes>
       </MemoryRouter>,
     )
 
+    expect(await screen.findByRole('link', { name: 'Lire le guide' })).toHaveAttribute('href', '/guide')
     await user.click(await screen.findByText('Commencer'))
-    expect(await screen.findByText('Écran de présentation')).toBeInTheDocument()
+    expect(await screen.findByText('Nouveau fil')).toBeInTheDocument()
   })
 })

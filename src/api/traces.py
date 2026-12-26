@@ -1,11 +1,10 @@
-"""Read-only routes over the traces of the agent's inquiries (`src/trace/`): the list, one trace
+"""Read-only routes over the traces of the agent's inquiries (`src/trace/`): one trace
 with what its display needs, and one passage of it with its quotes located. No LLM, no model loaded,
 and nothing written: the MCP server is the only one to write a trace (dec-trace-format).
 """
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 from pathlib import Path
@@ -19,8 +18,6 @@ from src.api.lexicon import load_lexicon
 from src.api.references import reference
 from src.api.schemas import (
     PassageMark,
-    TraceHeading,
-    TraceListResponse,
     TracePassage,
     TracePassageText,
     TraceResponse,
@@ -86,18 +83,6 @@ def _passage(passage: str, payload: dict | None) -> TracePassage:
         first, last = payload["page_start"]["display"], payload["page_end"]["display"]
         pages = first if first == last else f"{first}-{last}"
     return reference(passage, pages)
-
-
-@router.get("", response_model=TraceListResponse)
-def list_traces(store: JsonTraceStore = Depends(get_trace_store)) -> TraceListResponse:
-    """Newest first. A file that is not a readable trace is left out, and logged."""
-    headings = []
-    for trace_id in store.ids():
-        try:
-            headings.append(TraceHeading(**view.heading(store.load(trace_id))))
-        except (json.JSONDecodeError, KeyError) as error:
-            log.warning("trace %s left out of the list: %r", trace_id, error)
-    return TraceListResponse(traces=sorted(headings, key=lambda t: t.created, reverse=True))
 
 
 @router.get("/{trace_id}", response_model=TraceResponse)

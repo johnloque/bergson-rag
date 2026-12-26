@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { Cite, Noted } from '../inquiry/bits'
-import { VERDICTS, fr, toolName, type Note } from '../inquiry/model'
+import { VERDICTS, fr, type Note } from '../inquiry/model'
+import { toolName } from '../inquiry/tools'
 import type { References } from '../inquiry/references'
 import type { Move, OnOpen, VerdictValue } from '../inquiry/types'
 import { counted } from './reflectionActivity'

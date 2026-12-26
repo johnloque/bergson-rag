@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-24. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-26. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -17,10 +17,10 @@ Two kinds of client:
 
 ## In place
 
-- **HTTP API.** FastAPI (`src/api/`): retrieval, neighbors, conversation history, the chat (the user's own Claude Code, or a replay), and the traces of inquiries, read only.
-- **Persistence.** SQLite (SQLModel): conversations, chat messages, turns, retrieved chunks (`src/api/models.py`).
-- **Web interface.** React 19, Vite, Tailwind 4, TanStack Query (`frontend/`): search with filters by
-  work and date, a chunk rail, a chunk detail view with its neighbors, curation, conversation history, the chat, and the display of an inquiry (`/enquetes`).
+- **HTTP API.** FastAPI (`src/api/`): the chat (the user's own Claude Code, or a replay), the list of conversations, the traces of inquiries and the lexical analyses, read only. It does not search: the agent does, through the MCP server.
+- **Persistence.** SQLite (SQLModel): conversations and chat messages (`src/api/models.py`).
+- **Web interface.** React 19, Vite, Tailwind 4, TanStack Query (`frontend/`): the chat and its conversations, the display of an
+  inquiry, a guide (`/guide`) and the sources (`/guide/sources`), described below.
   Fonts served by the app (Bricolage Grotesque, Literata); colours are tokens in `src/index.css`.
 - **Native ML service** for the embedders and the reranker (`src/ml_service/`).
 - **Docker Compose stack**: Qdrant, API, frontend.
@@ -28,8 +28,9 @@ Two kinds of client:
 - **Trial MCP server** (`src/mcp_server/`, spike S5), with the trace tool, described below.
 
 The routes, tables, screens and services tied to local generation and LLM judges were removed on
-2026-12-04 (see `generation.md`). Tables `generations`, `evaluations` and `chunk_judgments` stay in an
-existing dev database, unread.
+2026-12-04 (see `generation.md`), the search without an agent, with its routes, screens and tables, on 2026-12-26.
+Their tables (`generations`, `evaluations`, `chunk_judgments`, `turns`, `retrieved_chunks`, `included_neighbor_chunks`)
+stay in an existing dev database, unread.
 
 ## MCP trial server
 
@@ -110,11 +111,10 @@ traces have no `format` and stay readable, an absent field meaning "not recorded
 `left_out` is computed, not stored: for each answered question, the settled children on which its answer does not rest,
 directly or not. It is a hint given while the agent can still write the answer again, never a refusal.
 
-**Display of a trace.** Four read-only routes of the HTTP API (`src/api/traces.py`, `src/api/lexicon.py`), no LLM and no model loaded:
+**Display of a trace.** Three read-only routes of the HTTP API (`src/api/traces.py`, `src/api/lexicon.py`), no LLM and no model loaded:
 
 | Route | Returns |
 |---|---|
-| `GET /traces` | One heading per trace, newest first, with its state: `answered`, `closed` (no final page recorded) or `unfinished` |
 | `GET /traces/{id}` | `trace`, the stored file unchanged; `computed`; the reference of each passage met, without its text |
 | `GET /traces/{id}/passages/{pid}` | The text of a passage the trace met, with the places of the quotes of the answer and of the inquiry |
 | `GET /lexicon/{analysis}?term=` | `specificities`, `neighbours` or `uses` of a term, computed at the reader's request, never written in a trace |
@@ -124,15 +124,25 @@ last answer of each question; words taken up, `recorded` by the server or `recom
 trace; leads later opened by `read_span`; terms, with the forms the final page says. A call counts as earlier only if it
 had answered when the later one was asked. The API reads `data/traces/` (`BERGSON_TRACES` to change it).
 
-The interface shows it at `/enquetes` (`frontend/src/inquiry/`): answer and question tree, then the path of a passage or
+The interface shows it beside its conversation, or alone at `/enquetes/:id`, an address no page links to: it is the way
+to an inquiry made outside the chat (`frontend/src/inquiry/`): answer and question tree, then the path of a passage or
 the window of a term. These components take the data as props and emit clicks, so that they fit an assistant-ui thread.
 Every reference shown names the work, the year, the page and the paragraph number (`frontend/src/inquiry/references.ts`).
 A short id written by the agent in a note (`s5_p22`) takes this form when it names one passage only, or when the supports
 of its move settle it; otherwise it stays as written.
-Not covered yet: the cards of the passage search, which give the section and the paragraph without a page.
+
+**Uses by work** are sorted by date of the work, number of uses or rate per 10,000 words; the bars show the measure
+sorted by.
+
+**Guide and sources** (`frontend/src/routes/Guide.tsx`, `Sources.tsx`). What the interface says of each tool is written
+once, in `frontend/src/inquiry/tools.ts`: name, question it answers, one sentence, what it computes, how to read it,
+what it does not prove, what no trial has established, and an example computed on the index on 2026-12-26 (to check
+again when the corpus or a tool changes). `ToolGuide.tsx` shows them. No text of the guide supposes that a conversation
+is known. The sources repeat titles, dates, editions, facsimiles and lengths in `frontend/src/lib/works.ts`, which
+`tests/test_works_ts.py` checks against `src/works.py`, the XML and the chunks.
 
 **Chat** (`src/api/chat.py`, pages `/new` and `/c/:id`). The engine is chosen by hand and shown on the page; without a
-choice the page says so and points to the search. One engine never takes over from the other.
+choice the page says so. One engine never takes over from the other.
 
 - **`claude`**: the API runs the user's installed and signed-in Claude Code, and never reads a credential. Start the MCP
   server first (`make mcp`), then the API, natively and not in Docker:
@@ -157,7 +167,7 @@ The server owns the thread and streams its state (Assistant Transport); a run go
 |---|---|
 | `GET /chat` | The engine, its model, and what keeps it from answering |
 | `POST /chat` | Creates a conversation with its first message and starts the run |
-| `GET /chat/{id}` | The thread, its kind, and whether a run is in progress |
+| `GET /chat/{id}` | The thread, and whether a run is in progress |
 | `GET /chat/{id}/passages/{passage_id}` | The text of a passage, with what the answers of the thread quote from it; needs no trace |
 | `POST /chat/{id}/send` | Starts a run and streams it; one run at a time |
 | `POST /chat/{id}/resume` | Streams the run in progress again, from its start |
@@ -168,11 +178,11 @@ The server owns the thread and streams its state (Assistant Transport); a run go
 The table `chat_messages` holds one row per message, with the trace of its inquiry. It is written on sending, at each
 event of the agent, at most once a second while the answer comes, and at the end. After a restart of the API an inquiry
 in progress is shown as interrupted, with what was saved; it does not start again by itself. Deleting a conversation
-deletes its messages, never the trace. A conversation without a chat message is an earlier search: `GET /conversations`
-gives the `kind` of each, and the search opens at `/recherche/:id`, where its old address leads.
+deletes its messages, never the trace. A conversation without a chat message, left by the former search, is
+neither listed nor opened.
 
 Once an inquiry is finished, its references open the path of the passage beside the thread, then the question tree; a term
-opens its flow over the page (`frontend/src/components/InquiryPanel.tsx`, shared with `/enquetes`). Below 1,024 px the
+opens its flow over the page (`frontend/src/components/InquiryPanel.tsx`, shared with `/enquetes/:id`). Below 1,024 px the
 sidebar is a drawer; below 1,100 px the panel takes the whole screen.
 
 `src/api/reflection.py` turns the messages of the agent (`claude -p`, stream-json) into the reflection shown in the
@@ -289,10 +299,7 @@ available (spike S8).
 - **Slow first MCP search**: 10 to 14 s, while the models load. Over stdio, each client session loads them
   again.
 
-- **`POST /retrieve` creates a conversation turn before searching.** The HTTP API has no side-effect-free
-  search; the MCP trial server calls the engine functions directly.
-- **Turns store no text.** It is re-read from Qdrant, so a re-index that changes chunk ids breaks the
-  history.
+- **No search over HTTP.** Only the MCP server searches; the HTTP `/v1` of phase 3 would add it.
 - **Configuration is scattered** across module constants and environment variables. `QDRANT_URL` is
   hard-coded in `scripts/build_index.py`.
 

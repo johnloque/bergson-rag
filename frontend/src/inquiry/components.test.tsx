@@ -134,6 +134,25 @@ describe('TermWindow', () => {
     expect(words()).toEqual(['navire', 'lampe'])
   })
 
+  it('sorts the uses by work by date, by number or by rate, and draws what it sorts by', async () => {
+    const data = inquiry()
+    data.works = { ...data.works, a: 'Alpha', b: 'Bêta', c: 'Gamma' }
+    const counts = [['a', 5, 0.5], ['b', 30, 1.5], ['c', 10, 4]] as const
+    data.trace.calls.find((c) => c.tool === 'uses_by_work')!.result = {
+      occurrences: 45, passages: 20,
+      works: counts.map(([work_id, occurrences, per_10000_words]) => ({ work_id, occurrences, per_10000_words, passages: 1 })),
+    }
+    render(<TermWindow inquiry={data} term="phare" onOpen={() => {}} />)
+    await userEvent.click(screen.getByRole('tab', { name: 'Emplois par œuvre' }))
+    const rows = () => [...document.querySelectorAll('.inq-row')].map((r) => r.textContent)
+    expect(rows()).toEqual(['Alpha5', 'Bêta30', 'Gamma10'])
+    await userEvent.click(screen.getByRole('button', { name: 'nombre d’emplois' }))
+    expect(rows()).toEqual(['Bêta30', 'Gamma10', 'Alpha5'])
+    await userEvent.click(screen.getByRole('button', { name: 'fréquence pour 10 000 mots' }))
+    expect(rows()).toEqual(['Gamma4', 'Bêta1,5', 'Alpha0,5'])
+    expect(document.querySelector<HTMLElement>('.inq-row .inq-bar')!.style.width).toBe('100%')
+  })
+
   it('does not say « none » where the trace did not record', async () => {
     const old = olderInquiry()
     old.computed.leads_opened = {}

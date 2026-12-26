@@ -9,8 +9,7 @@ afterEach(() => vi.restoreAllMocks())
 
 it('opens the sidebar as a drawer, and closes it with Escape or by going to a page', async () => {
   const conversations = [
-    { conversation_id: 2, created_at: 'now', title: null, first_query: 'Que montre le phare ?', kind: 'chat' },
-    { conversation_id: 1, created_at: 'now', title: null, first_query: 'phare', kind: 'search' },
+    { conversation_id: 2, created_at: 'now', title: null, first_query: 'Que montre le phare ?' },
   ]
   vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ conversations }))
   render(
@@ -20,7 +19,6 @@ it('opens the sidebar as a drawer, and closes it with Escape or by going to a pa
           <Route element={<AppShell />}>
             <Route path="/new" element={<p>Nouveau fil</p>} />
             <Route path="/c/2" element={<p>Le fil</p>} />
-            <Route path="/recherche/1" element={<p>La recherche</p>} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -34,10 +32,8 @@ it('opens the sidebar as a drawer, and closes it with Escape or by going to a pa
   expect(menu).toHaveFocus()
 
   await userEvent.click(menu)
-  const [threads, searches] = screen.getAllByRole('navigation')
+  const threads = screen.getByRole('navigation', { name: 'Conversations' })
   await userEvent.click(await within(threads).findByText('Que montre le phare ?'))
   expect(screen.getByText('Le fil')).toBeInTheDocument()
   expect(menu).toHaveAttribute('aria-expanded', 'false')
-  await userEvent.click(within(searches).getByText('phare'))
-  expect(screen.getByText('La recherche')).toBeInTheDocument()
 })

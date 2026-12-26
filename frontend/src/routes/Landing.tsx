@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AbstractGraphic } from '../components/AbstractGraphic'
 import { Wordmark } from '../components/Wordmark'
 import { lastConversationPath } from '../lib/entry'
@@ -34,19 +34,19 @@ export function Landing() {
       <AbstractGraphic />
       <Wordmark size={34} />
       <p className="max-w-xs text-center text-sm" style={{ color: 'var(--ink-2)' }}>
-        Plongez dans la pensée de Bergson : retrouvez les passages qui répondent à vos questions.
+        Posez une question sur Bergson : un agent cherche dans ses livres et répond en citant les pages.
       </p>
-      {/* Goes to the Presentation screen, which lives inside the app shell
-          (AppShell) alongside the sidebar — there's no separate "enter the
-          app" step past this button (docs/legacy/frontend.md). */}
       <button
         type="button"
-        onClick={() => navigate('/presentation')}
+        onClick={() => navigate('/new')}
         className="rounded-lg px-6 py-2 text-sm font-medium text-white"
         style={{ background: 'var(--accent)' }}
       >
         Commencer
       </button>
+      <Link to="/guide" className="text-sm underline underline-offset-4" style={{ color: 'var(--accent)' }}>
+        Lire le guide
+      </Link>
     </div>
   )
 }

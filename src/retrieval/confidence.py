@@ -1,6 +1,6 @@
 """Retrieval confidence tier of a chunk selection, from its single best
-cross-encoder rerank score. Shown live next to the chunk rail through
-`/confidence-preview` (src/api/main.py).
+cross-encoder rerank score. Read by the replay of the evaluation
+(`eval/scripts/run_replay.py`).
 
 The highest rerank score (not the spread of scores) is the signal: it is
 meaningful for a single chunk and nearly invariant to weak distractors in

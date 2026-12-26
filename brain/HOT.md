@@ -10,14 +10,14 @@ updated: 2026-12-26
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/assistant-ui-chat, from main)
-- Behaviour settled (dec-one-thread-where-the-agent-sorts-each-message): only messages to send; a shown trace never changes, a revised inquiry gets a complete new version.
-- dec-assistant-ui-chat-shell active. Steps 3 and 4 (thread, the user's Claude Code) tried by the user on real conversations on
-  2026-12-26: accepted, far above expectations. Seven remarks: src-user-direction-after-trying-the-chat.
-- Order agreed with the user: (1) repairs of the thread, done on 2026-12-26 (passages open without a trace, sentences said before a search stay);
-  (2) next: task-bring-the-other-screens-up-to-the-new-look (now: rethink or remove; the search without an agent goes),
-  (3) task-explain-the-tools-and-the-path-of-a-term, mock-up first, (4) skill: task-keep-off-topic-answers-short, task-make-the-questions-of-the-tree-follow-from-one-ano, text shown first.
+## In progress (branch feat/guide-and-sources, from main)
+- The interface around the chat (dec-interface-around-the-chat), plan and mock-up approved by the user: search without an agent,
+  list of inquiries, settings and old guide removed; `/guide` and `/guide/sources` new; uses by work sorted by number or rate.
+- Order agreed with the user: (1) repairs of the thread and (2) other screens, done;
+  (3) next: task-explain-the-tools-and-the-path-of-a-term, mock-up first, texts ready in frontend/src/inquiry/tools.ts;
+  (4) skill: task-keep-off-topic-answers-short, task-make-the-questions-of-the-tree-follow-from-one-ano, text shown first.
   Then step 5 (follow-ups, versions). The merge is decided with the user.
+- Chat merged (PR #106): dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message; a shown trace never changes.
 
 ## Judgments (PR #86, merged in main on 2026-12-25)
 - Phase 1 reached: every pooled passage judged, with its origin (dec-sampled-blind-review). Replay 20261214T152929Z:
@@ -26,9 +26,9 @@ updated: 2026-12-26
 ## The inquiry in the interface
 - task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the
   third mock-up (data/harness/C09-v6-maquette-3.html, untracked, drawn on the older trace t-20261224-ac11aa02).
-  Built: four read-only API routes, page /enquetes, components in frontend/src/inquiry/ (dec-standalone-graph-component).
+  Built: read-only API routes, page /enquetes/:id (no link leads there), components in frontend/src/inquiry/ (dec-standalone-graph-component).
 
-## Merged in main (PR #92 to #105; #93 closed, redone in #105)
+## Merged in main (PR #92 to #106; #93 closed, redone in #105)
 - Ontology: schema v2 tested on passages 21-30, agreement 0.81 between two runs, 25 lines right of 29
   (dec-ontology-v2-terms-and-affinity). Never ask for another review sheet (dec-no-more-line-by-line-review-by-the-user).
 - Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
@@ -39,7 +39,7 @@ updated: 2026-12-26
 - docs/frontend-assistant-ui (legacy ids, conflicts): not to be merged; its frontend notes were taken up by hand.
 
 ## Next step
-- Left on C09: the unaided reading (criterion in task-display-the-inquiry).
+- Left on C09: the unaided reading, at /enquetes/t-20261224-e67b047b, before the guide is read (criterion in task-display-the-inquiry).
 - Later: feat/lexical-charts, task-trace-metrics.
 - To watch: v7 declares no lead yet; v5 cites fewer works than v4; what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,

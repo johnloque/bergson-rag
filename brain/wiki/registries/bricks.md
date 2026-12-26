@@ -76,7 +76,7 @@ entities:
   - src/generation/guardrail.py
 - id: brick-http-api
   name: HTTP API
-  summary: FastAPI app with 10 routes for retrieval, confidence preview, chunk neighbors, rail state and history.
+  summary: 'FastAPI app: chat, list of conversations, traces of the inquiries and lexical analyses, read only. No search.'
   status: operational
   code_paths:
   - src/api/
@@ -84,7 +84,7 @@ entities:
   - stack-fastapi
 - id: brick-conversation-persistence
   name: Conversation persistence
-  summary: SQLite conversations, turns, retrieved chunks, generations, evaluations and judgments.
+  summary: SQLite conversations and chat messages; the tables of removed features stay on disk, unread.
   status: operational
   code_paths:
   - src/api/models.py
@@ -92,7 +92,7 @@ entities:
   - stack-sqlmodel
 - id: brick-frontend
   name: Web interface
-  summary: 'React UI: filters, chunk rail with confidence gauge, chunk detail with neighbors, history.'
+  summary: 'React UI: chat with the agent, display of an inquiry, guide to the tools, sources.'
   status: operational
   code_paths:
   - frontend/

@@ -16,7 +16,7 @@ generated: true
 - Open tasks: none yet
 
 ## ms-phase3-retrieval-service: Phase 3: retrieval service and Store [upcoming]
-- Scope: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
+- Scope: Pure search package behind a Store protocol; HTTP /v1; the MCP server delegates to it; config centralised.
 - Success criterion: Replay delta 0 +/- 1; UI unchanged; tests green; search p95 under 1.5 s with reranker.
 - Effort (days): 4-6
 - Open tasks: none yet
@@ -59,7 +59,6 @@ generated: true
 - Effort (days): 5-8
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
-  - `task-bring-the-other-screens-up-to-the-new-look` (p1, todo): Only the conversations of the trials stay as they are; every other screen of the sidebar is deleted or rethought around the chat.
   - `task-display-the-inquiry` (p1, doing): Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09.
   - `task-explain-the-tools-and-the-path-of-a-term` (p1, todo): A plain description at each tool around a word, and a flow that reads from the question to the tool, the word asked and its results.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.

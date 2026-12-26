@@ -28,7 +28,7 @@ entities:
   - brick-stable-passage-ids
 - id: ms-phase3-retrieval-service
   name: 'Phase 3: retrieval service and Store'
-  summary: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
+  summary: Pure search package behind a Store protocol; HTTP /v1; the MCP server delegates to it; config centralised.
   status: upcoming
   success_criterion: Replay delta 0 +/- 1; UI unchanged; tests green; search p95 under 1.5 s with reranker.
   effort_days: 4-6

@@ -4,7 +4,8 @@ type: task
 title: Rethink or remove the other screens
 summary: Only the conversations of the trials stay as they are; every other screen of the sidebar is deleted or
   rethought around the chat.
-status: todo
+status: done
+done_on: 2026-12-26
 priority: p1
 created: &id001 2026-12-24
 updated: 2026-12-26
@@ -32,3 +33,7 @@ The traces of the harness tests are cited by experiments, and C09 still serves t
 2026-12-26, the user accepts the table and decides the open line: "Chercher des passages" and "Recherches" are removed.
 
 2026-12-26, asked by the user for the same step: a short presentation, simple but rigorous, of each tool the agent has (the seven of the MCP server): what it computes, how to read it, what it does not prove. Same texts as in task-explain-the-tools-and-the-path-of-a-term, from one source.
+
+2026-12-26, done on feat/guide-and-sources (dec-interface-around-the-chat). Checked in Chrome on a copy of the database: /c/2 to /c/6, C09 at its address, guide and sources, also in a frame of 390 px; the eight facsimile links open the right book. The test search (conversation 1) was deleted with the user's agreement, after a backup (data/backups/app-2026-12-26-before-cleanup.db); no trace touched.
+
+Asked by the user with the approval, and done: the uses by work can be sorted by date, by number of uses or by rate per 10,000 words.

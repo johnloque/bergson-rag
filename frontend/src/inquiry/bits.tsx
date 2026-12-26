@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { cutAtTerms } from './markup'
-import { fr, toolName } from './model'
+import { fr } from './model'
+import { toolName } from './tools'
 import { cutAtPassages, refText, reference, type References } from './references'
 import type { Inquiry, OnOpen } from './types'
 

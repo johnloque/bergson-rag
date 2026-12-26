@@ -114,12 +114,6 @@ export function wordsTaken(inquiry: Inquiry, call: Call): Taken[] {
 export const termsSaid = (inquiry: Inquiry, call: Call): TermSaid[] =>
   inquiry.computed.terms_said_again[call.id]?.terms ?? []
 
-const TOOLS: Record<string, string> = {
-  search: 'Recherche', read_span: 'Lecture', lexical_field: 'Champ lexical', uses_by_work: 'Emplois',
-  sort_uses: 'Tri des emplois', cooccurrence: 'Associations',
-}
-export const toolName = (tool: string) => TOOLS[tool] ?? tool
-
 export function termsBehind(inquiry: Inquiry, callIds: string[]): string[] {
   const { calls } = index(inquiry)
   return unique(callIds.flatMap((id) => termsOf(calls.get(id)!)))

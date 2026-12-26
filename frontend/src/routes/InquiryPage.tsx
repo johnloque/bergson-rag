@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { ApiError, api } from '../api/client'
 import { InquiryPanel } from '../components/InquiryPanel'
 import { InquiryAnswer, QuestionTree, Said, pathOf, type Inquiry, type Target } from '../inquiry'
@@ -19,14 +19,11 @@ export function InquiryPage() {
   if (error)
     return (
       <div className="p-12" role="alert">
-        <p className="mb-2">
+        <p>
           {error instanceof ApiError && error.status === 404
             ? 'Cette enquête n’existe pas.'
             : 'L’enquête n’a pas pu être chargée. Vérifiez que l’API est lancée.'}
         </p>
-        <Link to="/enquetes" className="underline" style={{ color: 'var(--accent)' }}>
-          Toutes les enquêtes
-        </Link>
       </div>
     )
   return <Loaded key={traceId} inquiry={data} />
@@ -55,10 +52,7 @@ function Loaded({ inquiry }: { inquiry: Inquiry }) {
     <div className="flex min-h-full items-start">
       <div className="min-w-0 flex-1">
         <article className="mx-auto max-w-[780px] px-6 py-10 sm:px-10">
-          <Link to="/enquetes" className="text-[14px] font-medium" style={{ color: 'var(--accent)' }}>
-            Toutes les enquêtes
-          </Link>
-          <h1 className="font-display mt-6 mb-3 text-[34px] leading-[1.14] font-semibold text-pretty">
+          <h1 className="font-display mb-3 text-[34px] leading-[1.14] font-semibold text-pretty">
             <Said inquiry={inquiry} text={trace.question} onOpen={open} />
           </h1>
           <p className="mb-9 text-[14px]" style={{ color: 'var(--ink-2)' }}>

@@ -1,73 +1,57 @@
 #!/usr/bin/env python3
-"""End-to-end smoke test against a running stack (docs/legacy/ROADMAP.md, Sprint 9).
+"""End-to-end smoke test against a running stack: the API answers, and a search made as the agent
+makes it, through the MCP server, finds a known passage (Q002, eval/questions.yaml).
 
-Exercises /retrieve for gold-dataset query Q002 (eval/questions.yaml)
-through the api container's published port, confirming the whole chain --
-corpus fetch, indexing, the services -- actually works together, not just that each piece works
-in isolation.
-
-Usage: uv run python scripts/smoke_test.py
-Requires: `make quickstart` (or an equivalent already-running stack)
-complete -- the api reachable at BERGSON_API_BASE (default
-http://localhost:8000) with an indexed corpus.
+Usage: uv run --group mcp python -m scripts.smoke_test
+Requires `make quickstart` or an equivalent stack: the API at BERGSON_API_BASE (default
+http://localhost:8000) and Qdrant with the corpus indexed. The MCP server is started for the test.
 """
 
 from __future__ import annotations
 
-import json
+import asyncio
 import os
 import sys
 import urllib.error
 import urllib.request
 
-API_BASE = os.environ.get("BERGSON_API_BASE", "http://localhost:8000")
+from mcp import Client, StdioServerParameters
 
-# Same query/gold chunk_ids as tests/test_api.py's Q002 fixture
-# (eval/questions.yaml, ground_truth "any" -- any one of the
-# three chunk_ids suffices as evidence).
-Q002_QUERY = (
+API_BASE = os.environ.get("BERGSON_API_BASE", "http://localhost:8000")
+QUERY = (
     "Quelle thèse Bergson explique-t-il à travers l'image de la fonte d'un "
     "morceau de sucre dans un verre d'eau ?"
 )
-Q002_GOLD_CHUNK_IDS = {"bergson_1907_EC_s3_c15", "bergson_1907_EC_s6_c82", "bergson_1934_PM_s2_c13"}
+# Any one of them is enough
+GOLD = {"bergson_1907_EC_s3_p15", "bergson_1907_EC_s6_p82", "bergson_1934_PM_s2_p13"}
 
 
-def _post(path: str, body: dict) -> dict:
-    data = json.dumps(body).encode("utf-8")
-    request = urllib.request.Request(
-        f"{API_BASE}{path}",
-        data=data,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+def check_api() -> None:
     try:
-        # CPU-only reranking (the in-process cross-encoder reranker) can
-        # genuinely take several minutes on modest hardware, especially
-        # on a cold first call before models are resident in memory.
-        with urllib.request.urlopen(request, timeout=600) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        sys.exit(f"FAIL: {path} returned HTTP {exc.code}: {detail}")
-    except urllib.error.URLError as exc:
-        sys.exit(f"FAIL: could not reach {API_BASE}{path} ({exc.reason}) -- is the stack up?")
+        with urllib.request.urlopen(f"{API_BASE}/conversations", timeout=30):
+            print("  the API answers")
+    except urllib.error.URLError as error:  # an HTTP error too
+        sys.exit(f"FAIL: {API_BASE}/conversations: {error} -- is the stack up?")
+
+
+async def search() -> set[str]:
+    server = StdioServerParameters(
+        command=sys.executable, args=["-m", "src.mcp_server.main"], env=dict(os.environ)
+    )
+    async with Client(server) as client:
+        result = await client.call_tool("search", {"queries": [{"query": QUERY}]})
+    if result.is_error:
+        sys.exit(f"FAIL: search: {result.content}")
+    return {p["passage_id"] for p in result.structured_content["passages"]}
 
 
 def main() -> None:
-    print(f"Retrieving against {API_BASE} for Q002...")
-    retrieve_response = _post("/retrieve", {"query": Q002_QUERY, "top_k": 5})
-    chunks = retrieve_response["chunks"]
-    if not chunks:
-        sys.exit("FAIL: /retrieve returned no chunks for Q002 -- is the corpus indexed?")
+    check_api()
+    found = asyncio.run(search())
+    if not found & GOLD:
+        sys.exit(f"FAIL: none of {sorted(GOLD)} among {sorted(found)} -- is the corpus indexed?")
+    print(f"  the search finds {sorted(found & GOLD)}\nOK")
 
-    retrieved_ids = {c["chunk_id"] for c in chunks}
-    matched_gold = retrieved_ids & Q002_GOLD_CHUNK_IDS
-    if not matched_gold:
-        sys.exit(
-            f"FAIL: none of the gold chunk_ids {sorted(Q002_GOLD_CHUNK_IDS)} were retrieved "
-            f"(got {sorted(retrieved_ids)}) -- indexing likely incomplete or against the wrong "
-            "corpus"
-        )
-    print(f"  retrieved gold chunk(s): {sorted(matched_gold)}")
 
-    print("\nOK: /retrieve smoke test passed for Q002.")
+if __name__ == "__main__":
+    main()

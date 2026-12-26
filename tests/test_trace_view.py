@@ -180,12 +180,10 @@ def client(tmp_path):
     app.dependency_overrides.clear()
 
 
-def test_list_newest_first_without_what_cannot_be_read(client):
-    traces = client.get("/traces").json()["traces"]
-    assert [(t["trace_id"], t["format"], t["state"]) for t in traces] == [
-        (OLD, None, "unfinished"),
-        (ID, 2, "answered"),
-    ]
+def test_what_cannot_be_read_and_what_is_older(client):
+    assert client.get(f"/traces/{OLD}").json()["computed"]["state"] == "unfinished"
+    assert client.get("/traces/t-20260109-00000009").status_code == 404
+    assert client.get("/traces").status_code == 404  # no list: an inquiry is opened by its address
 
 
 def test_the_trace_is_served_as_stored_with_what_is_computed_apart(client, tmp_path):
@@ -220,7 +218,7 @@ def test_an_unknown_trace_is_a_404(client, trace_id):
 
 
 def test_the_routes_write_nothing(client):
-    assert client.post("/traces", json={}).status_code == 405
+    assert client.post(f"/traces/{ID}", json={}).status_code == 405
     assert client.delete(f"/traces/{ID}").status_code == 405
 
 

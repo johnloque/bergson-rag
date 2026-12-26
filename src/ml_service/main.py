@@ -30,10 +30,10 @@ a request has ever asked for a model.
 `/embed/sparse` calls `SparseEmbedder.embed_query`, not `.embed`
 (src/indexing/embeddings.py — the two differ: flat presence weighting for
 queries vs. TF/length-saturation weighting for indexed documents). This
-service is only ever called from `api`'s `/retrieve` handler
+service is only ever called for a search of the MCP server
 (src/retrieval/hybrid.py's `hybrid_search`, which only calls
-`sparse_embedder.embed_query`) — per this project's architecture, `/retrieve`
-is the only endpoint that talks to these three models at request time.
+`sparse_embedder.embed_query`) — per this project's architecture, `search`
+is the only tool that talks to these three models at request time.
 Document-side sparse embedding happens once, offline, during indexing
 (`scripts/build_index.py`, `src/indexing/indexer.py`), which already runs
 natively via `uv run` and never goes through `api` or this service at all.

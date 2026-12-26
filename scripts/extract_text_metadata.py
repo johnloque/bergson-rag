@@ -76,12 +76,9 @@ def _raw_divs(xml_path: Path) -> list[tuple[str | None, str | None]]:
     return divs
 
 
-def extract_texts(work_id: str, include_excluded: bool = False) -> list[dict]:
+def extract_texts(work_id: str) -> list[dict]:
     """One entry per qualifying `<div>`, in document order. A div with no
-    @xml:id or no unambiguous year is logged and dropped — unless
-    `include_excluded`, in which case it is kept with `year` None (still
-    logged): the Sources page lists such a text by title, without a year or
-    citation range (`scripts/extract_source_metadata.py`)."""
+    @xml:id or no unambiguous year is logged and dropped."""
     xml_path = RAW_SRC_DIR / f"{work_id}.xml"
     meta = load_metadata(RAW_SRC_DIR / "metadata.csv")
     work = parse_work(xml_path, meta[work_id])
@@ -112,8 +109,6 @@ def extract_texts(work_id: str, include_excluded: bool = False) -> list[dict]:
                 div_type,
                 section.label,
             )
-            if include_excluded:
-                entries.append(_entry(work_id, xml_id, div_type, section, None))
             continue
 
         year = extract_year_from_xml_id(xml_id)
@@ -124,8 +119,6 @@ def extract_texts(work_id: str, include_excluded: bool = False) -> list[dict]:
                 work_id,
                 xml_id,
             )
-            if include_excluded:
-                entries.append(_entry(work_id, xml_id, div_type, section, None))
             continue
 
         entries.append(_entry(work_id, xml_id, div_type, section, year))

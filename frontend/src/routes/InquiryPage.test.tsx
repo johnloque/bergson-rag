@@ -5,12 +5,11 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, api } from '../api/client'
 import { LIGHT, inquiry } from '../inquiry/fixture'
-import { Inquiries } from './Inquiries'
 import { InquiryPage } from './InquiryPage'
 
 vi.mock('../api/client', async (original) => ({
   ...(await original<typeof import('../api/client')>()),
-  api: { listTraces: vi.fn(), getTrace: vi.fn(), getTracePassage: vi.fn(), analyseTerm: vi.fn() },
+  api: { getTrace: vi.fn(), getTracePassage: vi.fn(), analyseTerm: vi.fn() },
 }))
 
 function open(path: string) {
@@ -18,7 +17,6 @@ function open(path: string) {
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/enquetes" element={<Inquiries />} />
           <Route path="/enquetes/:traceId" element={<InquiryPage />} />
         </Routes>
       </MemoryRouter>
@@ -29,20 +27,6 @@ const AT = '/enquetes/t-20260101-00000001'
 afterEach(() => vi.clearAllMocks())
 
 describe('inquiries', () => {
-  it('lists them, the unfinished ones folded', async () => {
-    const heading = { question: 'Que montre le phare ?', created: '2026-01-01T10:00:00+00:00', agent: null, format: 2, questions: 4, calls: 1 }
-    vi.mocked(api.listTraces).mockResolvedValue({
-      traces: [
-        { ...heading, trace_id: 'a', state: 'closed' },
-        { ...heading, trace_id: 'b', state: 'unfinished' },
-      ],
-    })
-    open('/enquetes')
-    expect((await screen.findAllByRole('link'))[0]).toHaveAttribute('href', '/enquetes/a')
-    expect(screen.getByText(/page finale non enregistrée/)).toBeInTheDocument()
-    expect(screen.getByText('Une enquête inachevée').closest('details')).not.toHaveAttribute('open')
-  })
-
   it('opens a passage, then a term, comes back, and closes', async () => {
     vi.mocked(api.getTrace).mockResolvedValue(inquiry())
     open(AT)

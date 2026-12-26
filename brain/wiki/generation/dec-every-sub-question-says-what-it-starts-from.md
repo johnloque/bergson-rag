@@ -6,7 +6,7 @@ summary: 'Each sub-question names its source in the inquiry: a passage read, a t
   or a partial conclusion of the agent.'
 status: active
 created: &id001 2026-12-26
-updated: *id001
+updated: 2026-12-27
 decided_on: *id001
 verified: checked
 verified_on: *id001
@@ -53,3 +53,5 @@ Amends dec-trace-format, where only questions of origin `reading` need a `raises
 - Limits on a source found afterwards: one starting point only, older than the question, a note on what in it calls for the question, questions sharing a starting point marked.
 - A query that nearly repeats a passage not yet met is marked at display; the agent is not told, so that it does not learn to reword. On 157 recorded queries: 23 marked, about 2 wrongly (read one by one by the agent, not by the user).
 - Lead only, not a planned step (user): replay an inquiry without the passage a question names, and see whether the question comes back. It would test causality, which reading a trace cannot.
+
+2026-12-27, trial (exp-dissect-v8-against-v7): answers slightly preferred to v7 on both questions, nothing lost; but the questions are nearly the same. v8 is worth its clarity, it does not free the questions from what the model knows.

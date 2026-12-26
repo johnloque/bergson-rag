@@ -99,7 +99,8 @@ out, but no link declared. The server has since noted by itself the words a quer
 
 **Dissect v8** (2026-12-26, brain note dec-every-sub-question-says-what-it-starts-from) is the skill in use: v7 where every
 question below the first starts from one thing already in the inquiry, a passage, a tool result or a conclusion, and names it
-(trace format 3). Not yet run: neither its effect on the questions and the answers nor its acceptance by the API is known.
+(trace format 3). Tried on two questions (2.27 $, no refusal): answers slightly
+preferred to those of v7 in a blind reading, but nearly the same questions asked (brain note exp-dissect-v8-against-v7).
 
 ## Providers (proposed, terms as of 2026-12-03)
 

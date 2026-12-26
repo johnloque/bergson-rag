@@ -16,7 +16,7 @@ import type {
 
 // Same origin the backend's CORS middleware allows (src/api/main.py,
 // FRONTEND_DEV_ORIGIN's counterpart) — overridable for a non-default API host.
-const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
+export const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 
 export class ApiError extends Error {
   status: number
@@ -26,7 +26,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
@@ -81,6 +81,10 @@ export const api = {
     request<PassageText>(
       `/traces/${encodeURIComponent(traceId)}/passages/${encodeURIComponent(passageId)}`,
     ),
+
+  /** A passage cited in a thread, with what its answers quote from it. */
+  getThreadPassage: (thread: string, passageId: string) =>
+    request<PassageText>(`/chat/${encodeURIComponent(thread)}/passages/${encodeURIComponent(passageId)}`),
 
   analyseTerm: (analysis: Analysis, term: string) =>
     request<Analysed>(`/lexicon/${analysis}?term=${encodeURIComponent(term)}`),

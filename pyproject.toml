@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
 dependencies = [
+    "assistant-stream==0.0.42",
     "fastapi==0.141.1",
     "fastembed==0.8.0",
     "fr-core-news-lg==3.8.0",

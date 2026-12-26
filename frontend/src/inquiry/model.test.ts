@@ -3,6 +3,7 @@ import { BOAT, FOG, LIGHT, SEA, inquiry, olderInquiry } from './fixture'
 import { layout } from './layout'
 import { linked, readLink } from './markup'
 import { connected, flowOf, fr, pathOf, sentencesCiting, wordsTaken } from './model'
+import { refText, withReferences } from './references'
 
 describe('path of a passage', () => {
   it('goes from the call that serves the same question up to the answer', () => {
@@ -18,7 +19,7 @@ describe('path of a passage', () => {
   it('says so when nothing was kept, or when it does not reach the answer', () => {
     expect(pathOf(inquiry(), SEA)).toMatchObject({ steps: [], use: null, setAside: [] })
     expect(pathOf(inquiry(), FOG)).toMatchObject({ reaches: false, use: { node: 'm6' } })
-    expect(pathOf(inquiry(), BOAT).setAside).toEqual(['Parle du moteur.'])
+    expect(pathOf(inquiry(), BOAT).setAside).toEqual([{ note: 'Parle du moteur.', on: [BOAT] }])
     expect(pathOf(inquiry(), BOAT).otherDoors.map((c) => c.id)).toEqual(['c5'])
   })
 
@@ -144,5 +145,27 @@ describe('final page', () => {
   it('finds the sentence that cites a passage', () => {
     expect(sentencesCiting(inquiry(), SEA).map((s) => s.text)).toEqual([`Il tourne [${SEA}].`])
     expect(sentencesCiting(inquiry(), LIGHT)).toHaveLength(1)
+  })
+})
+
+describe('naming a passage', () => {
+  const passages = {
+    ...inquiry().passages,
+    fable_1910_NAV_s1_p1: { ...inquiry().passages[BOAT], text_title: 'Le port', text_year: 1909 },
+  }
+
+  it('gives the work, the year, the page and the paragraph', () => {
+    expect(withReferences(passages, `Vu en [${LIGHT}] et ${FOG}.`)).toBe(
+      'Vu en Lumières, 1900, p.\u00a03, §\u00a01 et Navires, 1910, page inconnue, §\u00a05.',
+    )
+    expect(refText(passages, 'fable_1910_NAV_s1_p1', true)).toBe('« Le port » (1909), Navires, 1910, p.\u00a012, §\u00a01')
+  })
+
+  it('reads a short id that names one passage, and never guesses between two', () => {
+    expect(withReferences(passages, 'Le moteur (s2_p4).')).toBe('Le moteur (Navires, 1910, p.\u00a012, §\u00a04).')
+    expect(withReferences(passages, 'La mer (s1_p1).')).toBe('La mer (s1_p1).')
+    expect(withReferences(passages, 'La mer (s1_p1).', [LIGHT])).toContain('Lumières, 1900')
+    expect(withReferences(passages, 'La mer (s1_p1).', [LIGHT, 'fable_1910_NAV_s1_p1'])).toBe('La mer (s1_p1).')
+    expect(withReferences(passages, 'Ailleurs (s9_p9).')).toBe('Ailleurs (s9_p9).')
   })
 })

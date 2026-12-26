@@ -104,10 +104,10 @@ export function ChunkDetail() {
   }
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-8">
+    <div className="mx-auto flex max-w-4xl flex-col gap-6 p-4 sm:p-8">
       <button
         type="button"
-        onClick={() => navigate(`/c/${conversationId}`)}
+        onClick={() => navigate(`/recherche/${conversationId}`)}
         className="flex items-center gap-1.5 self-start text-sm"
         style={{ color: 'var(--ink-2)' }}
       >
@@ -140,7 +140,7 @@ export function ChunkDetail() {
       {/* Zone 3 — the one shared detail panel, driven by focusedChunk
           regardless of which selector set it. */}
       {focusedChunk ? (
-        <div className="grid grid-cols-[1fr_260px] gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm" style={{ color: 'var(--ink-3)' }} data-testid="focused-chunk-citation">

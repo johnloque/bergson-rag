@@ -34,7 +34,8 @@ the first piece of the new architecture.
 - **Page-accurate passages.** One passage per paragraph, with page references (including unnumbered
   pages) resolved from the TEI encoding.
 - **Interface.** A React UI to search, inspect, curate passages and read their neighbors, with
-  conversation history. It does not generate answers.
+  conversation history. A chat page where the user's own Claude Code
+  answers from the works (local use only), its reflection shown as it goes.
 - **Citation checks.** Deterministic checks of cited ids, fabricated titles and title/year mismatches
   (`src/generation/guardrail.py`), kept to check an agent's answers.
 

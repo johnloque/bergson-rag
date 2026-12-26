@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { PageText } from './InquiryAnswer'
-import { Legend, Said, Terms, Tool } from './bits'
-import { branch, fr, index, longRef, pathOf, sentencesCiting, termsBehind, termsSaid, wordsTaken } from './model'
+import { Legend, Noted, Reference, Said, Terms, Tool } from './bits'
+import { branch, fr, index, pathOf, sentencesCiting, termsBehind, termsSaid, wordsTaken } from './model'
 import type { Call, Inquiry, OnOpen, PassageText } from './types'
 import './inquiry.css'
 
@@ -53,10 +53,12 @@ export function PassagePath({ inquiry, passage, onOpen, text, textError, onRead 
       )}
       <div className="inq-step is-passage">
         <span className="inq-label">Passage</span>
-        <strong>{longRef(inquiry, passage)}</strong>
+        <strong>
+          <Reference passages={inquiry.passages} passage={passage} long />
+        </strong>
         <details onToggle={(e) => e.currentTarget.open && onRead?.(passage)}>
           <summary className="inq-small">Lire le passage</summary>
-          {text ? <Text text={text} /> : <p className="inq-small">{textError ?? 'Chargement…'}</p>}
+          {text ? <MarkedText text={text} /> : <p className="inq-small">{textError ?? 'Chargement…'}</p>}
         </details>
       </div>
       {path.steps.map((s, i) => (
@@ -64,7 +66,7 @@ export function PassagePath({ inquiry, passage, onOpen, text, textError, onRead 
           <div className="inq-by">{i === 0 && path.use && <span className="inq-agent">{fr(`« ${path.use.quote} »`)}</span>}</div>
           <div className="inq-step is-agent">
             <span className="inq-label">{s.label}</span>
-            <Said inquiry={inquiry} text={s.note} onOpen={onOpen} />
+            <Said inquiry={inquiry} text={s.note} on={s.on} onOpen={onOpen} />
           </div>
         </div>
       ))}
@@ -73,7 +75,11 @@ export function PassagePath({ inquiry, passage, onOpen, text, textError, onRead 
           <div className="inq-by" />
           <div className="inq-step is-agent">
             <span className="inq-label">Mis à l’écart</span>
-            {path.setAside.join(' ')}
+            {path.setAside.map((n, i) => (
+              <span key={i}>
+                <Noted passages={inquiry.passages} text={n.note} on={n.on} onOpen={onOpen} />{' '}
+              </span>
+            ))}
           </div>
         </>
       )}
@@ -205,7 +211,7 @@ function Door({ inquiry, call, passage, onOpen }: { inquiry: Inquiry; call: Call
 }
 
 /** The text cut where a quote starts or ends; the quotes of the answer win over the others. */
-function Text({ text }: { text: PassageText }) {
+export function MarkedText({ text }: { text: PassageText }) {
   const box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const first = box.current?.querySelector('mark:not(.is-inquiry)') ?? box.current?.querySelector('mark')
@@ -214,9 +220,12 @@ function Text({ text }: { text: PassageText }) {
   const cuts = [...new Set([0, text.text.length, ...text.marks.flatMap((m) => [m.start, m.end])])].sort((a, b) => a - b)
   return (
     <>
-      <p className="inq-small">
-        <mark>cité dans la réponse</mark> <mark className="is-inquiry">relevé pendant l’enquête</mark>
-      </p>
+      {text.marks.length > 0 && (
+        <p className="inq-small">
+          {text.marks.some((m) => m.kind === 'answer') && <mark>cité dans la réponse</mark>}{' '}
+          {text.marks.some((m) => m.kind === 'inquiry') && <mark className="is-inquiry">relevé pendant l’enquête</mark>}
+        </p>
+      )}
       <div className="inq-text" ref={box}>
         {cuts.slice(0, -1).map((start, i) => {
           const piece = text.text.slice(start, cuts[i + 1])

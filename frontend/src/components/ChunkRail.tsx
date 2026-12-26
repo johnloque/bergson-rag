@@ -117,7 +117,7 @@ export function ChunkRail({ chunks, turnId, conversationId, onInspect }: ChunkRa
       return
     }
     if (turnId !== null && conversationId !== null) {
-      navigate(`/c/${conversationId}/turn/${turnId}/chunk/${chunk.chunk_id}`)
+      navigate(`/recherche/${conversationId}/turn/${turnId}/chunk/${chunk.chunk_id}`)
     }
   }
 

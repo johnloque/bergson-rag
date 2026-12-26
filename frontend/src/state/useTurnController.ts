@@ -26,9 +26,9 @@ export interface TurnControllerOptions {
   /** Conversation this new turn belongs to; undefined starts a new conversation. */
   conversationId?: number
   /** Set only for a brand-new conversation's first turn — the id in the
-   * `/new/:draftId` URL. Routes the initial /retrieve call through
+   * `/recherche/nouvelle/:draftId` URL. Routes the initial /retrieve call through
    * state/pendingConversations.ts instead of calling it directly, so
-   * revisiting the same `/new/:draftId` (sidebar click, browser back)
+   * revisiting the same `/recherche/nouvelle/:draftId` (sidebar click, browser back)
    * reattaches to it instead of firing a second one. */
   draftId?: string
   /** work_ids/date_range for this turn's /retrieve call, snapshotted from
@@ -41,7 +41,7 @@ export interface TurnControllerOptions {
   onCreated?: (turnId: number, conversationId: number) => void
   /** Called when `draftId` doesn't resolve to anything startable — no
    * pending/errored entry for it and no query to start fresh with either
-   * (e.g. a stale /new/:draftId visit after that submission already
+   * (e.g. a stale /recherche/nouvelle/:draftId visit after that submission already
    * resolved and was dropped from the pending list). */
   onUnknownDraft?: () => void
 }
@@ -68,7 +68,7 @@ export function useTurnController(options: TurnControllerOptions) {
 
   // /retrieve: submitting a query creates its turn — and persists the
   // retrieved chunk set against it — immediately. turn_id/conversation_id
-  // are known as soon as this resolves, so `onCreated` (the /new -> /c/{id}
+  // are known as soon as this resolves, so `onCreated` (the /recherche -> /recherche/{id}
   // redirect) fires here too. This path is for a
   // follow-up turn in an already-existing conversation only — a brand-new
   // conversation's first turn always goes through `runDraftTurn` below.
@@ -105,7 +105,7 @@ export function useTurnController(options: TurnControllerOptions) {
 
   // A brand-new conversation's first turn: the /retrieve call itself is
   // owned by state/pendingConversations.ts, keyed by `draftId` (the
-  // `/new/:draftId` URL), not by this component — see that module's
+  // `/recherche/nouvelle/:draftId` URL), not by this component — see that module's
   // docstring for why. This function just attaches to it and mirrors the
   // result into local state exactly like `runNewTurn` above.
   const runDraftTurn = useCallback(

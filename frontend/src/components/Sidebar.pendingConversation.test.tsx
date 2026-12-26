@@ -18,7 +18,7 @@ function jsonResponse(body: unknown) {
 // the placeholder that was added for this couldn't be clicked back into —
 // a user who navigated away while it was still running had no way back to
 // it at all until it resolved on its own, and no sign it was even still
-// running. `/new/:draftId` (App.tsx) plus state/pendingConversations.ts fix
+// running. `/recherche/nouvelle/:draftId` (App.tsx) plus state/pendingConversations.ts fix
 // both: the sidebar row is a real link the whole time, and revisiting it
 // reattaches to the one /retrieve call already in flight instead of firing
 // a second one.
@@ -40,7 +40,7 @@ describe('Sidebar — pending new-conversation placeholder', () => {
           if (conversationsCallCount === 1) return jsonResponse({ conversations: [] })
           return jsonResponse({
             conversations: [
-              { conversation_id: 5, created_at: 'now', title: null, first_query: 'Ma question' },
+              { conversation_id: 5, created_at: 'now', title: null, first_query: 'Ma question', kind: 'search' },
             ],
           })
         }
@@ -56,7 +56,7 @@ describe('Sidebar — pending new-conversation placeholder', () => {
     render(
       <QueryClientProvider client={client}>
         <TurnUiProvider>
-          <MemoryRouter initialEntries={['/new']}>
+          <MemoryRouter initialEntries={['/recherche']}>
             <AppRoutes />
           </MemoryRouter>
         </TurnUiProvider>

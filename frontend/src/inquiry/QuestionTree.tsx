@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Cite, Said, Terms, Tool } from './bits'
+import { Cite, Noted, Said, Terms, Tool } from './bits'
 import {
-  LEXICAL_TOOLS, asideNotes, branch, doorsOf, fr, index, shortRef, statusOf, termsBehind, termsOf, termsSaid, toolName, wordsTaken,
+  LEXICAL_TOOLS, asideNotes, branch, doorsOf, fr, index, noteOf, statusOf, termsBehind, termsOf, termsSaid, toolName, wordsTaken, type Note,
 } from './model'
 import type { Call, Inquiry, OnOpen, Question } from './types'
 import './inquiry.css'
@@ -102,35 +102,45 @@ function Body({ inquiry, question, onOpen }: { inquiry: Inquiry; question: Quest
   const reshaped = trace.moves.filter((m) => m.kind === 'reshapes' && m.questions?.includes(question.id))
   const calls = trace.calls.filter((c) => c.question === question.id)
   const hypothesis = question.hypothesis ?? question.expects
-  const block = (title: string, notes: string[]) =>
+  const block = (title: string, notes: Note[]) =>
     notes.length > 0 && (
       <>
         <h4>{title}</h4>
         {notes.map((n, i) => (
           <p key={i}>
-            <Said inquiry={inquiry} text={n} onOpen={onOpen} />
+            <Said inquiry={inquiry} text={n.note} on={n.on} onOpen={onOpen} />
           </p>
         ))}
       </>
     )
   return (
     <div className="inq-body">
-      {answer && block('Réponse', [answer.note])}
-      {block('Ce qui l’a fait naître', born.map((m) => m.note))}
+      {answer && block('Réponse', [noteOf(answer)])}
+      {block('Ce qui l’a fait naître', born.map(noteOf))}
       {(question.from_leads ?? []).length > 0 && (
         <p>
           Partie de passages signalés, selon l’agent :{' '}
-          {question.from_leads!.map((l) => `${shortRef(inquiry, l.passage)} (${termsBehind(inquiry, [l.call]).join(', ')})`).join(' ; ')}
+          {question.from_leads!.map((l, i) => (
+            <span key={i}>
+              {i > 0 && ' ; '}
+              <Cite passages={inquiry.passages} passage={l.passage} onOpen={onOpen} /> ({termsBehind(inquiry, [l.call]).join(', ')})
+            </span>
+          ))}
         </p>
       )}
-      {block('Hypothèse', hypothesis ? [hypothesis] : [])}
-      {block('Compte rendu des lectures', [...(verdictNote ? [verdictNote] : []), ...reports.map((m) => m.note)])}
-      {block('Question remaniée', reshaped.map((m) => m.note))}
+      {block('Hypothèse', hypothesis ? [{ note: hypothesis, on: [] }] : [])}
+      {block('Compte rendu des lectures', [
+        ...(judged && verdictNote ? [{ ...noteOf(judged), note: verdictNote }] : []),
+        ...reports.map(noteOf),
+      ])}
+      {block('Question remaniée', reshaped.map(noteOf))}
       {replaced.length > 0 && (
         <details>
           <summary className="inq-small">Réponses remplacées depuis</summary>
           {replaced.map((m) => (
-            <p key={m.id}>{m.note}</p>
+            <p key={m.id}>
+              <Noted passages={inquiry.passages} text={m.note} on={noteOf(m).on} onOpen={onOpen} />
+            </p>
           ))}
         </details>
       )}
@@ -189,7 +199,7 @@ function CallLine({ inquiry, call, onOpen }: { inquiry: Inquiry; call: Call; onO
       {!LEXICAL_TOOLS.includes(call.tool) && (
         <div className="inq-refs">
           {shown.map((p) => (
-            <Cite key={p} inquiry={inquiry} passage={p} onOpen={onOpen} />
+            <Cite key={p} passages={inquiry.passages} passage={p} onOpen={onOpen} />
           ))}
           {inquiry.trace.answer && returned.length > 0 && shown.length === 0 && <span className="inq-small">aucun passage cité</span>}
           {others.length > 0 && (
@@ -213,8 +223,13 @@ function Other({ inquiry, passage, onOpen }: { inquiry: Inquiry; passage: string
   const notes = asideNotes(inquiry, passage)
   return (
     <div className="inq-small">
-      <Cite inquiry={inquiry} passage={passage} onOpen={onOpen} />
-      {notes.length > 0 && ` écarté : ${notes.join(' ')}`}
+      <Cite passages={inquiry.passages} passage={passage} onOpen={onOpen} />
+      {notes.length > 0 && ' écarté : '}
+      {notes.map((n, i) => (
+        <span key={i}>
+          <Noted passages={inquiry.passages} text={n.note} on={n.on} onOpen={onOpen} />{' '}
+        </span>
+      ))}
       {doorsOf(inquiry, passage).length > 1 && notes.length === 0 && ' trouvé plusieurs fois'}
     </div>
   )

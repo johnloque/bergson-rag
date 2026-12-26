@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-24. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-25. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -23,8 +23,13 @@ Conditions:
 
 ## In place
 
-Claude Code can already answer through the trial MCP server (see `architecture.md`). The app backends are
-not built. The v0 in-repo
+Claude Code can answer through the trial MCP server on its own, or from the chat of the app, for the owner's personal use
+(built on 2026-12-25, see `architecture.md`). The app runs `claude -p` with the Bergson MCP tools only, shows the engine and
+the model, caps the budget and the time of each message, and never replaces one engine by another. First real sessions, on
+Opus 5.6: C09 in 282 s for 1.72 $, one answer refused by the server for an inexact quotation then corrected; a follow-up
+answered from memory for 0.07 $; a remark read during the inquiry. The OpenCode backend is not built.
+
+The v0 in-repo
 pipeline was removed on 2026-12-04: generation through Ollama via LiteLLM with its hosted-API fallback,
 the chunk judge, the faithfulness judge, the prompts, the matching API routes, interface screens, Make
 targets and Compose service. A local model returns only through OpenCode.
@@ -134,6 +139,10 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - **The page is written twice**: once in the trace, once for the user, who might get a different text. The runner compares
   the two; the server cannot. Both trials gave the same text.
 
+- **A killed agent leaves no cost**: Claude Code reports it only when it ends by itself, so the page shows none.
+- **Not tried with a real model in the chat**: taking up an inquiry after a stop or a failure, an inquiry finished after a
+  remark, the budget and time limits.
+
 ## To implement
 
 - Agent harness (phase 7, started on 2026-12-17). Queries get one of nine types: locate (a passage, a work or a
@@ -153,9 +162,14 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   this loop (above).
 - The display of the inquiry is built (page `/enquetes`, see `architecture.md`): the user's unaided reading of C09
   remains. Then charts of the lexical tools.
-- Discussing an answer with the agent: the trace is closed and takes its answer only once, so an objection has nowhere to
-  go yet; method open.
-- Spike S8: OpenCode headless and `claude -p` with the MCP server, one local model and one cloud
+- Discussing an answer with the agent (method settled; the chat sends the message to the same session, the sorting and the
+  versions below are not coded). The agent sorts each message on an inquiry already
+  made. An explanation, a justification or a rewording is answered from the trace. An objection sends it back to the
+  passages: it holds its position with a quote, or corrects itself. An ambiguous message gets a request for clarification.
+  A trace once shown never changes: when the tree, a verdict or the answer changes, a complete new version is made, which
+  names the message that caused it and marks what is taken over, revised or new. Needs a change of the skill and of the
+  trace.
+- Spike S8: OpenCode headless with the MCP server (`claude -p` is in place), one local model and one cloud
   provider; tool calls, cited ids, latency, a common streaming format.
 - Phase 4: the full MCP server, from the trial one.
 - Answer method (decided on 2026-12-04): the dissect skill above, read by Claude Code and OpenCode,
@@ -183,8 +197,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   - The replay already finds 35 of the 36 answerable questions in the top 10, so A leaves at most one
     item of recall@10 to gain. Threshold revised on 2026-12-10: +0.05 nDCG@10, or the share of expected
     passages found improved on 2 more questions than worsened, with at most 1 question lost on recall@10.
-- Phase 8 (low priority): a backend interface with two adapters (OpenCode, Claude Code); provider
-  choice, streaming, citations in the interface.
+- Phase 8 (low priority): the OpenCode adapter next to the Claude Code one, behind one backend interface, and the
+  choice of the provider in the interface.
 - Ask Anthropic for written approval of the Claude Code backend before any distribution.
 
 ## Open questions

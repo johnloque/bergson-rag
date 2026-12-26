@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-25). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-26). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -13,13 +13,16 @@ interprets: Claude Code, or OpenCode driven by the interface.
 ## Now: phase 7, agent harness
 
 Dissect v7 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
-it, then given a complete trace. What remains, in order:
+it, then given a complete trace. The chat, with the user's Claude Code behind it, was tried on real conversations on
+2026-12-26 and accepted. What remains, in the order agreed with the user:
 
-1. The display of the inquiry (p1, taken from phase 8) is built, on the page `/enquetes`, with a new look: the user's unaided reading of C09 remains.
-2. Charts of the lexical tools (p2, phase 8): specificities, groups of `lexical_field`, map of the uses sorted by `sort_uses`.
-3. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
-4. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
-5. Discussing an answer with the agent: an objection reopens the inquiry (p2, method open, to settle with the user).
+1. The other screens (p1): presentation, guide, sources, inquiries and settings are removed or rethought around the chat; the search without an agent is removed.
+2. Tools around a word (p1): a plain description of each, and a clearer path from the question to the results; mock-up first.
+3. The skill (p1), its text shown to the user first: short answers off the corpus; sub-questions that say what they bring to the question above.
+4. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
+5. The user's unaided reading of C09 (p1), then charts of the lexical tools (p2).
+6. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+7. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
 
 ## Next
 
@@ -29,7 +32,7 @@ it, then given a complete trace. What remains, in order:
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; existing API delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |
 | 5. Text retrieval | Span indexing; BM25 variant and exact phrase inside the hybrid search; embedder; reranker length cut; diversification by work; calibrated abstention; filters by section type and anthology text | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
-| 8. Interface (low priority) | Chat on assistant-ui (a static thread tried, streaming left); the other screens brought up to the new look; works, spans and channels; monitoring; generation through OpenCode or the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
+| 8. Interface (low priority) | Chat on assistant-ui: sorting of each message by the agent, new versions of an inquiry; works, spans and channels; monitoring; generation through OpenCode next to the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
 
 Outside the phases (p2): one configuration per corpus (language, linguistic tools, segmentation, references).
 
@@ -39,13 +42,13 @@ Outside the phases (p2): one configuration per corpus (language, linguistic tool
 |---|---|
 | S2 | BM25 for French inside the hybrid search: Snowball stems, spaCy lemmas or raw tokens; exact phrase search |
 | S3 | Why does BGE-M3 miss framed queries? Short spans, query without framing words, Qwen3-Embedding. Its success criterion is already met: raise it first, or drop the spike |
-| S8 | OpenCode headless and `claude -p` with the MCP server: tool calls, cited ids, latency, permissions. The local model waits for hardware |
+| S8 | OpenCode headless with the MCP server (`claude -p` is in place): tool calls, cited ids, latency, permissions. The local model waits for hardware |
 
 ## Open questions
 
 - Reference edition for page citations: text and page numbers come from different editions.
 - Which machine, and which local model runs the tool loop acceptably; providers offered through OpenCode.
-- Can the app run the user's own Claude Code?
+- May a distributed app run each user's own Claude Code? In place for the owner's use; Anthropic's approval to ask for.
 - Value of an independent judge next to the agent.
 - Scope of the media library.
 

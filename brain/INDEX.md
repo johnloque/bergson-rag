@@ -37,8 +37,8 @@ generated: true
 - `brick-work-metadata` Work metadata table [operational]: Titles and years of works and anthology texts (src/works.py), hand-mirrored in frontend/src/lib/works.ts.
 
 ### stack-items (34)
-- `stack-assistant-stream` assistant-stream [candidate]: Python package emitting assistant-ui's data stream protocol from FastAPI (DataStreamResponse).
-- `stack-assistant-ui` assistant-ui [candidate]: React primitives for the chat shell (threads, composer, streaming, tool-call rendering); 0.16.0 tried with React 19 and Vite 8.
+- `stack-assistant-stream` assistant-stream [selected]: Python package emitting assistant-ui's protocols from FastAPI; state streaming and resumable streams tried.
+- `stack-assistant-ui` assistant-ui [selected]: React primitives for the chat shell (threads, composer, streaming, tool-call rendering); static and streamed threads tried with React 19 and Vite 8.
 - `stack-bge-m3` BGE-M3 [selected]: BAAI multilingual dense embedding model.
 - `stack-bge-reranker` bge-reranker-v2-m3 [selected]: BAAI cross-encoder reranker.
 - `stack-claude-code` Claude Code [candidate]: Agent harness for generation and extraction through MCP; also a generation backend of the app.
@@ -98,6 +98,7 @@ generated: true
 ## Notes
 
 ### (root)
+- [dec-one-thread-where-the-agent-sorts-each-message](wiki/dec-one-thread-where-the-agent-sorts-each-message.md) No mode to choose: the agent sorts each message and does the least work that answers it; an inquiry that changes gets a complete new version, the old one stays. `decision/active`
 - [rule-component-docs-in-sync](wiki/rule-component-docs-in-sync.md) docs/components/<theme>.md is updated in the same commit as any change to the notes of brain/wiki/<theme>/. `rule/active`
 - [rule-fast-tests-no-processed-data](wiki/rule-fast-tests-no-processed-data.md) data/processed is gitignored, so CI has none of it; fast tests build their own fixtures under tmp_path. `rule/active`
 - [rule-measured-experiments](wiki/rule-measured-experiments.md) A retrieval or prompt change becomes the baseline only after a measured comparison on the question set. `rule/active`
@@ -105,7 +106,7 @@ generated: true
 
 ### architecture/
 - [dec-api-and-mcp-fronts](wiki/architecture/dec-api-and-mcp-fronts.md) One LLM-free retrieval service; MCP for agents, HTTP /v1 for the interface; the agent writes its trace through one MCP tool that checks quotes. `decision/active`
-- [dec-assistant-ui-chat-shell](wiki/architecture/dec-assistant-ui-chat-shell.md) assistant-ui replaces the hand-built chat shell; the rest of the React SPA stays; FastAPI streams to it. `decision/proposed`
+- [dec-assistant-ui-chat-shell](wiki/architecture/dec-assistant-ui-chat-shell.md) assistant-ui replaces the hand-built chat shell; the rest of the React SPA stays; FastAPI streams to it. `decision/active`
 - [dec-backend-computed-visualisations](wiki/architecture/dec-backend-computed-visualisations.md) The model picks a tool and its arguments; the tool computes the numbers from the corpus and a React component draws them. `decision/proposed`
 - [dec-corpus-to-hosted-agent](wiki/architecture/dec-corpus-to-hosted-agent.md) The service stays local, but excerpts go to the connected agent, including for relation extraction. `decision/active`
 - [dec-keep-frontend-low-priority](wiki/architecture/dec-keep-frontend-low-priority.md) The React UI stays and is enriched as phase 8 plans, generating through the agent if feasible; not a priority. `decision/active`
@@ -130,6 +131,7 @@ generated: true
 - [q-sqlite-history-migration](wiki/architecture/q-sqlite-history-migration.md) Migrate the SQLite history (47 turns, 53 generations) to new ids, or reset it? `question/open`
 - [q-ui-drives-agent](wiki/architecture/q-ui-drives-agent.md) Can the frontend trigger generation by the agent (e.g. Claude Agent SDK behind the API)? `question/resolved`
 - [q-ui-generation](wiki/architecture/q-ui-generation.md) Should generation stay in the UI or give way to a search-and-read mode only? `question/resolved`
+- [rule-form-of-a-passage-reference](wiki/architecture/rule-form-of-a-passage-reference.md) Every reference shown to the user names the work, the year, the page and the paragraph number. `rule/active`
 
 ### corpus/
 - [dec-corpus-in-the-public-domain](wiki/corpus/dec-corpus-in-the-public-domain.md) The user settled the license question; whole passages of the corpus may be committed to the public repository. `decision/active`
@@ -355,6 +357,7 @@ generated: true
 - [src-user-direction-2026-12-02](wiki/sources/src-user-direction-2026-12-02.md) Conversation of 2026-12-02: agent-based redesign, local generation dropped, document statuses, Q6/Q8 answers. `user/conversation`
 - [src-user-direction-2026-12-03](wiki/sources/src-user-direction-2026-12-03.md) Conversation of 2026-12-03: app users generate through OpenCode, with a local model or a cloud subscription. `user/conversation`
 - [src-user-direction-2026-12-04](wiki/sources/src-user-direction-2026-12-04.md) Conversation of 2026-12-04: lexical resource demoted, bergson-synoptique #2 #5 #6 fixed, #3 left unfixed, corpus to be pinned after merge. `user/conversation`
+- [src-user-direction-after-trying-the-chat](wiki/sources/src-user-direction-after-trying-the-chat.md) Message of 2026-12-26 after several real conversations: results far above expectations, and seven remarks on the chat, the tools and the question tree. `user/conversation`
 - [src-user-direction-on-a-more-philosophical-dissect](wiki/sources/src-user-direction-on-a-more-philosophical-dissect.md) Conversation of 2026-12-21: astonishment at each level, general sub-questions, lexical_field for sense and style, answer carried by a thesis. `user/conversation`
 - [src-user-direction-on-a-reusable-engine-for-the-media](wiki/sources/src-user-direction-on-a-reusable-engine-for-the-media.md) Conversation of 2026-12-11: engine to become generic (kb-core), Bergson one corpus among others; five changes to make now. `user/conversation`
 - [src-user-direction-on-ending-line-by-line-review](wiki/sources/src-user-direction-on-ending-line-by-line-review.md) Conversation of 2026-12-16: the verdicts on claude-3 are the last; S9 must not ask for 30 gradings; short entity labels. `user/conversation`
@@ -398,32 +401,37 @@ generated: true
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
-- [task-bring-the-other-screens-up-to-the-new-look](wiki/tasks/task-bring-the-other-screens-up-to-the-new-look.md) Presentation, guide, sources and search only got the new colours and fonts; narrow screens never checked. `p2/todo`
+- [task-bring-the-other-screens-up-to-the-new-look](wiki/tasks/task-bring-the-other-screens-up-to-the-new-look.md) Only the conversations of the trials stay as they are; every other screen of the sidebar is deleted or rethought around the chat. `p1/todo`
 - [task-charts-of-the-lexical-tools](wiki/tasks/task-charts-of-the-lexical-tools.md) Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits. `p2/todo`
-- [task-check-assistant-ui-with-the-current-frontend-stack](wiki/tasks/task-check-assistant-ui-with-the-current-frontend-stack.md) Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. `p2/todo`
+- [task-check-assistant-ui-with-the-current-frontend-stack](wiki/tasks/task-check-assistant-ui-with-the-current-frontend-stack.md) Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. `p2/done`
 - [task-collect-beta-data-on-trees-calls-and-satisfaction](wiki/tasks/task-collect-beta-data-on-trees-calls-and-satisfaction.md) Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. `p2/todo`
 - [task-compare-the-harness-with-dissect-v3](wiki/tasks/task-compare-the-harness-with-dissect-v3.md) A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. `p1/done`
 - [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/done`
-- [task-discuss-an-answer-with-the-agent](wiki/tasks/task-discuss-an-answer-with-the-agent.md) The user objects to a point of an answer and the agent reopens the inquiry on the texts; method open, to settle with the user. `p2/todo`
+- [task-discuss-an-answer-with-the-agent](wiki/tasks/task-discuss-an-answer-with-the-agent.md) Follow-ups on an inquiry already made, and complete new versions of its trace; method settled in dec-one-thread-where-the-agent-sorts-each-message. `p2/todo`
 - [task-display-the-inquiry](wiki/tasks/task-display-the-inquiry.md) Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. `p1/doing`
 - [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/done`
+- [task-explain-the-tools-and-the-path-of-a-term](wiki/tasks/task-explain-the-tools-and-the-path-of-a-term.md) A plain description at each tool around a word, and a flow that reads from the question to the tool, the word asked and its results. `p1/todo`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/dropped`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/done`
 - [task-keep-large-search-answers-readable-in-claude-code](wiki/tasks/task-keep-large-search-answers-readable-in-claude-code.md) A search of four queries (56.9 KB) reached the isolated agent as a 2 KB preview; fix it before the comparison with dissect v3. `p1/done`
+- [task-keep-off-topic-answers-short](wiki/tasks/task-keep-off-topic-answers-short.md) Off the corpus, the agent answers in a sentence or two and spends little; a link to Bergson that the user insists on is searched. `p1/todo`
+- [task-keep-what-the-agent-says-before-its-searches](wiki/tasks/task-keep-what-the-agent-says-before-its-searches.md) The sentence the agent writes before a call disappears once the answer comes; it must stay in the thread. `p1/done`
 - [task-make-the-final-answer-of-dissect-v4-clearer](wiki/tasks/task-make-the-final-answer-of-dissect-v4-clearer.md) On C04 and C03 the user judged on structure and intelligibility first; v4 cites more but does not always read better. `p1/done`
+- [task-make-the-questions-of-the-tree-follow-from-one-ano](wiki/tasks/task-make-the-questions-of-the-tree-follow-from-one-ano.md) Sub-questions often look incongruous: say what each one brings to its parent, and test whether the tree reads better. `p1/todo`
 - [task-make-the-reports-of-astonishment-change-the-tree](wiki/tasks/task-make-the-reports-of-astonishment-change-the-tree.md) In both v5 traces the last report comes after all the reading, and no question was opened or reshaped; how: to agree with the user. `p1/done`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
 - [task-multi-word-terms-with-their-head-and-modifier-link](wiki/tasks/task-multi-word-terms-with-their-head-and-modifier-link.md) POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence. `p1/done`
+- [task-open-cited-passages-without-a-trace](wiki/tasks/task-open-cited-passages-without-a-trace.md) A passage cited in any answer opens beside the thread, even when the agent built no question tree. `p1/done`
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/doing`
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-record-the-whole-inquiry-in-the-trace](wiki/tasks/task-record-the-whole-inquiry-in-the-trace.md) Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need. `p1/done`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-render-the-tool-widgets-through-mcp-apps](wiki/tasks/task-render-the-tool-widgets-through-mcp-apps.md) Optional: same widgets in Claude Desktop and in the app, through a restricted host route. `p3/todo`
-- [task-replace-the-chat-shell-with-assistant-ui](wiki/tasks/task-replace-the-chat-shell-with-assistant-ui.md) Threads, composer and streaming on assistant-ui, fed by a FastAPI data stream endpoint; one component per retrieval tool. `p2/todo`
+- [task-replace-the-chat-shell-with-assistant-ui](wiki/tasks/task-replace-the-chat-shell-with-assistant-ui.md) Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool. `p2/doing`
 - [task-retrieval-tool-docs-path-to-each-passage-and-seman](wiki/tasks/task-retrieval-tool-docs-path-to-each-passage-and-seman.md) Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works. `p2/todo`
 - [task-reword-dissect-past-the-reasoning-extraction-refusal](wiki/tasks/task-reword-dissect-past-the-reasoning-extraction-refusal.md) Support blames the wording about expectations, astonishment and the trace of reasoning; reword them as hypotheses on the texts, probe, then rename in code. `p1/done`
 - [task-serve-the-harness-tools-over-mcp](wiki/tasks/task-serve-the-harness-tools-over-mcp.md) uses_by_work, lexical_field, cooccurrence and sort_uses, as four separate tools, all served, with lighter calls; C01 rerun with them. `p1/done`

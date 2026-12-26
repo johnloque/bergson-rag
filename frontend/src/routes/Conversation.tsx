@@ -28,7 +28,7 @@ interface Draft {
 export function Conversation() {
   const params = useParams()
   const conversationId = params.conversationId ? Number(params.conversationId) : undefined
-  // Present only on /new/:draftId (App.tsx) — a brand-new conversation's
+  // Present only on /recherche/nouvelle/:draftId (App.tsx) — a brand-new conversation's
   // first submission, rendered below straight from this param rather than
   // from `drafts` state seeded at mount: react-router reuses this same
   // <Conversation> instance across sibling routes rendering the same
@@ -71,11 +71,11 @@ export function Conversation() {
       // *before* navigating, so the sidebar's pending placeholder
       // (Sidebar.tsx) and the browser back/forward stack both have
       // somewhere real to point while it's still running, and the
-      // /new/:draftId page below always finds it already registered
+      // /recherche/nouvelle/:draftId page below always finds it already registered
       // rather than needing anything passed through the navigation itself.
       const newDraftId = crypto.randomUUID()
       startOrAttachPendingConversation(queryClient, newDraftId, query, filterParams)
-      navigate(`/new/${newDraftId}`, { replace: true })
+      navigate(`/recherche/nouvelle/${newDraftId}`, { replace: true })
       return
     }
     setPendingCount((c) => c + 1)
@@ -102,12 +102,12 @@ export function Conversation() {
             key={draftId}
             draftId={draftId}
             conversationId={undefined}
-            onCreated={(_turnId, newConversationId) => navigate(`/c/${newConversationId}`, { replace: true })}
-            // A stale /new/:draftId visit — the submission it pointed to
+            onCreated={(_turnId, newConversationId) => navigate(`/recherche/${newConversationId}`, { replace: true })}
+            // A stale /recherche/nouvelle/:draftId visit — the submission it pointed to
             // already resolved (and left the pending list) or never
             // existed. Nothing to resume; send the user to a genuinely
             // blank composer instead of an inert page.
-            onUnknownDraft={() => navigate('/new', { replace: true })}
+            onUnknownDraft={() => navigate('/recherche', { replace: true })}
           />
         )}
 
@@ -121,7 +121,7 @@ export function Conversation() {
               setPendingCount((c) => Math.max(0, c - 1))
               setDrafts((ds) => ds.map((d) => (d.key === draft.key ? { ...d, turnId } : d)))
               if (newConversationId !== conversationId) {
-                navigate(`/c/${newConversationId}`, { replace: true })
+                navigate(`/recherche/${newConversationId}`, { replace: true })
               }
             }}
           />
@@ -129,7 +129,7 @@ export function Conversation() {
 
         {isEmpty && (
           <p className="text-sm" style={{ color: 'var(--ink-3)' }}>
-            Posez une première question pour démarrer cette conversation.
+            Posez une question : la recherche rend les passages les plus proches. Aucun agent n’y répond ici.
           </p>
         )}
       </div>

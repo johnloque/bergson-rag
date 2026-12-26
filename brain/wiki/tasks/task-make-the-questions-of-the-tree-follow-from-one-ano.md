@@ -1,0 +1,37 @@
+---
+id: task-make-the-questions-of-the-tree-follow-from-one-ano
+type: task
+title: Make the questions of the tree follow from one another
+summary: 'Sub-questions often look incongruous: say what each one brings to its parent, and test whether
+  the tree reads better.'
+status: todo
+priority: p1
+created: &id001 2026-12-26
+updated: *id001
+entities:
+- brick-generation-harness
+- brick-mcp-server
+- brick-frontend
+- ms-phase7-agent-harness
+milestone:
+- ms-phase7-agent-harness
+---
+
+Asked in src-user-direction-after-trying-the-chat (6). The answers are of great quality: whatever changes must not cost them that.
+
+Read on the three trees of the trials (t-20261225-4b8577b5, t-20261226-c4b83bbd, t-20261226-6ec9bf71), 22 sub-questions:
+- 16 were written as the first plan (`skeleton`) and say nowhere why they serve the question above them; only the 6 born of a reading have a `raises` note. The missing link is not recorded, so the interface cannot show it;
+- the skill asks for general questions, understandable without the author (dec-more-philosophical-dissect). That detaches them from their parent: "Que montre l'amour d'une mère sur ce qu'est un vivant ?" under a question on women;
+- the `work` of a question is not shown, neither in the thread nor in the tree: three questions on motherhood look unrelated when they follow it through 1907, 1919 and 1932;
+- the questions of a level are written and searched together, so their order means nothing;
+- some are digressions: in /c/3, whether life can prevail over death.
+
+These causes are read from the traces and the skill, not tested.
+
+Proposed, in this order:
+1. Display only, no change of the skill: show the work and, for a question born of a reading, its reason beside it.
+2. A field on each sub-question, written before its searches: what its answer decides for the question above ("if yes, ...; if no, ..."). No question without it. This also discards digressions.
+3. Order the questions of a level: the one whose answer the others need comes first.
+4. Keep the general wording, but let it name the notion that ties it to its parent.
+
+Points 2 to 4 change the skill and the trace format: text shown to the user first; no wording that asks the model for its own thinking (dec-reports-on-the-texts-not-on-the-agent). Test: run again two of the three questions (about 0.8 to 1.5 $ each, ask first), the user compares the trees, then the answers, under a criterion written before.

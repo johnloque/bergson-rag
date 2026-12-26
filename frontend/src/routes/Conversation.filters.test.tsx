@@ -19,11 +19,11 @@ function renderConversation() {
   render(
     <QueryClientProvider client={client}>
       <TurnUiProvider>
-        <MemoryRouter initialEntries={['/new']}>
+        <MemoryRouter initialEntries={['/recherche']}>
           <Routes>
-            <Route path="/new" element={<Conversation />} />
-            <Route path="/new/:draftId" element={<Conversation />} />
-            <Route path="/c/:conversationId" element={<Conversation />} />
+            <Route path="/recherche" element={<Conversation />} />
+            <Route path="/recherche/nouvelle/:draftId" element={<Conversation />} />
+            <Route path="/recherche/:conversationId" element={<Conversation />} />
           </Routes>
         </MemoryRouter>
       </TurnUiProvider>

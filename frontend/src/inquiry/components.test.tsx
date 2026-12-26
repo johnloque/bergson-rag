@@ -8,7 +8,7 @@ describe('InquiryAnswer', () => {
   it('sends the passage or the term clicked', async () => {
     const onOpen = vi.fn()
     render(<InquiryAnswer inquiry={inquiry()} onOpen={onOpen} />)
-    await userEvent.click(screen.getByRole('button', { name: '1900, p. 3' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Lumières, 1900, p.\u00a03, §\u00a01' }))
     await userEvent.click(screen.getByRole('button', { name: /la mer, et non le port/ }))
     await userEvent.click(screen.getByRole('button', { name: 'phares' }))
     expect(onOpen.mock.calls.map(([t]) => t)).toEqual([
@@ -81,7 +81,7 @@ describe('PassagePath', () => {
     render(<PassagePath inquiry={inquiry()} passage={LIGHT} onOpen={() => {}} />)
     const text = document.body.textContent!
     const order = ['Que montre le phare', 'Éclaire-t-il', 'dit reprendre « gardien de phare »', 'redit « lampes »',
-      'lampes du gardien', 'rang 2 sur 2', 'Lumières, p. 3', 'Opposition', 'La mer, pas le port.',
+      'lampes du gardien', 'rang 2 sur 2', 'Lumières, 1900, p.\u00a03, §\u00a01', 'Opposition', 'La mer, pas le port.',
       'Il éclaire la mer.', 'La mer, à qui la regarde.', 'Dans la réponse']
     expect(order.map((s) => text.indexOf(s))).toEqual(order.map((s) => text.indexOf(s)).toSorted((a, b) => a - b))
     expect(order.every((s) => text.includes(s))).toBe(true)

@@ -10,11 +10,12 @@ updated: 2026-12-26
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/tools-around-a-word, from main)
-- Done: explanations in every tab around a word, the path of a term as rows, associations and types of use
-  (dec-the-path-of-a-term-reads-as-rows). Committed, not pushed: ask the user.
-- Next, the skill: task-keep-off-topic-answers-short, task-make-the-questions-of-the-tree-follow-from-one-ano, text shown first;
-  then follow-ups and versions. The merge is decided with the user.
+## In progress (branch feat/where-each-question-comes-from, from feat/tools-around-a-word)
+- For: every sub-question shows what it starts from, a passage, a tool result without passage or a partial conclusion
+  (dec-every-sub-question-says-what-it-starts-from, task-make-the-questions-of-the-tree-follow-from-one-ano).
+  Nothing coded: plan, text of the skill and mock-up shown first; any paid run is asked for.
+- PR #108 (tools around a word, path of a term) is open; the merge is the user's.
+- Then task-keep-off-topic-answers-short, follow-ups and versions.
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); the user doubts that the guide is friendly enough,
   accepted as a first version. dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.

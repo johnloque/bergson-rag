@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-25. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-26. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -136,6 +136,10 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - **Declared links may be missing**: the server checks the words and leads that the agent says it takes up, it cannot see
   those left undeclared. On C09, v7 declared none. Words said again, inflected forms included, are noted by the server; a word
   turned into another (*conventionnel*, then *convention*), or the lead a question starts from, is lost if the agent does not name it.
+- **Sub-questions rarely say where they come from**: on the 20 traces of 2026-12-26, 119 of 140 name no reading they were
+  born of, and they often seem to know their answer. One query said a sentence of the texts nearly word for word before any
+  call had returned it. Below the first level, 33 of 60 were searched before their parent question, 30 of them questions
+  about one work (dec-every-sub-question-says-what-it-starts-from).
 - **The page is written twice**: once in the trace, once for the user, who might get a different text. The runner compares
   the two; the server cannot. Both trials gave the same text.
 
@@ -160,6 +164,9 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
+- Provenance of the sub-questions (decided on 2026-12-26, not coded): each one shows what it starts from, a passage, a tool
+  result without passage, or a partial conclusion of the agent. Changes the skill, the trace format and the display. The
+  server can check that the source exists and is older than the question, not that it gave rise to it.
 - The display of the inquiry is built (`/enquetes/:id`, see `architecture.md`): the user's unaided reading of C09
   remains. Then charts of the lexical tools.
 - Discussing an answer with the agent (method settled; the chat sends the message to the same session, the sorting and the

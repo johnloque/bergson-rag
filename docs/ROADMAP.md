@@ -16,7 +16,7 @@ Dissect v7 is the project's skill: v5, slightly preferred to v4 in a blind test,
 it, then given a complete trace. The chat, with the user's Claude Code behind it, was tried on real conversations on
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
-1. The skill (p1), its text shown to the user first: short answers off the corpus; sub-questions that say what they bring to the question above.
+1. The skill (p1), its text shown to the user first: short answers off the corpus; every sub-question shows what it starts from (a passage, a tool result, a partial conclusion) and what it brings to the question above.
 2. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
 3. The user's unaided reading of C09 (p1), then charts of the lexical tools (p2).
 4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).

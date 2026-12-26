@@ -35,3 +35,14 @@ Proposed, in this order:
 4. Keep the general wording, but let it name the notion that ties it to its parent.
 
 Points 2 to 4 change the skill and the trace format: text shown to the user first; no wording that asks the model for its own thinking (dec-reports-on-the-texts-not-on-the-agent). Test: run again two of the three questions (about 0.8 to 1.5 $ each, ask first), the user compares the trees, then the answers, under a criterion written before.
+
+2026-12-26, decided by the user (dec-every-sub-question-says-what-it-starts-from, which holds the measures): each sub-question clearly shows what it starts from, a passage, a tool result without passage, or a partial conclusion. This comes first and changes the skill, the trace format and the display together; it replaces point 1 for the reason of a question.
+
+Existing pieces: `from_leads` on a question, `raises` (`creates`, `rests_on`), `from_words` on calls only (src/trace/model.py, checks in src/trace/service.py), "Ce qui l'a fait naître" in frontend/src/inquiry/QuestionTree.tsx. Old traces must stay readable, and show that no source was recorded.
+
+Proposed to the user, neither accepted nor refused:
+- a search for the parent question before its one-question-per-work children;
+- hypotheses that set two defensible answers against each other;
+- a mark on a query that nearly repeats a passage not yet returned.
+
+Test: besides the answers, see whether the questions themselves change, since a source may be found afterwards.

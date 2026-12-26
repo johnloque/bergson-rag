@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-25. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-26. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -89,13 +89,18 @@ and a report of what is astonishing in the passages in the light of the hypothes
 sessions start on Opus 5.5 and 5.6; one whole session was run, on Opus 5.6 (C09, 2026-12-24), without a refusal. Its
 reports opened two questions, judged legitimate by the user; none was reworded.
 
-**Dissect v7** (2026-12-24, brain note dec-trace-format) is the skill in use: v6 with a complete trace, described in
+**Dissect v7** (2026-12-24, brain note dec-trace-format) is v6 with a complete trace, frozen in `eval/harness/dissect_v7.md`, described in
 [architecture.md](architecture.md). The agent gives a verdict on each hypothesis, names the words and leads a query or a
 question starts from, takes up the settled children in the answer of their parent, and records its page before giving it.
 Tried on two short capped sessions on Opus 5.6 (0.53 $ and 0.48 $) and on the first call on Opus 5.5: no refusal. One
 whole session on Opus 5.6 (C09, 184 s, 1.36 $): a verdict on each of its 11 questions, the page recorded, no child left
 out, but no link declared. The server has since noted by itself the words a query says again, and the terms already looked into
 (`repeated_words`, `repeated_terms`).
+
+**Dissect v8** (2026-12-26, brain note dec-every-sub-question-says-what-it-starts-from) is the skill in use: v7 where every
+question below the first starts from one thing already in the inquiry, a passage, a tool result or a conclusion, and names it
+(trace format 3). Tried on two questions (2.27 $, no refusal): answers slightly
+preferred to those of v7 in a blind reading, but nearly the same questions asked (brain note exp-dissect-v8-against-v7).
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -136,6 +141,11 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - **Declared links may be missing**: the server checks the words and leads that the agent says it takes up, it cannot see
   those left undeclared. On C09, v7 declared none. Words said again, inflected forms included, are noted by the server; a word
   turned into another (*conventionnel*, then *convention*), or the lead a question starts from, is lost if the agent does not name it.
+- **A starting point may be found afterwards**: v8 makes every sub-question name what it starts from, and the server checks
+  that it exists and is older, not that it gave rise to the question. Before v8, on the 20 traces of 2026-12-26, 119 of 140 name no reading they were
+  born of, and they often seem to know their answer. One query said a sentence of the texts nearly word for word before any
+  call had returned it. Below the first level, 33 of 60 were searched before their parent question, 30 of them questions
+  about one work (dec-every-sub-question-says-what-it-starts-from).
 - **The page is written twice**: once in the trace, once for the user, who might get a different text. The runner compares
   the two; the server cannot. Both trials gave the same text.
 
@@ -160,6 +170,9 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
+- Provenance of the sub-questions (decided on 2026-12-26, not coded): each one shows what it starts from, a passage, a tool
+  result without passage, or a partial conclusion of the agent. Changes the skill, the trace format and the display. The
+  server can check that the source exists and is older than the question, not that it gave rise to it.
 - The display of the inquiry is built (`/enquetes/:id`, see `architecture.md`): the user's unaided reading of C09
   remains. Then charts of the lexical tools.
 - Discussing an answer with the agent (method settled; the chat sends the message to the same session, the sorting and the

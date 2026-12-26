@@ -11,6 +11,6 @@ export const PASSAGES: References = {
 }
 
 export const question = (more: Partial<ReflectedQuestion> = {}): ReflectedQuestion => ({
-  id: 'q0', parent: null, text: 'Que montre le phare ?', type: null, counter: false, born: null, hypothesis: null,
+  id: 'q0', parent: null, text: 'Que montre le phare ?', type: null, counter: false, hypothesis: null,
   again: false, steps: [], found: [], conclusion: null, verdict: null, ...more,
 })

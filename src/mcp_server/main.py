@@ -738,8 +738,11 @@ def write_trace(
     a traced call must have returned), and the findings drawn from them. Each question carries a
     hypothesis about the texts, written before any call for it; an `astonishment` move states what
     the passages make of it (`verdicts`) and what in them is astonishing in its light, on
-    which `raises` and `reshapes` may rest. Before stop, every returned passage is
-    used, in a relation or a quote, or set aside by a `sets_aside` move that says why, a few
+    which `raises` and `reshapes` may rest. Each new question comes with one `raises` move of the
+    same call that `creates` it and rests on the one thing it starts from, older than it: a passage
+    (quote or relation), a result of a lexical tool, or an earlier move. Before stop,
+    every returned passage is used, in a relation or a quote, or set aside by a `sets_aside`
+    move that says why, a few
     passages at a time; in a tree with a type 4 question, every work where uses_by_work found a
     term has a question of its own (`work`) or is set aside too. A natural stop also needs every
     question answered or reshaped, a verdict on the hypothesis of each question answered, and a

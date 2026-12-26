@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode
 import { Legend, Noted, Reference, Term, Tool } from './bits'
 import { connected, fr, index, key, nodesOf, termsOf, toolDetail, type Flow, type FlowNode, type FlowRow } from './model'
 import { refText } from './references'
+import { ResultText } from './Start'
 import { toolName } from './tools'
 import type { Call, Inquiry, OnOpen } from './types'
 
@@ -49,7 +50,7 @@ export function Asked({ inquiry, term, calls, onOpen }: { inquiry: Inquiry; term
           </div>
           <div>
             <Head>Il interroge</Head>
-            <Tool name={c.tool} detail={toolDetail(c)} />
+            <Tool name={c.tool} detail={toolDetail(c.tool, c.arguments.mode)} />
             {!!c.arguments.work_ids?.length && (
               <span className="inq-label">
                 dans <em>{list(c.arguments.work_ids.map((w) => inquiry.works[w] ?? w))}</em>
@@ -186,6 +187,7 @@ function Row({ inquiry, row, found, several, onOpen }: {
   const returned = words.filter((w) => !w.content.own && w.content.kind !== 'declared')
   const declared = words.filter((w) => w.content.kind === 'declared')
   const leads = nodesOf(row, 'lead')
+  const results = nodesOf(row, 'result')
   const [question] = nodesOf(row, 'question')
   const call = nodesOf(row, 'call')[0]
   const targets = (id: string) => row.edges.filter((e) => e.from === id).map((e) => e.to)
@@ -197,7 +199,7 @@ function Row({ inquiry, row, found, several, onOpen }: {
     if (last?.ids === ids) last.passages.push(p)
     else groups.push({ ids, passages: [p] })
   }
-  const onlyDeclared = [...words, ...leads].every((n) => n.content.kind === 'declared')
+  const onlyDeclared = [...words, ...leads, ...results].every((n) => n.content.kind === 'declared')
 
   return (
     <div className={`inq-flow ${lit ? 'is-focused' : ''}`} ref={box}>
@@ -213,10 +215,15 @@ function Row({ inquiry, row, found, several, onOpen }: {
           <div className="inq-words" key={l.id}>
             <span className="inq-label">
               un passage signalé par {list(l.content.from.map(toolName))}
-              {l.content.kind === 'declared' && ', selon l’agent'}
               {(l.content.occurrences ?? 0) > 1 && `, ${l.content.occurrences} emplois du mot`}
             </span>
             {node(l, l.content.extract ? `… ${fr(l.content.extract)} …` : 'Extrait non enregistré')}
+          </div>
+        ))}
+        {results.map((r) => (
+          <div className="inq-words" key={r.id}>
+            <span className="inq-label">un résultat de {list(r.content.from.map(toolName))}, selon l’agent</span>
+            {node(r, <ResultText point={r.content.point} works={inquiry.works} />)}
           </div>
         ))}
       </div>
@@ -225,7 +232,7 @@ function Row({ inquiry, row, found, several, onOpen }: {
         {node(question, <Ask inquiry={inquiry} question={question.content.id} onOpen={onOpen} />)}
       </div>
       {!call ? (
-        <p className="inq-cell inq-small is-last">L’agent dit avoir ouvert cette question à partir de ce passage.</p>
+        <p className="inq-cell inq-small is-last">L’agent dit que cette question part de ce résultat.</p>
       ) : (
         <>
           <div className="inq-cell">

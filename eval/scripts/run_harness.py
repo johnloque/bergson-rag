@@ -3,15 +3,16 @@
 
 v4 with the harness tools against v3: rule in eval/harness/comparison_plan.md, done. v5 against
 v4: rule in eval/harness/comparison_plan_v5.md, done. v6 is v5 reworded: its questions carry a
-`hypothesis`, not `expects`. v7, the skill in use, completes the trace: verdicts, links declared to
-the words and leads of the lexical tools, final answer. Each version runs on the server it was
+`hypothesis`, not `expects`. v7 completes the trace: verdicts, links declared to
+the words and leads of the lexical tools, final answer. v8, the skill in use, gives each
+sub-question its starting point. Each version runs on the server it was
 written for: `run` checks which one answers.
 
 Each session is a fresh `claude -p` from an empty folder outside the repo, with a copy of its
 skill, no built-in tool and only the bergson MCP server that `make mcp` started.
 
 Usage:
-  uv run --group mcp python -m eval.scripts.run_harness run --questions C09 --versions v7
+  uv run --group mcp python -m eval.scripts.run_harness run --questions C09 --versions v8
   uv run python -m eval.scripts.run_harness blind --questions C07 --versions v4 v5
   uv run python -m eval.scripts.run_harness trace --questions C07 C05 --version v5
   uv run python -m eval.scripts.run_harness report [--reveal]
@@ -39,6 +40,7 @@ import yaml
 
 from eval.scripts.provenance import git_info
 from src.trace.quotes import mismatch
+from src.trace.starts import starts
 from src.trace.store import TRACE_ID
 from src.works import WORKS
 
@@ -56,20 +58,24 @@ SKILLS = {
     "v4": REPO_ROOT / "eval" / "harness" / "dissect_v4.md",
     "v5": REPO_ROOT / "eval" / "harness" / "dissect_v5.md",
     "v6": REPO_ROOT / "eval" / "harness" / "dissect_v6.md",
-    "v7": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
+    "v7": REPO_ROOT / "eval" / "harness" / "dissect_v7.md",
+    "v8": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
 }
 READING = ["search", "read_span"]
 HARNESS = ["uses_by_work", "cooccurrence", "lexical_field", "sort_uses", "write_trace"]
-TRACED = ("v4", "v5", "v6", "v7")
+TRACED = ("v4", "v5", "v6", "v7", "v8")
 TOOLS = {"v3": READING, **dict.fromkeys(TRACED, READING + HARNESS)}
 # The fields of write_trace that tell the server of each version.
-FIELDS = {"v4": set(), "v5": {"expects"}, "v6": {"hypothesis"}, "v7": {"hypothesis", "answer"}}
+FIELDS = {"v4": set(), "v5": {"expects"}, "v6": {"hypothesis"}, "v7": {"hypothesis", "answer"},
+          "v8": {"hypothesis", "answer", "starts"}}  # fmt: skip
 VERDICTS = {
     "confirmed": "confirmée",
     "partly": "confirmée en partie",
     "refuted": "réfutée",
     "open": "ouverte",
 }
+START = {"passage": "part d'un passage", "result": "part d'un résultat",
+         "conclusion": "part d'une conclusion"}  # fmt: skip
 LENGTH = (
     "The answer itself, what follows the `Passages:` line and its one line per passage, is at "
     "most 500 words."
@@ -270,7 +276,9 @@ async def _trace_fields() -> set[str]:
 
     async with Client(URL) as client:
         tools = (await client.list_tools()).tools
-    return set(next(t for t in tools if t.name == "write_trace").input_schema["properties"])
+    schema = next(t for t in tools if t.name == "write_trace").input_schema
+    # Starting points add no field to the tool: a form of what a move rests on
+    return {*schema["properties"], *({"starts"} if "ResultRef" in schema.get("$defs", ()) else ())}
 
 
 def check_server(version: str) -> None:
@@ -547,7 +555,9 @@ def trace_page(trace: dict) -> str:
         out = []
         own = [ref for v in move.get("verdicts", []) for ref in v["rests_on"]]
         for item in [*move.get("rests_on", []), *own]:
-            if isinstance(item, dict):
+            if isinstance(item, dict) and "call" in item:
+                out.append(", ".join(str(v) for v in item.values()))
+            elif isinstance(item, dict):
                 out.append(f"« {item['quote']} » [{item['passage']}]")
             elif item in relations:
                 r = relations[item]
@@ -564,6 +574,7 @@ def trace_page(trace: dict) -> str:
     lines = [f"# {trace['question']}", "", f"Types : {trace['types']}", "", "## Arbre", ""]
     # The last verdict on a question holds.
     verdicts = {v["question"]: v["verdict"] for m in trace["moves"] for v in m.get("verdicts", [])}
+    begun = starts(trace)
     children: dict[str | None, list[dict]] = {}
     for q in trace["questions"]:
         children.setdefault(q["parent"], []).append(q)
@@ -572,10 +583,12 @@ def trace_page(trace: dict) -> str:
         for q in children.get(parent, []):
             marks = [f"type {q['type']}"] if q.get("type") else []
             marks += ["contre-épreuve"] if q["kind"] == "counter_check" else []
-            marks += ["née d'une lecture"] if q.get("origin") == "reading" else []
+            marks += [START[p["kind"]] for p in begun.get(q["id"], {}).get("points", ())]
             marks += [q["work"]] if q.get("work") else []
             tag = f" ({', '.join(marks)})" if marks else ""
             lines.append(f"{'  ' * depth}- **{q['id']}** {q['text']}{tag}")
+            if start := begun.get(q["id"]):
+                lines.append(f"{'  ' * depth}  - *Ce qui l'appelle* : {start['note']}")
             if noted := claim(q):
                 said = f" ({VERDICTS[verdicts[q['id']]]})" if q["id"] in verdicts else ""
                 lines.append(f"{'  ' * depth}  - *Hypothèse*{said} : {noted}")

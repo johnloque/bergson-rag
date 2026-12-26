@@ -7,7 +7,7 @@ export interface Evidence {
   passage: string
   quote: string
 }
-export type Support = string | Evidence
+export type Support = string | Evidence | ResultRef
 
 export interface Question {
   id: string
@@ -16,11 +16,38 @@ export interface Question {
   kind: 'question' | 'counter_check'
   type?: number
   work?: string
-  origin?: 'skeleton' | 'reading'
   hypothesis?: string
   /** Name of `hypothesis` before 2026-12-24. */
   expects?: string
-  from_leads?: { passage: string; call: string }[]
+}
+
+/** A result of a lexical tool that a question starts from: a word, the uses in a work, a group, or the whole. */
+export interface ResultRef {
+  call: string
+  word?: string
+  work?: string
+  group?: number
+}
+export type ResultPoint = ResultRef & {
+  kind: 'result'
+  /** Absent when the call belongs to an earlier message of the thread. */
+  tool?: string
+  mode?: string
+  terms?: string[]
+  /** Uses in the work or the group; for a whole result, the works counted. */
+  count?: number
+  total?: number
+}
+export type StartPoint =
+  | { kind: 'passage'; passage: string; quote?: string }
+  | ResultPoint
+  | { kind: 'conclusion'; move: string; of?: Move['kind']; note?: string; on?: string[]; question?: string }
+/** What a question starts from (src/trace/starts.py): one point since format 3, sometimes several before. */
+export interface Start {
+  note: string
+  points: StartPoint[]
+  /** Other questions that start from the same thing. */
+  shared?: string[]
 }
 
 export interface WordLink {
@@ -192,6 +219,10 @@ export interface Computed {
   /** Terms put to earlier lexical calls that a query says again. */
   terms_said_again: Record<string, { source: 'recorded' | 'recomputed'; terms: TermSaid[] }>
   leads_opened: Record<string, string[]>
+  /** Per question; one left out did not record what it starts from. */
+  starts: Record<string, Start>
+  /** Per query that nearly repeats a passage the inquiry had not met, that passage. */
+  near_copies: Record<string, string>
   terms: { term: string; calls: string[]; forms: string[] }[]
 }
 
@@ -214,6 +245,7 @@ export interface Inquiry {
 
 /** The analyses of a term that a reader may ask for when the trace holds none. */
 export type Analysis = 'specificities' | 'neighbours' | 'uses' | 'associations'
+export type TermView = Analysis | 'types'
 export type Analysed = Pick<Call, 'tool' | 'arguments' | 'result'> & {
   /** References the inquiry does not hold, when the analysis was made for the reader. */
   passages?: Record<string, PassageRef>
@@ -228,7 +260,8 @@ export interface PassageText {
 /** What a click asks the host to show. The components never navigate nor fetch by themselves. */
 export type Target =
   | { kind: 'passage'; id: string }
-  | { kind: 'term'; term: string }
+  /** `view`: the analysis to show first. */
+  | { kind: 'term'; term: string; view?: TermView }
   | { kind: 'questions'; ids: string[]; reason?: string }
 
 export type OnOpen = (target: Target) => void

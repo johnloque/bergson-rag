@@ -6,7 +6,7 @@ summary: 'One trace per question: verified relations of the text apart from sign
   a tree rooted in q0, calls logged by the server; JSON in beta.'
 status: active
 created: &id001 2026-12-17
-updated: 2026-12-24
+updated: 2026-12-26
 decided_on: *id001
 verified: checked
 verified_on: *id001
@@ -69,3 +69,5 @@ Code in src/trace/, tool `write_trace` in src/mcp_server/main.py. Display throug
 2026-12-24, inflected forms, wanted by the user if they bring few false links: `repeated_words` also takes a single word said in an inflected form (`as`), when the lexical index gives that form one lemma at least 95 times in 100. Measured on 180 recorded queries: 58 links by the same form; 13 more by lemma, one of them false ("l'univers dure" for the adjective "dur", 87 in 100), which the threshold leaves out. The rule as coded gives 72 links by the same form (expressions included) and 10 by lemma. The threshold was set on these few cases. Compounds are not cut, expressions are matched in the same form only, and families (conventionnel, convention) stay with the agent.
 
 2026-12-24, wanted by the user: the server also notes in `repeated_terms` the terms put to an earlier lexical call that a query says again (`term`, `calls`, `as` for an inflected form). Unlike `repeated_words`, the terms of the user's question count: the agent chose to look into them. On C09 v7 the only query that says "fictif" again is the user's question word for word, which the display says.
+
+2026-12-26, format 3 (dec-every-sub-question-says-what-it-starts-from): every new question is created by one `raises` move resting on one starting point, a passage, a lexical result (`call`, and a `word`, `work` or `group`) or an earlier conclusion. `origin` and `from_leads` are no longer written.

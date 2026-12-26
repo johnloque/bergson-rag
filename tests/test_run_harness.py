@@ -124,6 +124,7 @@ def test_a_copy_is_a_run_of_the_texts_not_grammar_nor_the_question():
         ({"expects"}, "v5"),
         ({"hypothesis"}, "v6"),
         ({"hypothesis", "answer"}, "v7"),
+        ({"hypothesis", "answer", "starts"}, "v8"),
     ],
 )
 def test_each_version_runs_only_on_its_own_server(monkeypatch, served, version):

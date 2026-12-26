@@ -8,17 +8,28 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class LeadRef(BaseModel):
-    passage: str
-    call: str = Field(description="The lexical call that gave this lead, e.g. c3")
-
-
 class WordRef(BaseModel):
     word: str = Field(min_length=1, description="The word, as the tool returned it")
     call: str = Field(description="The lexical call that returned it, e.g. c2")
 
 
+class ResultRef(BaseModel):
+    """A result of a lexical tool, which returns no passage: at most one of word, work, group;
+    none for the result as a whole."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    call: str = Field(description="The lexical call that returned it, e.g. c2")
+    word: str | None = Field(default=None, min_length=1, description="A word, as returned")
+    work: str | None = Field(
+        default=None, description="work_id: the uses in that work, or their absence"
+    )
+    group: int | None = Field(default=None, ge=1, description="A group, 1 for the first")
+
+
 class Question(BaseModel):
+    """A question of the tree. A `raises` move of the same call says what it starts from."""
+
     id: str = Field(description="q1, q2, ...; q0 is the user's question, created with the trace")
     parent: str = Field(description="Id of the parent question; every node leads back to q0")
     text: str = Field(min_length=1)
@@ -31,20 +42,11 @@ class Question(BaseModel):
         description="work_id of the one work this question is about; under a type 4 question, one "
         "question per work",
     )
-    origin: Literal["skeleton", "reading"] = Field(
-        default="skeleton",
-        description="skeleton: unfolded from the types; reading: raised by a reading, then a "
-        "`raises` move of the same call must create it",
-    )
     hypothesis: str | None = Field(
         default=None,
         min_length=1,
         description="Before any call for this question: a claim on what the texts say, and what "
         "would refute it",
-    )
-    from_leads: list[LeadRef] = Field(
-        default_factory=list,
-        description="Leads of lexical calls whose extracts this question starts from, if any",
     )
 
 
@@ -121,16 +123,23 @@ class Move(BaseModel):
     ] = Field(
         description="astonishment: what the passages just read make of the hypotheses, and what in "
         "them is astonishing in that light; it "
-        "rests on at least one relation or quote"
+        "rests on at least one relation or quote. raises: gives a new question its starting point"
     )
-    note: str = Field(min_length=1, description="The finding, in plain words")
-    rests_on: list[str | Evidence] = Field(
-        default_factory=list, description="Relation or move ids, or {passage, quote}"
+    note: str = Field(
+        min_length=1,
+        description="The finding, in plain words; raises: what the starting point leaves unsettled",
+    )
+    rests_on: list[str | Evidence | ResultRef] = Field(
+        default_factory=list,
+        description="Relation or move ids, or {passage, quote}. raises: exactly one starting "
+        "point, a passage ({passage, quote} or a relation id), a result of a lexical "
+        "tool ({call} with word, work or group) or an earlier astonishment, tension, links or "
+        "answers move",
     )
     question: str | None = Field(
         default=None, description="Required for tension and answers: the question concerned"
     )
-    creates: str | None = Field(default=None, description="raises: the question it creates")
+    creates: str | None = Field(default=None, description="raises: the new question")
     action: Literal["merge", "redirect", "split", "drop"] | None = Field(
         default=None,
         description="reshapes: merge [a, b] puts a into b; redirect [old, new]; "

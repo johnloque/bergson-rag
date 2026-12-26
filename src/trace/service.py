@@ -21,11 +21,22 @@ import yaml
 
 from src.ids import parse_passage_id
 from src.trace.citations import find_citations
-from src.trace.model import Answer, End, Evidence, Move, Question, Relation, Stop, WordRef
+from src.trace.model import (
+    Answer,
+    End,
+    Evidence,
+    Move,
+    Question,
+    Relation,
+    ResultRef,
+    Stop,
+    WordRef,
+)
 from src.trace.quotes import contains, mismatch, normal, word_count
 from src.trace.store import TraceStore
 
-FORMAT = 2  # traces without this field did not record what the lexical tools returned, nor verdicts
+# 2: what the lexical tools returned, and verdicts. 3: every sub-question has its starting point.
+FORMAT = 3
 SCHEMA = Path(__file__).resolve().parents[2] / "knowledge" / "schema.yaml"
 MAX_CALLS = 40  # dec-tree-building-beta-then-planned: only ensures the loop stops
 UNCOUNTED_TOOLS = {"read_span"}  # reading on is not a new call (eval/harness/typology_trees.md)
@@ -36,6 +47,7 @@ MAX_DEPTH = 3  # below q0; a counter-check may hang one level lower
 QUOTE_WORDS = (3, 80)
 MAX_ASIDE = 5  # passages under one reason: a longer list says nothing precise of each
 ACROSS_WORKS = 4  # query type: follow a notion across works
+CONCLUSIONS = {"astonishment", "tension", "links", "answers"}  # a question may start from one
 COMPUTED_MODES = {("mentionne", "simple")}
 IDS = {"question": re.compile(r"q[1-9]\d*"), "relation": re.compile(r"r\d+"),
        "move": re.compile(r"m\d+")}  # fmt: skip
@@ -73,6 +85,13 @@ def words_returned(call: dict) -> set[str]:
     words.update(item["lemma"] for item in result.get("counted", ()))
     asked = [call["arguments"].get("term"), *(call["arguments"].get("terms") or ())]
     return {normal(w).lower() for w in words} - {normal(w).lower() for w in asked if w}
+
+
+def works_told(result: dict) -> set[str]:
+    """The works a lexical result speaks of, those where the term is absent included."""
+    works = result.get("works") or ()
+    counted = works if isinstance(works, dict) else (w["work_id"] for w in works)
+    return {*counted, *(result.get("absent_from") or ())}
 
 
 def _says(text: str, word: str) -> bool:
@@ -258,8 +277,7 @@ class TraceService:
 
         nodes = {q["id"]: q for q in trace["questions"]}
         for q in questions:
-            problems += [f"{q.id}: {p}" for p in self._check_question(q, nodes, moves)]
-            problems += [f"{q.id}: {p}" for p in self._check_leads(trace, q)]
+            problems += [f"{q.id}: {p}" for p in self._check_question(q, nodes)]
             nodes[q.id] = self._node(q)
 
         returned = self._returned(trace)
@@ -271,6 +289,7 @@ class TraceService:
             problems += [
                 f"{m.id}: {p}" for p in self._check_move(m, nodes, returned, relation_ids, move_ids)
             ]
+        problems += self._check_starts(trace, questions, moves)
         if stop:
             new_relations = [r.model_dump(by_alias=True) for r in relations]
             new_moves = [m.model_dump() for m in moves]
@@ -293,20 +312,71 @@ class TraceService:
 
     @staticmethod
     def _node(q: Question) -> dict:
-        return q.model_dump(exclude_none=True, exclude=None if q.from_leads else {"from_leads"})
+        return q.model_dump(exclude_none=True)
 
-    @staticmethod
-    def _check_leads(trace: dict, q: Question) -> list[str]:
-        leads = {c["id"]: c.get("leads") or () for c in trace["calls"]}
-        return [
-            f"unknown call {ref.call}"
-            if ref.call not in leads
-            else f"{ref.call} gave no lead to {ref.passage}"
-            for ref in q.from_leads
-            if ref.passage not in leads.get(ref.call, ())
-        ]
+    def _check_starts(self, trace: dict, questions: list[Question], moves: list[Move]) -> list[str]:
+        """Each new question has one starting point, found in the inquiry before it. That it did
+        give rise to the question cannot be checked."""
+        problems = []
+        new = {q.id for q in questions}
+        raised = [m.creates for m in moves if m.kind == "raises"]
+        for q in questions:
+            if raised.count(q.id) != 1:
+                problems.append(
+                    f"{q.id}: one `raises` move of this call must create it, resting on what it "
+                    "starts from: a passage, a result of a lexical tool or an earlier conclusion"
+                )
+        kinds = {m["id"]: m["kind"] for m in trace["moves"]}
+        about: dict[str, set[str | None]] = {}
+        later = {m.id for m in moves}
+        for m in moves:
+            later.discard(m.id)
+            if m.kind == "raises":
+                if m.creates not in new:
+                    problems.append(f"{m.id}: raises creates a question of the same call")
+                if len(m.rests_on) != 1:
+                    problems.append(
+                        f"{m.id}: a question has one starting point, {len(m.rests_on)} given; if "
+                        "two readings call for it together, write the tension or links first"
+                    )
+                for ref in m.rests_on:
+                    if isinstance(ref, ResultRef):
+                        problems += [f"{m.id}: {p}" for p in self._check_result(trace, ref)]
+                    elif not isinstance(ref, str):
+                        continue  # a passage, checked with the quotes of all moves
+                    elif ref in later:
+                        problems.append(f"{m.id}: {ref} comes after: a starting point comes first")
+                    elif ref in kinds:
+                        if kinds[ref] not in CONCLUSIONS:
+                            problems.append(f"{m.id}: {ref} ({kinds[ref]}) is not a conclusion")
+                        elif m.creates in about.get(ref, ()):
+                            problems.append(f"{m.id}: {ref} is already about {m.creates}")
+            elif any(isinstance(ref, ResultRef) for ref in m.rests_on):
+                problems.append(f"{m.id}: only raises rests on the result of a lexical tool")
+            kinds[m.id] = m.kind
+            about[m.id] = {m.question, *(v.question for v in m.verdicts)}
+        return problems
 
-    def _check_question(self, q: Question, nodes: dict, moves: list[Move]) -> list[str]:
+    def _check_result(self, trace: dict, ref: ResultRef) -> list[str]:
+        call = next((c for c in trace["calls"] if c["id"] == ref.call), None)
+        if call is None:
+            return [f"unknown call {ref.call}"]
+        if call["tool"] not in LEAD_TOOLS:
+            return [f"{ref.call} is not a lexical call: start from a passage it returned"]
+        if call["returned"] is None or call.get("failed") or "result" not in call:
+            return [f"{ref.call} returned nothing"]
+        if sum(v is not None for v in (ref.word, ref.work, ref.group)) > 1:
+            return ["a result is one word, one work or one group"]
+        result = call["result"]
+        if ref.word and normal(ref.word).lower() not in words_returned(call):
+            return [f"{ref.call} did not bring «{ref.word}»: give a word as the tool returned it"]
+        if ref.work and ref.work not in works_told(result):
+            return [f"{ref.call} says nothing of {ref.work}"]
+        if ref.group and ref.group > len(result.get("groups", ())):
+            return [f"{ref.call} has {len(result.get('groups', ()))} groups, not {ref.group}"]
+        return []
+
+    def _check_question(self, q: Question, nodes: dict) -> list[str]:
         if q.parent not in nodes:
             return [f"parent {q.parent} does not exist (yet)"]
         problems = self._check_works([q.work] if q.work else [])
@@ -321,10 +391,6 @@ class TraceService:
                 problems.append("a counter_check has no type")
             if depth > MAX_DEPTH + 1:
                 problems.append(f"counter_check at depth {depth}, at most {MAX_DEPTH + 1}")
-        if q.origin == "reading" and not any(
-            m.kind == "raises" and m.creates == q.id for m in moves
-        ):
-            problems.append("raised by a reading: a `raises` move of this call must create it")
         return problems
 
     def _check_works(self, works: list[str]) -> list[str]:
@@ -424,6 +490,8 @@ class TraceService:
         for ref in rests_on:
             if isinstance(ref, Evidence):
                 problems += self._check_quote(ref.passage, ref.quote, returned)
+            elif isinstance(ref, ResultRef):
+                continue  # see _check_starts
             elif ref == m.id:
                 problems.append("a move cannot rest on itself")
             elif ref not in relation_ids | move_ids:
@@ -441,9 +509,6 @@ class TraceService:
             problems.append("astonishment rests on a reading: a relation or a {passage, quote}")
         if m.kind in ("tension", "answers") and m.question is None:
             problems.append(f"{m.kind} names its question")
-        if m.kind == "raises" and (m.creates is None or nodes.get(m.creates, {}).get("origin")
-                                   != "reading"):  # fmt: skip
-            problems.append("raises creates a new question of origin reading")
         if m.kind == "reshapes":
             least = {"merge": 2, "redirect": 2, "split": 3, "drop": 1}.get(m.action)
             if least is None:
@@ -734,7 +799,8 @@ class TraceService:
                 if end and end.get("antecedent"):
                     used.add(end["antecedent"]["passage"])
         for m in trace["moves"]:
-            used.update(e["passage"] for e in cls._supports(m) if isinstance(e, dict))
+            used.update(e["passage"] for e in cls._supports(m)
+                        if isinstance(e, dict) and "passage" in e)  # fmt: skip
             used.update(m.get("passages", ()))
         returned = []
         for call in trace["calls"]:

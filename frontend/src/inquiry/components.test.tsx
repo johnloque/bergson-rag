@@ -36,14 +36,39 @@ describe('InquiryAnswer', () => {
 describe('QuestionTree', () => {
   const head = (name: RegExp) => screen.getByRole('button', { name })
 
-  it('shows the last verdict of each question and how it was born', () => {
+  it('shows the last verdict of each question and what it starts from', () => {
     render(<QuestionTree inquiry={inquiry()} onOpen={() => {}} />)
     expect(head(/Question de départ/)).toHaveTextContent('Question de départ : Que montre le phare ?')
     expect(head(/Éclaire-t-il/)).toHaveTextContent('hypothèse confirmée')
     expect(head(/brume/)).toHaveTextContent('contre-épreuve')
     expect(head(/brume/)).toHaveTextContent('hypothèse réfutée')
-    expect(head(/Qui le voit/)).toHaveTextContent('née d’une lecture')
+    expect(head(/Qui le voit/)).toHaveTextContent('Lumières')
     expect(head(/Qui le voit/)).toHaveTextContent('sans réponse')
+  })
+
+  it('shows at a glance what a question starts from, and opens it', async () => {
+    const onOpen = vi.fn()
+    render(<QuestionTree inquiry={inquiry()} onOpen={onOpen} />)
+    const under = (name: RegExp) => within(head(name).closest<HTMLElement>('.inq-node')!)
+    const ships = under(/navires/)
+    expect(ships.getByText('Part d’un résultat').parentElement).toHaveTextContent(/Emplois\s*par œuvre/)
+    expect(ships.getByText(/aucun emploi dans/)).toHaveTextContent('« phare » : aucun emploi dans Navires')
+    expect(ships.getByText('Les navires n’en parlent pas.')).toBeInTheDocument()
+    expect(ships.getByText('Une autre question part du même endroit.')).toBeInTheDocument()
+    await userEvent.click(ships.getByRole('button', { name: 'Ouvrir' }))
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'term', term: 'phare', view: 'uses' })
+    const seen = under(/Qui le voit/)
+    expect(seen.getByText(/compte rendu de lecture sur/)).toHaveTextContent('« Éclaire-t-il la mer ? »')
+    await userEvent.click(seen.getByText('Part d’une conclusion'))
+    expect(seen.getByText('Note générale.')).toBeVisible()
+    expect(under(/Éclaire-t-il/).getByText('Provenance non enregistrée')).toBeInTheDocument()
+    expect(under(/Question de départ/).queryByText('Provenance non enregistrée')).toBeNull()
+  })
+
+  it('marks a query that nearly repeats a passage not read yet', async () => {
+    render(<QuestionTree inquiry={inquiry()} onOpen={() => {}} />)
+    await userEvent.click(head(/brume/))
+    expect(screen.getByText(/Reprend presque les mots/)).toHaveTextContent('Navires, 1910')
   })
 
   it('gives the last answer, the replaced one apart, and each word by its source', async () => {
@@ -120,7 +145,7 @@ describe('TermWindow', () => {
     render(<TermWindow inquiry={inquiry()} term="phare" onOpen={onOpen} />)
     await userEvent.click(screen.getByRole('button', { name: /Les voir dans l’arbre/ }))
     expect(onOpen).toHaveBeenCalledWith({
-      kind: 'questions', ids: ['q1', 'q3', 'q2'], reason: 'Questions qui reprennent « phare » ou ce qui fut rendu pour lui',
+      kind: 'questions', ids: ['q1', 'q3', 'q4', 'q2'], reason: 'Questions qui reprennent « phare » ou ce qui fut rendu pour lui',
     })
     expect(screen.getByText(/calculé à l’affichage/)).toBeInTheDocument()
   })
@@ -165,7 +190,7 @@ describe('TermWindow', () => {
   it('opens a term that led nowhere on its analysis', () => {
     const data = inquiry()
     data.trace.calls = data.trace.calls.slice(0, 1)
-    data.trace.questions.forEach((q) => delete q.from_leads)
+    data.computed.starts = {}
     data.computed.words_taken_up = {}
     render(<TermWindow inquiry={data} term="Phare" onOpen={() => {}} />)
     expect(screen.getByRole('tab', { name: 'Spécificités' })).toHaveAttribute('aria-selected', 'true')
@@ -190,7 +215,7 @@ describe('TermWindow', () => {
   it('links a query that says the term again', () => {
     const data = inquiry()
     data.trace.calls = [data.trace.calls[0], { ...data.trace.calls[2], from_words: undefined }]
-    data.trace.questions.forEach((q) => delete q.from_leads)
+    data.computed.starts = {}
     data.computed.words_taken_up = {}
     data.computed.terms_said_again = { c3: { source: 'recorded', terms: [{ term: 'phare', calls: ['c1'], as: 'phares' }] } }
     render(<TermWindow inquiry={data} term="phare" onOpen={() => {}} />)

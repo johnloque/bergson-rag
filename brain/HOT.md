@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # Hot context
@@ -10,11 +10,12 @@ updated: 2026-12-26
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/tools-around-a-word, from main)
-- Done: explanations in every tab around a word, the path of a term as rows, associations and types of use
-  (dec-the-path-of-a-term-reads-as-rows). Committed, not pushed: ask the user.
-- Next, the skill: task-keep-off-topic-answers-short, task-make-the-questions-of-the-tree-follow-from-one-ano, text shown first;
-  then follow-ups and versions. The merge is decided with the user.
+## In progress (branch feat/where-each-question-comes-from, from feat/tools-around-a-word)
+- For: every sub-question shows what it starts from, a passage, a tool result without passage or a partial conclusion
+  (dec-every-sub-question-says-what-it-starts-from, task-make-the-questions-of-the-tree-follow-from-one-ano).
+  Built: skill v8, trace format 3, display in tree, thread and guide. Trial (2.27 $): answers slightly preferred to v7, questions hardly changed.
+- PR #108 (tools around a word, path of a term) is open; the merge is the user's.
+- Then task-keep-off-topic-answers-short, follow-ups and versions.
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); the user doubts that the guide is friendly enough,
   accepted as a first version. dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.
@@ -34,14 +35,14 @@ updated: 2026-12-26
 - Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
   (dec-token-vectors-sort-the-uses-of-a-term); terms matched at query time (dec-term-inventory-matched-at-query-time).
 - Four lexical tools served (dec-separate-harness-tools). lexical_field: grouping threshold not validated.
-- Dissect v7 and trace format 2 (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
+- Dissect v7 (now v8) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
   agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
 - docs/frontend-assistant-ui (legacy ids, conflicts): not to be merged; its frontend notes were taken up by hand.
 
 ## Next step
 - Left on C09: the unaided reading, at /enquetes/t-20261224-e67b047b, before the guide is read (criterion in task-display-the-inquiry).
 - Later: feat/lexical-charts, task-trace-metrics.
-- To watch: v7 declares no lead yet; v5 cites fewer works than v4; what lexical_field brings is not established.
+- To watch: v8 names starting points but asks nearly the same questions; v5 cites fewer works than v4; what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Whole passages may be committed (dec-corpus-in-the-public-domain).

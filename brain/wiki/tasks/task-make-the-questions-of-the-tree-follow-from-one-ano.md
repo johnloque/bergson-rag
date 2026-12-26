@@ -4,10 +4,10 @@ type: task
 title: Make the questions of the tree follow from one another
 summary: 'Sub-questions often look incongruous: say what each one brings to its parent, and test whether
   the tree reads better.'
-status: todo
+status: doing
 priority: p1
 created: &id001 2026-12-26
-updated: *id001
+updated: 2026-12-27
 entities:
 - brick-generation-harness
 - brick-mcp-server
@@ -35,3 +35,20 @@ Proposed, in this order:
 4. Keep the general wording, but let it name the notion that ties it to its parent.
 
 Points 2 to 4 change the skill and the trace format: text shown to the user first; no wording that asks the model for its own thinking (dec-reports-on-the-texts-not-on-the-agent). Test: run again two of the three questions (about 0.8 to 1.5 $ each, ask first), the user compares the trees, then the answers, under a criterion written before.
+
+2026-12-26, decided by the user (dec-every-sub-question-says-what-it-starts-from, which holds the measures): each sub-question clearly shows what it starts from, a passage, a tool result without passage, or a partial conclusion. This comes first and changes the skill, the trace format and the display together; it replaces point 1 for the reason of a question.
+
+Existing pieces: `from_leads` on a question, `raises` (`creates`, `rests_on`), `from_words` on calls only (src/trace/model.py, checks in src/trace/service.py), "Ce qui l'a fait naître" in frontend/src/inquiry/QuestionTree.tsx. Old traces must stay readable, and show that no source was recorded.
+
+Settled by the user on 2026-12-26:
+- a search for the parent question before its one-question-per-work children: yes, after the trial, to know what caused what;
+- hypotheses that set two defensible answers against each other: tried alone, later;
+- a mark on a query that nearly repeats a passage not yet returned: built.
+
+Built on 2026-12-26: skill v8, trace format 3, display in the tree, the thread and the guide. The paid trial (C09 and "la grande chevauchée") fails if three or four of the usual first questions of C09 come back with a starting point merely added; the three full C09 runs with v7 ask the same four.
+
+Criterion, written before the trial. The questions change if at least two of those four disappear or bear on something else, and at most one question in four could be asked as it stands without its starting point. The answers stay as good if the user, reading blind, judges neither new answer worse than the old one; exactness of the quotes and number of works cited are checked too. Two inquiries give a sign, not a proof.
+
+Done on 2026-12-27 (exp-dissect-v8-against-v7): the answers pass, the questions fail. Left: change the questions themselves, starting with the two proposals above, one at a time.
+
+Test: besides the answers, see whether the questions themselves change, since a source may be found afterwards.

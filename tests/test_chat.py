@@ -182,9 +182,37 @@ def test_what_is_found_joins_its_question_and_a_refused_trace_is_not_shown():
     assert sea["found"][1]["late"]
     assert sea["conclusion"] == {"note": "Elle éclaire.", "on": []}
     assert sea["verdict"] == "refuted"
-    assert fog["born"] == {"note": "Et sans lumière ?", "on": []}
+    assert fog["start"] == {"note": "Et sans lumière ?", "points": []}
+    assert sea["start"] is None
     assert (fog["counter"], fog["parent"]) == (True, "q1")
     assert reflected(message)["aside"] == [{"note": "Hors sujet.", "on": [P2]}]
+
+
+def test_a_question_tells_what_it_starts_from_once_the_server_took_it():
+    uses = {"call_id": "c3", "occurrences": 12, "works": [{"work_id": "1896_MM", "occurrences": 9}],
+            "absent_from": ["1900_R"]}  # fmt: skip
+    port = {"id": "q4", "parent": "q0", "type": 2, "text": "Et le port ?"}
+    crew = {**port, "id": "q5", "text": "Et l'équipage ?"}
+    report = {"id": "m1", "kind": "astonishment", "question": "q0", "note": "Il tourne.",
+              "rests_on": [{"passage": P1, "quote": "la mer"}]}  # fmt: skip
+    session = [
+        *SESSION[:3],
+        use(1, "l1", "uses_by_work", term="phare", question_id="q0"),
+        result(2, "l1", uses),
+        use(3, "w2", "write_trace", trace_id="t", questions=[port, crew], moves=[
+            report,
+            {"id": "m2", "kind": "raises", "creates": "q4", "note": "Aucun phare en 1900.",
+             "rests_on": [{"call": "c3", "work": "1900_R"}]},
+            {"id": "m3", "kind": "raises", "creates": "q5", "note": "Seul ?", "rests_on": ["m1"]}]),
+        result(4, "w2", {}),
+    ]  # fmt: skip
+    shown = questions(written(session))
+    assert shown["q4"]["start"] == {"note": "Aucun phare en 1900.", "points": [
+        {"kind": "result", "call": "c3", "work": "1900_R", "tool": "uses_by_work",
+         "terms": ["phare"], "total": 12, "count": 0}]}  # fmt: skip
+    assert shown["q5"]["start"]["points"] == [
+        {"kind": "conclusion", "move": "m1", "of": "astonishment", "note": "Il tourne.",
+         "on": [P1], "question": "q0"}]  # fmt: skip
 
 
 def test_each_passage_met_has_its_reference_even_when_only_pointed_to():

@@ -22,6 +22,7 @@ from typing import Any
 from pydantic_core import from_json
 
 from src.api.references import reference
+from src.trace.starts import points
 from src.works import WORKS
 
 ROOT = "q0"
@@ -72,7 +73,7 @@ def _met(answer: Any) -> Iterator[tuple[str, str | None]]:
 def _noted(move: dict) -> dict:
     supports = [*(move.get("rests_on") or ())]
     supports += (s for v in move.get("verdicts") or () for s in v.get("rests_on") or ())
-    named = [s["passage"] for s in supports if isinstance(s, dict)]
+    named = [s["passage"] for s in supports if isinstance(s, dict) and "passage" in s]
     named += move.get("passages") or ()
     return {"note": move["note"], "on": list(dict.fromkeys(named))}
 
@@ -154,6 +155,8 @@ class Reflection:
         self.places: dict[str, int] = {}
         # Calls in progress: their tool, their arguments, and the place of each of their steps.
         self.calls: dict[str, tuple[str, dict, list[Place]]] = {}
+        # What a later question may start from, by its id in the trace.
+        self.told: dict[str, dict[str, dict]] = {"moves": {}, "relations": {}, "calls": {}}
         self.answer: str | None = None
         # The last words of the agent, until a call tells that they were not its answer.
         self.pending: str | None = None
@@ -222,7 +225,8 @@ class Reflection:
                 "text": known["text"],
                 "type": known.get("type"),
                 "counter": known.get("kind") == "counter_check",
-                "born": known.get("born"),
+                "work": next(iter(_works([known["work"]])), None) if known.get("work") else None,
+                "start": known.get("start"),
                 "hypothesis": None if again else known.get("hypothesis"),
                 "again": again,
                 "steps": [],
@@ -279,6 +283,17 @@ class Reflection:
                 self.trace_id = answer.get("trace_id") or self.trace_id
                 self._written(given)
             return
+        if answer and answer.get("call_id"):
+            # Its counts only: the whole is copied at each draft
+            counts = {k: answer[k] for k in ("occurrences", "works") if k in answer}
+            counts["groups"] = [
+                {"occurrences": g.get("occurrences")} for g in answer.get("groups", ())
+            ]
+            if isinstance(counts.get("works"), list):
+                counts["works"] = [{k: w[k] for k in ("work_id", "occurrences")}
+                                   for w in counts["works"]]  # fmt: skip
+            self.told["calls"][answer["call_id"]] = {
+                "tool": tool, "arguments": given, "result": counts}  # fmt: skip
         self._meet(answer, {self.at, *(message for message, _, _ in opened)})
         for rank, place in enumerate(opened):
             step = self._step(place)
@@ -302,9 +317,14 @@ class Reflection:
     def _noted(self, move: dict) -> dict:
         return {**_noted(move), **({"draft": True} if self.drafting else {})}
 
+    def _start(self, move: dict) -> dict:
+        found = points(move, self.told["moves"], self.told["relations"], self.told["calls"])
+        return {"note": move["note"], "points": found}
+
     def _written(self, given: dict) -> None:
         if "question" in given:
             self.questions = {}
+            self.told = {"moves": {}, "relations": {}, "calls": {}}
             self._shown()["types"] = given.get("types") or []
             self.questions[ROOT] = {
                 "id": ROOT,
@@ -316,13 +336,15 @@ class Reflection:
         moves = given.get("moves") or []
         # A finding written once the sub-questions were at work comes after them, not before.
         unfolded = {q.get("parent") for q in self.questions.values()}
-        born = {m["creates"]: self._noted(m) for m in moves if m.get("creates")}
+        for part in ("moves", "relations"):
+            self.told[part] |= {i["id"]: i for i in given.get(part) or () if i.get("id")}
+        start = {m["creates"]: self._start(m) for m in moves if m.get("creates")}
         for question in given.get("questions") or ():
             if question["id"] not in self.questions:
                 self.questions[question["id"]] = {
                     **question,
                     "parent": question.get("parent") or ROOT,
-                    "born": born.get(question["id"]),
+                    "start": start.get(question["id"]),
                     "draft": self.drafting,
                 }
                 self._question(question["id"])
@@ -365,7 +387,11 @@ def drafted(written: str) -> dict:
     if not isinstance(given, dict) or not given:
         return {}
     last = next(reversed(given))  # the only field still being written
-    told = {k: v for k, v in given.items() if k in ("questions", "moves") and isinstance(v, list)}
+    told = {
+        k: v
+        for k, v in given.items()
+        if k in ("questions", "moves", "relations") and isinstance(v, list)
+    }
     if last in told:
         told[last] = told[last][:-1]
     if "question" in given and last not in ("question", "hypothesis"):

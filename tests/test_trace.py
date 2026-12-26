@@ -11,10 +11,10 @@ from src.trace.model import (
     AnswerPart,
     End,
     Evidence,
-    LeadRef,
     Move,
     Question,
     Relation,
+    ResultRef,
     Stop,
     Verdict,
     WordRef,
@@ -47,16 +47,22 @@ def service(tmp_path):
     return TraceService(JsonTraceStore(tmp_path), PASSAGES.get, "bergson", WORKS)
 
 
+def plant(service: TraceService, trace_id: str, *questions: Question) -> None:
+    """Questions put in the trace without their starting point, which is tested apart."""
+    trace = service.store.load(trace_id)
+    trace["questions"] += [service._node(q) for q in questions]
+    service.store.save(trace)
+
+
 def opened(service: TraceService) -> str:
-    out = service.write(
-        question=QUESTION,
-        types=[5],
-        questions=[
-            Question(id="q1", parent="q0", type=2, text="Qu'est-ce que le possible ?"),
-            Question(id="q2", parent="q0", kind="counter_check", text="Interchangeables ?"),
-        ],
+    trace_id = service.write(question=QUESTION, types=[5])["trace_id"]
+    plant(
+        service,
+        trace_id,
+        Question(id="q1", parent="q0", type=2, text="Qu'est-ce que le possible ?"),
+        Question(id="q2", parent="q0", kind="counter_check", text="Interchangeables ?"),
     )
-    return out["trace_id"]
+    return trace_id
 
 
 def searched(service: TraceService, trace_id: str, question: str, *passages: str) -> str:
@@ -135,13 +141,13 @@ def test_tree_rules(service):
             Question(id="q3", parent="q9", type=2, text="orphan"),
             Question(id="q1", parent="q0", type=2, text="reused id"),
             Question(id="q4", parent="q0", text="no type"),
-            Question(id="q5", parent="q0", type=6, origin="reading", text="raised by nothing"),
+            Question(id="q5", parent="q0", type=6, text="raised by nothing"),
         ],
     )
     assert "q3: parent q9 does not exist" in message
     assert "q1: id already used" in message
     assert "q4: a question needs its type" in message
-    assert "q5: raised by a reading" in message
+    assert "q5: one `raises` move of this call must create it" in message
 
 
 def test_depth_is_capped_below_q0(service):
@@ -149,7 +155,8 @@ def test_depth_is_capped_below_q0(service):
     chain = [Question(id=f"q{n}", parent=f"q{n - 1}" if n > 3 else "q1", type=2, text="x")
              for n in range(3, 6)]  # fmt: skip
     assert "q5: depth 4 below q0, at most 3" in problems(service, trace_id, questions=chain)
-    service.write(trace_id, questions=chain[:2])
+    plant(service, trace_id, *chain[:2])
+    assert "q5: depth 4 below q0" in problems(service, trace_id, questions=chain[2:])
 
 
 # --- the text layer --------------------------------------------------------------
@@ -253,7 +260,7 @@ def test_a_hypothesis_is_noted_with_its_question(service):
     out = service.write(question=QUESTION, types=[5], hypothesis="Deux notions distinctes.")
     trace_id = out["trace_id"]
     question = Question(id="q1", parent="q0", type=2, text="Qu'est-ce ?", hypothesis="Un manque.")
-    service.write(trace_id, questions=[question])
+    plant(service, trace_id, question)
     stored = service.store.load(trace_id)["questions"]
     assert [q["hypothesis"] for q in stored] == ["Deux notions distinctes.", "Un manque."]
     assert "only when opening" in problems(service, trace_id, hypothesis="Autre chose.")
@@ -262,7 +269,7 @@ def test_a_hypothesis_is_noted_with_its_question(service):
 def test_astonishment_rests_on_a_reading_and_carries_a_new_question(service):
     trace_id = opened(service)
     searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
-    question = Question(id="q3", parent="q0", type=2, text="Pourquoi ?", origin="reading")
+    question = Question(id="q3", parent="q0", type=2, text="Pourquoi ?")
     raises = Move(id="m2", kind="raises", creates="q3", rests_on=["m1"], note="À reprendre.")
 
     def report(*rests_on):
@@ -282,7 +289,7 @@ def test_a_reading_raises_a_question(service):
     searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
     service.write(
         trace_id,
-        questions=[Question(id="q3", parent="q1", type=2, origin="reading", text="Deux sens ?")],
+        questions=[Question(id="q3", parent="q1", type=2, text="Deux sens ?")],
         relations=[difference()],
         moves=[Move(id="m1", kind="raises", creates="q3", rests_on=["r1"], note="Deux sens.")],
     )
@@ -291,9 +298,9 @@ def test_a_reading_raises_a_question(service):
 def test_statuses_follow_the_moves(service):
     trace_id = opened(service)
     searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    plant(service, trace_id, Question(id="q3", parent="q0", type=2, text="Et le virtuel ?"))
     out = service.write(
         trace_id,
-        questions=[Question(id="q3", parent="q0", type=2, text="Qu'est-ce que le virtuel ?")],
         relations=[difference()],
         moves=[
             Move(id="m1", kind="answers", question="q1", rests_on=["r1"], note="Rétrospectif."),
@@ -366,9 +373,9 @@ def test_stop_needs_a_counter_check_then_closes_the_trace(service):
     trace_id = out["trace_id"]
     message = problems(service, trace_id, stop=Stop(reason="limit", note="."))
     assert "at least one counter_check" in message and "reason limit before 40" in message
+    plant(service, trace_id, Question(id="q1", parent="q0", kind="counter_check", text="Contre ?"))
     service.write(
         trace_id,
-        questions=[Question(id="q1", parent="q0", kind="counter_check", text="Contre ?")],
         moves=settled("q0", "q1"),
         stop=Stop(reason="natural", note="Rien de neuf."),
     )
@@ -435,7 +442,8 @@ def test_a_notion_followed_across_works_gets_one_question_per_work(service):
     found_in(service, trace_id, "1900_R", "1896_MM")
     tree = [Question(id="q1", parent="q0", type=2, work="1896_MM", text="En 1896 ?"),
             Question(id="q2", parent="q0", kind="counter_check", text="Contre ?")]  # fmt: skip
-    out = service.write(trace_id, questions=tree)
+    plant(service, trace_id, *tree)
+    out = service.write(trace_id)
     assert out["uncovered_works"] == ["1932_2S", "1900_R"]
     stop = Stop(reason="natural", note=".")
     assert "the term occurs in 1932_2S, 1900_R" in problems(service, trace_id, stop=stop)
@@ -445,7 +453,8 @@ def test_a_notion_followed_across_works_gets_one_question_per_work(service):
     last = Question(id="q3", parent="q0", type=2, work="1932_2S", text="En 1932 ?")
     answers = settled("q0", "q1", "q2", "q3")
     aside = Move(id="m1", kind="sets_aside", works=["1900_R"], note="Une seule occurrence.")
-    out = service.write(trace_id, questions=[last], moves=[aside, *answers], stop=stop)
+    plant(service, trace_id, last)
+    out = service.write(trace_id, moves=[aside, *answers], stop=stop)
     assert out["closed"] and out["uncovered_works"] == []
 
 
@@ -476,7 +485,7 @@ def test_the_search_limit_closes_a_trace_with_open_questions(service):
 def test_a_work_is_not_answered_for_without_being_read(service):
     trace_id = opened(service)
     question = Question(id="q3", parent="q0", type=2, work="1934_PM", text="En 1934 ?")
-    service.write(trace_id, questions=[question])
+    plant(service, trace_id, question)
     searched(service, trace_id, "q1", "bergson_1896_MM_s2_p6")
     led(service, trace_id, "bergson_1934_PM_s4_p10")  # a lead is not a reading
     aside = Move(id="m1", kind="sets_aside", passages=["bergson_1896_MM_s2_p6"], note="1896.")
@@ -626,25 +635,93 @@ def test_a_search_needs_no_lexical_index_without_a_lexical_call(service):
     assert service.begin_call(trace_id, "q1", "search", {"query": "le virtuel"}) == "c1"
 
 
-def test_a_question_names_the_leads_it_starts_from(service):
+# --- what a question starts from ---------------------------------------------------
+
+
+def counted(service: TraceService, trace_id: str) -> str:
+    call_id = service.begin_call(trace_id, "q0", "uses_by_work", {"term": "virtuel"})
+    result = {"works": [{"work_id": "1896_MM", "occurrences": 9}], "absent_from": ["1900_R"],
+              "groups": [{"occurrences": 7}, {"occurrences": 2}],
+              "partners": [{"word": "pur"}]}  # fmt: skip
+    service.end_call(trace_id, call_id, [], leads=[], result=result)
+    return call_id
+
+
+def starting(*rests_on, **changes) -> dict:
+    fields = {"id": "m9", "kind": "raises", "creates": "q3", "note": "Reste obscur."}
+    return {
+        "questions": [Question(id="q3", parent="q0", type=2, text="Pourquoi ?")],
+        "moves": [Move(**{**fields, "rests_on": list(rests_on), **changes})],
+    }
+
+
+@pytest.mark.parametrize(
+    "start",
+    [
+        {"passage": "bergson_1934_PM_s4_p10", "quote": "n'est à aucun degré du virtuel"},
+        {"call": "c1"},
+        {"call": "c1", "word": "Pur"},
+        {"call": "c1", "work": "1896_MM"},
+        {"call": "c1", "work": "1900_R"},  # an absence is a result
+        {"call": "c1", "group": 2},
+        "m1",
+    ],
+)
+def test_a_question_starts_from_a_passage_a_result_or_a_conclusion(service, start):
     trace_id = opened(service)
-    led(service, trace_id, "bergson_1934_PM_s4_p10")
-    read = searched(service, trace_id, "q1", "bergson_1896_MM_s2_p6")
+    counted(service, trace_id)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    report = Move(id="m1", kind="answers", question="q1", rests_on=["r1"], note="Rien de réel.")
+    service.write(trace_id, relations=[difference()], moves=[report])
+    service.write(trace_id, **starting(start))
+    trace = service.store.load(trace_id)
+    assert trace["questions"][-1]["id"] == "q3"
+    assert trace["moves"][-1]["rests_on"] == [start]
+    service.summary(trace)  # a result is no passage to account for
 
-    def asked(passage, call):
-        ref = LeadRef(passage=passage, call=call)
-        return Question(id="q3", parent="q0", type=2, text="?", from_leads=[ref])
 
-    for ref, expected in (
-        (("bergson_1896_MM_s2_p6", "c1"), "c1 gave no lead to bergson_1896_MM_s2_p6"),
-        (("bergson_1896_MM_s2_p6", read), "c2 gave no lead"),  # read whole: not a lead
-        (("bergson_1934_PM_s4_p10", "c9"), "unknown call c9"),
+def test_what_cannot_be_a_starting_point_is_refused(service):
+    trace_id = opened(service)
+    counted(service, trace_id)
+    read = searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    running = service.begin_call(trace_id, "q1", "sort_uses", {"term": "virtuel"})
+    led(service, trace_id, "bergson_1896_MM_s2_p6")
+    aside = Move(id="m1", kind="sets_aside", passages=["bergson_1934_PM_s4_p10"], note="Non.")
+    service.write(trace_id, moves=[aside])
+    for rests_on, expected in (
+        ([], "one starting point, 0 given"),
+        (["m1"], "m1 (sets_aside) is not a conclusion"),
+        (["m7"], "rests on unknown m7"),
+        ([ResultRef(call="c1"), ResultRef(call="c1", group=1)], "one starting point, 2 given"),
+        ([ResultRef(call="c9")], "unknown call c9"),
+        ([ResultRef(call=read)], f"{read} is not a lexical call"),
+        ([ResultRef(call=running)], f"{running} returned nothing"),
+        ([ResultRef(call="c1", word="virtuel")], "c1 did not bring «virtuel»"),  # what was asked
+        ([ResultRef(call="c1", work="1932_2S")], "c1 says nothing of 1932_2S"),
+        ([ResultRef(call="c1", group=3)], "c1 has 2 groups, not 3"),
+        ([ResultRef(call="c1", group=1, work="1896_MM")], "one word, one work or one group"),
+        ([Evidence(passage="bergson_1896_MM_s2_p6", quote="Elle mesure les actions")], "a lead"),
+        ([Evidence(passage="bergson_1934_PM_s4_p10", quote="le possible est réel")], "verbatim"),
     ):
-        assert expected in problems(service, trace_id, questions=[asked(*ref)])
-    service.write(trace_id, questions=[asked("bergson_1934_PM_s4_p10", "c1")])
-    nodes = service.store.load(trace_id)["questions"]
-    assert nodes[-1]["from_leads"] == [{"passage": "bergson_1934_PM_s4_p10", "call": "c1"}]
-    assert all("from_leads" not in q for q in nodes[:-1])
+        assert expected in problems(service, trace_id, **starting(*rests_on)), expected
+    late = starting(creates="q1")
+    assert "creates a question of the same call" in problems(service, trace_id, **late)
+    link = Move(id="m2", kind="links", rests_on=["m1", ResultRef(call="c1")], note="x")
+    assert "only raises rests on the result" in problems(service, trace_id, moves=[link])
+
+
+def test_a_conclusion_comes_before_the_question_it_raises_and_is_not_about_it(service):
+    trace_id = opened(service)
+    searched(service, trace_id, "q1", "bergson_1934_PM_s4_p10")
+    given = starting("m1")
+    report = Move(id="m1", kind="answers", question="q1", rests_on=["r1"], note="Rien de réel.")
+    given["relations"] = [difference()]
+    after = {**given, "moves": [*given["moves"], report]}
+    assert "m1 comes after" in problems(service, trace_id, **after)
+    own = report.model_copy(update={"question": "q3"})
+    circular = {**given, "moves": [own, *given["moves"]]}
+    assert "m1 is already about q3" in problems(service, trace_id, **circular)
+    service.write(trace_id, **{**given, "moves": [report, *given["moves"]]})
 
 
 # --- verdicts --------------------------------------------------------------------
@@ -657,7 +734,7 @@ def supposed(service: TraceService) -> str:
     """q0 and a counter-check without hypothesis, q1 and q3 with one, two passages read."""
     trace_id = opened(service)
     asked = [Question(id=q, parent="q0", type=2, text="?", hypothesis="Oui.") for q in ("q3", "q4")]
-    service.write(trace_id, questions=asked)
+    plant(service, trace_id, *asked)
     searched(service, trace_id, "q3", PURE.passage, BODY.passage)
     return trace_id
 
@@ -787,7 +864,7 @@ def test_a_trace_of_the_first_format_is_still_read(service):
     call_id = led(service, trace_id, BODY.passage)
     service.write(trace_id, moves=settled("q0", "q1", "q2"))
     trace = service.store.load(trace_id)
-    assert trace.pop("format") == 2
+    assert trace.pop("format") == 3
     service.store.save(trace)  # no format, no result, no verdict, no answer
     out = service.summary(service.store.load(trace_id))
     assert (out["answered"], out["left_out"]) == (False, {})

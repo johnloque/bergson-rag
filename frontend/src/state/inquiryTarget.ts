@@ -1,14 +1,17 @@
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import type { Target } from '../inquiry'
+import type { Target, TermView } from '../inquiry'
 
 // What is open of an inquiry sits in the address, so that the back button and a copied link both work.
-const OWN = ['enquete', 'passage', 'terme', 'questions']
+const OWN = ['enquete', 'passage', 'terme', 'analyse', 'questions']
+const VIEWS: TermView[] = ['specificities', 'neighbours', 'uses', 'associations', 'types']
 
 export interface Opened {
   /** The trace it is about, where the page shows several. */
   trace: string | null
   passage: string | null
   term: string | null
+  /** The analysis of the term to show first. */
+  view?: TermView
   /** Null when the tree is not asked for; empty when it is, without a question brought out. */
   questions: string[] | null
   reason?: string
@@ -27,6 +30,7 @@ export function useInquiryTarget() {
     trace: params.get('enquete'),
     passage: params.get('passage'),
     term: params.get('terme'),
+    view: VIEWS.find((v) => v === params.get('analyse')),
     questions: params.get('questions')?.split(',').filter(Boolean) ?? null,
     reason: state.reason,
     depth: state.depth ?? 0,
@@ -41,7 +45,7 @@ export function useInquiryTarget() {
     const of: Record<string, string> = trace ? { enquete: trace } : {}
     const depth = opened.depth + 1
     if (target.kind === 'passage') go({ ...of, passage: target.id }, { depth })
-    else if (target.kind === 'term') go({ ...of, terme: target.term }, { depth })
+    else if (target.kind === 'term') go({ ...of, terme: target.term, ...(target.view && { analyse: target.view }) }, { depth })
     else
       go(
         { ...of, ...(beside && { passage: beside }), questions: target.ids.join(',') },

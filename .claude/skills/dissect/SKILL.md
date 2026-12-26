@@ -75,7 +75,7 @@ account.
 
 The four lexical tools answer only within a trace: wait for `write_trace` to return the `trace_id`, then
 give them `trace_id` and `question_id`. Their limit is apart from the searches. The trace keeps what they
-return, and three short fields say what was made of it:
+return, and two short fields say what was made of it:
 
 - `looking_for`, on a lexical call, optional: what is looked for in the texts with this term, in a few
   words ("the everyday words for a time that nobody lives").
@@ -84,10 +84,8 @@ return, and three short fields say what was made of it:
   `[{word: "conventionnel", call: "c2"}]` for a query on "convention". The server notes by itself a word
   used again, its plurals and other inflected forms included; name those you turn into another word. The link says that the tool
   returned the word and that the query uses it, not where the idea came from.
-- `from_leads`, on a new question: the leads whose extracts it starts from,
-  `[{passage: <passage_id>, call: "c3"}]`.
 
-The server checks that the call did return the word or the lead. Declare a link only when there is one.
+The server checks that the call did return the word. Declare a link only when there is one.
 
 **Stay critical of what every tool returns**, `search` included. A tool computes; it does not know the
 question: whatever it returns is a hint, never a conclusion, and part of it is noise. Ask what a result
@@ -169,6 +167,23 @@ distinction might solve the difficulty; whom or what the author is answering.
 
 - **The first level is the problem**: the few questions one must settle to get out of the difficulty,
   among them the distinction that might solve it. Never sort it by work.
+- **Every question has one starting point**, already in the inquiry when the question is written. This
+  holds for the first level, the questions per work and the counter-checks. It is one of three things:
+  - a passage read: `{passage, quote}`, with the words that call for the question, or the relation that
+    holds them;
+  - a result of a lexical tool: `{call, word}` for a word it returned, `{call, work}` for the uses in one
+    work or their absence, `{call, group}` for a group of uses (1 for the first), `{call}` for the result
+    as a whole;
+  - a partial conclusion: the id of an `astonishment`, `tension`, `links` or `answers` move written before.
+
+  Give it in a `raises` move sent with the question: `creates` names the question, `rests_on` holds that
+  one thing, and `note` says in a sentence what it leaves unsettled: a word used without being explained,
+  two statements that do not fit, a count that does not match what a passage says. When two passages
+  together call for the question, write the `tension` or the `links` first and start from it.
+- **Go from the texts to the question.** Take what the passages and results leave unsettled, and ask what
+  bears on the question above. If the note would suit another passage as well, or only says the question
+  again, there is no starting point and no question. A side of the problem on which nothing has been
+  found yet calls for a query serving the question above, not for a sub-question.
 - **Write sub-questions as philosophical questions in general terms**, which someone who has not
   read the author would understand and find worth asking. Never repeat an expression of the texts, nor
   put the answer in the question. A term of the author may appear when it is itself what you ask about. Not « In
@@ -182,11 +197,13 @@ distinction might solve the difficulty; whom or what the author is answering.
 - **Works come below.** When a sub-question follows a notion across works (type 4), it opens one child
   per work where the notion appears, in order of publication, not only the works the question names. Find
   them with `uses_by_work` on the notion and the two to four words that say it, or from the first
-  reading. Each child names its one `work`; a work where the word is marginal may be left out by a
+  reading. Each child names its one `work` and starts from what was found of that work: a
+  passage of it, or its uses when their number or absence is itself what calls for the question. Otherwise
+  open one of its leads first. A work where the word is marginal may be left out by a
   `sets_aside` move that names it in `works` and says why. The server refuses to stop while a work that
   `uses_by_work` found has neither.
 
-Write only the first level now (`origin: "skeleton"`), each question with its `hypothesis`; deeper levels
+Write only the first level now, each question with its `hypothesis` and its `raises` move; deeper levels
 are written when you reach them, once the readings above have shaped them.
 
 ## 4. Loop, one level at a time
@@ -214,9 +231,9 @@ For each level:
    says which passages settle it. When it judges several, each verdict has its own `note` and its own
    `rests_on`, and the note of the move keeps to what is astonishing. Then state what in them is astonishing in the light of the hypotheses:
    a thesis, a word or an image that none of them covered, a point the author leaves unexplained. An
-   astonishing point that the texts read so far do not settle becomes a question (`raises`,
-   `origin: "reading"`), unless one of the tree takes it up: name it. Reword, merge, split or drop the
-   others by `reshapes`. These moves rest on the report. "Nothing changes" needs a reason taken from the
+   astonishing point that the texts read so far do not settle becomes a question, which
+   starts from this report or from the passage itself, unless one of the tree takes it up: name it.
+   Reword, merge, split or drop the others by `reshapes`, resting on the report. "Nothing changes" needs a reason taken from the
    passages.
 5. **The other moves**, signed as interpretation: `answers` when a question is settled (it may answer
    that the texts do not say); it carries the verdict on its question's hypothesis when no report gave it,
@@ -227,7 +244,8 @@ For each level:
    `sort_uses` on that word if you have it: the note says whether its groups bear the distinction out,
    cut across it or show nothing. Uses you told apart from a few extracts are a hypothesis.
 6. **Write once per level.** One `write_trace` call carries the relations and moves of this level and
-   the questions of the next one, never those of two levels. The answer to q0 waits for a later call than
+   the questions of the next one, each with its `raises` move placed after the conclusion it starts
+   from, never those of two levels. The answer to q0 waits for a later call than
    the last report, which may still open a question. If the server refuses a call, nothing is stored:
    fix what it lists and send it again.
 7. **Take the children up.** The answer to a question rests on what its sub-questions found, those born of
@@ -256,7 +274,8 @@ evidence in a move instead.
 
 ## 5. Counter-check
 
-A tree has at least one `counter_check` question (no type), and you may add one under any node. Its
+A tree has at least one `counter_check` question (no type), and you may add one under any node. It
+starts from the conclusion it puts to the test, or from the passage that shakes it. Its
 query is written against the answer that is taking shape: passages where two notions you distinguish
 are used as one, where a thesis you ascribe is denied, where the author says the opposite in another
 work. Open one as soon as a reading shakes the question's premise, and always one against the answer

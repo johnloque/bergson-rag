@@ -169,37 +169,45 @@ def test_no_call_log_by_default(tmp_path, monkeypatch):
 
 
 def test_traced_calls_feed_the_quote_check():
-    opened = call(
-        "write_trace",
-        question="Qu'est-ce que la durée ?",
-        types=[2],
-        questions=[{"id": "q1", "parent": "q0", "type": 2, "text": "Définir la durée"}],
-    ).structured_content
-    trace_id = opened["trace_id"]
+    passage = "bergson_1907_EC_s3_p15"
+    q1 = {"id": "q1", "parent": "q0", "type": 2, "text": "Définir la durée"}
+    asked = {"question": "Qu'est-ce que la durée ?", "types": [2]}
+    refused = call("write_trace", **asked, questions=[q1])
+    assert refused.is_error and "q1" in refused.content[0].text  # it starts from nothing
+    trace_id = call("write_trace", **asked).structured_content["trace_id"]
     relation = {
         "id": "r1",
         "relation": "mentionne",
         "mode": "definition",
         "to": {"type": "Terme", "words": "durée"},
-        "passage": "bergson_1907_EC_s3_p15",
+        "passage": passage,
         "quote": "la durée réelle du sucre",
         "cue": "réelle",
         "locuteur": "auteur",
-        "question": "q1",
+        "question": "q0",
     }
     refused = call("write_trace", trace_id=trace_id, relations=[relation])
     assert refused.is_error and "returned by no call of this trace" in refused.content[0].text
 
-    searched = call(
-        "search", queries=[{"query": "durée", "question_id": "q1"}], k=2, trace_id=trace_id
-    )
+    queries = [{"query": "durée", "question_id": "q0"}]
+    searched = call("search", queries=queries, k=2, trace_id=trace_id)
     assert searched.structured_content["searches"] == [
-        {"id": "c1", "question_id": "q1", "found": 2}
+        {"id": "c1", "question_id": "q0", "found": 2}
     ]
-    stored = call("write_trace", trace_id=trace_id, relations=[{**relation, "call": "c1"}])
-    assert stored.structured_content["added"] == ["r1"]
+    raises = {
+        "id": "m1", "kind": "raises", "creates": "q1", "note": "« réelle » s'oppose à quoi ?",
+        "rests_on": [{"passage": passage, "quote": "la durée réelle"}],
+    }  # fmt: skip
+    stored = call(
+        "write_trace",
+        trace_id=trace_id,
+        relations=[{**relation, "call": "c1"}],
+        questions=[q1],
+        moves=[raises],
+    )
+    assert set(stored.structured_content["added"]) == {"r1", "q1", "m1"}
     trace = main.traces.store.load(trace_id)
-    assert trace["calls"][0]["returned"] == ["bergson_1907_EC_s3_p15"] * 2
+    assert trace["calls"][0]["returned"] == [passage] * 2
 
 
 @pytest.mark.parametrize(
@@ -229,8 +237,13 @@ P1, P2, P3 = (f"bergson_1907_EC_s3_p{n}" for n in (15, 16, 17))
 
 
 def open_trace() -> str:
-    q1 = {"id": "q1", "parent": "q0", "type": 2, "text": "Définir la durée"}
-    opened = call("write_trace", question="La durée ?", types=[2], questions=[q1])
+    """A trace with a question q1, put in the store: writing it would need a call to start from."""
+    opened = call("write_trace", question="La durée ?", types=[2])
+    trace = main.traces.store.load(opened.structured_content["trace_id"])
+    trace["questions"].append(
+        {"id": "q1", "parent": "q0", "kind": "question", "type": 2, "text": "Définir la durée"}
+    )
+    main.traces.store.save(trace)
     return opened.structured_content["trace_id"]
 
 

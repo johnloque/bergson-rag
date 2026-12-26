@@ -143,6 +143,48 @@ def test_marks_tell_the_answer_from_the_inquiry():
     assert [m["kind"] for m in view.marks(trace(), P2, TEXTS[P2])] == ["inquiry"]
 
 
+def test_a_question_says_what_it_starts_from_when_the_trace_recorded_it():
+    begun = trace()
+    assert view.starts(begun) == {}  # not recorded: said of no question
+    begun["questions"] += [{"id": f"q{n}", "parent": "q0", "text": "?"} for n in (2, 3, 4)]
+    begun["relations"] = [{"id": "r1", "passage": P3, "quote": "la côte"}]
+    begun["calls"][0]["result"] = {"groups": [{"occurrences": 4}], "occurrences": 6}
+    begun["moves"] += [
+        {"id": f"m{n + 5}", "kind": "raises", "creates": f"q{n}", "note": "?", "rests_on": on}
+        for n, on in ((2, ["r1"]), (3, ["m2", {"passage": P3, "quote": "suit"}]),
+                      (4, [{"call": "c1", "group": 1}]))
+    ]  # fmt: skip
+    found = view.starts(begun)
+    assert found["q2"]["points"] == [{"kind": "passage", "passage": P3, "quote": "la côte"}]
+    assert [p["kind"] for p in found["q3"]["points"]] == ["conclusion", "passage"]  # an older trace
+    assert found["q3"]["points"][0]["note"] == "Si."
+    [group] = found["q4"]["points"]
+    assert (group["terms"], group["count"], group["total"]) == (["phare"], 4, 6)
+    assert (found["q2"]["shared"], found["q4"]["shared"]) == (["q3"], [])
+
+
+def test_a_query_that_nearly_repeats_a_passage_not_met_before_is_marked():
+    text = (
+        "Longtemps le gardien solitaire allumait chaque soir la grande lampe, puis descendait vers "
+        "le rivage où attendaient des pêcheurs inquiets."
+    )
+    memory = trace()
+    search = memory["calls"][2]
+    for query, marked in (
+        ("le gardien solitaire allumait chaque soir", True),  # a run of words
+        ("pêcheurs inquiets du rivage, gardien solitaire, lampe", True),  # most words, scattered
+        ("lampe du gardien", False),
+        ("solitude de l'homme devant la mer immense, gardien", False),
+    ):
+        search["arguments"]["query"] = query
+        assert view.near_copies(memory, {P1: text}) == ({"c3": P1} if marked else {}), query
+    search["arguments"]["query"] = "le gardien solitaire allumait chaque soir"
+    memory["calls"][1]["leads"] = [P1]  # an extract of it had been shown
+    assert view.near_copies(memory, {P1: text}) == {}
+    assert view.near_copies(trace(question=search["arguments"]["query"], calls=[search]),
+                            {P1: text}) == {}  # fmt: skip
+
+
 # --- routes ------------------------------------------------------------------
 
 

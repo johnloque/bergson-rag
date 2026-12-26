@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { PageText } from './InquiryAnswer'
 import { Legend, Noted, Reference, Said, Terms, Tool } from './bits'
-import { branch, fr, index, pathOf, sentencesCiting, termsBehind, termsSaid, wordsTaken } from './model'
+import { branch, fr, index, pathOf, sentencesCiting, startsFrom, termsBehind, termsSaid, wordsTaken } from './model'
 import type { Call, Inquiry, OnOpen, PassageText } from './types'
 import './inquiry.css'
 
@@ -23,7 +23,6 @@ export function PassagePath({ inquiry, passage, onOpen, text, textError, onRead 
   const questions = door ? branch(inquiry, door.question) : []
   const sentences = sentencesCiting(inquiry, passage)
   const supported = path.parts.some((p) => p.supported)
-  const born = (id: string) => inquiry.trace.moves.some((m) => m.creates === id)
   return (
     <div className="inq">
       {door && (
@@ -38,7 +37,7 @@ export function PassagePath({ inquiry, passage, onOpen, text, textError, onRead 
           {i > 0 && (
             <div className="inq-by">
               <span className="inq-agent">
-                {born(q.id) ? 'née d’une lecture' : q.kind === 'counter_check' ? 'contre-épreuve' : 'sous-question'}
+                {inquiry.computed.starts[q.id]?.points.length ? startsFrom(inquiry.computed.starts[q.id].points[0].kind) : q.kind === 'counter_check' ? 'contre-épreuve' : 'sous-question'}
               </span>
             </div>
           )}

@@ -67,6 +67,31 @@ button.inq-term:hover, button.inq-term[aria-pressed="true"] { color: var(--term,
 .inq-call { margin-top: 10px; }
 .inq-refs { display: flex; flex-wrap: wrap; gap: 5px; align-items: baseline; margin-top: 4px; }
 
+/* what a question starts from: the hue of whoever speaks there */
+.inq-work { font-size: 13.5px; font-weight: 400; color: var(--inq-ink-2); }
+.inq-from { --from: var(--inq-corpus-bg); margin: 0 10px 8px 30px; padding: 7px 12px 8px; border-radius: 8px; background: color-mix(in srgb, var(--from) 38%, var(--inq-sheet)); }
+.inq-from.is-result { --from: var(--term-bg, #f9e3d6); }
+.inq-from.is-conclusion { --from: var(--inq-agent-bg); }
+.inq-from p { margin: 3px 0 0; }
+.inq-from summary { list-style: none; }
+.inq-from summary::-webkit-details-marker { display: none; }
+.inq-from-line { font-size: 13.5px; line-height: 1.65; }
+.inq-from-line b, .inq-kind { display: inline-block; margin-right: 4px; padding: 0 8px; border-radius: 5px; font-size: 13.5px; font-weight: 650; }
+.inq b.is-passage { background: var(--inq-corpus-bg); color: #5b4a14; }
+.inq b.is-result { background: var(--term-bg, #f9e3d6); color: #8c2c0c; }
+.inq b.is-conclusion { background: var(--inq-agent-bg); color: #223a75; }
+.inq-from .inq-tool { padding: 0 7px; }
+.inq-from .inq-tool small { display: inline; }
+.inq-from .inq-tool small::before { content: ", "; }
+.inq-unfold { color: var(--inq-accent); font-weight: 550; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.inq-unfold::after { content: "Lire"; }
+.inq-from details[open] .inq-unfold::after { content: "Refermer"; }
+.inq-from .inq-from-text { margin: 6px 0; padding: 7px 0; border-block: 1px solid var(--inq-hairline); }
+.inq p.inq-nowhere { margin: 0 10px 8px 30px; }
+.reflected .inq-from, .inq.guide .inq-from { margin: 0; }
+.reflected p.inq-nowhere { margin: 0; }
+.inq-n.is-result { background: var(--inq-sheet); border-radius: 5px; padding: 3px 9px; font-size: 14px; line-height: 1.4; }
+
 /* path of a passage: one thread from the question to the answer */
 .inq-step, .inq-by { position: relative; margin-left: 7px; border-left: 4px solid var(--thread, var(--inq-accent)); padding-left: 22px; }
 .inq-step { padding-top: 3px; padding-bottom: 3px; }
@@ -211,11 +236,14 @@ p.inq-cell.is-last { grid-column: 3 / -1; }
 .panel.is-beside .inq-title { flex: 1 1 85%; }
 .panel.is-beside .inq-status, .panel.is-beside .inq-mark { margin-left: 20px; }
 .panel.is-beside .inq-body { padding-left: 20px; padding-right: 0; }
+.panel.is-beside .inq-tree .inq-from, .panel.is-beside .inq-tree .inq-nowhere { margin-left: 20px; margin-right: 0; }
 
 @media (max-width: 640px) {
   .inq button.inq-head { flex-wrap: wrap; }
   .inq-title { flex: 1 1 80%; }
   .inq-status, .inq-mark { margin-left: 20px; }
+  .inq-tree .inq-from, .inq p.inq-nowhere { margin-left: 10px; margin-right: 0; }
+  .reflected p.inq-nowhere { margin-left: 0; }
   .inq-row { grid-template-columns: 105px minmax(0, 1fr) 80px; }
 }
 @media (prefers-reduced-motion: reduce) { .inq-node { transition: none; } }

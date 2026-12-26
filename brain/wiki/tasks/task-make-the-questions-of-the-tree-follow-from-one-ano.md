@@ -51,4 +51,12 @@ Criterion, written before the trial. The questions change if at least two of tho
 
 Done on 2026-12-27 (exp-dissect-v8-against-v7): the answers pass, the questions fail. Left: change the questions themselves, starting with the two proposals above, one at a time.
 
+2026-12-27, dissect v9, agreed with the user before coding: when the starting point of a question allows two readings, the question asks what separates them and its hypothesis sets them against each other, each with its words or result, then says what would decide; otherwise it stays a single claim. The hypothesis stays a text (format 3 unchanged): `confirmed` means that the first reading holds, `refuted` that it is excluded. v8 frozen in eval/harness/dissect_v8.md.
+
+Criterion, written before the runs. C06 with v8 and v9 (no answer to it found in the project, hence a truly blind reading), C09 with v9 against the v8 session already there; about 4 to 6 $. The trial fails if one of the three fails:
+1. The questions change: on C09, at least two of the three usual questions still in v8 (real or fictitious, measured time, fiction from space) disappear or bear on something else, a rewording being the same question; and on both, at least half of the sub-questions have no equivalent in the v8 tree.
+2. The alternatives are true: at least two good ones in all, at most one false in four. False if one of these holds: a reading has no support, or an inexact quote or one not yet read (checked by run_harness.py); the two can be true together, or say the same; one is already excluded by the starting point, or is a view reported to be rejected; the passage named would not decide. The agent sorts and gives the whole list with a reason; the user checks two drawn by lot. Also counted: starting points that allowed two readings and got a single claim. Warning sign: the first reading always wins.
+3. The answers stay as good: on C06 the user does not judge v9 worse, blind; on C09 not clearly worse (the v8 answer is already known); every quote exact; at most one work cited less than v8. Answers are read before the trees.
+Three sessions give a sign, not a proof: on C06 a part of the difference may be chance from one session to the next.
+
 Test: besides the answers, see whether the questions themselves change, since a source may be found afterwards.

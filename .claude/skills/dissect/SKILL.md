@@ -149,7 +149,8 @@ types=[...], agent=<your model name>, hypothesis=<see below>)`. Its root, q0, is
 **A hypothesis for each question.** `hypothesis` states, for q0 here and later for each question you
 write, a claim about the texts: what the author maintains on this point, and what kind of passage would
 refute it. Make it definite: a hypothesis that no passage could refute is worth nothing. It is written
-before any call for that question and never changed.
+before any call for that question and never changed. When a starting point allows two readings, it takes
+the form given in section 3.
 
 ## 2. First reading and problem
 
@@ -184,6 +185,16 @@ distinction might solve the difficulty; whom or what the author is answering.
   bears on the question above. If the note would suit another passage as well, or only says the question
   again, there is no starting point and no question. A side of the problem on which nothing has been
   found yet calls for a query serving the question above, not for a sub-question.
+- **Two readings, when the starting point allows them.** Passages that pull apart, a word whose sense
+  shifts, a reservation left unexplained, a result that does not fit the passages read: when the texts
+  support two readings of such a point, the question asks what separates them, and its `hypothesis` sets
+  them against each other. It has three parts, named in the user's language: « First reading » and
+  « Second reading », each with the words or the result that support it, copied exactly, with their
+  passage_id or call id; then « What would decide », the kind of passage that would settle it, and what
+  it would say in each case. Put first the reading the starting point supports better. The two must
+  exclude each other. If one has no support of its own, only denies the other, or is a view the author
+  reports in order to reject it, there is one reading: the hypothesis stays a single claim, which needs
+  no justification.
 - **Write sub-questions as philosophical questions in general terms**, which someone who has not
   read the author would understand and find worth asking. Never repeat an expression of the texts, nor
   put the answer in the question. A term of the author may appear when it is itself what you ask about. Not « In
@@ -229,7 +240,10 @@ For each level:
    passages. Take each `hypothesis` as written, and give its verdict in `verdicts`: `confirmed`, `partly`
    (one part borne out, another not), `refuted` or `open`. When the report judges one question, its note
    says which passages settle it. When it judges several, each verdict has its own `note` and its own
-   `rests_on`, and the note of the move keeps to what is astonishing. Then state what in them is astonishing in the light of the hypotheses:
+   `rests_on`, and the note of the move keeps to what is astonishing. When a hypothesis sets two readings against each other,
+   `confirmed` means that the passages bear out the first, `refuted` that they exclude it, `partly` that
+   each holds for a part, `open` that nothing decides; the note says which reading holds and by which
+   passage. Then state what in them is astonishing in the light of the hypotheses:
    a thesis, a word or an image that none of them covered, a point the author leaves unexplained. An
    astonishing point that the texts read so far do not settle becomes a question, which
    starts from this report or from the passage itself, unless one of the tree takes it up: name it.

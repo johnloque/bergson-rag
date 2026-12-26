@@ -13,7 +13,7 @@ library.
 LLM pipeline (removed on 2026-12-04):
 
 - hybrid retrieval and reranking;
-- a React interface to search and curate passages.
+- a React interface where an agent answers in a chat, its inquiry open to the reader.
 
 The new direction is set:
 
@@ -33,9 +33,9 @@ the first piece of the new architecture.
   - Filters by work and by date.
 - **Page-accurate passages.** One passage per paragraph, with page references (including unnumbered
   pages) resolved from the TEI encoding.
-- **Interface.** A React UI to search, inspect, curate passages and read their neighbors, with
-  conversation history. A chat page where the user's own Claude Code
-  answers from the works (local use only), its reflection shown as it goes.
+- **Interface.** A chat where the user's own Claude Code answers from the works (local use only), its
+  reflection shown as it goes; the tree of its questions, the path of each passage cited and the
+  analyses of a word; a guide to the agent and its tools; the sources and what they lack.
 - **Citation checks.** Deterministic checks of cited ids, fabricated titles and title/year mismatches
   (`src/generation/guardrail.py`), kept to check an agent's answers.
 
@@ -48,8 +48,7 @@ the first piece of the new architecture.
   Stable ids come first in the plan.
 - **Small question set.** 40 typed questions, 3 to 9 per type; most grades are an agent's, checked by the
   user on samples.
-- **No standalone HTTP search.** The API creates a conversation turn for every search; only the MCP trial
-  server searches without storing anything.
+- **No search over HTTP.** Only the MCP server searches.
 - **Editions.** The text comes from UQAC reprints while page numbers follow Gallica facsimiles; not yet
   checked against the facsimiles.
 - **Unsupported questions.** Questions that span several works or concern relations between concepts

@@ -1,18 +1,5 @@
 import type { Analysed, Analysis, Inquiry, PassageText } from '../inquiry'
-import type {
-  ChunkNeighborsResponse,
-  ConfidencePreviewRequest,
-  ConfidencePreviewResponse,
-  ConversationDetailResponse,
-  ConversationListResponse,
-  ConversationSummaryOut,
-  RetrieveRequest,
-  RetrieveResponse,
-  SetChunkIdsRequest,
-  SetChunkIdsResponse,
-  TraceListResponse,
-  TurnDetailResponse,
-} from './types'
+import type { ConversationListResponse, ConversationSummaryOut } from './types'
 
 // Same origin the backend's CORS middleware allows (src/api/main.py,
 // FRONTEND_DEV_ORIGIN's counterpart) — overridable for a non-default API host.
@@ -46,35 +33,6 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  retrieve: (body: RetrieveRequest) =>
-    request<RetrieveResponse>('/retrieve', { method: 'POST', body: JSON.stringify(body) }),
-
-  confidencePreview: (body: ConfidencePreviewRequest) =>
-    request<ConfidencePreviewResponse>('/confidence-preview', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
-
-  getTurn: (turnId: number) => request<TurnDetailResponse>(`/turns/${turnId}`),
-
-  // Chunk-neighbor-persistence fix (docs/legacy/ROADMAP.md): replaces the turn's
-  // current included/neighbor chunk_id set wholesale, called by
-  // components/ChunkRail.tsx's debounced sync effect on every
-  // include/exclude change.
-  setIncludedChunks: (turnId: number, body: SetChunkIdsRequest) =>
-    request<SetChunkIdsResponse>(`/turns/${turnId}/included-chunks`, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
-
-  setNeighborChunks: (turnId: number, body: SetChunkIdsRequest) =>
-    request<SetChunkIdsResponse>(`/turns/${turnId}/neighbor-chunks`, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
-
-  listTraces: () => request<TraceListResponse>('/traces'),
-
   getTrace: (traceId: string) => request<Inquiry>(`/traces/${encodeURIComponent(traceId)}`),
 
   getTracePassage: (traceId: string, passageId: string) =>
@@ -88,12 +46,6 @@ export const api = {
 
   analyseTerm: (analysis: Analysis, term: string) =>
     request<Analysed>(`/lexicon/${analysis}?term=${encodeURIComponent(term)}`),
-
-  getChunkNeighbors: (chunkId: string) =>
-    request<ChunkNeighborsResponse>(`/chunks/${chunkId}/neighbors`),
-
-  getConversation: (conversationId: number) =>
-    request<ConversationDetailResponse>(`/conversations/${conversationId}`),
 
   listConversations: () => request<ConversationListResponse>('/conversations'),
 

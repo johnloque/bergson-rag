@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Cite, Noted, Said, Terms, Tool } from './bits'
 import {
-  LEXICAL_TOOLS, asideNotes, branch, doorsOf, fr, index, noteOf, statusOf, termsBehind, termsOf, termsSaid, toolName, wordsTaken, type Note,
+  LEXICAL_TOOLS, asideNotes, branch, doorsOf, fr, index, noteOf, statusOf, termsBehind, termsOf, termsSaid, wordsTaken, type Note,
 } from './model'
+import { toolName } from './tools'
 import type { Call, Inquiry, OnOpen, Question } from './types'
 import './inquiry.css'
 

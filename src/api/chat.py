@@ -133,12 +133,14 @@ def _interrupted(messages: list[dict]) -> list[dict]:
 
 
 def _thread(engine: Engine, conversation_id: int) -> list[dict]:
-    """Empty when the conversation is a search; 404 when there is none."""
+    """404 when there is none, or none that the chat can show."""
     with Session(engine) as session:
         persistence.get_conversation_or_404(session, conversation_id)
         messages = persistence.get_chat_messages(session, conversation_id)
+        if not messages:
+            raise HTTPException(404, f"conversation_id {conversation_id} has no message")
         # Cut before the agent opened its message, or in the middle of it
-        cut = messages and messages[-1].get("status", "running") == "running"
+        cut = messages[-1].get("status", "running") == "running"
         if cut and conversation_id not in runs:
             if messages[-1]["role"] == "user":
                 answer = {"id": uuid4().hex, "role": "assistant", "parts": [], "trace_id": None}
@@ -210,7 +212,7 @@ async def open_thread(
     with Session(engine) as session:
         conversation = Conversation()
         session.add(conversation)
-        session.flush()  # committed with its message: without one it would be a search
+        session.flush()  # committed with its message
         conversation_id = conversation.id
         await _start(session, conversation_id, [], body, answerer)
     return {"conversation_id": conversation_id}
@@ -221,7 +223,6 @@ async def read_thread(conversation_id: int, engine: Engine = Depends(get_engine)
     """While a run is in progress, its state is read from /resume."""
     messages = _thread(engine, conversation_id)
     return {
-        "kind": "chat" if messages else "search",
         "running": conversation_id in runs,
         "state": {"messages": messages},
     }
@@ -261,8 +262,6 @@ async def send(
     if conversation_id in runs:
         raise HTTPException(409, "a run is in progress")
     before = _thread(engine, conversation_id)
-    if not before:
-        raise HTTPException(409, "this conversation is a search")
     with Session(engine) as session:
         return _response(await _start(session, conversation_id, before, body, answerer))
 
@@ -305,7 +304,7 @@ def decline(conversation_id: int, engine: Engine = Depends(get_engine)) -> dict:
     if conversation_id in runs:
         raise HTTPException(409, "a run is in progress")
     messages = _thread(engine, conversation_id)
-    about = part(messages[-1], "run") if messages else None
+    about = part(messages[-1], "run")
     if not about or messages[-1].get("status") == "complete":
         raise HTTPException(409, "nothing to take up again")
     about["declined"] = True

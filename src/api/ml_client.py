@@ -24,7 +24,7 @@ single new connection through Docker Desktop's gateway/NAT took 25-40s to
 establish on its own (occasionally more under concurrent connection
 setup), dwarfing the actual native inference cost this whole branch exists
 to get back (8.3s for reranking, per docs/legacy/dockerization.md) -- three fresh
-connections per `/retrieve` call (dense, sparse, rerank) made the remote
+connections per search (dense, sparse, rerank) made the remote
 path slower than the in-process fallback it was meant to replace, and
 occasionally slow enough to blow past a naive timeout entirely.
 `get_dense_embedder()` etc. (dependencies.py) hand out one `lru_cache`d
@@ -32,7 +32,7 @@ instance per process, so reusing the `httpx.Client` is enough to establish
 each connection only once *if* it's also kept from being silently
 recycled between calls -- httpx's own default `keepalive_expiry` (5s) is
 far too short here: each wrapper's connection is only actually used once
-per `/retrieve` call, and a full `/retrieve` call (dense + sparse + rerank
+per search, and a full search (dense + sparse + rerank
 in sequence) already takes several seconds even natively, so the default
 would force a fresh, 25-40s reconnect on every single request in practice,
 not just the first. `_LIMITS` below disables that expiry entirely --

@@ -13,13 +13,13 @@ generated: true
 - `brick-chunk-judge` Local chunk judge [retired]: On-demand LLM label and justification of a chunk's relevance (mistral-nemo). Code removed 2026-12-04.
 - `brick-citation-guardrails` Citation guardrails [operational]: Deterministic checks of cited ids, fabricated titles and title/year mismatches.
 - `brick-citation-verification` Citation verification [planned]: Judge-free checks: cited id returned, quote verbatim after normalisation, page consistent.
-- `brick-conversation-persistence` Conversation persistence [operational]: SQLite conversations, turns, retrieved chunks, generations, evaluations and judgments.
+- `brick-conversation-persistence` Conversation persistence [operational]: SQLite conversations and chat messages; the tables of removed features stay on disk, unread.
 - `brick-dense-retrieval` Dense channel [operational]: BGE-M3 dense embeddings searched in Qdrant.
 - `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Code removed 2026-12-04.
-- `brick-frontend` Web interface [operational]: React UI: filters, chunk rail with confidence gauge, chunk detail with neighbors, history.
+- `brick-frontend` Web interface [operational]: React UI: chat with the agent, display of an inquiry, guide to the tools, sources.
 - `brick-generation-harness` Generation harness [planned]: App backends for generation, OpenCode (any allowed provider) or the user's own Claude Code; tools limited to the MCP server.
 - `brick-graph-channel` Graph channel (associate) [retired]: PPR over validated relations returning evidence passages, optionally fused with search. Retired 2026-12-17 (dec-query-time-reasoning-graph).
-- `brick-http-api` HTTP API [operational]: FastAPI app with 10 routes for retrieval, confidence preview, chunk neighbors, rail state and history.
+- `brick-http-api` HTTP API [operational]: FastAPI app: chat, list of conversations, traces of the inquiries and lexical analyses, read only. No search.
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
@@ -86,7 +86,7 @@ generated: true
 - `ms-phase0-spikes` Phase 0: feasibility spikes [in_progress]: Spikes on exp/ branches, each with a verdict note and numbers. Left: S2, S3, and S8 (OpenCode, waits for q-hardware).
 - `ms-phase1-eval-baseline` Phase 1: evaluation baseline [reached]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
 - `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [reached]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
-- `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; the existing API delegates to it; config centralised.
+- `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; HTTP /v1; the MCP server delegates to it; config centralised.
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [in_progress]: MCP tools, every call traced. Served: search, read_span, the four harness tools, write_trace. Left: trace metrics, server over the phase 3 service.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
 - `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule for attested lines.
@@ -109,6 +109,7 @@ generated: true
 - [dec-assistant-ui-chat-shell](wiki/architecture/dec-assistant-ui-chat-shell.md) assistant-ui replaces the hand-built chat shell; the rest of the React SPA stays; FastAPI streams to it. `decision/active`
 - [dec-backend-computed-visualisations](wiki/architecture/dec-backend-computed-visualisations.md) The model picks a tool and its arguments; the tool computes the numbers from the corpus and a React component draws them. `decision/proposed`
 - [dec-corpus-to-hosted-agent](wiki/architecture/dec-corpus-to-hosted-agent.md) The service stays local, but excerpts go to the connected agent, including for relation extraction. `decision/active`
+- [dec-interface-around-the-chat](wiki/architecture/dec-interface-around-the-chat.md) The search without an agent goes, screens and routes; a guide and the sources stay beside the chat; an inquiry opens from its conversation or by its address. `decision/active`
 - [dec-keep-frontend-low-priority](wiki/architecture/dec-keep-frontend-low-priority.md) The React UI stays and is enriched as phase 8 plans, generating through the agent if feasible; not a priority. `decision/active`
 - [dec-llm-free-retrieval-service](wiki/architecture/dec-llm-free-retrieval-service.md) Proposed: a local service that alone writes the index, exposes MCP and HTTP, and needs no LLM to run. `decision/proposed`
 - [dec-mcp-exposure](wiki/architecture/dec-mcp-exposure.md) MCP tools search, read_span, neighbors, list_works; stdio first, bounded results with citation strings. `decision/active`
@@ -121,7 +122,7 @@ generated: true
 - [dec-whole-passages](wiki/architecture/dec-whole-passages.md) search returns a passage whole up to 800 words (97% of the corpus), then its beginning marked truncated; read_span gives the rest. `decision/active`
 - [exp-s5-mcp](wiki/architecture/exp-s5-mcp.md) Passed with Claude Code: it calls search and read_span and cites returned ids; OpenCode not tested, moved to S8. `experiment/done`
 - [lim-mcp-first-search-slow](wiki/architecture/lim-mcp-first-search-slow.md) The first search after the server starts waits 10 to 14 s for the models; later ones take about 3 s. `limitation/open`
-- [lim-retrieve-coupled-persistence](wiki/architecture/lim-retrieve-coupled-persistence.md) POST /retrieve creates a turn before searching; turns store no text and re-read it from Qdrant. `limitation/open`
+- [lim-retrieve-coupled-persistence](wiki/architecture/lim-retrieve-coupled-persistence.md) POST /retrieve creates a turn before searching; turns store no text and re-read it from Qdrant. `limitation/treated`
 - [lim-scattered-config](wiki/architecture/lim-scattered-config.md) URLs, k values, models and thresholds live in module constants and env vars; no single config file. `limitation/open`
 - [q-agent-loop-location](wiki/architecture/q-agent-loop-location.md) The frontend note keeps the agent loop and MCP client in Python; active decisions leave them to OpenCode or Claude Code. `question/resolved`
 - [q-chatgpt-client](wiki/architecture/q-chatgpt-client.md) Is ChatGPT a priority client, given it likely needs an HTTPS-reachable server (tunnel)? `question/open`
@@ -401,7 +402,7 @@ generated: true
 ## Tasks
 
 - [task-bootstrap-intervals](wiki/tasks/task-bootstrap-intervals.md) Per-question recall@10, nDCG@10, MRR; bootstrap CI on means and on paired differences between configurations; paired permutation tests. `p1/done`
-- [task-bring-the-other-screens-up-to-the-new-look](wiki/tasks/task-bring-the-other-screens-up-to-the-new-look.md) Only the conversations of the trials stay as they are; every other screen of the sidebar is deleted or rethought around the chat. `p1/todo`
+- [task-bring-the-other-screens-up-to-the-new-look](wiki/tasks/task-bring-the-other-screens-up-to-the-new-look.md) Only the conversations of the trials stay as they are; every other screen of the sidebar is deleted or rethought around the chat. `p1/done`
 - [task-charts-of-the-lexical-tools](wiki/tasks/task-charts-of-the-lexical-tools.md) Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits. `p2/todo`
 - [task-check-assistant-ui-with-the-current-frontend-stack](wiki/tasks/task-check-assistant-ui-with-the-current-frontend-stack.md) Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. `p2/done`
 - [task-collect-beta-data-on-trees-calls-and-satisfaction](wiki/tasks/task-collect-beta-data-on-trees-calls-and-satisfaction.md) Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. `p2/todo`

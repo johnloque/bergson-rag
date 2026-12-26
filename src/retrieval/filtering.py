@@ -175,7 +175,7 @@ def filtered_hybrid_search(
     semantics of each). Always returns at most `limit` chunks, sorted the
     same way `hybrid_search` itself sorts (fused score desc, chunk_id asc
     tie-break) — a drop-in replacement for a plain `hybrid_search` call at
-    the call site (`src/api/main.py`'s `/retrieve`), still run *before*
+    the call site (`src/mcp_server/main.py`'s `search`), still run *before*
     reranking either way.
 
     No filter given (`work_ids` and `date_range` both None) delegates to

@@ -5,7 +5,7 @@ title: Form of a passage reference
 summary: Every reference shown to the user names the work, the year, the page and the paragraph number.
 status: active
 created: &id001 2026-12-25
-updated: *id001
+updated: 2026-12-26
 verified: unchecked
 entities:
 - brick-frontend
@@ -26,7 +26,7 @@ Asked by the user on 2026-12-25 ("always"). Everywhere a passage is named to the
 - The paragraph number is that of the passage id (`..._s5_p22`: § 22). It starts again in each section (src/ids.py), so it does not identify a passage without the page.
 - A short id written by the agent in a note (`s5_p22`) is shown in this form when it names one passage only. Otherwise it stays as written: never guessed (task-replace-the-chat-shell-with-assistant-ui).
 - Applied on 2026-12-25 by frontend/src/inquiry/references.ts, in the chat and at /enquetes. When several passages fit a short id, the supports of the move (`rests_on`, `passages`) settle it if exactly one is among them.
-- Not covered: the cards of "Chercher des passages" still say "Section 5, paragraphe 17", without a page.
+- The cards of the former search, which had no page, are gone (dec-interface-around-the-chat).
 
 ## Rationale
 

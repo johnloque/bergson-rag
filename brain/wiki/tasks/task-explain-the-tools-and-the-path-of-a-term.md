@@ -28,3 +28,5 @@ Proposed:
 - the flow told as a sentence: question of the agent, tool "on impulsion", words returned and used again, question they served, query, passage, what is kept; the word asked apart from the words returned; a heading for every column.
 
 A mock-up on this trace is shown to the user before the code. Neighbours: task-charts-of-the-lexical-tools.
+
+2026-12-26: the texts exist, approved by the user, in frontend/src/inquiry/tools.ts, and the guide shows them. `question` and `short` are meant to stand beside a result. Left: showing them around a word, and the flow. cooccurrence and sort_uses have no display of their own yet.

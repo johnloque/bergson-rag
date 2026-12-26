@@ -30,22 +30,22 @@ describe('Sidebar', () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ conversations: [] })))
   })
 
-  it('clicking the wordmark navigates to Presentation, never to Landing', async () => {
+  it('clicking the wordmark opens the guide, never the landing page', async () => {
     const user = userEvent.setup()
     render(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter initialEntries={['/new']}>
           <Routes>
             <Route path="/new" element={<Sidebar />} />
-            <Route path="/presentation" element={<div>Écran de présentation</div>} />
+            <Route path="/guide" element={<div>Le guide</div>} />
             <Route path="/" element={<div>Écran d'accueil</div>} />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>,
     )
 
-    await user.click(screen.getByLabelText('Présentation de Bergson-RAG'))
-    expect(await screen.findByText('Écran de présentation')).toBeInTheDocument()
+    await user.click(screen.getByLabelText('Guide de Bergson-RAG'))
+    expect(await screen.findByText('Le guide')).toBeInTheDocument()
     expect(screen.queryByText("Écran d'accueil")).not.toBeInTheDocument()
   })
 
@@ -66,37 +66,10 @@ describe('Sidebar', () => {
     expect(aside.style.width).toBe('300px')
   })
 
-  it('both collapsible sections and the pinned Réglages entry expand/collapse independently', async () => {
-    const user = userEvent.setup()
+  it('leads to the guide, to the sources and to a new conversation, and nowhere else', () => {
     renderSidebar()
-
-    const guideToggle = screen.getByRole('button', { name: /Guide & Sources/ })
-    const conversationsToggle = screen.getByRole('button', { name: /Conversations/ })
-    const settingsToggle = screen.getByRole('button', { name: /Réglages/ })
-
-    // All start visible except the Réglages placeholder note, which starts collapsed.
-    // "Nouvelle conversation" sits between the two menus, outside both, so it is
-    // always visible regardless of their expand/collapse state.
-    expect(screen.getByText('Présentation')).toBeInTheDocument()
-    expect(screen.getByText("Guide d'utilisation")).toBeInTheDocument()
-    expect(screen.getByText('Nouvelle conversation')).toBeInTheDocument()
-    expect(screen.queryByText('Aucun réglage disponible pour le moment.')).not.toBeInTheDocument()
-
-    // Collapsing Guide & Sources doesn't touch Conversations, Réglages, or the button.
-    await user.click(guideToggle)
-    expect(screen.queryByText('Présentation')).not.toBeInTheDocument()
-    expect(screen.queryByText("Guide d'utilisation")).not.toBeInTheDocument()
-    expect(screen.getByText('Nouvelle conversation')).toBeInTheDocument()
-
-    // Expanding Réglages doesn't re-expand Guide & Sources.
-    await user.click(settingsToggle)
-    expect(screen.getByText('Aucun réglage disponible pour le moment.')).toBeInTheDocument()
-    expect(screen.queryByText("Guide d'utilisation")).not.toBeInTheDocument()
-
-    // Collapsing Conversations leaves Réglages open and the button visible.
-    await user.click(conversationsToggle)
-    expect(screen.getByText('Nouvelle conversation')).toBeInTheDocument()
-    expect(screen.getByText('Aucun réglage disponible pour le moment.')).toBeInTheDocument()
+    const buttons = screen.getAllByRole('button').map((b) => b.textContent || b.getAttribute('aria-label'))
+    expect(buttons.slice(1)).toEqual(['Nouvelle conversation', 'Guide', 'Sources'])
   })
 
   it('conversation list behavior is unchanged: navigates to a conversation on click', async () => {
@@ -104,7 +77,7 @@ describe('Sidebar', () => {
       'fetch',
       vi.fn(async () =>
         jsonResponse({
-          conversations: [{ conversation_id: 3, created_at: 'now', title: 'Une conversation', first_query: 'Q', kind: 'chat' }],
+          conversations: [{ conversation_id: 3, created_at: 'now', title: 'Une conversation', first_query: 'Q' }],
         }),
       ),
     )

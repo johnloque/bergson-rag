@@ -1,4 +1,5 @@
-import { fr, toolName } from '../inquiry/model'
+import { fr } from '../inquiry/model'
+import { toolName } from '../inquiry/tools'
 import { withReferences } from '../inquiry/references'
 import type { ReflectionData } from './Reflection'
 

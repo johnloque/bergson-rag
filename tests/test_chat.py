@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from src.api import chat, main, persistence
-from src.api.models import ChatMessageRow, Conversation, Turn
+from src.api.models import ChatMessageRow, Conversation
 from src.api.reflection import Reflection, drafted
 from src.api.runs import part, patch, schedule, write_text
 
@@ -210,7 +210,7 @@ def test_a_run_streams_the_reflection_then_the_answer_and_is_kept(engine):
         await chat.runs[thread].done.wait()
         state = await read(await chat.send(thread, request(1000), SESSION, engine))
         read_again = await chat.read_thread(thread, engine)
-        assert read_again == {"kind": "chat", "running": False, "state": state}
+        assert read_again == {"running": False, "state": state}
         return thread, state["messages"]
 
     thread, messages = asyncio.run(scenario())
@@ -353,30 +353,33 @@ def test_the_technical_line_of_an_answer_is_not_shown():
         assert answer["parts"] == []
 
 
-def test_a_search_is_told_from_a_thread_and_takes_no_message(engine):
+def test_a_conversation_without_a_message_is_neither_listed_nor_opened(engine):
+    """What the former search left in the base."""
+
     async def scenario():
         with Session(engine) as session:
             search = Conversation()
             session.add(search)
-            session.flush()
-            session.add(Turn(conversation_id=search.id, query="phare"))
             session.commit()
             number = search.id
         thread = await opened(engine, 1000)
         await chat.runs[thread].done.wait()
-        assert (await chat.read_thread(number, engine))["kind"] == "search"
+        for missing in (number, 99):
+            with pytest.raises(HTTPException) as refused:
+                await chat.read_thread(missing, engine)
+            assert refused.value.status_code == 404
         with pytest.raises(HTTPException):
             await chat.send(number, request(1000), SESSION, engine)
-        with pytest.raises(HTTPException):
-            await chat.read_thread(99, engine)
+        return thread
 
-    asyncio.run(scenario())
+    thread = asyncio.run(scenario())
     with Session(engine) as session:
-        listed = main.list_conversations(session).conversations
-    assert [(c.kind, c.first_query) for c in listed] == [
-        ("chat", "Que montre le phare ?"),
-        ("search", "phare"),
-    ]
+        [listed] = main.list_conversations(session).conversations
+        assert (listed.conversation_id, listed.first_query) == (thread, "Que montre le phare ?")
+        renamed = main.rename_conversation(
+            thread, main.RenameConversationRequest(title="Le phare"), session
+        )
+        assert (renamed.title, renamed.first_query) == ("Le phare", "Que montre le phare ?")
 
 
 def test_deleting_a_thread_ends_its_run_and_deletes_its_messages(engine):

@@ -19,4 +19,4 @@ rejected_options:
 - keep retrieval inside the conversational FastAPI routes
 ---
 
-Requires splitting a pure search() out of POST /retrieve (lim-retrieve-coupled-persistence). The existing API delegates to it so the UI keeps working.
+Requires a pure search(). Since 2026-12-26 the existing API no longer searches (dec-interface-around-the-chat): only the MCP server has to delegate to it.

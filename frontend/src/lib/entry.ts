@@ -1,18 +1,12 @@
 import { api } from '../api/client'
-import type { ConversationSummaryOut } from '../api/types'
 
-export const conversationPath = ({ kind, conversation_id }: Pick<ConversationSummaryOut, 'kind' | 'conversation_id'>) =>
-  `/${kind === 'chat' ? 'c' : 'recherche'}/${conversation_id}`
-
-// Used by Landing.tsx's returning-session skip to enter the app directly
-// (Sprint 8's returning-user rule: last conversation if one exists, else a
-// fresh one).
+/** Where a returning user enters the app: the last conversation if there is one, else a new one. */
 export async function lastConversationPath(): Promise<string> {
   try {
     const { conversations } = await api.listConversations()
-    if (conversations.length > 0) return conversationPath(conversations[0])
+    if (conversations.length > 0) return `/c/${conversations[0].conversation_id}`
   } catch {
-    // API unreachable — fall through to a fresh conversation.
+    // API unreachable: a new conversation says so
   }
   return '/new'
 }

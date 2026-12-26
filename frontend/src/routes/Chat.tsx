@@ -8,7 +8,7 @@ import {
 } from '@assistant-ui/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { IconListTree, IconLoader2 } from '@tabler/icons-react'
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { API_BASE, ApiError, api, request } from '../api/client'
 import { type AgentRun, type Engine, engineName, problemIn, problemText, runLine } from '../components/agentRun'
 import { InquiryPanel, PassagePanel } from '../components/InquiryPanel'
@@ -67,7 +67,6 @@ function convert(state: ThreadState, { pendingCommands, isSending }: AssistantTr
 const at = (thread: string) => `/chat/${encodeURIComponent(thread)}`
 const speedOf = (params: URLSearchParams) => Number(params.get('vitesse')) || 1
 interface Kept {
-  kind: 'chat' | 'search'
   running: boolean
   state: ThreadState
 }
@@ -136,7 +135,7 @@ function Answering() {
     return (
       <p className="mb-8 text-[13.5px]" style={{ color: 'var(--ink-2)' }}>
         {engine.problem === 'no_session' ? 'Aucune enquête enregistrée n’est disponible à rejouer.' : 'Aucun agent n’est réglé pour répondre ici.'}{' '}
-        Vous pouvez <Link to="/recherche" className="underline" style={{ color: 'var(--accent)' }}>chercher des passages</Link>.
+        Vos conversations restent lisibles.
       </p>
     )
   const problem = problemText(engine.problem)
@@ -175,8 +174,6 @@ function Loaded({ thread }: { thread: string }) {
     )
   }
   if (!data) return <p className="p-12 text-sm">Chargement…</p>
-  // An address from before the chat, when a conversation was a search
-  if (data.kind === 'search') return <Navigate to={`/recherche/${thread}`} replace />
   return <Thread thread={thread} initial={data.state} running={data.running} />
 }
 

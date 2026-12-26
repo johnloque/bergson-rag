@@ -16,7 +16,6 @@ class TraceStore(Protocol):
     def exists(self, trace_id: str) -> bool: ...
     def load(self, trace_id: str) -> dict: ...
     def save(self, trace: dict) -> None: ...
-    def ids(self) -> list[str]: ...
 
 
 class JsonTraceStore:
@@ -46,6 +45,3 @@ class JsonTraceStore:
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(trace, ensure_ascii=False, indent=1), encoding="utf-8")
         os.replace(temporary, path)
-
-    def ids(self) -> list[str]:
-        return sorted(p.stem for p in self.directory.glob("*.json") if TRACE_ID.fullmatch(p.stem))

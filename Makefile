@@ -61,15 +61,15 @@ run:
 #   - build-index must precede a *useful* run: an api container against an
 #     empty Qdrant collection starts and reports healthy fine, it just has
 #     nothing to retrieve.
-#   - setup-ml-service only needs to finish before a real /retrieve
-#     call -- api's own healthcheck (GET /docs, no model call involved)
+#   - setup-ml-service only needs to finish before a real search
+#     -- api's own healthcheck (GET /docs, no model call involved)
 #     starts and reports healthy either way -- but it is ordered before
 #     `run` here so `make quickstart` leaves a
 #     fully working stack with no follow-up step required.
 quickstart: fetch-data build-index setup-ml-service run
 	@echo ""
 	@echo "Stack is up: frontend http://localhost:3000, api http://localhost:8000"
-	@echo "Run 'make smoke-test' to verify retrieval end to end."
+	@echo "Run 'make smoke-test' to verify the search end to end."
 
 # Sprint 9 test targets (docs/legacy/ROADMAP.md), run against an already-running
 # stack (`make run` or `make quickstart`).
@@ -80,4 +80,4 @@ test-frontend-arg:
 	./scripts/test_frontend_arg.sh
 
 smoke-test:
-	uv run python scripts/smoke_test.py
+	uv run --group mcp python -m scripts.smoke_test

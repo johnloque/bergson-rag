@@ -101,25 +101,45 @@ export function Neighbours({ call }: { call: Analysed }) {
   )
 }
 
+type Order = 'date' | 'occurrences' | 'per_10000_words'
+const ORDERS: [Order, string][] = [
+  ['date', 'date de l’œuvre'],
+  ['occurrences', 'nombre d’emplois'],
+  ['per_10000_words', 'fréquence pour 10 000 mots'],
+]
+
+/** The bars show the measure the works are sorted by; by date, the number of uses. */
 export function UsesByWork({ inquiry, call }: { inquiry: Inquiry; call: Analysed }) {
+  const [by, setBy] = useState<Order>('date')
   const result = call.result
   if (!result) return null
   if (!Array.isArray(result.works) || !result.works.length) return <Nothing />
-  const works: WorkCount[] = result.works
-  const most = Math.max(...works.map((w) => w.occurrences))
+  const shown = by === 'per_10000_words' ? by : 'occurrences'
+  // The tool gives the works by date
+  const works: WorkCount[] = by === 'date' ? result.works : [...result.works].sort((a, b) => b[by] - a[by])
+  const most = Math.max(...works.map((w) => w[shown]))
   const name = (id: string) => inquiry.works[id] ?? id
   return (
     <>
       <p className="inq-small">
         <Tool name="uses_by_work" /> compte {result.occurrences} occurrences dans {result.passages} passages.
+        {by === 'per_10000_words' && ' La fréquence tient compte de la longueur de chaque œuvre.'}
       </p>
+      <div className="inq-sort">
+        Trier par
+        {ORDERS.map(([order, name]) => (
+          <button key={order} type="button" aria-pressed={by === order} onClick={() => setBy(order)}>
+            {name}
+          </button>
+        ))}
+      </div>
       {works.map((w) => (
-        <div className="inq-row" key={w.work_id} title={`${number(w.per_10000_words)} pour 10 000 mots`}>
+        <div className="inq-row" key={w.work_id} title={`${w.occurrences} emplois, ${number(w.per_10000_words)} pour 10 000 mots`}>
           <span>{name(w.work_id)}</span>
           <span className="inq-track">
-            <span className="inq-bar" style={{ width: `${(w.occurrences / most) * 100}%` }} />
+            <span className="inq-bar" style={{ width: `${(w[shown] / most) * 100}%` }} />
           </span>
-          <span className="inq-num">{w.occurrences}</span>
+          <span className="inq-num">{number(w[shown])}</span>
         </div>
       ))}
       {(result.absent_from ?? []).length > 0 && (

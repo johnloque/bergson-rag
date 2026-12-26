@@ -16,13 +16,12 @@ Dissect v7 is the project's skill: v5, slightly preferred to v4 in a blind test,
 it, then given a complete trace. The chat, with the user's Claude Code behind it, was tried on real conversations on
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
-1. The other screens (p1): presentation, guide, sources, inquiries and settings are removed or rethought around the chat; the search without an agent is removed.
-2. Tools around a word (p1): a plain description of each, and a clearer path from the question to the results; mock-up first.
-3. The skill (p1), its text shown to the user first: short answers off the corpus; sub-questions that say what they bring to the question above.
-4. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
-5. The user's unaided reading of C09 (p1), then charts of the lexical tools (p2).
-6. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
-7. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
+1. Tools around a word (p1): the texts of the guide shown beside each result, and a clearer path from the question to the results; mock-up first.
+2. The skill (p1), its text shown to the user first: short answers off the corpus; sub-questions that say what they bring to the question above.
+3. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
+4. The user's unaided reading of C09 (p1), then charts of the lexical tools (p2).
+5. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+6. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
 
 ## Next
 
@@ -30,7 +29,7 @@ it, then given a complete trace. The chat, with the user's Claude Code behind it
 |---|---|---|---|
 | 6. Terms and schema | Computed Termes from salient nouns (p1); these and the expressions matched in the query and the passages returned; rule for attested lines (explicit cue and two agreeing runs) | none | No relation without a verbatim quote; attested lines found by two independent runs |
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
-| 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; existing API delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |
+| 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; MCP server delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |
 | 5. Text retrieval | Span indexing; BM25 variant and exact phrase inside the hybrid search; embedder; reranker length cut; diversification by work; calibrated abstention; filters by section type and anthology text | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
 | 8. Interface (low priority) | Chat on assistant-ui: sorting of each message by the agent, new versions of an inquiry; works, spans and channels; monitoring; generation through OpenCode next to the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
 

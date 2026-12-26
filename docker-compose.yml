@@ -69,7 +69,7 @@ services:
                             # src/indexing/embeddings.py, src/retrieval/
                             # reranking.py). Without this, every container
                             # recreation re-downloads several GB from
-                            # Hugging Face on the first /retrieve call.
+                            # Hugging Face on the first search.
     depends_on:
       qdrant:
         condition: service_healthy

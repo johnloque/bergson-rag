@@ -22,7 +22,7 @@ const reflection = (outcome: Outcome | null): ThreadState['messages'][number]['p
 const running: ThreadState = { messages: [asked, { id: 'a1', role: 'assistant', status: 'running', parts: [reflection(null)] }] }
 const stopped: ThreadState = { messages: [asked, { id: 'a1', role: 'assistant', status: 'stopped', parts: [reflection({ interrupted: true })] }] }
 
-interface Kept { kind?: 'chat' | 'search'; running?: boolean; state?: ThreadState }
+interface Kept { running?: boolean; state?: ThreadState }
 
 function Here() {
   const { pathname, search } = useLocation()
@@ -39,7 +39,7 @@ function serve(thread: Kept, { at = '/c/7', engine = { engine: 'replay', model: 
     if (refuses && init?.method === 'POST') return Response.json({ detail: refuses }, { status: 503 })
     if (path === 'chat' && init?.method === 'POST') return Response.json({ conversation_id: 7 }, { status: 201 })
     if (path === 'chat') return Response.json(engine)
-    if (path === '7') return Response.json({ kind: 'chat', running: false, state: { messages: [] }, ...thread })
+    if (path === '7') return Response.json({ running: false, state: { messages: [] }, ...thread })
     if (path === 't-20260101-00000001') return trace ? Response.json(trace) : Response.json({}, { status: 404 })
     if (String(url).includes('/7/passages/')) return Response.json({ passage_id: path, text: 'Il éclaire la mer.', marks: [{ kind: 'answer', start: 3, end: 17 }] })
     if (path === 'decline') return Response.json(cut({ declined: true }))
@@ -62,7 +62,6 @@ function serve(thread: Kept, { at = '/c/7', engine = { engine: 'replay', model: 
         <Routes>
           <Route path="/new" element={<NewChat />} />
           <Route path="/c/:conversationId" element={<Chat />} />
-          <Route path="/recherche/:conversationId?" element={<p>Écran de recherche</p>} />
         </Routes>
         <Here />
       </MemoryRouter>
@@ -150,21 +149,15 @@ it('keeps what the agent said before its search', async () => {
   expect(said.compareDocumentPosition(screen.getByText('Rien au port.'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
 })
 
-it('sends the address of an earlier search to the search', async () => {
-  serve({ kind: 'search' })
-  expect(await screen.findByText('Écran de recherche')).toBeInTheDocument()
-  expect(here()).toBe('/recherche/7')
-})
-
 const CLAUDE: Engine = { engine: 'claude', model: 'claude-opus-5-6', problem: null }
 const agent = (status: 'running' | 'complete' | 'stopped' | 'failed', run: Partial<AgentRun>, ...parts: ThreadState['messages'][number]['parts']): ThreadState => ({
   messages: [asked, { id: 'a1', role: 'assistant', status, trace_id: 't-20260101-00000001', parts: [{ type: 'data', name: 'run', data: { engine: 'claude', model: 'claude-opus-5-6', ...run } }, ...parts] }],
 })
 const cut = (run: Partial<AgentRun>) => agent('stopped', { session: 's', unfinished: true, seconds: 64, cost: 0.4, ...run }, reflection({ interrupted: true }))
 
-it('points to the search when nothing can answer', async () => {
+it('says when nothing can answer', async () => {
   serve({}, { at: '/new', engine: { engine: null, model: null, problem: 'no_engine' } })
-  expect(await screen.findByRole('link', { name: 'chercher des passages' })).toHaveAttribute('href', '/recherche')
+  expect(await screen.findByText(/Vos conversations restent lisibles/)).toBeInTheDocument()
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
 })
 

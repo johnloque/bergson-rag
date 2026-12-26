@@ -113,7 +113,10 @@ def test_an_inquiry_ends_with_the_answer_of_its_trace_and_is_drafted_on_the_way(
     asked, answer = asyncio.run(scenario())
     about = part(answer, "run")
     assert (answer["status"], answer["trace_id"]) == ("complete", "t")
-    assert answer["parts"][2]["text"] == "Le phare montre.\n\nLa côte."
+    assert [p.get("name", p["type"]) for p in answer["parts"]] == [
+        "run", "reflection", "said", "text"]  # fmt: skip
+    assert part(answer, "said")["text"] == "Les passages sont lus."
+    assert answer["parts"][-1]["text"] == "Le phare montre.\n\nLa côte."
     assert (about["answered"], about["unfinished"], about["cost"]) == (True, False, 0.01)
     assert questions(answer)["q1"]["conclusion"]["note"] == "Elle éclaire."
     assert "draft" not in json.dumps(answer)
@@ -127,9 +130,27 @@ def test_an_inquiry_ends_with_the_answer_of_its_trace_and_is_drafted_on_the_way(
     notes = {q["conclusion"]["note"] for q in drafts if (q["conclusion"] or {}).get("draft")}
     # The first was refused by the server: shown as a draft, then gone
     assert notes == {"Refusé.", "Elle éclaire."}
-    texts = [m["parts"][2]["text"] for m in shown if part(m, "run").get("draft")]
+    texts = [m["parts"][-1]["text"] for m in shown if part(m, "run").get("draft")]
     assert texts and all("Le phare montre.\n\nLa côte.".startswith(t) for t in texts)
     assert nothing_left(settings)
+
+
+def test_what_the_agent_says_before_a_search_stays_before_it(engine, claude):
+    searching = [
+        event("assistant", 0, {"type": "text", "text": "Je vérifie."}),
+        *(e for e in SESSION if "s1" in json.dumps(e)),
+        event("assistant", 6, {"type": "text", "text": "Passages: a, b\n\nLa mer luit."}),
+    ]
+    settings = claude.play(first=searching)
+
+    async def scenario():
+        return await finished(engine, await opened(engine, settings))
+
+    answer = asyncio.run(scenario())[1]
+    assert [p.get("name", p["type"]) for p in answer["parts"]] == [
+        "run", "said", "reflection", "text"]  # fmt: skip
+    assert part(answer, "said")["text"] == "Je vérifie."
+    assert answer["parts"][-1]["text"] == "La mer luit."
 
 
 def test_a_remark_waits_until_the_agent_reads_it(engine, claude):

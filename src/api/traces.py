@@ -70,6 +70,16 @@ def _payloads(client: QdrantClient, passages: list[str]) -> dict[str, dict]:
     return {p: point.payload for point in points for p in point.payload["paragraph_ids"]}
 
 
+def passage_text(client: QdrantClient, passage: str) -> str:
+    try:
+        payload = _payloads(client, [passage]).get(passage)
+    except ApiException as error:
+        raise HTTPException(status_code=503, detail="the passages are not reachable") from error
+    if payload is None:
+        raise HTTPException(status_code=404, detail=f"{passage} is not in the index")
+    return payload["text"]
+
+
 def _passage(passage: str, payload: dict | None) -> TracePassage:
     pages = None
     if payload:
@@ -126,13 +136,7 @@ def get_trace_passage(
     trace = _load(store, trace_id)
     if passage_id not in view.passage_ids(trace):
         raise HTTPException(status_code=404, detail=f"{passage_id} is not in trace {trace_id}")
-    try:
-        payload = _payloads(client, [passage_id]).get(passage_id)
-    except ApiException as error:
-        raise HTTPException(status_code=503, detail="the passages are not reachable") from error
-    if payload is None:
-        raise HTTPException(status_code=404, detail=f"{passage_id} is no longer in the index")
-    text = payload["text"]
+    text = passage_text(client, passage_id)
     return TracePassageText(
         passage_id=passage_id,
         text=text,

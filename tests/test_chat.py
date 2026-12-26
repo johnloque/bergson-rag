@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
@@ -14,7 +15,7 @@ from sqlmodel import Session, SQLModel, create_engine, select
 from src.api import chat, main, persistence
 from src.api.models import ChatMessageRow, Conversation, Turn
 from src.api.reflection import Reflection, drafted
-from src.api.runs import part, patch, schedule
+from src.api.runs import part, patch, schedule, write_text
 
 
 def use(second: float, id: str, tool: str, **given) -> dict:
@@ -219,7 +220,10 @@ def test_a_run_streams_the_reflection_then_the_answer_and_is_kept(engine):
     assert (answer["status"], answer["trace_id"]) == ("complete", "t")
     assert part(answer, "run") == {"engine": "replay", "answered": True}
     assert answer["parts"][1] == written(SESSION[:-1])["parts"][0]
-    assert answer["parts"][2] == {"type": "text", "text": "Le phare montre.\n\nLa côte."}
+    # What the agent said on the way stays, before the answer
+    said = {"type": "data", "name": "said", "data": {"text": "Les passages sont lus."}}
+    assert answer["parts"][2] == said
+    assert answer["parts"][3] == {"type": "text", "text": "Le phare montre.\n\nLa côte."}
     assert saved(engine, thread) == messages
 
 
@@ -312,6 +316,41 @@ def test_a_restart_ends_the_inquiry_and_a_new_message_starts_it_again(engine):
     assert questions(cut)["q1"]["steps"][0]["outcome"] == {"interrupted": True}
     assert [m.get("status") for m in messages] == [None, "interrupted", None, "complete"]
     assert questions(messages[3])["q0"]["again"] is False
+
+
+def test_a_passage_is_read_from_a_thread_without_a_trace(engine):
+    text = "Le phare éclaire la mer, non le port."
+    point = SimpleNamespace(payload={"paragraph_ids": [P1], "text": text})
+    index = SimpleNamespace(scroll=lambda *_, **__: ([point], None))
+    said = f"Il dit : « éclaire la mer » [{P1}]. Le « port » reste noir."
+    answer = {"id": "a1", "role": "assistant", "status": "complete", "trace_id": None,
+              "parts": [{"type": "text", "text": said}]}  # fmt: skip
+    with Session(engine) as session:
+        thread = Conversation()
+        session.add(thread)
+        session.commit()
+        number = thread.id
+        persistence.save_chat_messages(session, number, [message("Où ?"), answer])
+    read = chat.read_passage(number, P1, engine, index)
+    assert [read.text[m.start : m.end] for m in read.marks] == ["éclaire la mer"]
+    with pytest.raises(HTTPException) as missing:
+        chat.read_passage(number, P2, engine, index)
+    assert missing.value.status_code == 404
+
+
+def test_the_technical_line_of_an_answer_is_not_shown():
+    for text, shown in [
+        (f"Passages: {P1}, {P2}\n\nC'est lui.", "C'est lui."),
+        ("**Passages :** x\nOui.", "Oui."),
+        ("Passages lus : deux.", "Passages lus : deux."),
+    ]:
+        answer = {"parts": []}
+        write_text(answer, text)
+        assert answer["parts"] == [{"type": "text", "text": shown}]
+    for start in ("Pass", f"Passages: {P1[:9]}"):
+        answer = {"parts": []}
+        write_text(answer, start)
+        assert answer["parts"] == []
 
 
 def test_a_search_is_told_from_a_thread_and_takes_no_message(engine):

@@ -82,6 +82,10 @@ export const api = {
       `/traces/${encodeURIComponent(traceId)}/passages/${encodeURIComponent(passageId)}`,
     ),
 
+  /** A passage cited in a thread, with what its answers quote from it. */
+  getThreadPassage: (thread: string, passageId: string) =>
+    request<PassageText>(`/chat/${encodeURIComponent(thread)}/passages/${encodeURIComponent(passageId)}`),
+
   analyseTerm: (analysis: Analysis, term: string) =>
     request<Analysed>(`/lexicon/${analysis}?term=${encodeURIComponent(term)}`),
 

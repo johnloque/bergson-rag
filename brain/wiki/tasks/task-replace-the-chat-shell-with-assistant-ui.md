@@ -142,3 +142,7 @@ Seen on the mock-up:
 - narrow screens were never checked, neither here nor on /enquetes.
 
 The assistant-ui and frontend-design skills installed by the user in .claude/skills, with .agents/ and skills-lock.json, are left untracked on purpose.
+
+## The user on real conversations (2026-12-26)
+
+Very satisfied, far above their expectations: steps 3 and 4 are accepted. Their remarks each have a task (src-user-direction-after-trying-the-chat).

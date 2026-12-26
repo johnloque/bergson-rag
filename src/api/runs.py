@@ -29,6 +29,8 @@ SAVE_EVERY_SECONDS = 1
 SHOW_EVERY_SECONDS = 0.15
 # Left to the agent to end its turn once interrupted, and tell what it spent.
 GRACE_SECONDS = 4
+# The first line dissect asks of an answer, for the evaluation: not for the reader.
+PASSAGES_LINE = re.compile(r"\A\s*\**Passages\s*:[^\n]*\n*")
 DECLINED = (
     "[Note de l’application : l’utilisateur a choisi de ne pas reprendre l’enquête interrompue. "
     "Son message :]\n\n"
@@ -92,6 +94,9 @@ def part(message: dict, name: str) -> dict | None:
 
 
 def write_text(message: dict, text: str) -> None:
+    text = PASSAGES_LINE.sub("", text)
+    if "Passages:".startswith(text.strip()):  # nothing yet, or the start of that line
+        return
     for known in message["parts"]:
         if known["type"] == "text":
             known["text"] = text
@@ -486,6 +491,10 @@ class Live(Recorder):
             write_text(self.last, said)
             if told := part(self.last, "reflection"):
                 told["saying"] = None
+        elif self.said and cut:
+            self.reflection.pending = self.said
+            self.reflection.keep_said()
+        self.reflection.pending = None
         self.said = self.speaking = ""
 
     def _result(self, event: dict) -> bool:

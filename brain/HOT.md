@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Hot context
@@ -12,9 +12,12 @@ updated: 2026-12-25
 
 ## In progress (branch feat/assistant-ui-chat, from main)
 - Behaviour settled (dec-one-thread-where-the-agent-sorts-each-message): only messages to send; a shown trace never changes, a revised inquiry gets a complete new version.
-- dec-assistant-ui-chat-shell active. The reflection as one narrative (src/api/reflection.py) is accepted by the
-  user. Steps 3 and 4 built (task-replace-the-chat-shell-with-assistant-ui): the user's Claude Code
-  answers in the thread, tried on real sessions (C09: 1.72 $). To be judged by the user, then the merge is decided with them. Next: step 5 (skill and trace: text shown first).
+- dec-assistant-ui-chat-shell active. Steps 3 and 4 (thread, the user's Claude Code) tried by the user on real conversations on
+  2026-12-26: accepted, far above expectations. Seven remarks: src-user-direction-after-trying-the-chat.
+- Order agreed with the user: (1) repairs of the thread, done on 2026-12-26 (passages open without a trace, sentences said before a search stay);
+  (2) next: task-bring-the-other-screens-up-to-the-new-look (now: rethink or remove; the search without an agent goes),
+  (3) task-explain-the-tools-and-the-path-of-a-term, mock-up first, (4) skill: task-keep-off-topic-answers-short, task-make-the-questions-of-the-tree-follow-from-one-ano, text shown first.
+  Then step 5 (follow-ups, versions). The merge is decided with the user.
 
 ## Judgments (PR #86, merged in main on 2026-12-25)
 - Phase 1 reached: every pooled passage judged, with its origin (dec-sampled-blind-review). Replay 20261214T152929Z:
@@ -24,7 +27,6 @@ updated: 2026-12-25
 - task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the
   third mock-up (data/harness/C09-v6-maquette-3.html, untracked, drawn on the older trace t-20261224-ac11aa02).
   Built: four read-only API routes, page /enquetes, components in frontend/src/inquiry/ (dec-standalone-graph-component).
-- New look accepted as a starting point; `repeated_terms` noted by the server, analyses on request (/lexicon).
 
 ## Merged in main (PR #92 to #105; #93 closed, redone in #105)
 - Ontology: schema v2 tested on passages 21-30, agreement 0.81 between two runs, 25 lines right of 29
@@ -34,13 +36,11 @@ updated: 2026-12-25
 - Four lexical tools served (dec-separate-harness-tools). lexical_field: grouping threshold not validated.
 - Dissect v7 and trace format 2 (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
   agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
-
-## Other branches
 - docs/frontend-assistant-ui (legacy ids, conflicts): not to be merged; its frontend notes were taken up by hand.
 
 ## Next step
 - Left on C09: the unaided reading (criterion in task-display-the-inquiry).
-- Frontend: one short branch each, from main: feat/lexical-charts, style/app-screens. Also task-trace-metrics.
+- Later: feat/lexical-charts, task-trace-metrics.
 - To watch: v7 declares no lead yet; v5 cites fewer works than v4; what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

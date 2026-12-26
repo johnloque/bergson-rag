@@ -85,6 +85,8 @@ button.inq-term:hover, button.inq-term[aria-pressed="true"] { color: var(--term,
 .inq-by p { margin: 0 0 5px; }
 .inq-by p:last-child { margin: 0; }
 .inq-text { max-height: 340px; overflow: auto; font: 16px/1.65 var(--inq-serif); margin-top: 8px; white-space: pre-line; position: relative; scrollbar-width: thin; }
+/* Alone in the panel: its height, less the head */
+.inq-alone .inq-text { max-height: max(240px, calc(100dvh - 180px)); margin-top: 0; }
 .inq mark { background: var(--inq-corpus); color: inherit; border-radius: 2px; }
 .inq mark.is-inquiry { background: var(--inq-agent-bg); }
 

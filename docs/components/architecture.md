@@ -158,6 +158,7 @@ The server owns the thread and streams its state (Assistant Transport); a run go
 | `GET /chat` | The engine, its model, and what keeps it from answering |
 | `POST /chat` | Creates a conversation with its first message and starts the run |
 | `GET /chat/{id}` | The thread, its kind, and whether a run is in progress |
+| `GET /chat/{id}/passages/{passage_id}` | The text of a passage, with what the answers of the thread quote from it; needs no trace |
 | `POST /chat/{id}/send` | Starts a run and streams it; one run at a time |
 | `POST /chat/{id}/resume` | Streams the run in progress again, from its start |
 | `POST /chat/{id}/stop` | Ends the run; closing the stream does not |
@@ -184,6 +185,7 @@ folded until the reader opens it, under a line telling what the agent is at.
 **The agent behind the chat** (`src/api/agent.py`, `runs.py`, `guard.py`). One process of `claude -p` for each message, whose
 only tools are those of the bergson MCP server. The first message opens an inquiry with the dissect skill; a later one goes
 as it is to the same session, and the agent decides from its memory whether to answer or to search again.
+- What the agent says before a call stays in the thread as a part `said`, at its place, apart from the answer.
 - A remark is read as soon as the call in progress ends; it is shown as waiting until then.
 - A small guard process ends the agent when it is stopped and when the API dies, even killed; the API clears what is left
   when it starts.

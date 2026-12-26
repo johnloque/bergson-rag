@@ -11,7 +11,7 @@ import { IconListTree, IconLoader2 } from '@tabler/icons-react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { API_BASE, ApiError, api, request } from '../api/client'
 import { type AgentRun, type Engine, engineName, problemIn, problemText, runLine } from '../components/agentRun'
-import { InquiryPanel } from '../components/InquiryPanel'
+import { InquiryPanel, PassagePanel } from '../components/InquiryPanel'
 import { Provisional, Reflection, type ReflectionData } from '../components/Reflection'
 import { activity } from '../components/reflectionActivity'
 import { AnswerDraft, InquiryAnswer, type Inquiry, type OnOpen, type Target } from '../inquiry'
@@ -24,6 +24,7 @@ type Part =
   | { type: 'text'; text: string }
   | { type: 'data'; name: 'reflection'; data: ReflectionData }
   | { type: 'data'; name: 'run'; data: AgentRun }
+  | { type: 'data'; name: 'said'; data: { text: string } }
 interface Message {
   id: string
   role: 'user' | 'assistant'
@@ -240,7 +241,7 @@ function Thread({ thread, initial, running }: { thread: string; initial: ThreadS
             </ThreadPrimitive.Viewport>
             <Composer thread={thread} />
           </ThreadPrimitive.Root>
-          <Beside {...target} />
+          <Beside thread={thread} {...target} />
         </div>
       </Shown>
     </AssistantRuntimeProvider>
@@ -269,8 +270,13 @@ function useInquiry(trace: string | null) {
   })
 }
 
-function Beside({ opened, open, close, back }: ReturnType<typeof useInquiryTarget>) {
-  const { data: inquiry } = useInquiry(opened.trace)
+function Beside({ thread, opened, open, close, back }: ReturnType<typeof useInquiryTarget> & { thread: string }) {
+  const { data: inquiry, isError } = useInquiry(opened.trace)
+  const passages = useAuiState((s) => passagesMet(s.thread.messages))
+  // Without a trace that holds it, a passage opens on its text alone
+  const alone = !opened.trace || isError || (inquiry && !inquiry.passages[opened.passage ?? ''])
+  if (opened.passage && alone)
+    return <PassagePanel thread={thread} passage={opened.passage} passages={passages} onClose={close} onBack={back} />
   const target = inquiry && targetOf(opened, inquiry)
   if (!inquiry || !target) return null
   const follow: OnOpen = (next) => open(next, { trace: inquiry.trace.trace_id })
@@ -391,8 +397,8 @@ function useOpening() {
   const trace = useFinishedTrace()
   const { opened, open } = useContext(Shown)
   const { data: inquiry, isError } = useInquiry(trace)
-  if (!trace || !inquiry) return { missing: isError }
-  const onOpen: OnOpen = (target) => open(target, { trace })
+  const onOpen: OnOpen = (target) => open(target, trace ? { trace } : {})
+  if (!trace || !inquiry) return { missing: isError, onOpen }
   return { inquiry, onOpen, selected: opened?.trace === trace ? targetOf(opened, inquiry) : null }
 }
 
@@ -421,7 +427,7 @@ function Written({ text }: { text: string }) {
       )}
       {answered && missing && (
         <p className="text-[13.5px]" style={{ color: 'var(--ink-2)' }}>
-          La trace de cette enquête n’a pas pu être lue : ses références ne s’ouvrent pas.
+          La trace de cette enquête n’a pas pu être lue : ses références ouvrent le texte, sans le chemin qui y a mené.
         </p>
       )}
     </div>
@@ -432,6 +438,13 @@ function Reflected({ data }: DataMessagePartProps<ReflectionData>) {
   const running = useAuiState((s) => s.message.status?.type === 'running' && !s.message.parts.some((p) => p.type === 'text'))
   const { inquiry, onOpen } = useOpening()
   return <Reflection data={data} running={running} passages={inquiry?.passages} onOpen={onOpen} />
+}
+
+/** What the agent said before going on to search. */
+function Said({ data }: DataMessagePartProps<{ text: string }>) {
+  const passages = useAuiState((s) => passagesMet(s.thread.messages))
+  const { onOpen } = useOpening()
+  return <div className="my-4"><AnswerDraft passages={passages} text={data.text} onOpen={onOpen} /></div>
 }
 
 function Asked() {
@@ -460,7 +473,7 @@ function Answered() {
   return (
     <MessagePrimitive.Root className="my-6" data-status={status}>
       {run?.remark && <p className="mb-3 text-[13.5px]" style={{ color: 'var(--ink-2)' }}>Remarque lue par l’agent.</p>}
-      <MessagePrimitive.Parts components={{ Text: Written, data: { by_name: { reflection: Reflected, run: Hidden } } }} />
+      <MessagePrimitive.Parts components={{ Text: Written, data: { by_name: { reflection: Reflected, run: Hidden, said: Said } } }} />
       {run?.waiting?.map((remark) => (
         <div key={remark.id} className="my-4 ml-auto w-fit max-w-[85%] rounded-2xl border border-dashed px-4 py-3" style={{ borderColor: 'var(--ink-3)' }}>
           <Plain text={remark.parts.map((p) => p.text).join('\n')} />

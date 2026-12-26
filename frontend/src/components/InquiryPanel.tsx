@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { api } from '../api/client'
 import {
-  PassagePath, QuestionTree, Reference, TermWindow, type Analysis, type Inquiry, type OnOpen, type Target,
+  MarkedText, PassagePath, QuestionTree, Reference, TermWindow, type Analysis, type Inquiry, type OnOpen, type References, type Target,
 } from '../inquiry'
 import { reasonOf } from '../state/inquiryTarget'
 
@@ -36,6 +36,30 @@ export function InquiryPanel({ inquiry, target, onOpen, onClose, onBack, reveal 
           onClear={() => onOpen({ kind: 'questions', ids: [] })}
         />
       )}
+    </Panel>
+  )
+}
+
+/** A passage cited outside of any inquiry: its text, since no trace tells its path. */
+export function PassagePanel({ thread, passage, passages, onClose, onBack }: {
+  thread: string
+  passage: string
+  passages: References
+  onClose: () => void
+  onBack?: () => void
+}) {
+  const { data, error } = useQuery({
+    queryKey: ['chat', thread, 'passage', passage],
+    queryFn: () => api.getThreadPassage(thread, passage),
+    // A later answer may quote it again
+    staleTime: 0,
+    retry: false,
+  })
+  return (
+    <Panel title={<Reference passages={passages} passage={passage} long />} wide={false} onBack={onBack} onClose={onClose} shown={passage}>
+      <div className="inq inq-alone">
+        {data ? <MarkedText text={data} /> : error ? <p role="alert">Le texte de ce passage n’a pas pu être chargé.</p> : <p className="inq-small">Chargement…</p>}
+      </div>
     </Panel>
   )
 }

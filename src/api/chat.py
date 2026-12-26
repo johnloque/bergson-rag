@@ -29,14 +29,19 @@ from assistant_stream.serialization.heartbeat import SSE_HEARTBEAT_LINE, add_kee
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from qdrant_client import QdrantClient
 from sqlalchemy import Engine
 from sqlmodel import Session
 
 from src.api import persistence
 from src.api.agent import ClaudeCode
 from src.api.db import get_engine
+from src.api.dependencies import get_qdrant_client
 from src.api.models import Conversation
 from src.api.runs import Live, Replay, Run, part
+from src.api.schemas import PassageMark, TracePassageText
+from src.api.traces import passage_text
+from src.trace.citations import find_citations, locate_citation
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -220,6 +225,30 @@ async def read_thread(conversation_id: int, engine: Engine = Depends(get_engine)
         "running": conversation_id in runs,
         "state": {"messages": messages},
     }
+
+
+@router.get("/{conversation_id}/passages/{passage_id}", response_model=TracePassageText)
+def read_passage(
+    conversation_id: int,
+    passage_id: str,
+    engine: Engine = Depends(get_engine),
+    client: QdrantClient = Depends(get_qdrant_client),
+) -> TracePassageText:
+    """The whole text of a passage, with the places of what the answers of the thread quote from
+    it: for an answer that comes from no trace."""
+    said = [
+        p["text"]
+        for message in _thread(engine, conversation_id)
+        if message["role"] == "assistant"
+        for p in message["parts"]
+        if p["type"] == "text"
+    ]
+    text = passage_text(client, passage_id)
+    citations, _ = find_citations(said, lambda id: text if id == passage_id else None)
+    quotes = {c["quote"] for c in citations if "quote" in c}
+    spans = sorted({span for quote in quotes for span in locate_citation(quote, text)})
+    marks = [PassageMark(kind="answer", start=start, end=end) for start, end in spans]
+    return TracePassageText(passage_id=passage_id, text=text, marks=marks)
 
 
 @router.post("/{conversation_id}/send")

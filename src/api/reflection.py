@@ -155,6 +155,8 @@ class Reflection:
         # Calls in progress: their tool, their arguments, and the place of each of their steps.
         self.calls: dict[str, tuple[str, dict, list[Place]]] = {}
         self.answer: str | None = None
+        # The last words of the agent, until a call tells that they were not its answer.
+        self.pending: str | None = None
 
     def remember(self, messages: list[dict]) -> None:
         """What earlier messages of the thread told of the inquiry the agent takes up again."""
@@ -240,13 +242,26 @@ class Reflection:
         if block["type"] == "text":
             # The agent says its answer again after writing it in the trace.
             if self.answer is None:
-                self._shown()["saying"] = block["text"]
+                before = f"{self.pending}\n\n" if self.pending else ""
+                self.pending = before + block["text"]
+                if self.telling:
+                    self._shown()["saying"] = block["text"]
         elif block["type"] == "tool_result":
             self._close(block["tool_use_id"], tool_answer(block))
         else:
             self._open(block["id"], block["name"].split("__")[-1], block["input"])
 
+    def keep_said(self) -> None:
+        """What the agent said before going on stays in the thread, at its place."""
+        if self.pending:
+            said = {"type": "data", "name": "said", "data": {"text": self.pending}}
+            self.messages[-1]["parts"].append(said)
+            if self.telling:
+                self._shown()["saying"] = None
+        self.pending = None
+
     def _open(self, call: str, tool: str, given: dict) -> None:
+        self.keep_said()
         opened: list[Place] = []
         if tool != "write_trace":
             for step in steps(tool, given):

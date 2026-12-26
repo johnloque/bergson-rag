@@ -3,7 +3,7 @@
 // page or in a chat thread alike.
 export { Cite, Noted, Reference, Said } from './bits'
 export { AnswerDraft, InquiryAnswer } from './InquiryAnswer'
-export { PassagePath } from './PassagePath'
+export { MarkedText, PassagePath } from './PassagePath'
 export { QuestionTree } from './QuestionTree'
 export { TermWindow } from './TermWindow'
 export { branch, doorsOf, fr, pathOf } from './model'

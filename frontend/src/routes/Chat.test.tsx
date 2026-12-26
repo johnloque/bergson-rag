@@ -41,6 +41,7 @@ function serve(thread: Kept, { at = '/c/7', engine = { engine: 'replay', model: 
     if (path === 'chat') return Response.json(engine)
     if (path === '7') return Response.json({ kind: 'chat', running: false, state: { messages: [] }, ...thread })
     if (path === 't-20260101-00000001') return trace ? Response.json(trace) : Response.json({}, { status: 404 })
+    if (String(url).includes('/7/passages/')) return Response.json({ passage_id: path, text: 'Il éclaire la mer.', marks: [{ kind: 'answer', start: 3, end: 17 }] })
     if (path === 'decline') return Response.json(cut({ declined: true }))
     if (path === 'stop') return Response.json(stopped)
     if (path === 'remarks') return new Response(null, { status: 204 })
@@ -108,7 +109,9 @@ const ended = (status: 'complete' | 'interrupted'): ThreadState => ({
 
 it('opens the path of a passage, then the tree, once the inquiry is finished', async () => {
   serve({ state: ended('complete') }, { at: '/c/7?vitesse=4' })
-  await userEvent.click(await screen.findByRole('button', { name: 'Lumières, 1900, p.\u00a03, §\u00a01' }))
+  // The text is drawn again once the trace is there
+  await screen.findByRole('button', { name: 'Voir l’arbre des questions' })
+  await userEvent.click(screen.getByRole('button', { name: 'Lumières, 1900, p.\u00a03, §\u00a01' }))
   const panel = () => screen.getByRole('dialog')
   expect(panel()).toHaveAccessibleName('Lumières, 1900, p.\u00a03, §\u00a01')
   expect(here()).toContain('vitesse=4&enquete=')
@@ -122,18 +125,29 @@ it('opens the path of a passage, then the tree, once the inquiry is finished', a
   expect(here()).toBe('/c/7?vitesse=4')
 })
 
-it('names the passages of an interrupted inquiry without opening them, and says what happened', async () => {
+it('opens the text alone of a passage of an interrupted inquiry, and says what happened', async () => {
   serve({ state: ended('interrupted') })
   expect(await screen.findByText(/interrompue par un redémarrage du serveur/)).toBeInTheDocument()
   expect(screen.getAllByText('Lumières').length).toBeGreaterThan(0)
-  expect(screen.queryByRole('button', { name: /Lumières/ })).not.toBeInTheDocument()
+  await userEvent.click(screen.getAllByRole('button', { name: /Lumières/ })[0])
+  const panel = screen.getByRole('dialog', { name: /Lumières/ })
+  expect((await within(panel).findByText('éclaire la mer')).tagName).toBe('MARK')
+  expect(here()).not.toContain('enquete=')
+  await userEvent.click(within(panel).getByRole('button', { name: 'Fermer' }))
   expect(screen.queryByText(/arbre des questions/)).not.toBeInTheDocument()
 })
 
 it('says so when the trace cannot be read', async () => {
   serve({ state: ended('complete') }, { trace: null })
-  expect(await screen.findByText(/ses références ne s’ouvrent pas/)).toBeInTheDocument()
-  expect(screen.getAllByText('Lumières').length).toBeGreaterThan(0)
+  expect(await screen.findByText(/ses références ouvrent le texte/)).toBeInTheDocument()
+  await userEvent.click(screen.getAllByRole('button', { name: /Lumières/ })[0])
+  expect(await within(await screen.findByRole('dialog')).findByText('éclaire la mer')).toBeInTheDocument()
+})
+
+it('keeps what the agent said before its search', async () => {
+  serve({ state: agent('complete', {}, { type: 'data', name: 'said', data: { text: 'Je fouille le port.' } }, reflection({ interrupted: true }), { type: 'text', text: 'Rien au port.' }) })
+  const said = await screen.findByText('Je fouille le port.')
+  expect(said.compareDocumentPosition(screen.getByText('Rien au port.'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
 })
 
 it('sends the address of an earlier search to the search', async () => {

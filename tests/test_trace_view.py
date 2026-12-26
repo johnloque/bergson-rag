@@ -257,8 +257,19 @@ def test_an_analysis_is_computed_for_the_reader_and_leaves_the_trace_alone(
     body = client.get("/lexicon/specificities", params={"term": "phare"}).json()
     assert asked == [(["phare"], "concept")]
     assert body == {"tool": "lexical_field", "arguments": {"terms": ["phare"], "mode": "concept"},
-                    "result": {"mode": "concept"}}  # fmt: skip
+                    "result": {"mode": "concept"}, "passages": {}}  # fmt: skip
     assert (tmp_path / f"{ID}.json").read_bytes() == before
+
+    class Links:
+        partners = [SimpleNamespace(lead=SimpleNamespace(passage_id=P2))]
+
+        def model_dump(self, **_):
+            return {"partners": []}
+
+    monkeypatch.setattr(lexicon, "cooccurrence", lambda *_: Links())
+    body = client.get("/lexicon/associations", params={"term": "phare"}).json()
+    assert (body["tool"], body["arguments"]) == ("cooccurrence", {"terms": ["phare"]})
+    assert body["passages"][P2]["work_year"] == 1907
 
     def unknown(*_):
         raise LexiconError("no such word")

@@ -29,3 +29,5 @@ The user removed extraction over the whole corpus from the roadmap, gazetteers a
 ## Consequences
 
 ms-phase6-ontology keeps what query-time extraction needs: schema v2 and its definitions, computed Termes (salient nouns), the rule for attested lines. The 888 S9 relations stay in eval/s9/ as test material.
+
+2026-12-26: the rule for attested lines is dropped and the Termes are no longer a priority (dec-the-schema-serves-the-trace-only).

@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { InquiryAnswer, PassagePath, QuestionTree, TermWindow } from '.'
-import { BOAT, LIGHT, SEA, inquiry, olderInquiry } from './fixture'
+import { BOAT, FOG, LIGHT, SEA, inquiry, olderInquiry } from './fixture'
 
 describe('InquiryAnswer', () => {
   it('sends the passage or the term clicked', async () => {
@@ -194,7 +194,61 @@ describe('TermWindow', () => {
     data.computed.words_taken_up = {}
     data.computed.terms_said_again = { c3: { source: 'recorded', terms: [{ term: 'phare', calls: ['c1'], as: 'phares' }] } }
     render(<TermWindow inquiry={data} term="phare" onOpen={() => {}} />)
-    expect(screen.getByText('le terme lui-même')).toBeInTheDocument()
+    expect(screen.getByText(/^le mot demandé/)).toBeInTheDocument()
     expect(screen.queryByText(/calculé à l’affichage/)).not.toBeInTheDocument()
+  })
+
+  it('dims the branches of a row that the box under the pointer does not belong to', async () => {
+    render(<TermWindow inquiry={inquiry()} term="phare" onOpen={() => {}} />)
+    const row = [...document.querySelectorAll('.inq-flow')].at(-1)!
+    const box = (id: string) => row.querySelector(`[data-node="passage:${id}"]`)!
+    await userEvent.hover(box(FOG))
+    expect(row).toHaveClass('is-focused')
+    expect(box(FOG)).toHaveClass('is-on')
+    expect(box(BOAT)).not.toHaveClass('is-on')
+    expect(document.querySelectorAll('.is-focused')).toHaveLength(1)
+    await userEvent.unhover(box(FOG))
+    expect(row).not.toHaveClass('is-focused')
+  })
+
+  it('says in each tab what question it answers', async () => {
+    const data = inquiry()
+    data.trace.calls.push({ id: 'c6', question: 'q1', tool: 'sort_uses', arguments: { term: 'phare' }, returned: [] })
+    render(<TermWindow inquiry={data} term="phare" onOpen={() => {}} />)
+    const asked = []
+    for (const tab of screen.getAllByRole('tab')) {
+      await userEvent.click(tab)
+      asked.push(document.querySelector('.inq-why strong')!.textContent)
+    }
+    expect(new Set(asked).size).toBe(6)
+    expect(screen.queryByRole('button', { name: 'Calculer maintenant' })).not.toBeInTheDocument()
+  })
+
+  it('shows the associations and the groups of uses with what they are worth', async () => {
+    const data = inquiry()
+    const lead = { passage_id: SEA, extract: 'le phare et la mer' }
+    data.trace.calls.push(
+      {
+        id: 'c6', question: 'q1', tool: 'cooccurrence', arguments: { terms: ['phare'] }, returned: [],
+        result: { partners: [{ word: 'mer', shared: 11, expected: 0.1, g2: 80, fragile: false, by_work: [], lead }] },
+      },
+      {
+        id: 'c7', question: 'q1', tool: 'sort_uses', arguments: { term: 'phare' }, returned: [],
+        result: {
+          occurrences: 24, silhouette: 0.087, silhouette_without_groups: 0.145,
+          groups: [{ occurrences: 17, works: { '1900_LUM': 17 }, forms: { phare: 17 }, central: [lead] }, { occurrences: 7 }],
+        },
+      },
+    )
+    const onOpen = vi.fn()
+    render(<TermWindow inquiry={data} term="phare" onOpen={onOpen} />)
+    await userEvent.click(screen.getByRole('tab', { name: 'Associations' }))
+    expect(screen.getByText('mer').closest('.inq-item')).toHaveTextContent('11 phrases communes0,1 attendue par hasard')
+    await userEvent.click(screen.getByRole('button', { name: /Lumières/ }))
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'passage', id: SEA })
+    await userEvent.click(screen.getByRole('tab', { name: 'Types d’emploi' }))
+    expect(screen.getByText(/0,087, contre 0,145/)).toBeInTheDocument()
+    expect(screen.getByText(/n’est pas plus net/)).toBeInTheDocument()
+    expect(screen.getByText('Groupe 2')).toBeInTheDocument()
   })
 })

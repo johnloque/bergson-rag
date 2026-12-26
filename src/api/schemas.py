@@ -63,3 +63,6 @@ class LexicalAnalysis(BaseModel):
     tool: str
     arguments: dict
     result: dict
+    passages: dict[str, TracePassage] = Field(
+        default={}, description="References of the passages the result points to"
+    )

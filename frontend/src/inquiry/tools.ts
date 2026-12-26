@@ -1,5 +1,5 @@
 // What the interface says of each tool of the agent: its name, and how to read it. The only place
-// for these texts: the guide shows them whole, `question` and `short` can stand beside a result.
+// for these texts: the guide shows them whole, the window of a term shows them beside a result, without the example.
 // Examples were computed on the index on 2026-12-26: check them again if the corpus or a tool changes.
 //
 // Markup: *work*, **strong**, ==words of Bergson==, {{reference of a passage}}.
@@ -7,13 +7,8 @@
 /** Bars of an example. `expected` is what chance would give, `few` a word met in too few passages. */
 export interface Row { word: string; value: number; shown?: string; expected?: number; few?: boolean }
 
-export interface ToolText {
-  tool: string
-  /** The name the interface gives the tool, with what tells its modes apart. */
-  name: string
-  detail?: string
-  /** Whose voice the hue recalls: a tool, Bergson's text, a term, the agent. */
-  hue: 'tool' | 'corpus' | 'term' | 'term-2' | 'agent'
+/** What it answers in one sentence, then what it does, how to read it and what it does not prove. */
+export interface Explanation {
   question: string
   short: string
   /** It computes nothing: it gives or keeps a text. */
@@ -23,6 +18,14 @@ export interface ToolText {
   limits: string
   /** What no trial has established. */
   open?: string
+}
+export interface ToolText extends Explanation {
+  tool: string
+  /** The name the interface gives the tool, with what tells its modes apart. */
+  name: string
+  detail?: string
+  /** Whose voice the hue recalls: a tool, Bergson's text, a term, the agent. */
+  hue: 'tool' | 'corpus' | 'term' | 'term-2' | 'agent'
   example: (string | Row[])[]
 }
 
@@ -78,7 +81,7 @@ export const TOOL_TEXTS: ToolText[] = [
     does: 'L’outil compte les phrases qui contiennent les deux mots, puis le nombre qu’on attendrait si les mots étaient répartis au hasard. Il ne retient que les écarts très improbables (moins d’une chance sur mille) et au moins trois phrases communes. Il refait le calcul dans chaque œuvre.',
     reading: '« 24 pour 2,6 » : vingt-quatre phrases communes, là où le hasard en donnerait deux ou trois. Un lien fort dans l’ensemble et faible dans chaque livre dit seulement que les deux mots appartiennent au sujet d’un même livre.',
     limits: 'La nature du lien. Et comme beaucoup de mots sont essayés à la fois, quelques-uns passent par chance.',
-    open: 'Dans un essai sur deux questions, une première version n’a pas rendu les réponses meilleures que la recherche seule. L’interface ne montre pas encore le détail de ses résultats.',
+    open: 'Dans un essai sur deux questions, une première version n’a pas rendu les réponses meilleures que la recherche seule.',
     example: [
       'Autour d’« intuition », dans tout le corpus. Le trait noir marque ce que le hasard donnerait.',
       [
@@ -132,7 +135,7 @@ export const TOOL_TEXTS: ToolText[] = [
     does: 'Pour chaque emploi, l’outil prend une soixantaine de mots de part et d’autre et en tire une mesure du contexte. Il rassemble les contextes semblables, en deux à six groupes, et garde le découpage le plus net. Sous vingt emplois, il ne groupe rien.',
     reading: 'Les groupes n’ont pas de nom : c’est l’agent qui leur en donne un après lecture. La netteté se compare à celle qu’on obtient en découpant un ensemble sans groupes.',
     limits: 'Que le mot a plusieurs sens. Un groupe peut suivre le pluriel, un livre ou le sujet d’une page.',
-    open: 'Essayé de près sur deux mots, « possible » et « virtuel ». Sur le premier, le découpage a été jugé utile, de justesse. L’interface ne montre pas encore les groupes.',
+    open: 'Essayé de près sur deux mots, « possible » et « virtuel ». Sur le premier, le découpage a été jugé utile, de justesse.',
     example: [
       '« virtuel », 133 emplois. L’outil trouve d’abord deux groupes assez nets : l’un tient presque tout le singulier (95 emplois sur 97), l’autre presque tout le pluriel (35 sur 36). C’est de la grammaire.',
       'Une fois l’effet du nombre retiré, il en reste quatre. L’un vient presque entier de *Matière et mémoire* (26 sur 28), autour de l’action possible du corps ; un autre surtout de *Durée et simultanéité* (19 sur 27), autour du temps. Cela se lit bien, mais le découpage n’est pas plus net que sur un ensemble sans groupes.',
@@ -152,6 +155,19 @@ export const TOOL_TEXTS: ToolText[] = [
     ],
   },
 ]
+
+/** The path of a word is no tool: it is read in the trace. */
+export const PATH_TEXT: Explanation = {
+  question: 'Où ce mot a-t-il mené l’agent ?',
+  short: 'Suit le mot demandé, et les mots rendus par l’outil, jusqu’aux passages cités. Qu’un mot revienne ne prouve pas qu’il a guidé l’agent.',
+  plain: true,
+  does: 'Il part de chaque outil interrogé sur ce mot. Chaque ligne est ensuite une recherche ou une lecture où revient quelque chose de ce que l’outil a donné.',
+  reading: 'De gauche à droite, chaque ligne se lit comme une phrase. Un trait plein est enregistré, un trait en tirets est déclaré par l’agent, un pointillé constate seulement qu’un mot revient.',
+  limits: 'Que le mot a causé la recherche : un mot courant peut revenir par hasard. Ni qu’un mot absent d’ici n’a servi à rien.',
+}
+
+export const toolText = (tool: string, detail?: string) =>
+  TOOL_TEXTS.find((t) => t.tool === tool && (!detail || t.detail === detail))!
 
 const NAMES = new Map(TOOL_TEXTS.map((t) => [t.tool, t.name]))
 export const toolName = (tool: string) => NAMES.get(tool) ?? tool

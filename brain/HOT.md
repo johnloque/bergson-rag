@@ -10,14 +10,14 @@ updated: 2026-12-26
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/guide-and-sources, from main)
-- The interface around the chat (dec-interface-around-the-chat), plan and mock-up approved by the user: search without an agent,
-  list of inquiries, settings and old guide removed; `/guide` and `/guide/sources` new; uses by work sorted by number or rate.
-- Order agreed with the user: (1) repairs of the thread and (2) other screens, done;
-  (3) next: task-explain-the-tools-and-the-path-of-a-term, mock-up first, texts ready in frontend/src/inquiry/tools.ts;
-  (4) skill: task-keep-off-topic-answers-short, task-make-the-questions-of-the-tree-follow-from-one-ano, text shown first.
-  Then step 5 (follow-ups, versions). The merge is decided with the user.
-- Chat merged (PR #106): dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message; a shown trace never changes.
+## In progress (branch feat/tools-around-a-word, from main)
+- Done: explanations in every tab around a word, the path of a term as rows, associations and types of use
+  (dec-the-path-of-a-term-reads-as-rows). Committed, not pushed: ask the user.
+- Next, the skill: task-keep-off-topic-answers-short, task-make-the-questions-of-the-tree-follow-from-one-ano, text shown first;
+  then follow-ups and versions. The merge is decided with the user.
+- Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
+- The interface is built around the chat (dec-interface-around-the-chat); the user doubts that the guide is friendly enough,
+  accepted as a first version. dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.
 
 ## Judgments (PR #86, merged in main on 2026-12-25)
 - Phase 1 reached: every pooled passage judged, with its origin (dec-sampled-blind-review). Replay 20261214T152929Z:
@@ -28,7 +28,7 @@ updated: 2026-12-26
   third mock-up (data/harness/C09-v6-maquette-3.html, untracked, drawn on the older trace t-20261224-ac11aa02).
   Built: read-only API routes, page /enquetes/:id (no link leads there), components in frontend/src/inquiry/ (dec-standalone-graph-component).
 
-## Merged in main (PR #92 to #106; #93 closed, redone in #105)
+## Merged in main (PR #92 to #107; #93 closed, redone in #105)
 - Ontology: schema v2 tested on passages 21-30, agreement 0.81 between two runs, 25 lines right of 29
   (dec-ontology-v2-terms-and-affinity). Never ask for another review sheet (dec-no-more-line-by-line-review-by-the-user).
 - Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
@@ -44,8 +44,7 @@ updated: 2026-12-26
 - To watch: v7 declares no lead yet; v5 cites fewer works than v4; what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
-- Agreed on 2026-12-16, not coded: attested = explicit cue and two agreeing runs; salient nouns become Termes
-  (G2 >= 50, ratio >= 3). Whole passages may be committed (dec-corpus-in-the-public-domain).
+- Whole passages may be committed (dec-corpus-in-the-public-domain).
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.

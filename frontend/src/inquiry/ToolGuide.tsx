@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { fr } from './model'
-import type { Row, ToolText } from './tools'
+import { Tool } from './bits'
+import type { Explanation, Row, ToolText } from './tools'
 import './inquiry.css'
 
 const number = (x: number) => x.toFixed(1).replace('.', ',')
@@ -64,6 +65,33 @@ export function ToolGuide({ text, open }: { text: ToolText; open?: boolean }) {
         </div>
         {text.open && <p className="guide-open"><strong>Pas encore établi.</strong> <Marked text={text.open} /></p>}
       </div>
+    </details>
+  )
+}
+
+/** The same beside a result: the question and one sentence always there, the rest on a click. */
+export function ToolNote({ text }: { text: Explanation | ToolText }) {
+  return (
+    <details className="inq-why">
+      <summary>
+        {'tool' in text && <Tool name={text.tool} detail={text.detail} />}
+        <strong>{fr(text.question)}</strong>
+        {fr(text.short)} <span className="inq-more" />
+      </summary>
+      <dl>
+        <dt>{text.plain ? 'Ce qu’il fait' : 'Ce qu’il calcule'}</dt>
+        <dd><Marked text={text.does} /></dd>
+        <dt>Comment le lire</dt>
+        <dd><Marked text={text.reading} /></dd>
+        <dt>Ce qu’il ne prouve pas</dt>
+        <dd><Marked text={text.limits} /></dd>
+        {text.open && (
+          <>
+            <dt>Pas encore établi</dt>
+            <dd><Marked text={text.open} /></dd>
+          </>
+        )}
+      </dl>
     </details>
   )
 }

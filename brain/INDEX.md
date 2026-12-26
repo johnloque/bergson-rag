@@ -25,7 +25,7 @@ generated: true
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
 - `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; search, read_span, uses_by_work, cooccurrence, lexical_field, sort_uses and write_trace served.
 - `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
-- `brick-ontology-graph` Ontology graph [planned]: Passage-anchored entities and relations in knowledge/, extraction and automatic status rules.
+- `brick-ontology-graph` Ontology graph [operational]: Closed list of relations in knowledge/schema.yaml, which write_trace checks. No graph of the whole corpus.
 - `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
 - `brick-reranking` Cross-encoder reranking [operational]: bge-reranker-v2-m3 rescoring of 15 candidates after fusion.
 - `brick-retrieval-filters` Retrieval filters [operational]: Filters by work and by date (publication mode native in Qdrant, text mode post-filtered).
@@ -89,7 +89,7 @@ generated: true
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; HTTP /v1; the MCP server delegates to it; config centralised.
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [in_progress]: MCP tools, every call traced. Served: search, read_span, the four harness tools, write_trace. Left: trace metrics, server over the phase 3 service.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
-- `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule for attested lines.
+- `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: Schema v2 (relations of a trace) and expressions in place. Left, not a priority: Termes from salient nouns, matching both at query time.
 - `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7. Left: tool docs, beta data.
 - `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
 - `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
@@ -119,6 +119,7 @@ generated: true
 - [dec-separate-harness-tools](wiki/architecture/dec-separate-harness-tools.md) uses_by_work, lexical_field, cooccurrence and sort_uses, one question each; what they return are leads, quotable only once read. `decision/active`
 - [dec-sqlite-tracing](wiki/architecture/dec-sqlite-tracing.md) Proposed: tool_calls and review_events tables in service.db; OTel spans with no exporter by default. `decision/proposed`
 - [dec-standalone-graph-component](wiki/architecture/dec-standalone-graph-component.md) The views of an inquiry take its data as props and emit clicks; no router, request or state shared with the app. `decision/active`
+- [dec-the-path-of-a-term-reads-as-rows](wiki/architecture/dec-the-path-of-a-term-reads-as-rows.md) One row per later call, headings that make a sentence, the word asked apart from the words returned; a hover dims the other branches of its row. `decision/active`
 - [dec-whole-passages](wiki/architecture/dec-whole-passages.md) search returns a passage whole up to 800 words (97% of the corpus), then its beginning marked truncated; read_span gives the rest. `decision/active`
 - [exp-s5-mcp](wiki/architecture/exp-s5-mcp.md) Passed with Claude Code: it calls search and read_span and cites returned ids; OpenCode not tested, moved to S8. `experiment/done`
 - [lim-mcp-first-search-slow](wiki/architecture/lim-mcp-first-search-slow.md) The first search after the server starts waits 10 to 14 s for the models; later ones take about 3 s. `limitation/open`
@@ -211,6 +212,7 @@ generated: true
 - [dec-semantic-proximity-layer](wiki/ontology/dec-semantic-proximity-layer.md) Concept kinship (apparente_a), ordinary-language term proximity (proche_de) and typed antagonism paths let traversal escape rigid terminology. `decision/active`
 - [dec-term-inventory-matched-at-query-time](wiki/ontology/dec-term-inventory-matched-at-query-time.md) Salient nouns and multi-word terms computed once over the corpus without an LLM; at query time they are found in the query and in the passages returned. `decision/active`
 - [dec-the-ontology-holds-no-interpretation](wiki/ontology/dec-the-ontology-holds-no-interpretation.md) Extract only what the text makes indisputable: no arguments, no reformulated theses of the author; precision before recall. `decision/active`
+- [dec-the-schema-serves-the-trace-only](wiki/ontology/dec-the-schema-serves-the-trace-only.md) The schema stays as the closed list of relations of a trace; rule for attested lines dropped, computed Termes at p2, annotation guide kept as an archive. `decision/active`
 - [dec-token-vectors-sort-the-uses-of-a-term](wiki/ontology/dec-token-vectors-sort-the-uses-of-a-term.md) Test on possible held at the threshold: the agent groups a term's occurrences on demand to tell its conceptual use from the everyday one. `decision/active`
 - [dec-two-level-ontology-v1-core-and-history-of-thought](wiki/ontology/dec-two-level-ontology-v1-core-and-history-of-thought.md) A core for any media-library text and a history-of-thought level with Doctrine, Courant, Thesis, Argument, Problem and Discipline. `decision/superseded`
 - [dec-vector-roles](wiki/ontology/dec-vector-roles.md) BGE-M3 for meaning in context, fastText for general kinship; the graph keeps links drawn from vectors, never the vectors. `decision/active`
@@ -407,13 +409,13 @@ generated: true
 - [task-check-assistant-ui-with-the-current-frontend-stack](wiki/tasks/task-check-assistant-ui-with-the-current-frontend-stack.md) Peer dependencies and a minimal streamed chat with React 19.2, TypeScript 6, Vite 8, Tailwind 4; then pin versions. `p2/done`
 - [task-collect-beta-data-on-trees-calls-and-satisfaction](wiki/tasks/task-collect-beta-data-on-trees-calls-and-satisfaction.md) Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. `p2/todo`
 - [task-compare-the-harness-with-dissect-v3](wiki/tasks/task-compare-the-harness-with-dissect-v3.md) A few complex questions, rule set before the run; the user judges trace and answer blind, without line-by-line review. `p1/done`
-- [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p1/todo`
+- [task-compute-the-termes-from-salient-nouns](wiki/tasks/task-compute-the-termes-from-salient-nouns.md) Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. `p2/todo`
 - [task-configurable-author-references-mcp-tool-texts-incl](wiki/tasks/task-configurable-author-references-mcp-tool-texts-incl.md) Author name, works and specificities come from the corpus configuration, including MCP tool names and descriptions. `p2/dropped`
 - [task-corpus-id-in-the-retrieval-trace](wiki/tasks/task-corpus-id-in-the-retrieval-trace.md) Every traced call records the corpus_id it searched. `p2/done`
 - [task-discuss-an-answer-with-the-agent](wiki/tasks/task-discuss-an-answer-with-the-agent.md) Follow-ups on an inquiry already made, and complete new versions of its trace; method settled in dec-one-thread-where-the-agent-sorts-each-message. `p2/todo`
 - [task-display-the-inquiry](wiki/tasks/task-display-the-inquiry.md) Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. `p1/doing`
 - [task-dissect-v4-the-reasoning-loop](wiki/tasks/task-dissect-v4-the-reasoning-loop.md) Question tree tied to the user's question, query-time extraction, a step that looks for what contradicts, an explicit stopping rule. `p1/done`
-- [task-explain-the-tools-and-the-path-of-a-term](wiki/tasks/task-explain-the-tools-and-the-path-of-a-term.md) A plain description at each tool around a word, and a flow that reads from the question to the tool, the word asked and its results. `p1/todo`
+- [task-explain-the-tools-and-the-path-of-a-term](wiki/tasks/task-explain-the-tools-and-the-path-of-a-term.md) A plain description at each tool around a word, and a flow that reads from the question to the tool, the word asked and its results. `p1/done`
 - [task-expose-the-grouping-of-words-around-a-concept-as-a](wiki/tasks/task-expose-the-grouping-of-words-around-a-concept-as-a.md) Over-represented words around a concept, grouped by fastText kinship, each group usable as a field (S10 judged and met). `p2/dropped`
 - [task-fix-q011](wiki/tasks/task-fix-q011.md) Escape the ';' that gives Q011 eleven fields and shifts vocabulary_type and difficulty. `p1/done`
 - [task-judge-the-unjudged-pooled-passages](wiki/tasks/task-judge-the-unjudged-pooled-passages.md) Triage the 526 unjudged passages of the pooled top 10, submit the plausible ones to the user, grade them 1 or 2. `p1/done`

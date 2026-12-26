@@ -308,27 +308,34 @@ export function statusOf(inquiry: Inquiry, question: Question): { text: string; 
 export type LinkKind = 'recorded' | 'declared' | 'noted'
 export interface FlowNode {
   id: string
-  /** 0 question, 1 lexical tool, 2 word or lead, 3 question, 4 query, 5 tool, 6 passages, 7 finding.
-   *  A lead is wide: it takes columns 2 and 3, and the question it serves stands in column 4. */
-  col: number
-  /** 1 when nothing it leads to is cited in the answer. */
-  aside: boolean
   content:
-    | { type: 'question'; id: string; aim?: string }
-    | { type: 'tool'; name: string; detail: string }
-    | { type: 'word'; word: string; said?: string; own?: boolean }
-    | { type: 'lead'; extract: string | null; occurrences?: number }
-    | { type: 'query'; text: string; said: string[]; terms?: string[] }
-    | { type: 'passage'; id: string }
-    | { type: 'passages'; ids: string[]; used: boolean }
+    | { type: 'word'; word: string; said?: string; own?: boolean; from: string[]; kind: LinkKind }
+    | { type: 'lead'; extract: string | null; occurrences?: number; from: string[]; kind: LinkKind }
+    | { type: 'question'; id: string }
+    | { type: 'call'; tool: string; detail: string; query?: string; said: string[]; terms?: string[]; returned?: number; failed?: boolean }
+    | { type: 'passage'; id: string; rank?: number }
     | ({ type: 'finding'; label: string } & Note)
 }
-export interface Flow {
+type Content<T> = Extract<FlowNode['content'], { type: T }>
+/** One later call that takes something up: what comes back, the question it serves, the call, the passages,
+ *  what the agent kept of them. A tree of its own: a word that comes back three times stands in three rows. */
+export interface FlowRow {
+  id: string
+  /** The final page cites nothing it returned. */
+  aside: boolean
   nodes: FlowNode[]
   edges: { from: string; to: string; kind: LinkKind }[]
+}
+export interface Flow {
+  asked: Call[]
+  rows: FlowRow[]
   questions: string[]
+  /** Whether the trace holds the final page: without it, nothing tells what is cited. */
+  known: boolean
   recomputed: boolean
 }
+export const nodesOf = <T extends FlowNode['content']['type']>(row: FlowRow, type: T) =>
+  row.nodes.filter((n): n is FlowNode & { content: Content<T> } => n.content.type === type)
 
 const TOOL_DETAIL: Record<string, string> = {
   uses_by_work: 'par œuvre', cooccurrence: 'dans la phrase', sort_uses: 'par contexte',
@@ -365,143 +372,107 @@ function finding(inquiry: Inquiry, passage: string, question: string): Step | nu
 
 export function flowOf(inquiry: Inquiry, term: string): Flow {
   const { trace, computed } = inquiry
-  const { cited } = index(inquiry)
-  // Without the final page, nothing tells what is cited: no passage is set apart for it
+  const { cited, calls } = index(inquiry)
   const known = !!trace.answer
   const asked = trace.calls.filter((c) => termsOf(c).some((t) => key(t) === key(term)))
   const askedIds = new Set(asked.map((c) => c.id))
-  const nodes = new Map<string, FlowNode>()
-  const edges = new Map<string, Flow['edges'][number]>()
-  const served: string[] = []
   let recomputed = false
-  const add = (id: string, col: number, aside: boolean, content: FlowNode['content']) => {
-    if (!nodes.has(id)) nodes.set(id, { id, col, aside, content })
-    return id
-  }
-  const link = (from: string, to: string, kind: LinkKind = 'recorded') => {
-    if (!edges.has(`${from}>${to}`)) edges.set(`${from}>${to}`, { from, to, kind })
-  }
-  // Drawn again in the second part, rather than tied to it by lines across the whole diagram
-  const toolBox = (id: string, aside: boolean) => {
-    const call = index(inquiry).calls.get(id)!
-    const several = termsOf(call).length
-    return add(`tool:${id}:${aside}`, 1, aside, {
-      type: 'tool', name: call.tool, detail: several > 1 ? `sur ${several} termes` : toolDetail(call),
-    })
-  }
-  const source = (call: Call) => {
-    const tool = toolBox(call.id, false)
-    const from = `start:${call.question}`
-    link(add(from, 0, false, { type: 'question', id: call.question, aim: call.looking_for }), tool)
-  }
-  asked.forEach(source)
 
-  const outcome = (call: Call, from: string, aside: boolean) => {
-    const returned = call.returned ?? []
-    if (!aside && known) {
-      returned.filter((p) => cited.has(p)).forEach((p) => {
-        const rank = call.tool === 'search' ? `rang ${returned.indexOf(p) + 1}/${returned.length}` : ''
-        const via = add(`via:${call.id}:${p}`, 5, false, { type: 'tool', name: call.tool, detail: rank })
-        link(from, via)
-        link(via, add(`passage:${p}`, 6, false, { type: 'passage', id: p }))
-        const step = finding(inquiry, p, call.question)
-        if (step) link(`passage:${p}`, retained(step, false))
-      })
-      return
+  const rowOf = (id: string, question: string, aside: boolean) => {
+    const nodes = new Map<string, FlowNode>()
+    const edges: FlowRow['edges'] = []
+    const add = (name: string, content: FlowNode['content']) => {
+      if (!nodes.has(name)) nodes.set(name, { id: name, content })
+      return name
     }
-    const count = call.failed ? 'échec' : call.tool === 'search' ? `${returned.length} rendus` : ''
-    const via = add(`via:${call.id}`, 5, aside, { type: 'tool', name: call.tool, detail: count })
-    link(from, via)
-    const groups = new Map<string, { step: Step | null; ids: string[] }>()
-    for (const p of returned) {
-      const step = finding(inquiry, p, call.question)
-      const group = step ? `${step.id}:${step.question}` : `aside:${asideNotes(inquiry, p).map((n) => n.note).join()}`
-      groups.set(group, { step, ids: [...(groups.get(group)?.ids ?? []), p] })
+    const link = (from: string, to: string, kind: LinkKind = 'recorded') => {
+      if (!edges.some((e) => e.from === from && e.to === to)) edges.push({ from, to, kind })
     }
-    for (const [name, { step, ids }] of groups) {
-      const box = add(`group:${call.id}:${name}`, 6, aside, { type: 'passages', ids, used: !!step })
-      link(via, box)
-      if (step) link(box, retained(step, aside))
-      else
-        for (const noted of ids.flatMap((p) => asideNotes(inquiry, p)))
-          link(box, add(`note:${call.id}:${noted.note}`, 7, aside, { type: 'finding', label: 'Mise à l’écart', ...noted }))
+    const why = add('question', { type: 'question', id: question })
+    const back = (name: string, content: Content<'word'> | Content<'lead'>) => {
+      const there = nodes.get(name)?.content
+      if (there?.type === 'word') there.from = unique([...there.from, ...content.from])
+      else link(add(name, content), why, content.kind)
     }
+    return { add, link, back, why, row: (): FlowRow => ({ id, aside, nodes: [...nodes.values()], edges }) }
   }
-  const retained = (step: Step, aside: boolean) =>
-    add(`finding:${aside}:${step.id}:${step.question}`, 7, aside, { type: 'finding', label: step.label, note: step.note, on: step.on })
+  const tools = (ids: string[]) => unique(ids.filter((id) => askedIds.has(id)).map((id) => calls.get(id)!.tool))
 
   const later = trace.calls.flatMap((call) => {
     const words = wordsTaken(inquiry, call).filter((w) => askedIds.has(w.call))
     const leads = (computed.leads_opened[call.id] ?? []).filter((id) => askedIds.has(id))
     const again = termsSaid(inquiry, call).filter((t) => key(t.term) === key(term))
-    return words.length || leads.length || again.length ? [{ call, words, leads, again }] : []
-  })
-  const live = ({ call }: { call: Call }) =>
-    !known || LEXICAL_TOOLS.includes(call.tool) || (call.returned ?? []).some((p) => cited.has(p))
-  for (const item of [...later.filter(live), ...later.filter((l) => !live(l))]) {
-    const { call, words, leads, again } = item
-    const aside = !live(item)
-    served.push(call.question)
-    const why = add(`for:${call.id}`, leads.length ? 4 : 3, aside, { type: 'question', id: call.question })
-    if (leads.length) {
-      const passage = call.arguments.passage_id!
-      const source_ = asked.filter((c) => leads.includes(c.id))
-      const lead = source_.map((c) => leadOf(c, passage)).find(Boolean)
-      const box = add(`lead:${call.id}`, 2, aside, {
-        type: 'lead', extract: lead?.extract ?? null, occurrences: lead?.occurrences,
-      })
-      source_.forEach((c) => link(toolBox(c.id, aside), box))
-      link(box, why, 'noted')
-      outcome(call, why, aside)
-      continue
-    }
-    for (const w of words) {
-      const id = add(`word:${aside}:${key(w.word)}`, 2, aside, { type: 'word', word: w.word, said: w.as })
-      const { content } = nodes.get(id)!
-      if (content.type === 'word' && !w.as) delete content.said // one query at least says it as it came
-      link(toolBox(w.call, aside), id)
-      link(id, why, w.source === 'declared' ? 'declared' : 'noted')
-      if (w.source === 'recomputed') recomputed = true
-    }
+    if (!words.length && !leads.length && !again.length) return []
+    const lexical = LEXICAL_TOOLS.includes(call.tool)
+    const returned = call.returned ?? []
+    const shown = known ? returned.filter((p) => cited.has(p)) : returned
+    const aside = known && !lexical && !shown.length
+    const { add, link, back, why, row } = rowOf(call.id, call.question, aside)
+
     for (const t of again) {
-      const id = add(`term:${aside}`, 2, aside, { type: 'word', word: t.term, own: true })
-      t.calls.filter((c) => askedIds.has(c)).forEach((c) => link(toolBox(c, aside), id))
-      link(id, why, 'noted')
+      back('term', { type: 'word', word: t.term, said: t.as, own: true, from: tools(t.calls), kind: 'noted' })
       if (computed.terms_said_again[call.id].source === 'recomputed') recomputed = true
     }
-    const lexical = LEXICAL_TOOLS.includes(call.tool)
-    const query = add(`query:${call.id}`, 4, aside, {
-      type: 'query',
-      text: call.arguments.query ?? termsOf(call).join(', '),
+    for (const w of words) {
+      const kind = w.source === 'declared' ? 'declared' : 'noted'
+      back(`word:${key(w.word)}`, { type: 'word', word: w.word, said: w.as, from: tools([w.call]), kind })
+      if (w.source === 'recomputed') recomputed = true
+    }
+    if (leads.length) {
+      const lead = leads.map((id) => leadOf(calls.get(id)!, call.arguments.passage_id!)).find(Boolean)
+      back('lead', {
+        type: 'lead', extract: lead?.extract ?? null, occurrences: lead?.occurrences, from: tools(leads), kind: 'noted',
+      })
+    }
+    const does = add('call', {
+      type: 'call', tool: call.tool, detail: lexical ? toolDetail(call) : '',
+      query: call.arguments.query,
       said: unique([...words.map((w) => w.as ?? w.word), ...again.map((t) => t.as ?? t.term)]),
       terms: lexical ? termsOf(call) : undefined,
+      returned: call.tool === 'search' ? returned.length : undefined,
+      failed: call.failed,
     })
-    link(why, query)
-    if (lexical)
-      link(query, add(`via:${call.id}`, 5, aside, { type: 'tool', name: call.tool, detail: toolDetail(call) }))
-    else outcome(call, query, aside)
-  }
+    link(why, does)
+    // Passages the agent drew the same thing from stand together, so that no line crosses another
+    const kept = (aside ? returned : shown).map((p) => {
+      const step = finding(inquiry, p, call.question)
+      const notes = step
+        ? [{ name: `finding:${step.id}:${step.question}`, label: step.label, note: step.note, on: step.on }]
+        : asideNotes(inquiry, p).map((n) => ({ name: `aside:${n.note}`, label: 'Mise à l’écart', ...n }))
+      return { p, notes, group: notes.map((n) => n.name).join('|') }
+    })
+    for (const group of unique(kept.map((k) => k.group)))
+      for (const { p, notes } of kept.filter((k) => k.group === group)) {
+        const rank = call.tool === 'search' ? returned.indexOf(p) + 1 : undefined
+        link(does, add(`passage:${p}`, { type: 'passage', id: p, rank }))
+        for (const { name, label, note, on } of notes) link(`passage:${p}`, add(name, { type: 'finding', label, note, on }))
+      }
+    return [row()]
+  })
   // Questions the agent says it opened from a lead of these calls
-  for (const q of trace.questions)
-    for (const ref of (q.from_leads ?? []).filter((l) => askedIds.has(l.call))) {
-      const lead = leadOf(index(inquiry).calls.get(ref.call)!, ref.passage)
-      const box = add(`start-lead:${q.id}:${ref.passage}`, 2, false, {
-        type: 'lead', extract: lead?.extract ?? null, occurrences: lead?.occurrences,
+  const born = trace.questions.flatMap((q) => {
+    const refs = (q.from_leads ?? []).filter((l) => askedIds.has(l.call))
+    if (!refs.length) return []
+    const { back, row } = rowOf(q.id, q.id, false)
+    for (const ref of refs) {
+      const lead = leadOf(calls.get(ref.call)!, ref.passage)
+      back(`lead:${ref.passage}`, {
+        type: 'lead', extract: lead?.extract ?? null, occurrences: lead?.occurrences, from: tools([ref.call]), kind: 'declared',
       })
-      link(toolBox(ref.call, false), box)
-      link(box, add(`for:${q.id}`, 4, false, { type: 'question', id: q.id }), 'declared')
-      served.push(q.id)
     }
-  return { nodes: [...nodes.values()], edges: [...edges.values()], questions: unique(served), recomputed }
+    return [row()]
+  })
+  const rows = [...later.filter((r) => !r.aside), ...born, ...later.filter((r) => r.aside)]
+  return { asked, rows, known, recomputed, questions: unique(rows.flatMap((r) => nodesOf(r, 'question').map((n) => n.content.id))) }
 }
 
-/** Everything before and after a node. */
-export function connected(flow: Flow, id: string): { nodes: Set<string>; edges: Set<number> } {
+/** Everything before and after a node, in its row. */
+export function connected(row: FlowRow, id: string): { nodes: Set<string>; edges: Set<number> } {
   const nodes = new Set<string>()
   const edges = new Set<number>()
   const walk = (at: string, forward: boolean) => {
     nodes.add(at)
-    flow.edges.forEach((e, i) => {
+    row.edges.forEach((e, i) => {
       if ((forward ? e.from : e.to) === at && !edges.has(i)) {
         edges.add(i)
         walk(forward ? e.to : e.from, forward)

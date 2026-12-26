@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BOAT, FOG, LIGHT, SEA, inquiry, olderInquiry } from './fixture'
-import { layout } from './layout'
 import { linked, readLink } from './markup'
-import { connected, flowOf, fr, pathOf, sentencesCiting, wordsTaken } from './model'
+import { connected, flowOf, fr, nodesOf, pathOf, sentencesCiting, wordsTaken } from './model'
 import { refText, withReferences } from './references'
 
 describe('path of a passage', () => {
@@ -48,76 +47,62 @@ describe('words taken up', () => {
 })
 
 describe('flow of a term', () => {
-  const kinds = (data = inquiry()) =>
-    Object.fromEntries(flowOf(data, 'phare').edges.map((e) => [`${e.from}>${e.to}`, e.kind]))
+  const rowsOf = (data = inquiry()) => Object.fromEntries(flowOf(data, 'phare').rows.map((r) => [r.id, r]))
+  const kinds = (id: string) => Object.fromEntries(rowsOf()[id].edges.map((e) => [`${e.from}>${e.to}`, e.kind]))
 
   it('marks each link by what vouches for it', () => {
-    expect(kinds()).toMatchObject({
-      'word:false:gardien de phare>for:c3': 'declared',
-      'word:false:lampe>for:c3': 'noted',
-      'lead:c4>for:c4': 'noted',
-      'word:true:navire>for:c5': 'noted',
-      [`start-lead:q3:${SEA}>for:q3`]: 'declared',
-      'query:c3>via:c3:fable_1900_LUM_s1_p1': 'recorded',
+    expect(kinds('c3')).toEqual({
+      'word:gardien de phare>question': 'declared',
+      'word:lampe>question': 'noted',
+      'question>call': 'recorded',
+      [`call>passage:${LIGHT}`]: 'recorded',
+      [`passage:${LIGHT}>finding:m1:q1`]: 'recorded',
     })
+    expect(kinds('c4')['lead>question']).toBe('noted')
+    expect(kinds('q3')).toEqual({ [`lead:${SEA}>question`]: 'declared' })
   })
 
-  it('sets apart what is not cited, with what became of it', () => {
-    const { nodes, recomputed } = flowOf(inquiry(), 'phare')
+  it('sets apart, last, the calls that brought nothing cited, with what became of it', () => {
+    const { rows, recomputed } = flowOf(inquiry(), 'phare')
     expect(recomputed).toBe(true)
-    expect(nodes.filter((n) => n.aside && n.content.type === 'passages').map((n) => n.content)).toEqual([
-      { type: 'passages', ids: [FOG], used: true },
-      { type: 'passages', ids: [BOAT], used: false },
-    ])
-    expect(nodes.filter((n) => n.content.type === 'passage').map((n) => n.content)).toEqual([
-      { type: 'passage', id: LIGHT },
-      { type: 'passage', id: SEA },
-    ])
+    expect(rows.map((r) => [r.id, r.aside])).toEqual([['c3', false], ['c4', false], ['q3', false], ['c5', true]])
+    const last = rows.at(-1)!
+    expect(nodesOf(last, 'passage').map((n) => [n.content.id, n.content.rank])).toEqual([[FOG, 1], [BOAT, 2]])
+    expect(nodesOf(last, 'finding').map((n) => n.content.label)).toEqual(['Compte rendu', 'Mise à l’écart'])
+  })
+
+  it('shows of a call only the passages cited, with their rank among all', () => {
+    expect(nodesOf(rowsOf().c3, 'passage').map((n) => n.content)).toEqual([{ type: 'passage', id: LIGHT, rank: 2 }])
+  })
+
+  it('keeps the term asked apart from the words returned', () => {
+    const data = inquiry()
+    data.computed.terms_said_again = { c3: { source: 'recorded', terms: [{ term: 'phare', calls: ['c1'] }] } }
+    const own = nodesOf(rowsOf(data).c3, 'word').map((n) => [n.content.word, !!n.content.own])
+    expect(own).toEqual([['phare', true], ['gardien de phare', false], ['lampe', false]])
   })
 
   it('every link starts and ends on a node', () => {
-    for (const data of [inquiry(), olderInquiry()]) {
-      const flow = flowOf(data, 'phare')
-      const ids = new Set(flow.nodes.map((n) => n.id))
-      expect(flow.edges.every((e) => ids.has(e.from) && ids.has(e.to))).toBe(true)
-    }
+    for (const data of [inquiry(), olderInquiry()])
+      for (const row of flowOf(data, 'phare').rows) {
+        const ids = new Set(row.nodes.map((n) => n.id))
+        expect(row.edges.every((e) => ids.has(e.from) && ids.has(e.to))).toBe(true)
+      }
   })
 
-  it('claims no word without the answers of the tools', () => {
-    const flow = flowOf(olderInquiry(), 'phare')
-    expect(flow.nodes.some((n) => n.content.type === 'word')).toBe(false)
-    expect(flow.nodes.find((n) => n.id === 'lead:c4')?.content).toMatchObject({ extract: null })
+  it('claims no word without the answers of the tools, nor a passage uncited without the final page', () => {
+    const { rows, known } = flowOf(olderInquiry(), 'phare')
+    expect(known).toBe(false)
+    expect(rows.some((r) => r.aside || nodesOf(r, 'word').length)).toBe(false)
+    expect(nodesOf(rows[0], 'lead')[0].content.extract).toBeNull()
+    expect(nodesOf(rows[0], 'passage').map((n) => n.content.id)).toEqual([SEA])
   })
 
-  it('does not call a passage uncited when the final page is not recorded', () => {
-    const { nodes } = flowOf(olderInquiry(), 'phare')
-    expect(nodes.some((n) => n.aside)).toBe(false)
-    expect(nodes.filter((n) => n.content.type === 'passages').map((n) => n.content)).toEqual([
-      { type: 'passages', ids: [SEA], used: false },
-    ])
-  })
-
-  it('lights only what is tied to a node', () => {
-    const flow = flowOf(inquiry(), 'phare')
-    const lit = connected(flow, 'query:c3').nodes
-    expect(lit.has('word:false:lampe')).toBe(true)
-    expect(lit.has('query:c5')).toBe(false)
-  })
-
-  it('lets no two boxes overlap', () => {
-    const flow = flowOf(inquiry(), 'phare')
-    const height = (id: string) => 30 + (id.length % 5) * 25
-    const { top, bandTop, height: total } = layout(flow, height, 40)
-    // a lead is wide: it fills columns 2 and 3
-    const columns = (n: (typeof flow.nodes)[number]) => (n.content.type === 'lead' ? [2, 3] : [n.col])
-    for (const a of flow.nodes) {
-      expect(top[a.id] + height(a.id)).toBeLessThanOrEqual(total)
-      if (a.aside) expect(top[a.id]).toBeGreaterThanOrEqual(bandTop! + 40)
-      else expect(top[a.id] + height(a.id)).toBeLessThanOrEqual(bandTop!)
-      for (const b of flow.nodes)
-        if (a !== b && columns(a).some((c) => columns(b).includes(c)))
-          expect(top[a.id] >= top[b.id] + height(b.id) || top[b.id] >= top[a.id] + height(a.id)).toBe(true)
-    }
+  it('lights only the branch of a node, in its row', () => {
+    const lit = connected(flowOf(inquiry(), 'phare').rows.at(-1)!, `passage:${FOG}`).nodes
+    expect(lit.has('word:navire')).toBe(true)
+    expect(lit.has('finding:m6:q2')).toBe(true)
+    expect(lit.has(`passage:${BOAT}`)).toBe(false)
   })
 })
 

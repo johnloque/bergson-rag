@@ -51,11 +51,45 @@ export interface LexicalResult {
   found?: number
   occurrences?: number
   neighbours?: { word: string; similarity: number; total?: number }[]
-  groups?: { words?: CountedWord[]; also?: string[]; central?: Lead[]; drawn?: Lead[] }[]
+  /** Of words (lexical_field) or of uses (sort_uses). */
+  groups?: UseGroup[]
   alone?: CountedWord[]
   expressions?: CountedWord[]
   works?: WorkCount[] | Record<string, number>
   absent_from?: string[]
+  /** cooccurrence: the words tied to one term, or every pair of several terms. */
+  partners?: Partner[]
+  pairs?: TermPair[]
+  /** sort_uses: `silhouette` tells how clear the cut is, to be read against the same cut without groups. */
+  silhouette?: number | null
+  silhouette_without_groups?: number | null
+  contexts?: Lead[]
+}
+/** Sentences that hold both words, against what chance would give. */
+export interface Association {
+  shared: number
+  expected: number
+  /** Null when a term has too few sentences to judge; negative when they meet less than by chance. */
+  g2: number | null
+  fragile?: boolean
+  by_work?: { work_id: string; shared: number; expected: number }[]
+}
+export interface Partner extends Association {
+  word: string
+  lead?: Lead
+}
+export interface TermPair extends Association {
+  terms: string[]
+  leads?: Lead[]
+}
+export interface UseGroup {
+  words?: CountedWord[]
+  also?: string[]
+  occurrences?: number
+  works?: Record<string, number>
+  forms?: Record<string, number>
+  central?: Lead[]
+  drawn?: Lead[]
 }
 export interface Lead {
   passage_id: string
@@ -179,8 +213,11 @@ export interface Inquiry {
 }
 
 /** The analyses of a term that a reader may ask for when the trace holds none. */
-export type Analysis = 'specificities' | 'neighbours' | 'uses'
-export type Analysed = Pick<Call, 'tool' | 'arguments' | 'result'>
+export type Analysis = 'specificities' | 'neighbours' | 'uses' | 'associations'
+export type Analysed = Pick<Call, 'tool' | 'arguments' | 'result'> & {
+  /** References the inquiry does not hold, when the analysis was made for the reader. */
+  passages?: Record<string, PassageRef>
+}
 
 export interface PassageText {
   passage_id: string

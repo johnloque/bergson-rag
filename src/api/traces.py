@@ -10,18 +10,13 @@ import os
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
-from qdrant_client import QdrantClient, models
+from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import ApiException
 
-from src.api.dependencies import COLLECTION_NAME, get_qdrant_client
+from src.api.dependencies import get_qdrant_client
 from src.api.lexicon import load_lexicon
-from src.api.references import reference
-from src.api.schemas import (
-    PassageMark,
-    TracePassage,
-    TracePassageText,
-    TraceResponse,
-)
+from src.api.references import payloads_of, reference_of
+from src.api.schemas import PassageMark, TracePassageText, TraceResponse
 from src.lexicon.index import LexiconError
 from src.trace import view
 from src.trace.store import JsonTraceStore
@@ -53,36 +48,14 @@ def _load(store: JsonTraceStore, trace_id: str) -> dict:
         raise HTTPException(status_code=404, detail=f"trace {trace_id} not found") from error
 
 
-def _payloads(client: QdrantClient, passages: list[str]) -> dict[str, dict]:
-    if not passages:
-        return {}
-    points, _ = client.scroll(
-        COLLECTION_NAME,
-        scroll_filter=models.Filter(
-            must=[models.FieldCondition(key="paragraph_ids", match=models.MatchAny(any=passages))]
-        ),
-        limit=len(passages),
-        with_payload=["paragraph_ids", "page_start", "page_end", "text"],
-    )
-    return {p: point.payload for point in points for p in point.payload["paragraph_ids"]}
-
-
 def passage_text(client: QdrantClient, passage: str) -> str:
     try:
-        payload = _payloads(client, [passage]).get(passage)
+        payload = payloads_of(client, [passage]).get(passage)
     except ApiException as error:
         raise HTTPException(status_code=503, detail="the passages are not reachable") from error
     if payload is None:
         raise HTTPException(status_code=404, detail=f"{passage} is not in the index")
     return payload["text"]
-
-
-def _passage(passage: str, payload: dict | None) -> TracePassage:
-    pages = None
-    if payload:
-        first, last = payload["page_start"]["display"], payload["page_end"]["display"]
-        pages = first if first == last else f"{first}-{last}"
-    return reference(passage, pages)
 
 
 @router.get("/{trace_id}", response_model=TraceResponse)
@@ -97,14 +70,14 @@ def get_trace(
     trace = _load(store, trace_id)
     passages = view.passage_ids(trace)
     try:
-        payloads, available = _payloads(client, passages), True
+        payloads, available = payloads_of(client, passages), True
     except ApiException as error:
         log.warning("passages of trace %s not served: %r", trace_id, error)
         payloads, available = {}, False
     return TraceResponse(
         trace=trace,
         computed=view.computed(trace, lemma_of),
-        passages={p: _passage(p, payloads.get(p)) for p in passages},
+        passages={p: reference_of(p, payloads.get(p)) for p in passages},
         works={work_id: work.title for work_id, work in WORKS.items()},
         passages_available=available,
     )

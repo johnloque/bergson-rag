@@ -37,11 +37,11 @@ generated: true
 - Open tasks: none yet
 
 ## ms-phase6-ontology: Phase 6: terms and schema [in_progress]
-- Scope: Schema v2 and expressions in place. Left: Termes from salient nouns, matching both at query time, rule for attested lines.
-- Success criterion: No relation without verbatim quote; attested lines found by two independent runs; no loss on the lines already reviewed.
+- Scope: Schema v2 (relations of a trace) and expressions in place. Left, not a priority: Termes from salient nouns, matching both at query time.
+- Success criterion: No relation without verbatim quote.
 - Waits for: ms-phase0-spikes
 - Open tasks:
-  - `task-compute-the-termes-from-salient-nouns` (p1, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
+  - `task-compute-the-termes-from-salient-nouns` (p2, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
 - Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7. Left: tool docs, beta data.
@@ -60,7 +60,6 @@ generated: true
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
   - `task-display-the-inquiry` (p1, doing): Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09.
-  - `task-explain-the-tools-and-the-path-of-a-term` (p1, todo): A plain description at each tool around a word, and a flow that reads from the question to the tool, the word asked and its results.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
   - `task-replace-the-chat-shell-with-assistant-ui` (p2, doing): Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool.
   - `task-render-the-tool-widgets-through-mcp-apps` (p3, todo): Optional: same widgets in Claude Desktop and in the app, through a restricted host route.

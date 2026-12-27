@@ -58,6 +58,7 @@ generated: true
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
   - `task-display-the-inquiry` (p1, doing): Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09.
+  - `task-make-the-tool-installable-by-someone-else` (p1, todo): From a fresh copy of the repository, another person installs the tool and gets a first inquiry with their own Claude Code, with the README alone.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
   - `task-replace-the-chat-shell-with-assistant-ui` (p2, doing): Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool.
   - `task-render-the-tool-widgets-through-mcp-apps` (p3, todo): Optional: same widgets in Claude Desktop and in the app, through a restricted host route.

@@ -5,7 +5,7 @@ title: May a distributed app invoke each user's own Claude Code?
 summary: Can the app run the user's installed, self-logged-in Claude Code (claude -p) so Pro/Max plans generate, without offering claude.ai login?
 status: open
 created: &id001 2026-12-03
-updated: 2026-12-25
+updated: 2026-12-27
 verified: unchecked
 entities:
 - stack-claude-code
@@ -25,3 +25,5 @@ blocks:
 The user's preferred setup (2026-12-03). The architecture is decided (dec-two-generation-backends); this question only gates enabling the Claude Code backend in a distributed release. Until then, Claude reaches OpenCode only through an API key, GitHub Copilot or OpenCode Zen.
 
 Built on 2026-12-25 for the owner's own use: task-replace-the-chat-shell-with-assistant-ui.
+
+2026-12-27: the form aimed at is code that each person installs at home (dec-publish-the-code-for-each-to-install), not a hosted app. To check against the terms in that form.

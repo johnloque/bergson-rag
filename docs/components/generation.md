@@ -164,6 +164,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   turned into another (*conventionnel*, then *convention*), or the lead a question starts from, is lost if the agent does not name it.
 - **Some questions of the tree follow loosely** from the one above them. Three wordings of the skill (v8, v9, v10) did not clearly
   change it; accepted for now, the answers being judged very good (brain note lim-some-questions-of-the-tree-follow-loosely).
+  To be said at publication: the tree is the path the agent followed, not the plan of a demonstration
+  (brain note dec-publish-the-code-for-each-to-install).
 - **A starting point may be found afterwards**: v8 makes every sub-question name what it starts from, and the server checks
   that it exists and is older, not that it gave rise to the question. Before v8, on the 20 traces of 2026-12-26, 119 of 140 name no reading they were
   born of, and they often seem to know their answer. One query said a sentence of the texts nearly word for word before any

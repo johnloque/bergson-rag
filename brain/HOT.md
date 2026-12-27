@@ -13,7 +13,7 @@ updated: 2026-12-27
 ## In progress (branch feat/what-each-question-decides, from main)
 - Dissect v10 (each question says what its answer decides for the one above) tried on C09 and C06, 2.98 $, and not kept
   (exp-dissect-v10-against-v8): stakes artificial, answers as good. v8 stays the skill in use.
-- The user stops the changes to the questions: lim-some-questions-of-the-tree-follow-loosely, accepted. To commit, not pushed.
+- The user stops the changes to the questions: lim-some-questions-of-the-tree-follow-loosely, accepted.
 - Merged on 2026-12-26 and 27, PR #108 to #111: tools around a word; starting point of every sub-question
   (dec-every-sub-question-says-what-it-starts-from), trace format 3; short answers off the texts (exp-sorting-text-of-the-chat).
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
@@ -40,7 +40,8 @@ updated: 2026-12-27
 
 ## Next step
 - Journal of the calls, folded under the tree (task-display-the-inquiry), on a branch of its own. C09 read on screen: « nickel ».
-- First publication with v8: asked by the user, the agent finds v8 good enough; not decided. q-claude-code-local-invocation comes first.
+- Then publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
+  task-make-the-tool-installable-by-someone-else); terms to read again, q-claude-code-local-invocation.
 - Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.

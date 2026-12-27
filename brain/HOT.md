@@ -14,7 +14,7 @@ updated: 2026-12-27
 - For: every sub-question shows what it starts from, a passage, a tool result without passage or a partial conclusion
   (dec-every-sub-question-says-what-it-starts-from, task-make-the-questions-of-the-tree-follow-from-one-ano).
   Skill v8, trace format 3 and their display are built; its trial: answers slightly preferred to v7, questions hardly changed.
-  On trial: skill v9, two readings set against each other in a hypothesis (criterion in the same task; C06 v8 and v9, C09 v9).
+  Skill v9 (two readings in a hypothesis) tried and not kept: v8 preferred on both, questions unchanged (exp-dissect-v9-against-v8).
 - PR #108 (tools around a word, path of a term) is open; the merge is the user's. Then task-keep-off-topic-answers-short.
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); the user doubts that the guide is friendly enough,
@@ -35,7 +35,7 @@ updated: 2026-12-27
 - Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
   (dec-token-vectors-sort-the-uses-of-a-term); terms matched at query time (dec-term-inventory-matched-at-query-time).
 - Four lexical tools served (dec-separate-harness-tools). lexical_field: grouping threshold not validated.
-- Dissect v7 (now v9) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
+- Dissect v7 (now v8) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
   agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
 - docs/frontend-assistant-ui (legacy ids, conflicts): not to be merged; its frontend notes were taken up by hand.
 

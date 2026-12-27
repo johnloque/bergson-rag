@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-26). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-27). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -13,7 +13,7 @@ interprets: Claude Code, or OpenCode driven by the interface.
 ## Now: phase 7, agent harness
 
 Dissect v8 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
-it, then given a complete trace, then made to say what each sub-question starts from (answers slightly preferred in a blind test, questions hardly changed). The chat, with the user's Claude Code behind it, was tried on real conversations on
+it, then given a complete trace, then made to say what each sub-question starts from (answers slightly preferred in a blind test, questions hardly changed). Setting two readings against each other in a hypothesis was tried and not kept. The chat, with the user's Claude Code behind it, was tried on real conversations on
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
 1. The skill (p1), its text shown to the user first: questions that follow from the reading rather than from what the model knows, tried one change at a time; short answers off the corpus.

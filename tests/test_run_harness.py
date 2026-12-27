@@ -170,6 +170,7 @@ def test_two_readings_need_each_a_support_already_read():
     )
     assert h.two_readings("La vie crée. Réfutée par un passage qui le nie.") is None
     assert h.unsupported(good, texts) == []
+    assert h.unsupported(good.replace(f" [{P1}]", f", {P1}"), texts) == []
     bare = good.replace(", trois groupes (c4)", "")
     assert h.unsupported(bare, texts) == ["second reading: no words nor result given for it"]
     assert len(h.unsupported(good, {})) == 1  # quoted before it was read

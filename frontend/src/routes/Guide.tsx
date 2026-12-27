@@ -57,7 +57,7 @@ export function Guide() {
       </ul>
       <dl className="guide-keys">
         <dt>Hypothèse</dt>
-        <dd>Ce que l’agent attendait avant de chercher, et ce qui l’aurait démenti. Elle finit confirmée, confirmée en partie, réfutée ou ouverte. Quand les textes permettent deux lectures, l’hypothèse les oppose. Confirmée veut dire que la première l’emporte ; réfutée, qu’elle est écartée.</dd>
+        <dd>Ce que l’agent attendait avant de chercher, et ce qui l’aurait démenti. Elle finit confirmée, confirmée en partie, réfutée ou ouverte.</dd>
         <dt><b className="inq-kind is-passage">Part d’un passage</b></dt>
         <dd>La question part de mots de Bergson que l’agent venait de lire.</dd>
         <dt><b className="inq-kind is-result">Part d’un résultat</b></dt>

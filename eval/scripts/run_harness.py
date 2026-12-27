@@ -4,8 +4,8 @@
 v4 with the harness tools against v3: rule in eval/harness/comparison_plan.md, done. v5 against
 v4: rule in eval/harness/comparison_plan_v5.md, done. v6 is v5 reworded: its questions carry a
 `hypothesis`, not `expects`. v7 completes the trace: verdicts, links declared to
-the words and leads of the lexical tools, final answer. v8 gives each
-sub-question its starting point. v9, the skill in use, sets two readings against each other in a
+the words and leads of the lexical tools, final answer. v8, the skill in use, gives each
+sub-question its starting point. v9, tried and not kept, sets two readings against each other in a
 hypothesis when the starting point allows them; it runs on the server of v8. Each version
 runs on the server it was written for: `run` checks which one answers.
 
@@ -62,7 +62,7 @@ SKILLS = {
     "v6": REPO_ROOT / "eval" / "harness" / "dissect_v6.md",
     "v7": REPO_ROOT / "eval" / "harness" / "dissect_v7.md",
     "v8": REPO_ROOT / "eval" / "harness" / "dissect_v8.md",
-    "v9": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
+    "v9": REPO_ROOT / "eval" / "harness" / "dissect_v9.md",
 }
 READING = ["search", "read_span"]
 HARNESS = ["uses_by_work", "cooccurrence", "lexical_field", "sort_uses", "write_trace"]
@@ -459,6 +459,9 @@ READINGS = re.compile(r"(première lecture|seconde lecture|deuxième lecture|ce 
 CALL_ID = re.compile(r"\bc\d+\b")
 
 
+IN_PARENTHESES = re.compile(r"»,?\s*(bergson_\d{4}_\w+)")  # (« quote », id), as v9 wrote them
+
+
 def two_readings(hypothesis: str) -> list[str] | None:
     """The first reading, the second and what would decide; None when it is a single claim."""
     pieces = READINGS.split(hypothesis)
@@ -473,11 +476,12 @@ def unsupported(hypothesis: str, texts: dict[str, list[str]]) -> list[str]:
     first, second, decides = two_readings(hypothesis)
     faults = []
     for name, reading in (("first", first), ("second", second)):
-        quoted = [quote for quote, ids in citations(reading.replace("\n", " ")) if ids]
+        reading = IN_PARENTHESES.sub(r"» [\1]", reading.replace("\n", " "))
+        quoted = [quote for quote, ids in citations(reading) if ids]
         if not quoted and not CALL_ID.search(reading):
             faults.append(f"{name} reading: no words nor result given for it")
         faults += [f"{name} reading, not read or not exact: {bad}"
-                   for bad in bad_citations(reading.replace("\n", " "), texts)]  # fmt: skip
+                   for bad in bad_citations(reading, texts)]  # fmt: skip
     if not decides.strip(" :."):
         faults.append("nothing said of what would decide")
     return faults

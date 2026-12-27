@@ -59,4 +59,6 @@ Criterion, written before the runs. C06 with v8 and v9 (no answer to it found in
 3. The answers stay as good: on C06 the user does not judge v9 worse, blind; on C09 not clearly worse (the v8 answer is already known); every quote exact; at most one work cited less than v8. Answers are read before the trees.
 Three sessions give a sign, not a proof: on C06 a part of the difference may be chance from one session to the next.
 
+Done on 2026-12-27 (exp-dissect-v9-against-v8): the three points fail, v8 is back. Left: what each question decides for the one above it (point 2), or replaying an inquiry without the passage a question names; not chosen yet.
+
 Test: besides the answers, see whether the questions themselves change, since a source may be found afterwards.

@@ -6,19 +6,22 @@ v4: rule in eval/harness/comparison_plan_v5.md, done. v6 is v5 reworded: its que
 `hypothesis`, not `expects`. v7 completes the trace: verdicts, links declared to
 the words and leads of the lexical tools, final answer. v8, the skill in use, gives each
 sub-question its starting point. v9, tried and not kept, sets two readings against each other in a
-hypothesis when the starting point allows them; it runs on the server of v8. Each version
-runs on the server it was written for: `run` checks which one answers.
+hypothesis when the starting point allows them. v10, not kept either, is v8 where each question
+says what its answer decides for the one above it. Both run on the server of v8.
+Each version runs on the server it was written for: `run` checks which one answers.
 
 Each session is a fresh `claude -p` from an empty folder outside the repo, with a copy of its
 skill, no built-in tool and only the bergson MCP server that `make mcp` started.
 
 Usage:
-  uv run --group mcp python -m eval.scripts.run_harness run --questions C09 --versions v8
+  uv run --group mcp python -m eval.scripts.run_harness run --questions C09 --versions v8 --budget 2
   uv run python -m eval.scripts.run_harness blind --questions C07 --versions v4 v5
+  uv run python -m eval.scripts.run_harness trees --questions C09 --versions v8 v10
   uv run python -m eval.scripts.run_harness trace --questions C07 C05 --version v5
   uv run python -m eval.scripts.run_harness report [--reveal]
 `run` skips a session already saved, a failed one included; a technical incident is kept apart and
-can be run again. `report` holds back what would tell the versions apart, until --reveal.
+can be run again. `trees` sets the questions alone side by side, blind. `report` holds back what
+would tell the versions apart, until --reveal.
 """
 
 from __future__ import annotations
@@ -63,14 +66,15 @@ SKILLS = {
     "v7": REPO_ROOT / "eval" / "harness" / "dissect_v7.md",
     "v8": REPO_ROOT / "eval" / "harness" / "dissect_v8.md",
     "v9": REPO_ROOT / "eval" / "harness" / "dissect_v9.md",
+    "v10": REPO_ROOT / "eval" / "harness" / "dissect_v10.md",
 }
 READING = ["search", "read_span"]
 HARNESS = ["uses_by_work", "cooccurrence", "lexical_field", "sort_uses", "write_trace"]
-TRACED = ("v4", "v5", "v6", "v7", "v8", "v9")
+TRACED = ("v4", "v5", "v6", "v7", "v8", "v9", "v10")
 TOOLS = {"v3": READING, **dict.fromkeys(TRACED, READING + HARNESS)}
 # The fields of write_trace that tell the server of each version.
 FIELDS = {"v4": set(), "v5": {"expects"}, "v6": {"hypothesis"}, "v7": {"hypothesis", "answer"},
-          **dict.fromkeys(("v8", "v9"), {"hypothesis", "answer", "starts"})}  # fmt: skip
+          **dict.fromkeys(("v8", "v9", "v10"), {"hypothesis", "answer", "starts"})}  # fmt: skip
 VERDICTS = {
     "confirmed": "confirmée",
     "partly": "confirmée en partie",
@@ -213,7 +217,7 @@ def verdict(version: str, messages: list[dict], timed_out: bool) -> tuple[str, s
     return "ok", ""
 
 
-def run_session(question: dict, version: str) -> dict:
+def run_session(question: dict, version: str, budget: float = BUDGET_USD) -> dict:
     root = Path(tempfile.mkdtemp(prefix="bergson-harness-"))
     skill = root / ".claude" / "skills" / "dissect" / "SKILL.md"
     skill.parent.mkdir(parents=True)
@@ -231,7 +235,7 @@ def run_session(question: dict, version: str) -> dict:
         "--allowedTools", *mcp(TOOLS[version]),
         *(["--disallowedTools", *mcp(hidden)] if hidden else []),
         "--setting-sources", "project",
-        "--max-budget-usd", str(BUDGET_USD),
+        "--max-budget-usd", str(budget),
         "--no-session-persistence",
     ]  # fmt: skip
     started, timed_out = time.perf_counter(), False
@@ -302,7 +306,7 @@ def run(args: argparse.Namespace) -> None:
                 print(f"{path.stem}: already saved, skipped")
                 continue
             check_server(version)
-            record = run_session(question, version)
+            record = run_session(question, version, args.budget)
             if record["status"] == "incident":
                 path = path.with_suffix(f".incident-{int(time.time())}.json")
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -533,7 +537,9 @@ def summary(record: dict, reveal: bool, runs: set | None = None) -> None:
 
 def report(args: argparse.Namespace) -> None:
     runs = corpus_runs(COPIED)
-    for path in sorted((RUNS / "sessions").glob("C??-v?.json")):
+    for path in sorted((RUNS / "sessions").glob("C??-v*.json")):
+        if ".incident" in path.name:
+            continue
         record = json.loads(path.read_text(encoding="utf-8"))
         if not args.questions or record["question"]["id"] in args.questions:
             summary(record, args.reveal, runs)
@@ -596,6 +602,43 @@ def blind(args: argparse.Namespace) -> None:
             print(f"{pair} {letter}: {len(body.split())} words; to check: {tells(body)}")
         (folder / f"{pair}.md").write_text(text, encoding="utf-8")
         print(folder / f"{pair}.md")
+
+
+def questions_alone(trace: dict) -> str:
+    """The tree without its notes, hypotheses, kinds or works."""
+    children: dict[str | None, list[dict]] = {}
+    for q in trace["questions"]:
+        children.setdefault(q["parent"], []).append(q)
+
+    def walk(parent: str, depth: int) -> list[str]:
+        lines = []
+        for q in children.get(parent, []):
+            lines += [f"{'  ' * depth}- {q['text']}", *walk(q["id"], depth + 1)]
+        return lines
+
+    return "\n".join(walk("q0", 0))
+
+
+def trees(args: argparse.Namespace) -> None:
+    """Two trees of one question under letters drawn once, apart from those of the pages."""
+    key_path = RUNS / "key.json"
+    key = json.loads(key_path.read_text()) if key_path.exists() else {}
+    for question_id in args.questions:
+        records = {v: json.loads(path_of(question_id, v).read_text("utf-8")) for v in args.versions}
+        pair = f"{question_id}-trees-{'-'.join(sorted(args.versions))}"
+        if pair not in key:
+            order = list(args.versions)
+            random.SystemRandom().shuffle(order)
+            key[pair] = dict(zip("AB", order, strict=True))
+            key_path.write_text(json.dumps(key, indent=1), encoding="utf-8")
+        text = f"# {question_id}. {records[args.versions[0]]['question']['question']}\n"
+        for letter, version in key[pair].items():
+            tree = questions_alone(trace_of(tool_calls(records[version]["transcript"])))
+            text += f"\n## Arbre {letter}\n\n{tree}\n"
+        output = RUNS / "blind" / f"{pair}.md"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(text, encoding="utf-8")
+        print(f"{output}\n\n{text}")
 
 
 # --- one trace to read --------------------------------------------------------------------------
@@ -692,12 +735,13 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("run", "blind", "trace"):
+    for name in ("run", "blind", "trees", "trace"):
         command = sub.add_parser(name)
         command.add_argument("--questions", nargs="+", required=True)
         if name == "run":
+            command.add_argument("--budget", type=float, default=BUDGET_USD, help="$ per session")
             command.add_argument("--versions", nargs="+", choices=list(SKILLS), required=True)
-        elif name == "blind":
+        elif name in ("blind", "trees"):
             command.add_argument("--versions", nargs=2, choices=list(SKILLS), required=True)
         else:
             command.add_argument("--version", choices=TRACED, required=True)
@@ -705,7 +749,8 @@ def main() -> None:
     command.add_argument("--questions", nargs="+", help="all those run, by default")
     command.add_argument("--reveal", action="store_true")
     args = parser.parse_args()
-    {"run": run, "blind": blind, "trace": draw_trace, "report": report}[args.command](args)
+    commands = {"run": run, "blind": blind, "trees": trees, "trace": draw_trace, "report": report}
+    commands[args.command](args)
 
 
 if __name__ == "__main__":

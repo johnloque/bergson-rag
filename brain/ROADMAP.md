@@ -47,7 +47,6 @@ generated: true
 - Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7. Left: tool docs, beta data.
 - Success criterion: Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly. Not met: undecided.
 - Open tasks:
-  - `task-make-the-questions-of-the-tree-follow-from-one-ano` (p1, doing): Sub-questions often look incongruous: say what each one brings to its parent, and test whether the tree reads better.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-discuss-an-answer-with-the-agent` (p2, todo): Follow-ups on an inquiry already made, and complete new versions of its trace; method settled in dec-one-thread-where-the-agent-sorts-each-message.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.

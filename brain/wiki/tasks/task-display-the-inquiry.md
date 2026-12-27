@@ -7,7 +7,7 @@ summary: Answer and question tree first; path of a passage and analyses of a ter
 status: doing
 priority: p1
 created: &id001 2026-12-24
-updated: *id001
+updated: 2026-12-27
 entities:
 - brick-frontend
 - stack-react-markdown
@@ -68,3 +68,7 @@ Waits: map of sort_uses, tree of the groups (task-charts-of-the-lexical-tools), 
 - The 43 conversations of August to October, made with the local generation since removed, are deleted from data/app.db; full copy in data/backups/app-2026-12-24.db (gitignored).
 
 2026-12-24, the user on the new look: an excellent starting point for the frontend. The unaided reading of C09 is still to be done.
+
+2026-12-27: the user has read C09 on screen and finds it « nickel ». The reading asked by the criterion is done. Left here: the journal of the calls (point 4 of the first plan), not built and in no other task; the map of sort_uses and the tree of the groups are in task-charts-of-the-lexical-tools.
+
+Journal of the calls, agreed with the user on 2026-12-27: at the bottom of the page, after the tree, folded until clicked; the calls in the order they were made, each line leading to its question. Not merged with the tree, which sorts by question. On a branch of its own.

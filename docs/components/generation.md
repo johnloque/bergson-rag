@@ -115,7 +115,13 @@ hypothesis sets them against each other, each with its support, then says what w
 a single claim. Nothing changes in the trace: the hypothesis is a text, and `confirmed` means that the first reading holds.
 `run_harness.py report --reveal` finds these hypotheses and checks that each reading had a support already read. On C06 and C09 (4.46 $ with one v8 session)
 the user, reading blind, slightly preferred v8 both times; the questions hardly changed, and only two hypotheses in 17 had two
-readings, one of them false (brain note exp-dissect-v9-against-v8). Frozen in `eval/harness/dissect_v9.md`; v8 is the skill in use.
+readings, one of them false (brain note exp-dissect-v9-against-v8). Frozen in `eval/harness/dissect_v9.md`.
+
+**Dissect v10** (2026-12-27, brain note exp-dissect-v10-against-v8) was tried and not kept: v8 where each question says, before
+any call, what its answer decides for the one above it, in two possible outcomes, and where the answer above says which one the
+texts bear out. On C09 and C06 (2.98 $) the answers are as good, the user prefers the v8 tree once and the v10 tree once, blind, and finds the
+outcomes artificial: they are not contraries, and what is drawn from them does not follow. Frozen in `eval/harness/dissect_v10.md`; v8 is the skill in use.
+`run_harness.py trees` sets two trees side by side, blind, questions alone.
 
 ## Providers (proposed, terms as of 2026-12-03)
 
@@ -156,6 +162,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - **Declared links may be missing**: the server checks the words and leads that the agent says it takes up, it cannot see
   those left undeclared. On C09, v7 declared none. Words said again, inflected forms included, are noted by the server; a word
   turned into another (*conventionnel*, then *convention*), or the lead a question starts from, is lost if the agent does not name it.
+- **Some questions of the tree follow loosely** from the one above them. Three wordings of the skill (v8, v9, v10) did not clearly
+  change it; accepted for now, the answers being judged very good (brain note lim-some-questions-of-the-tree-follow-loosely).
 - **A starting point may be found afterwards**: v8 makes every sub-question name what it starts from, and the server checks
   that it exists and is older, not that it gave rise to the question. Before v8, on the 20 traces of 2026-12-26, 119 of 140 name no reading they were
   born of, and they often seem to know their answer. One query said a sentence of the texts nearly word for word before any

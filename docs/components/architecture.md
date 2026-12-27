@@ -143,8 +143,8 @@ own within 30 words of the text. On the 157 queries recorded by 2026-12-26 it ma
 had answered when the later one was asked. The API reads `data/traces/` (`BERGSON_TRACES` to change it).
 
 The interface shows it beside its conversation, or alone at `/enquetes/:id`, an address no page links to: it is the way
-to an inquiry made outside the chat (`frontend/src/inquiry/`): answer and question tree, then the path of a passage or
-the window of a term. These components take the data as props and emit clicks, so that they fit an assistant-ui thread.
+to an inquiry made outside the chat (`frontend/src/inquiry/`): answer, question tree and, folded, the journal of the
+calls in the order they were made, each leading to its question; then the path of a passage or the window of a term. These components take the data as props and emit clicks, so that they fit an assistant-ui thread.
 Every reference shown names the work, the year, the page and the paragraph number (`frontend/src/inquiry/references.ts`).
 A short id written by the agent in a note (`s5_p22`) takes this form when it names one passage only, or when the supports
 of its move settle it; otherwise it stays as written.
@@ -385,7 +385,7 @@ FastAPI.
   - `GET /works` replaces `lib/works.ts`.
   - Display spans and the channel each result comes from.
   - Display of an inquiry: built, read and approved by the user on C09. Left: map of `sort_uses`, tree of the groups of
-    `lexical_field`, journal of the calls (folded, after the tree).
+    `lexical_field`.
   - Chat on assistant-ui (decided on 2026-12-25): the thread, its storage, its side panel and Claude Code
     behind it are built (see the chat above); versions of an inquiry remain. One thread without a mode to choose: the agent sorts
     each message, answers directly or opens an inquiry, asks when a message is ambiguous, and takes follow-ups; an

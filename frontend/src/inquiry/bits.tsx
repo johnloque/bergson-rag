@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { cutAtTerms } from './markup'
-import { fr } from './model'
+import { LEXICAL_TOOLS, fr, index, termsBehind, termsOf } from './model'
 import { toolName } from './tools'
 import { cutAtPassages, refText, reference, type References } from './references'
-import type { Inquiry, OnOpen } from './types'
+import type { Call, Inquiry, OnOpen } from './types'
 
 export function Tool({ name, detail }: { name: string; detail?: string }) {
   return (
@@ -76,6 +76,34 @@ export function Terms({ terms, onOpen }: { terms: string[]; onOpen: OnOpen }) {
       <Term term={term} onOpen={onOpen} />
     </span>
   ))
+}
+
+/** What a call asks, after the name of its tool. */
+export function CallSaid({ inquiry, call, onOpen }: { inquiry: Inquiry; call: Call; onOpen: OnOpen }) {
+  const { calls } = index(inquiry)
+  const signalled = inquiry.computed.leads_opened[call.id] ?? []
+  return (
+    <>
+      {call.tool === 'search' && fr(`« ${call.arguments.query} »`)}
+      {LEXICAL_TOOLS.includes(call.tool) && (
+        <>
+          sur <Terms terms={termsOf(call)} onOpen={onOpen} />
+        </>
+      )}
+      {call.tool === 'read_span' &&
+        (signalled.length > 0 ? (
+          <>
+            ouvre un passage signalé par {[...new Set(signalled.map((id) => `« ${toolName(calls.get(id)!.tool)} »`))].join(' et ')} sur{' '}
+            <Terms terms={termsBehind(inquiry, signalled)} onOpen={onOpen} />
+          </>
+        ) : call.arguments.start_word ? (
+          'lit la suite d’un passage long'
+        ) : (
+          'ouvre un passage'
+        ))}
+      {call.failed && ' (échec)'}
+    </>
+  )
 }
 
 /** A button within a text. A real one would not break at the end of a line. */

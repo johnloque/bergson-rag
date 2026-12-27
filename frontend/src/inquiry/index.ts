@@ -2,6 +2,7 @@
 // every click to `onOpen`: no router, no request, no state shared with the app. They can stand on a
 // page or in a chat thread alike.
 export { Cite, Noted, Reference, Said } from './bits'
+export { CallJournal } from './CallJournal'
 export { AnswerDraft, InquiryAnswer } from './InquiryAnswer'
 export { MarkedText, PassagePath } from './PassagePath'
 export { QuestionTree } from './QuestionTree'

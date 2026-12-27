@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import { ApiError, api } from '../api/client'
 import { InquiryPanel } from '../components/InquiryPanel'
-import { InquiryAnswer, QuestionTree, Said, pathOf, type Inquiry, type Target } from '../inquiry'
+import { CallJournal, InquiryAnswer, QuestionTree, Said, pathOf, type Inquiry, type Target } from '../inquiry'
 import { reasonOf, useInquiryTarget } from '../state/inquiryTarget'
 
 const DAY = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
@@ -72,6 +72,7 @@ function Loaded({ inquiry }: { inquiry: Inquiry }) {
             reveal={asked.length ? opened.key : null}
             onClear={close}
           />
+          <CallJournal inquiry={inquiry} onOpen={open} />
         </article>
       </div>
       {selected && <InquiryPanel inquiry={inquiry} target={selected} onOpen={open} onClose={close} onBack={back} />}

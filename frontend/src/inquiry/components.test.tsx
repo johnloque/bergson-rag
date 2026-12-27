@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { InquiryAnswer, PassagePath, QuestionTree, TermWindow } from '.'
+import { CallJournal, InquiryAnswer, PassagePath, QuestionTree, TermWindow } from '.'
 import { BOAT, FOG, LIGHT, SEA, inquiry, olderInquiry } from './fixture'
 
 describe('InquiryAnswer', () => {
@@ -98,6 +98,46 @@ describe('QuestionTree', () => {
     await userEvent.click(head(/Éclaire-t-il/))
     expect(screen.getByText('Oui.')).toBeInTheDocument()
     expect(screen.queryByText(/^hypothèse/)).not.toBeInTheDocument()
+  })
+})
+
+describe('CallJournal', () => {
+  it('stays folded, then gives the calls in their order, each leading to its question', async () => {
+    const onOpen = vi.fn()
+    render(<CallJournal inquiry={inquiry()} onOpen={onOpen} />)
+    const box = screen.getByText('Le journal des démarches').closest('details')!
+    expect(box.open).toBe(false)
+    await userEvent.click(screen.getByText('Le journal des démarches'))
+    expect(box.open).toBe(true)
+    const lines = screen.getAllByRole('listitem')
+    expect(lines.map((l) => l.querySelector('.inq-tool')!.firstChild!.textContent)).toEqual([
+      'Champ lexical', 'Emplois', 'Recherche', 'Lecture', 'Recherche',
+    ])
+    expect(lines[2]).toHaveTextContent('2 passages rendus, dont 1 cité dans la réponse')
+    expect(lines[4]).toHaveTextContent('dans Navires')
+    expect(lines[4]).toHaveTextContent('2 passages rendus, aucun cité dans la réponse')
+    await userEvent.click(within(lines[3]).getByRole('button', { name: /Qui le voit/ }))
+    expect(onOpen).toHaveBeenLastCalledWith({ kind: 'questions', ids: ['q3'] })
+    await userEvent.click(within(lines[0]).getByRole('button', { name: 'Question de départ' }))
+    expect(onOpen).toHaveBeenLastCalledWith({ kind: 'questions', ids: ['q0'] })
+  })
+
+  it('reads an older trace, and does not say « none cited » where nothing was recorded', () => {
+    render(<CallJournal inquiry={olderInquiry()} onOpen={() => {}} />)
+    expect(screen.getByText('5 démarches, dans l’ordre où elles ont eu lieu')).toBeInTheDocument()
+    expect(screen.queryByText(/dans la réponse/)).not.toBeInTheDocument()
+  })
+
+  it('reads a failed call, and shows nothing when there is no call', () => {
+    const data = inquiry()
+    data.trace.calls = [{ id: 'c1', question: 'q1', tool: 'search', arguments: { query: 'phare' }, returned: null, failed: true }]
+    const { container, unmount } = render(<CallJournal inquiry={data} onOpen={() => {}} />)
+    expect(container).toHaveTextContent('(échec)')
+    expect(container).not.toHaveTextContent('rendu')
+    unmount()
+    const none = inquiry()
+    none.trace.calls = []
+    expect(render(<CallJournal inquiry={none} onOpen={() => {}} />).container).toBeEmptyDOMElement()
   })
 })
 

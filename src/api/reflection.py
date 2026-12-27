@@ -266,6 +266,8 @@ class Reflection:
 
     def _open(self, call: str, tool: str, given: dict) -> None:
         self.keep_said()
+        if tool == "Skill":  # opens the method: nothing is looked for in the texts
+            return
         opened: list[Place] = []
         if tool != "write_trace":
             for step in steps(tool, given):

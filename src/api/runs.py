@@ -344,9 +344,7 @@ class Live(Recorder):
 
     async def play(self) -> None:
         asked = "".join(p["text"] for p in self.messages[-2]["parts"])
-        if not self.resumed:
-            asked = f"/dissect {asked}"
-        elif self.declined:
+        if self.declined:
             asked = DECLINED + asked
         await self.agent.start(self.resumed)
         self.agent.say(asked, str(uuid4()))

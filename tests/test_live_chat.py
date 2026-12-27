@@ -17,7 +17,7 @@ import pytest
 from fastapi import HTTPException
 
 from src.api import chat, guard
-from src.api.agent import ClaudeCode
+from src.api.agent import SORTING, ClaudeCode
 from src.api.runs import part
 from tests.test_chat import (
     FOG,
@@ -123,7 +123,10 @@ def test_an_inquiry_ends_with_the_answer_of_its_trace_and_is_drafted_on_the_way(
     # Stopped once the answer was accepted, not left to say it again
     assert claude.told()[-1]["type"] == "control_request"
     command = claude.told()[0]
-    assert claude.said() == ["/dissect Que montre le phare ?"]
+    assert claude.said() == ["Que montre le phare ?"]
+    # The agent opens dissect itself, when the sorting text says so
+    assert command[command.index("--append-system-prompt") + 1] == SORTING.read_text()
+    assert command[command.index("--tools") + 1] == "Skill"
     assert command[command.index("--session-id") + 1] == about["session"]
     shown = [s["messages"][1] for s in seen if len(s["messages"]) > 1]
     drafts = [q for m in shown if part(m, "reflection") for q in questions(m).values()]
@@ -222,7 +225,7 @@ def test_stopping_ends_the_process_and_a_message_takes_the_inquiry_up_again(engi
     about = part(stopped, "run")
     assert (stopped["status"], about["unfinished"], about["cost"]) == ("stopped", True, 0.01)
     assert "problem" not in about
-    assert claude.said() == ["/dissect Que montre le phare ?", "Oui, reprends."]
+    assert claude.said() == ["Que montre le phare ?", "Oui, reprends."]
     (resumed,) = (c for c in claude.told() if isinstance(c, list) and "--resume" in c)
     assert resumed[-1] == about["session"] == part(taken_up, "run")["session"]
     sea = questions(taken_up)["q1"]

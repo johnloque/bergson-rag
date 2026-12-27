@@ -10,12 +10,12 @@ updated: 2026-12-27
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/where-each-question-comes-from, from feat/tools-around-a-word)
-- For: every sub-question shows what it starts from, a passage, a tool result without passage or a partial conclusion
-  (dec-every-sub-question-says-what-it-starts-from, task-make-the-questions-of-the-tree-follow-from-one-ano).
-  Skill v8, trace format 3 and their display are built; its trial: answers slightly preferred to v7, questions hardly changed.
-  Skill v9 (two readings in a hypothesis) tried and not kept: v8 preferred on both, questions unchanged (exp-dissect-v9-against-v8).
-- PR #108 (tools around a word, path of a term) is open; the merge is the user's. Then task-keep-off-topic-answers-short.
+## In progress (branch feat/short-answers-off-the-texts, from main)
+- For: short answers off the texts. Done: a sorting text of its own, src/api/sorting.md, dissect unchanged; every point of the
+  criterion met, three kept messages included (exp-sorting-text-of-the-chat, 8.20 $). Committed, not pushed; the merge is the user's.
+- Merged on 2026-12-26 and 27, PR #108 to #110: tools around a word; every sub-question shows what it starts from
+  (dec-every-sub-question-says-what-it-starts-from), trace format 3. Dissect v8 is the skill in use, v9 tried and not kept
+  (exp-dissect-v9-against-v8): the questions of the tree hardly changed with either.
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); the user doubts that the guide is friendly enough,
   accepted as a first version. dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.

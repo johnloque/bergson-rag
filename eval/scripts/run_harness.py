@@ -5,8 +5,9 @@ v4 with the harness tools against v3: rule in eval/harness/comparison_plan.md, d
 v4: rule in eval/harness/comparison_plan_v5.md, done. v6 is v5 reworded: its questions carry a
 `hypothesis`, not `expects`. v7 completes the trace: verdicts, links declared to
 the words and leads of the lexical tools, final answer. v8, the skill in use, gives each
-sub-question its starting point. Each version runs on the server it was
-written for: `run` checks which one answers.
+sub-question its starting point. v9, tried and not kept, sets two readings against each other in a
+hypothesis when the starting point allows them; it runs on the server of v8. Each version
+runs on the server it was written for: `run` checks which one answers.
 
 Each session is a fresh `claude -p` from an empty folder outside the repo, with a copy of its
 skill, no built-in tool and only the bergson MCP server that `make mcp` started.
@@ -26,6 +27,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import os
 import random
 import re
 import shutil
@@ -50,7 +52,7 @@ RUNS = REPO_ROOT / "data" / "harness"
 TRACES = REPO_ROOT / "data" / "traces"
 PARAGRAPHS = REPO_ROOT / "data" / "processed" / "paragraphs"
 COPIED = 4  # words in a row that make a copy of the texts
-URL = "http://127.0.0.1:8200/mcp"
+URL = os.environ.get("BERGSON_MCP_URL", "http://127.0.0.1:8200/mcp")
 MODEL, EFFORT = "claude-opus-5-6", "medium"  # v3, v4 and v5 ran on claude-opus-5-5
 BUDGET_USD, TIMEOUT_S = 5, 20 * 60
 SKILLS = {
@@ -59,15 +61,16 @@ SKILLS = {
     "v5": REPO_ROOT / "eval" / "harness" / "dissect_v5.md",
     "v6": REPO_ROOT / "eval" / "harness" / "dissect_v6.md",
     "v7": REPO_ROOT / "eval" / "harness" / "dissect_v7.md",
-    "v8": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
+    "v8": REPO_ROOT / "eval" / "harness" / "dissect_v8.md",
+    "v9": REPO_ROOT / "eval" / "harness" / "dissect_v9.md",
 }
 READING = ["search", "read_span"]
 HARNESS = ["uses_by_work", "cooccurrence", "lexical_field", "sort_uses", "write_trace"]
-TRACED = ("v4", "v5", "v6", "v7", "v8")
+TRACED = ("v4", "v5", "v6", "v7", "v8", "v9")
 TOOLS = {"v3": READING, **dict.fromkeys(TRACED, READING + HARNESS)}
 # The fields of write_trace that tell the server of each version.
 FIELDS = {"v4": set(), "v5": {"expects"}, "v6": {"hypothesis"}, "v7": {"hypothesis", "answer"},
-          "v8": {"hypothesis", "answer", "starts"}}  # fmt: skip
+          **dict.fromkeys(("v8", "v9"), {"hypothesis", "answer", "starts"})}  # fmt: skip
 VERDICTS = {
     "confirmed": "confirmée",
     "partly": "confirmée en partie",
@@ -449,6 +452,52 @@ def loop_summary(record: dict, trace: dict, calls: list[dict], runs: set, reveal
         )
 
 
+# --- two readings in one hypothesis -------------------------------------------------------------
+
+READINGS = re.compile(r"(première lecture|seconde lecture|deuxième lecture|ce qui (?:les )?"
+                      r"(?:départagerait|trancherait|déciderait))", re.I)  # fmt: skip
+CALL_ID = re.compile(r"\bc\d+\b")
+
+
+IN_PARENTHESES = re.compile(r"»,?\s*(bergson_\d{4}_\w+)")  # (« quote », id), as v9 wrote them
+
+
+def two_readings(hypothesis: str) -> list[str] | None:
+    """The first reading, the second and what would decide; None when it is a single claim."""
+    pieces = READINGS.split(hypothesis)
+    if len(pieces) < 5:
+        return None
+    return [pieces[2], pieces[4], "".join(pieces[6:])]
+
+
+def unsupported(hypothesis: str, texts: dict[str, list[str]]) -> list[str]:
+    """What fails in the supports of two readings, against what had been read by then. Whether they
+    exclude each other, and whether the passage named would decide, is for a reader."""
+    first, second, decides = two_readings(hypothesis)
+    faults = []
+    for name, reading in (("first", first), ("second", second)):
+        reading = IN_PARENTHESES.sub(r"» [\1]", reading.replace("\n", " "))
+        quoted = [quote for quote, ids in citations(reading) if ids]
+        if not quoted and not CALL_ID.search(reading):
+            faults.append(f"{name} reading: no words nor result given for it")
+        faults += [f"{name} reading, not read or not exact: {bad}"
+                   for bad in bad_citations(reading, texts)]  # fmt: skip
+    if not decides.strip(" :."):
+        faults.append("nothing said of what would decide")
+    return faults
+
+
+def alternatives(calls: list[dict]) -> dict[str, list[str]]:
+    """Per question whose hypothesis sets two readings against each other, the faults found."""
+    found = {}
+    for n, call in enumerate(calls):
+        if call["tool"] == "write_trace" and not call.get("error"):
+            for q in call["input"].get("questions") or []:
+                if isinstance(q, dict) and two_readings(q.get("hypothesis") or ""):
+                    found[q["id"]] = unsupported(q["hypothesis"], texts_read(calls[:n]))
+    return found
+
+
 # --- report -------------------------------------------------------------------------------------
 
 
@@ -469,6 +518,8 @@ def summary(record: dict, reveal: bool, runs: set | None = None) -> None:
             f"{len(trace['questions'])} questions, {len(trace['relations'])} relations, "
             f"{len(trace['moves'])} moves, {aside} passages set aside"
         )
+        if reveal:
+            print(f"  hypotheses with two readings, and their faults: {alternatives(calls)}")
         if runs is not None:
             loop_summary(record, trace, calls, runs, reveal)
     if reveal:
@@ -526,22 +577,25 @@ def blind(args: argparse.Namespace) -> None:
         if any(r["status"] != "ok" for r in records.values()):
             print(f"{question_id}: a session failed, no pair to read")
             continue
-        if question_id not in key:  # drawn once
+        pair = question_id
+        if set(key.get(question_id, {}).values()) - set(args.versions):  # another pair was read
+            pair = f"{question_id}-{'-'.join(sorted(args.versions))}"
+        if pair not in key:  # drawn once
             order = list(args.versions)
             random.SystemRandom().shuffle(order)
-            key[question_id] = dict(zip("AB", order, strict=True))
+            key[pair] = dict(zip("AB", order, strict=True))
             key_path.write_text(json.dumps(key, indent=1), encoding="utf-8")
         text = f"# {question_id}. {records[args.versions[0]]['question']['question']}\n"
-        for letter, version in key[question_id].items():
+        for letter, version in key[pair].items():
             body = page(records[version]["answer"])
-            for edit in (edits or {}).get(question_id, {}).get(letter, []):
+            for edit in (edits or {}).get(pair, {}).get(letter, []):
                 if body.count(edit["old"]) != 1:
-                    raise SystemExit(f"{question_id} {letter}: edit not found once: {edit['old']}")
+                    raise SystemExit(f"{pair} {letter}: edit not found once: {edit['old']}")
                 body = body.replace(edit["old"], edit["new"])
             text += f"\n---\n\n## Réponse {letter}\n\n{body}\n"
-            print(f"{question_id} {letter}: {len(body.split())} words; to check: {tells(body)}")
-        (folder / f"{question_id}.md").write_text(text, encoding="utf-8")
-        print(folder / f"{question_id}.md")
+            print(f"{pair} {letter}: {len(body.split())} words; to check: {tells(body)}")
+        (folder / f"{pair}.md").write_text(text, encoding="utf-8")
+        print(folder / f"{pair}.md")
 
 
 # --- one trace to read --------------------------------------------------------------------------

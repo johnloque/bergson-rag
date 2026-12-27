@@ -125,6 +125,7 @@ def test_a_copy_is_a_run_of_the_texts_not_grammar_nor_the_question():
         ({"hypothesis"}, "v6"),
         ({"hypothesis", "answer"}, "v7"),
         ({"hypothesis", "answer", "starts"}, "v8"),
+        ({"hypothesis", "answer", "starts"}, "v9"),
     ],
 )
 def test_each_version_runs_only_on_its_own_server(monkeypatch, served, version):
@@ -134,7 +135,7 @@ def test_each_version_runs_only_on_its_own_server(monkeypatch, served, version):
     monkeypatch.setattr(h, "_trace_fields", fields)
     h.check_server(version)
     h.check_server("v3")  # opens no trace
-    for other in set(h.TRACED) - {version}:
+    for other in (v for v in h.TRACED if h.FIELDS[v] != h.FIELDS[version]):
         with pytest.raises(SystemExit):
             h.check_server(other)
 
@@ -159,3 +160,29 @@ def test_a_trace_page_shows_the_last_verdict():
     page = h.trace_page(trace)
     assert "*Hypothèse* (confirmée en partie) : Oui." in page
     assert f"« la durée » [{P1}]" in page
+
+
+def test_two_readings_need_each_a_support_already_read():
+    texts = {P1: ["La vie est une création."], P2: ["La durée toute pure."]}
+    good = (
+        f"Première lecture : créer, « La vie est une création » [{P1}]. Seconde lecture : durer, "
+        "trois groupes (c4). Ce qui les départagerait : un passage qui joint les deux."
+    )
+    assert h.two_readings("La vie crée. Réfutée par un passage qui le nie.") is None
+    assert h.unsupported(good, texts) == []
+    assert h.unsupported(good.replace(f" [{P1}]", f", {P1}"), texts) == []
+    bare = good.replace(", trois groupes (c4)", "")
+    assert h.unsupported(bare, texts) == ["second reading: no words nor result given for it"]
+    assert len(h.unsupported(good, {})) == 1  # quoted before it was read
+    silent = good.removesuffix(" un passage qui joint les deux.").removesuffix(" :")
+    assert h.unsupported(silent, texts) == ["nothing said of what would decide"]
+
+
+def test_readings_are_judged_on_what_was_read_before_the_question():
+    asked = {"id": "q1", "hypothesis": f"Première lecture : « La vie est une création » [{P1}]. "
+             "Seconde lecture : c2. Ce qui trancherait : un autre passage."}  # fmt: skip
+    wrote_it = {"tool": "write_trace", "input": {"questions": [asked]}, "text": "{}"}
+    found = {"passages": [{"passage_id": P1, "text": "La vie est une création.", "start_word": 0}]}
+    read = {"tool": "search", "input": {}, "text": json.dumps(found)}
+    assert h.alternatives([read, wrote_it]) == {"q1": []}
+    assert len(h.alternatives([wrote_it, read])["q1"]) == 1

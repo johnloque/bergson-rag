@@ -218,6 +218,14 @@ it('shows a plain reply as it was said, its passages open', async () => {
   expect(screen.queryByRole('button', { name: /arbre des questions/ })).not.toBeInTheDocument()
 })
 
+it('shows the whole answer when the page kept with the inquiry is only its beginning', async () => {
+  const whole = 'La réponse entière, dite après la page.'
+  serve({ state: agent('complete', { answered: true, partial_page: true }, reflection(null), { type: 'text', text: whole }) }, { engine: CLAUDE })
+  expect(await screen.findByText(whole)).toBeInTheDocument()
+  expect(screen.getByText(/n’a enregistré que le début/)).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: /arbre des questions/ })).toBeInTheDocument()
+})
+
 it('names in a reply the passages met in the inquiry above it', async () => {
   const [id, met] = Object.entries(inquiry().passages)[0]
   const above = agent('complete', { answered: true }, reflection(null), { type: 'text', text })

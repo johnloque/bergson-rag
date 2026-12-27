@@ -97,10 +97,19 @@ whole session on Opus 5.6 (C09, 184 s, 1.36 $): a verdict on each of its 11 ques
 out, but no link declared. The server has since noted by itself the words a query says again, and the terms already looked into
 (`repeated_words`, `repeated_terms`).
 
-**Dissect v8** (2026-12-26, brain note dec-every-sub-question-says-what-it-starts-from) is the skill in use: v7 where every
+**Dissect v8** (2026-12-26, brain note dec-every-sub-question-says-what-it-starts-from) is v7 where every
 question below the first starts from one thing already in the inquiry, a passage, a tool result or a conclusion, and names it
 (trace format 3). Tried on two questions (2.27 $, no refusal): answers slightly
-preferred to those of v7 in a blind reading, but nearly the same questions asked (brain note exp-dissect-v8-against-v7).
+preferred to those of v7 in a blind reading, but nearly the same questions asked (brain note exp-dissect-v8-against-v7). In one of the two sessions the agent recorded only
+the first two paragraphs of its page; the server now refuses such a page (see [architecture.md](architecture.md)). Frozen in `eval/harness/dissect_v8.md`.
+
+**Dissect v9** (2026-12-27, brain note task-make-the-questions-of-the-tree-follow-from-one-ano) was tried and not kept:
+v8 where, when the starting point of a question allows two readings, the question asks what separates them and its
+hypothesis sets them against each other, each with its support, then says what would decide. Otherwise the hypothesis stays
+a single claim. Nothing changes in the trace: the hypothesis is a text, and `confirmed` means that the first reading holds.
+`run_harness.py report --reveal` finds these hypotheses and checks that each reading had a support already read. On C06 and C09 (4.46 $ with one v8 session)
+the user, reading blind, slightly preferred v8 both times; the questions hardly changed, and only two hypotheses in 17 had two
+readings, one of them false (brain note exp-dissect-v9-against-v8). Frozen in `eval/harness/dissect_v9.md`; v8 is the skill in use.
 
 ## Providers (proposed, terms as of 2026-12-03)
 

@@ -12,6 +12,8 @@ export interface AgentRun {
   unfinished?: boolean
   /** The text of the message is the answer kept in the trace. */
   answered?: boolean
+  /** The page kept in the trace is only a beginning: the text of the message is the whole answer. */
+  partial_page?: boolean
   /** The text is being written, and the server has not accepted it yet. */
   draft?: boolean
   /** The user does not want it taken up again. */

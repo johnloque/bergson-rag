@@ -406,10 +406,16 @@ function Written({ text }: { text: string }) {
   const draft = useAuiState((s) => runOf(s.message.parts)?.draft)
   // The messages kept before the part `run` all came from a trace
   const answered = useAuiState((s) => runOf(s.message.parts)?.answered ?? !runOf(s.message.parts))
+  const partial = useAuiState((s) => runOf(s.message.parts)?.partial_page)
   return (
     <div className="my-6">
+      {partial && (
+        <p className="mb-2 text-[13.5px]" style={{ color: 'var(--ink-2)' }}>
+          L’agent n’a enregistré que le début de sa page avec l’enquête. Voici sa réponse entière, telle qu’il l’a donnée ensuite.
+        </p>
+      )}
       {draft && <p className="mb-2 text-[13.5px]" style={{ color: 'var(--ink-2)' }}>Réponse en cours d’écriture <Provisional /></p>}
-      {answered && inquiry?.trace.answer
+      {answered && !partial && inquiry?.trace.answer
         ? <InquiryAnswer inquiry={inquiry} onOpen={onOpen} selected={selected} />
         : <AnswerDraft passages={inquiry ? { ...passages, ...inquiry.passages } : passages} text={text} onOpen={onOpen} />}
       {answered && inquiry && (

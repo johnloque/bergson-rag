@@ -223,7 +223,7 @@ function Question({ question: q, all, running, above }: QuestionProps) {
       </summary>
       <div className="mt-2 ml-1 grid grid-cols-[minmax(0,1fr)] gap-2.5 border-l-2 pl-4" style={{ borderColor: 'var(--hairline)' }}>
         <From question={q} all={all} running={running} />
-        {q.hypothesis && <Row label="Je m’attends à"><span style={quiet}><Told text={q.hypothesis} /></span></Row>}
+        {q.hypothesis && <Row label="Hypothèse"><span style={quiet}><Told text={q.hypothesis} /></span></Row>}
         {q.steps.length > 0 && (
           <Row label="Je cherche">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-1 text-[13.5px]">{q.steps.map((s, i) => <StepLine key={i} step={s} />)}</div>

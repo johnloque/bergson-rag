@@ -13,9 +13,9 @@ updated: 2026-12-27
 ## In progress (branch feat/where-each-question-comes-from, from feat/tools-around-a-word)
 - For: every sub-question shows what it starts from, a passage, a tool result without passage or a partial conclusion
   (dec-every-sub-question-says-what-it-starts-from, task-make-the-questions-of-the-tree-follow-from-one-ano).
-  Built: skill v8, trace format 3, display in tree, thread and guide. Trial (2.27 $): answers slightly preferred to v7, questions hardly changed.
-- PR #108 (tools around a word, path of a term) is open; the merge is the user's.
-- Then task-keep-off-topic-answers-short, follow-ups and versions.
+  Skill v8, trace format 3 and their display are built; its trial: answers slightly preferred to v7, questions hardly changed.
+  Skill v9 (two readings in a hypothesis) tried and not kept: v8 preferred on both, questions unchanged (exp-dissect-v9-against-v8).
+- PR #108 (tools around a word, path of a term) is open; the merge is the user's. Then task-keep-off-topic-answers-short.
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); the user doubts that the guide is friendly enough,
   accepted as a first version. dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.
@@ -42,7 +42,7 @@ updated: 2026-12-27
 ## Next step
 - Left on C09: the unaided reading, at /enquetes/t-20261224-e67b047b, before the guide is read (criterion in task-display-the-inquiry).
 - Later: feat/lexical-charts, task-trace-metrics.
-- To watch: v8 names starting points but asks nearly the same questions; v5 cites fewer works than v4; what lexical_field brings is not established.
+- To watch: v5 cites fewer works than v4; what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Whole passages may be committed (dec-corpus-in-the-public-domain).

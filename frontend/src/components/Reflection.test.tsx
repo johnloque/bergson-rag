@@ -27,7 +27,7 @@ it('tells the type first, then each question under its parent, with its calls an
   expect(shown.map((q) => q.dataset.question)).toEqual(['q0', 'q1', 'q3', 'q2'])
   // Sub-questions stand inside their question; what rests on them comes after
   expect(shown[1]).toContainElement(shown[2])
-  expect(shown[1]).toHaveTextContent(/Je m’attends à.*Je cherche.*Je trouve.*Et la brume.*Navires.*Je pars.*D’un passage.*Les Phares, 1900.*Une brume passe.*Je bute sur.*Je conclus/)
+  expect(shown[1]).toHaveTextContent(/Hypothèse.*Je cherche.*Je trouve.*Et la brume.*Navires.*Je pars.*D’un passage.*Les Phares, 1900.*Une brume passe.*Je bute sur.*Je conclus/)
   expect(shown[1]).toHaveTextContent('hypothèse réfutée')
   // The user's question starts from nothing; one that did not record it says so
   expect(screen.getAllByText('Provenance non enregistrée')).toHaveLength(2)

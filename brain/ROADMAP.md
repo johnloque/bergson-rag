@@ -47,7 +47,6 @@ generated: true
 - Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7. Left: tool docs, beta data.
 - Success criterion: Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly. Not met: undecided.
 - Open tasks:
-  - `task-make-the-questions-of-the-tree-follow-from-one-ano` (p1, doing): Sub-questions often look incongruous: say what each one brings to its parent, and test whether the tree reads better.
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
   - `task-discuss-an-answer-with-the-agent` (p2, todo): Follow-ups on an inquiry already made, and complete new versions of its trace; method settled in dec-one-thread-where-the-agent-sorts-each-message.
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
@@ -59,6 +58,7 @@ generated: true
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
   - `task-display-the-inquiry` (p1, doing): Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09.
+  - `task-make-the-tool-installable-by-someone-else` (p1, todo): From a fresh copy of the repository, another person installs the tool and gets a first inquiry with their own Claude Code, with the README alone.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
   - `task-replace-the-chat-shell-with-assistant-ui` (p2, doing): Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool.
   - `task-render-the-tool-widgets-through-mcp-apps` (p3, todo): Optional: same widgets in Claude Desktop and in the app, through a restricted host route.

@@ -384,8 +384,8 @@ FastAPI.
 - **Phase 8, interface (low priority).**
   - `GET /works` replaces `lib/works.ts`.
   - Display spans and the channel each result comes from.
-  - Display of an inquiry: built, to be judged by the user on C09. Left: map of `sort_uses`, tree of the groups of
-    `lexical_field`, journal of the calls.
+  - Display of an inquiry: built, read and approved by the user on C09. Left: map of `sort_uses`, tree of the groups of
+    `lexical_field`, journal of the calls (folded, after the tree).
   - Chat on assistant-ui (decided on 2026-12-25): the thread, its storage, its side panel and Claude Code
     behind it are built (see the chat above); versions of an inquiry remain. One thread without a mode to choose: the agent sorts
     each message, answers directly or opens an inquiry, asks when a message is ambiguous, and takes follow-ups; an

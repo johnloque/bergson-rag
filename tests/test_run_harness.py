@@ -126,6 +126,7 @@ def test_a_copy_is_a_run_of_the_texts_not_grammar_nor_the_question():
         ({"hypothesis", "answer"}, "v7"),
         ({"hypothesis", "answer", "starts"}, "v8"),
         ({"hypothesis", "answer", "starts"}, "v9"),
+        ({"hypothesis", "answer", "starts"}, "v10"),
     ],
 )
 def test_each_version_runs_only_on_its_own_server(monkeypatch, served, version):
@@ -186,3 +187,13 @@ def test_readings_are_judged_on_what_was_read_before_the_question():
     read = {"tool": "search", "input": {}, "text": json.dumps(found)}
     assert h.alternatives([read, wrote_it]) == {"q1": []}
     assert len(h.alternatives([wrote_it, read])["q1"]) == 1
+
+
+def test_trees_show_the_questions_alone():
+    def q(qid, parent, text, **more):
+        return {"id": qid, "parent": parent, "text": text, "hypothesis": "Oui.", **more}
+
+    tree = [q("q0", None, "Tout ?"), q("q1", "q0", "Un ?"), q("q2", "q0", "Deux ?"),
+            q("q3", "q1", "Trois ?", work="1907_EC")]  # fmt: skip
+    trace = {"questions": tree, "moves": []}
+    assert h.questions_alone(trace) == "- Un ?\n  - Trois ?\n- Deux ?"

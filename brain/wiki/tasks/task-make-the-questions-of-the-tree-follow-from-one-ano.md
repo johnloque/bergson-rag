@@ -4,7 +4,8 @@ type: task
 title: Make the questions of the tree follow from one another
 summary: 'Sub-questions often look incongruous: say what each one brings to its parent, and test whether
   the tree reads better.'
-status: doing
+status: done
+done_on: 2026-12-27
 priority: p1
 created: &id001 2026-12-26
 updated: 2026-12-27
@@ -59,6 +60,18 @@ Criterion, written before the runs. C06 with v8 and v9 (no answer to it found in
 3. The answers stay as good: on C06 the user does not judge v9 worse, blind; on C09 not clearly worse (the v8 answer is already known); every quote exact; at most one work cited less than v8. Answers are read before the trees.
 Three sessions give a sign, not a proof: on C06 a part of the difference may be chance from one session to the next.
 
-Done on 2026-12-27 (exp-dissect-v9-against-v8): the three points fail, v8 is back. Left: what each question decides for the one above it (point 2), or replaying an inquiry without the passage a question names; not chosen yet.
+Done on 2026-12-27 (exp-dissect-v9-against-v8): the three points fail, v8 is back. Left: what each question decides for the one above it (point 2, chosen: v10 below), or replaying an inquiry without the passage a question names.
+
+2026-12-27, dissect v10, worded by the user: v8 plus two additions, nothing else. Part 3: the `note` of each `raises` move ends with what the answer decides for the question above, in two outcomes still possible. Part 4, point 7: the parent's answer says which outcome the texts bear out, or that they are silent or say something else. Frozen in eval/harness/dissect_v10.md; put in use only if the trial succeeds and the user agrees.
+
+Criterion, written before the runs. C09 and C06 with v10, one session each, against the v8 sessions already there; 3.50 $ at most in all, any more needs the user's agreement. The trial fails if one of the four fails:
+1. True stakes for at least 3 sub-questions in 4. False if the answer above would be the same in both cases, if the passages already read exclude an outcome, or if the stake says the question again. The agent sorts them all with its reasons; the user checks two per inquiry, drawn by lot.
+2. Stakes that serve: for at least 3 settled sub-questions in 4, the answer above says which outcome was borne out, or that the texts are silent.
+3. Questions that follow better: the user compares, blind, the v8 tree and the v10 tree of each inquiry, questions alone, without notes or stakes. v10 must be preferred at least once and v8 never. The trees are shown before the answers and before the agent's sorting of the stakes.
+4. Answers as good: none clearly worse in the user's eyes, every quote exact, at most one work cited less than v8.
+Warning sign, not a failure: the expected outcome is always the one borne out.
+Limits: two inquiries are a sign, not a proof; the user has already read the v8 answers.
+
+Done on 2026-12-27 (exp-dissect-v10-against-v8): two points of four fail, v10 is not kept. Closed with the user's agreement, without the questions having clearly improved: what remains is lim-some-questions-of-the-tree-follow-loosely.
 
 Test: besides the answers, see whether the questions themselves change, since a source may be found afterwards.

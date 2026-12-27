@@ -9,8 +9,8 @@ generated: true
 | Task | Priority | Status | Milestone | Summary |
 | --- | --- | --- | --- | --- |
 | task-trace-metrics | p1 | todo | ms-phase4-mcp-server | Calls and rounds per question, repeated queries, share of cited ids returned by a tool call, fuzzy check of quotes against the corpus. |
-| task-make-the-questions-of-the-tree-follow-from-one-ano | p1 | doing | ms-phase7-agent-harness | Sub-questions often look incongruous: say what each one brings to its parent, and test whether the tree reads better. |
 | task-display-the-inquiry | p1 | doing | ms-phase8-interface | Answer and question tree first; path of a passage and analyses of a term on click, after the mock-up approved on C09. |
+| task-make-the-tool-installable-by-someone-else | p1 | todo | ms-phase8-interface | From a fresh copy of the repository, another person installs the tool and gets a first inquiry with their own Claude Code, with the README alone. |
 | task-compute-the-termes-from-salient-nouns | p2 | todo | ms-phase6-ontology | Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval. |
 | task-collect-beta-data-on-trees-calls-and-satisfaction | p2 | todo | ms-phase7-agent-harness | Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production. |
 | task-discuss-an-answer-with-the-agent | p2 | todo | ms-phase7-agent-harness | Follow-ups on an inquiry already made, and complete new versions of its trace; method settled in dec-one-thread-where-the-agent-sorts-each-message. |

@@ -13,14 +13,15 @@ interprets: Claude Code, or OpenCode driven by the interface.
 ## Now: phase 7, agent harness
 
 Dissect v8 is the project's skill: v5, slightly preferred to v4 in a blind test, reworded so that the API no longer refuses
-it, then given a complete trace, then made to say what each sub-question starts from (answers slightly preferred in a blind test, questions hardly changed). Setting two readings against each other in a hypothesis was tried and not kept. The chat, with the user's Claude Code behind it, was tried on real conversations on
+it, then given a complete trace, then made to say what each sub-question starts from (answers slightly preferred in a blind test, questions hardly changed). Setting two readings against each other in a hypothesis, then announcing what each answer decides, were tried and not kept: some questions still follow loosely, which is accepted for now. The chat, with the user's Claude Code behind it, was tried on real conversations on
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
-1. The skill (p1), its text shown to the user first: questions that follow from the reading rather than from what the model knows, tried one change at a time.
-2. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
-3. The user's unaided reading of C09 (p1), then charts of the lexical tools (p2).
-4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
-5. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
+1. The journal of the calls, folded under the question tree (p1).
+2. First publication (p1): the code, for each person to install at home with their own Claude Code. Terms to read again, installation tried from a fresh copy, README rewritten, two or three first readers.
+3. Charts of the lexical tools (p2).
+4. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
+5. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+6. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
 
 ## Next
 

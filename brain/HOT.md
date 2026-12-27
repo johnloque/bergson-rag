@@ -10,15 +10,15 @@ updated: 2026-12-27
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/short-answers-off-the-texts, from main)
-- For: short answers off the texts. Done: a sorting text of its own, src/api/sorting.md, dissect unchanged; every point of the
-  criterion met, three kept messages included (exp-sorting-text-of-the-chat, 8.20 $). Committed, not pushed; the merge is the user's.
-- Merged on 2026-12-26 and 27, PR #108 to #110: tools around a word; every sub-question shows what it starts from
-  (dec-every-sub-question-says-what-it-starts-from), trace format 3. Dissect v8 is the skill in use, v9 tried and not kept
-  (exp-dissect-v9-against-v8): the questions of the tree hardly changed with either.
+## In progress (branch feat/what-each-question-decides, from main)
+- Dissect v10 (each question says what its answer decides for the one above) tried on C09 and C06, 2.98 $, and not kept
+  (exp-dissect-v10-against-v8): stakes artificial, answers as good. v8 stays the skill in use.
+- The user stops the changes to the questions: lim-some-questions-of-the-tree-follow-loosely, accepted.
+- Merged on 2026-12-26 and 27, PR #108 to #111: tools around a word; starting point of every sub-question
+  (dec-every-sub-question-says-what-it-starts-from), trace format 3; short answers off the texts (exp-sorting-text-of-the-chat).
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
-- The interface is built around the chat (dec-interface-around-the-chat); the user doubts that the guide is friendly enough,
-  accepted as a first version. dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.
+- The interface is built around the chat (dec-interface-around-the-chat); guide accepted as a first version.
+  dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.
 
 ## Judgments (PR #86, merged in main on 2026-12-25)
 - Phase 1 reached: every pooled passage judged, with its origin (dec-sampled-blind-review). Replay 20261214T152929Z:
@@ -37,12 +37,12 @@ updated: 2026-12-27
 - Four lexical tools served (dec-separate-harness-tools). lexical_field: grouping threshold not validated.
 - Dissect v7 (now v8) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
   agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
-- docs/frontend-assistant-ui (legacy ids, conflicts): not to be merged; its frontend notes were taken up by hand.
 
 ## Next step
-- Left on C09: the unaided reading, at /enquetes/t-20261224-e67b047b, before the guide is read (criterion in task-display-the-inquiry).
-- Later: feat/lexical-charts, task-trace-metrics.
-- To watch: v5 cites fewer works than v4; what lexical_field brings is not established.
+- Journal of the calls, folded under the tree (task-display-the-inquiry), on a branch of its own. C09 read on screen: « nickel ».
+- Then publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
+  task-make-the-tool-installable-by-someone-else); terms to read again, q-claude-code-local-invocation.
+- Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 - Whole passages may be committed (dec-corpus-in-the-public-domain).

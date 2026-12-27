@@ -4,7 +4,8 @@ type: task
 title: Display the inquiry
 summary: Answer and question tree first; path of a passage and analyses of a term on click, after the
   mock-up approved on C09.
-status: doing
+status: done
+done_on: 2026-12-27
 priority: p1
 created: &id001 2026-12-24
 updated: 2026-12-27
@@ -72,3 +73,5 @@ Waits: map of sort_uses, tree of the groups (task-charts-of-the-lexical-tools), 
 2026-12-27: the user has read C09 on screen and finds it « nickel ». The reading asked by the criterion is done. Left here: the journal of the calls (point 4 of the first plan), not built and in no other task; the map of sort_uses and the tree of the groups are in task-charts-of-the-lexical-tools.
 
 Journal of the calls, agreed with the user on 2026-12-27: at the bottom of the page, after the tree, folded until clicked; the calls in the order they were made, each line leading to its question. Not merged with the tree, which sorts by question. On a branch of its own.
+
+2026-12-27: journal of the calls built (frontend/src/inquiry/CallJournal.tsx) and accepted by the user on C09. Each line gives the tool, what it was asked, the works it was limited to, how many passages came back and how many the answer cites, and leads to its question in the tree. The 27 local traces show every call; without a final page, nothing is said of what is cited. A link to a question now stops on its title, not in the middle of what it unfolds. Nothing is left in this task: the passages set aside stay in the tree, under each search.

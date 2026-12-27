@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Cite, Noted, Said, Terms, Tool } from './bits'
+import { CallSaid, Cite, Noted, Said, Terms, Tool } from './bits'
 import { NoStart, StartsFrom } from './Start'
 import {
-  LEXICAL_TOOLS, asideNotes, branch, doorsOf, fr, index, noteOf, statusOf, termsBehind, termsOf, termsSaid, wordsTaken, workOf, type Note,
+  LEXICAL_TOOLS, asideNotes, branch, doorsOf, fr, index, noteOf, statusOf, termsBehind, termsSaid, wordsTaken, workOf, type Note,
 } from './model'
-import { toolName } from './tools'
 import type { Call, Inquiry, OnOpen, Question } from './types'
 import './inquiry.css'
 
@@ -31,7 +30,7 @@ export function QuestionTree({ inquiry, onOpen, highlight, reveal, onClear }: Qu
   }
   useEffect(() => {
     if (!reveal || !root.current) return
-    const at = only ? root.current.querySelector(`[data-question="${only}"]`) : root.current
+    const at = only ? root.current.querySelector(`[data-question="${only}"] > .inq-head`) : root.current
     at?.scrollIntoView?.({ block: only ? 'center' : 'start' })
   }, [reveal, only])
 
@@ -154,9 +153,8 @@ function Body({ inquiry, question, onOpen }: { inquiry: Inquiry; question: Quest
 }
 
 function CallLine({ inquiry, call, onOpen }: { inquiry: Inquiry; call: Call; onOpen: OnOpen }) {
-  const { cited, calls } = index(inquiry)
+  const { cited } = index(inquiry)
   const words = wordsTaken(inquiry, call)
-  const signalled = inquiry.computed.leads_opened[call.id] ?? []
   const near = inquiry.computed.near_copies[call.id]
   const returned = call.returned ?? []
   const shown = returned.filter((p) => cited.has(p))
@@ -164,25 +162,7 @@ function CallLine({ inquiry, call, onOpen }: { inquiry: Inquiry; call: Call; onO
   return (
     <div className="inq-call">
       <div>
-        <Tool name={call.tool} />{' '}
-        {call.tool === 'search' && fr(`« ${call.arguments.query} »`)}
-        {LEXICAL_TOOLS.includes(call.tool) && (
-          <>
-            sur <Terms terms={termsOf(call)} onOpen={onOpen} />
-          </>
-        )}
-        {call.tool === 'read_span' &&
-          (signalled.length > 0 ? (
-            <>
-              ouvre un passage signalé par {[...new Set(signalled.map((id) => `« ${toolName(calls.get(id)!.tool)} »`))].join(' et ')} sur{' '}
-              <Terms terms={termsBehind(inquiry, signalled)} onOpen={onOpen} />
-            </>
-          ) : call.arguments.start_word ? (
-            'lit la suite d’un passage long'
-          ) : (
-            'ouvre un passage'
-          ))}
-        {call.failed && ' (échec)'}
+        <Tool name={call.tool} /> <CallSaid inquiry={inquiry} call={call} onOpen={onOpen} />
       </div>
       {call.looking_for && <p className="inq-small">Cherché : {call.looking_for}</p>}
       {words.map((w) => (

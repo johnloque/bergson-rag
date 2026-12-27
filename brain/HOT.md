@@ -10,12 +10,13 @@ updated: 2026-12-27
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/what-each-question-decides, from main)
-- Dissect v10 (each question says what its answer decides for the one above) tried on C09 and C06, 2.98 $, and not kept
-  (exp-dissect-v10-against-v8): stakes artificial, answers as good. v8 stays the skill in use.
+## In progress (branch feat/journal-of-the-calls, from main)
+- Journal of the calls: folded at the bottom of the page of an inquiry, in the order of the calls, each line leading to its
+  question. Accepted by the user on C09, all local traces readable. task-display-the-inquiry is done.
+- Merged on 2026-12-26 and 27, PR #108 to #112: tools around a word; starting point of every sub-question
+  (dec-every-sub-question-says-what-it-starts-from), trace format 3; short answers off the texts (exp-sorting-text-of-the-chat);
+  dissect v10 tried and not kept (exp-dissect-v10-against-v8), v8 stays in use.
 - The user stops the changes to the questions: lim-some-questions-of-the-tree-follow-loosely, accepted.
-- Merged on 2026-12-26 and 27, PR #108 to #111: tools around a word; starting point of every sub-question
-  (dec-every-sub-question-says-what-it-starts-from), trace format 3; short answers off the texts (exp-sorting-text-of-the-chat).
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); guide accepted as a first version.
   dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.
@@ -39,8 +40,7 @@ updated: 2026-12-27
   agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
 
 ## Next step
-- Journal of the calls, folded under the tree (task-display-the-inquiry), on a branch of its own. C09 read on screen: « nickel ».
-- Then publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
+- Publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
   task-make-the-tool-installable-by-someone-else); terms to read again, q-claude-code-local-invocation.
 - Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,

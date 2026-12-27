@@ -173,6 +173,14 @@ def test_the_types_come_first_then_each_question_with_its_calls():
     assert query["outcome"]["named"] == reading["outcome"]["named"] == [P1]
 
 
+def test_opening_the_method_is_not_shown_as_a_search():
+    opens = {"type": "tool_use", "id": "k", "name": "Skill", "input": {"skill": "dissect"}}
+    launched = {"type": "tool_result", "tool_use_id": "k", "content": "Launching skill: dissect"}
+    opening = [event("assistant", 0, opens), event("user", 0.1, launched)]
+    assert written(opening) == {"parts": []}
+    assert written([*opening, *SESSION[1:]]) == written(SESSION)
+
+
 def test_what_is_found_joins_its_question_and_a_refused_trace_is_not_shown():
     message = written(SESSION)
     sea, fog = questions(message)["q1"], questions(message)["q2"]

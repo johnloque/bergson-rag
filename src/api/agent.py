@@ -1,9 +1,10 @@
 """The user's own Claude Code, run for one message of the chat (dec-two-generation-backends).
 
 `claude -p` as installed and signed in: this module never reads a credential. Its only tools are
-those of the bergson MCP server, and it works in a folder outside the repository, whose CLAUDE.md
-and skills are not for it. Its sessions are kept by Claude Code: a later message finds the inquiry
-in its memory.
+those of the bergson MCP server and the one that opens the dissect skill. `sorting.md`, in front of
+it for the whole thread, says which messages call for that skill. It works in a folder outside the
+repository, whose CLAUDE.md and skills are not for it. Its sessions are kept by Claude Code: a later
+message finds the inquiry in its memory.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from urllib.parse import urlsplit
 from src.api import guard
 
 ROOT = Path(__file__).resolve().parents[2]
+SORTING = Path(__file__).with_name("sorting.md")
 SKILL = ROOT / ".claude" / "skills" / "dissect" / "SKILL.md"
 # A line of the stream holds a whole tool answer: 67 kB seen, the default limit is 64.
 LINE_LIMIT = 64 * 1024 * 1024
@@ -93,9 +95,10 @@ class Agent:
             "--model", self.settings.model, "--effort", self.settings.effort,
             "--input-format", "stream-json", "--replay-user-messages",
             "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-            "--tools", "",
+            "--tools", "Skill",
+            "--append-system-prompt", SORTING.read_text(encoding="utf-8"),
             "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": servers}),
-            "--allowedTools", "mcp__bergson",
+            "--allowedTools", "mcp__bergson", "Skill(dissect)",
             "--setting-sources", "project",
             "--max-budget-usd", self.settings.budget_usd,
             "--resume" if resumed else "--session-id", self.session,

@@ -224,8 +224,19 @@ The page nests each sub-question in its question and puts the conclusion after t
 folded until the reader opens it, under a line telling what the agent is at.
 
 **The agent behind the chat** (`src/api/agent.py`, `runs.py`, `guard.py`). One process of `claude -p` for each message, whose
-only tools are those of the bergson MCP server. The first message opens an inquiry with the dissect skill; a later one goes
-as it is to the same session, and the agent decides from its memory whether to answer or to search again.
+only tools are those of the bergson MCP server and the one that opens the dissect skill. A short text,
+`src/api/sorting.md`, stays in front of the agent for the whole thread and sorts each message:
+- a question about the author's texts or thought opens dissect, once per thread, and gets a full inquiry;
+- a word, an image or an idea that the user says is in the texts is searched before the agent agrees or disagrees;
+- another thinker, or the author's life: one search, then what the texts say of it, or two short sentences saying that they do not speak of it, with at most one passage named as a lead;
+- a request that has nothing to do with the author: a sentence or two, not carried out, no tool;
+- thanks, a rewording, a passage to make clearer: a plain reply.
+
+It also tells the agent that the application shows the page recorded in the trace: interrupted right after recording it, the
+agent otherwise gave the whole page again at the next message. Tried on 16 messages (brain note exp-sorting-text-of-the-chat).
+
+A thread keeps the text it was opened with: a change of `sorting.md` only reaches new threads. A later message goes as it is
+to the same session.
 - What the agent says before a call stays in the thread as a part `said`, at its place, apart from the answer.
 - A remark is read as soon as the call in progress ends; it is shown as waiting until then.
 - A small guard process ends the agent when it is stopped and when the API dies, even killed; the API clears what is left
@@ -234,7 +245,7 @@ as it is to the same session, and the agent decides from its memory whether to a
 - One inquiry at a time. The time and the estimated cost are shown under each answer, except when the agent was killed.
 - MCP server off, Claude Code absent or signed out, budget or time reached: each has its message on the page.
 
-What remains: sorting the messages in the skill, and showing a changed inquiry as a new version.
+What remains: sorting the remarks on an inquiry (objection, omission, going deeper), and showing a changed inquiry as a new version.
 
 **Lexical service** (`src/lexicon/`, no MCP, no LLM, no Qdrant). `scripts/build_lexicon.py`, run by `make
 build-index`, writes one row per word of the corpus (lemma, form, passage, sentence, position) in

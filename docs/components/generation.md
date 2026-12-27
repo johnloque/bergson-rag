@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-26. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-27. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -28,6 +28,12 @@ Claude Code can answer through the trial MCP server on its own, or from the chat
 the model, caps the budget and the time of each message, and never replaces one engine by another. First real sessions, on
 Opus 5.6: C09 in 282 s for 1.72 $, one answer refused by the server for an inexact quotation then corrected; a follow-up
 answered from memory for 0.07 $; a remark read during the inquiry. The OpenCode backend is not built.
+
+Since 2026-12-27 a short text, `src/api/sorting.md`, tells the agent how much work each message calls for; it opens dissect
+itself for a real question. On one session per message: a request off the subject gets a sentence or two (33 to 48 words, where
+it had up to 384), another thinker or the author's life at most two short sentences when the texts do not speak of it, and a
+real question still gets its full inquiry (brain note exp-sorting-text-of-the-chat). The counterpart: a real question put
+casually costs more, 0.74 $ instead of 0.18 $ on the melting sugar.
 
 The v0 in-repo
 pipeline was removed on 2026-12-04: generation through Ollama via LiteLLM with its hosted-API fallback,
@@ -184,7 +190,7 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   server can check that the source exists and is older than the question, not that it gave rise to it.
 - The display of the inquiry is built (`/enquetes/:id`, see `architecture.md`): the user's unaided reading of C09
   remains. Then charts of the lexical tools.
-- Discussing an answer with the agent (method settled; the chat sends the message to the same session, the sorting and the
+- Discussing an answer with the agent (method settled; the chat sends the message to the same session; the sorting of remarks and the
   versions below are not coded). The agent sorts each message on an inquiry already
   made. An explanation, a justification or a rewording is answered from the trace. An objection sends it back to the
   passages: it holds its position with a quote, or corrects itself. An ambiguous message gets a request for clarification.

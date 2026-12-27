@@ -16,7 +16,7 @@ Dissect v8 is the project's skill: v5, slightly preferred to v4 in a blind test,
 it, then given a complete trace, then made to say what each sub-question starts from (answers slightly preferred in a blind test, questions hardly changed). Setting two readings against each other in a hypothesis was tried and not kept. The chat, with the user's Claude Code behind it, was tried on real conversations on
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
-1. The skill (p1), its text shown to the user first: questions that follow from the reading rather than from what the model knows, tried one change at a time; short answers off the corpus.
+1. The skill (p1), its text shown to the user first: questions that follow from the reading rather than from what the model knows, tried one change at a time.
 2. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
 3. The user's unaided reading of C09 (p1), then charts of the lexical tools (p2).
 4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
@@ -30,7 +30,7 @@ it, then given a complete trace, then made to say what each sub-question starts 
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; MCP server delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |
 | 5. Text retrieval | Span indexing; BM25 variant and exact phrase inside the hybrid search; embedder; reranker length cut; diversification by work; calibrated abstention; filters by section type and anthology text | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
-| 8. Interface (low priority) | Chat on assistant-ui: sorting of each message by the agent, new versions of an inquiry; works, spans and channels; monitoring; generation through OpenCode next to the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
+| 8. Interface (low priority) | Chat on assistant-ui: sorting of the remarks on an inquiry, new versions of an inquiry; works, spans and channels; monitoring; generation through OpenCode next to the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
 
 Outside the phases (p2): one configuration per corpus (language, linguistic tools, segmentation, references).
 

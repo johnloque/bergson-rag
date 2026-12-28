@@ -1,116 +1,121 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import type { WorkUse } from '../api/types'
 import { WORKS } from '../lib/works'
-import { ENOUGH, STAGES, books, count, number, percent, times, type Book, type Stage } from './figures'
+import { ENOUGH, books, count, number, percent, times, type Book, type Led } from './figures'
 import { Mark, Marks, Numbers, type Told } from './Marks'
 
-const NAMES: Record<Stage, { title: string; one: string; many: string; says: string }> = {
-  found: { title: 'Trouvés', one: 'passage trouvé', many: 'passages trouvés', says: 'rendus par une recherche' },
-  read: { title: 'Lus', one: 'passage lu', many: 'passages lus', says: 'rouverts un à un' },
-  cited: { title: 'Cités', one: 'passage cité', many: 'passages cités', says: 'dans la réponse finale' },
-}
 const THICKNESS = 350 // px for the whole corpus
 const short = (work: WorkUse) => WORKS.find((w) => w.id === work.work_id)?.short ?? work.title
 
-function told(book: Book, stage: Stage, enough: boolean): Told {
-  const { n, share, ratio } = book.stages[stage]
-  const lines: Told = [count(n, NAMES[stage].one, NAMES[stage].many), short(book.work)]
-  if (enough && ratio !== null) {
-    lines.push(`${percent(share)} du total, pour ${percent(book.part!)} du corpus`)
-    if (n) lines.push(`${times(ratio)} sa part`)
-  }
-  return lines
-}
-
-/** The books lying flat. A book is as thick as its part of the corpus, and as long as it is drawn on:
- * at the line, exactly its part. Its area is then its share of the passages. */
-export function BookPile({ works, unrecorded }: { works: WorkUse[]; unrecorded: Partial<Record<Stage, string>> }) {
-  const { books: all, totals } = books(works)
+/** The books lying flat. A book is as thick as its part of the corpus, and as long as it is read: at
+ * the line, exactly its part. Its area is then its share of the passages read, and the blue of it the
+ * passages cited, which are among them. */
+export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
+  const { books: all, totals, enough } = books(works, led)
   const measured = all[0]?.part !== null
-  const enough = (stage: Stage) => measured && totals[stage] >= ENOUGH
-  const used = STAGES.some((s) => totals[s])
-  const longest = Math.max(1.6, ...STAGES.filter(enough).flatMap((s) => all.map((b) => b.stages[s].ratio!)))
-  const line = `${100 / longest}%`
-  const compared = STAGES.some(enough)
+  const used = totals.read > 0
+  const compared = enough.read
+  const cites = led.cited > 0
+  const longest = Math.max(1.6, ...(compared ? all.map((b) => b.stages.read.ratio!) : []))
+  const citedOf = (b: Book) => (b.stages.read.n ? b.stages.cited.n / b.stages.read.n : 0)
   const thick = compared || !used // otherwise nothing is drawn at the thickness of a book
+  const style = { '--line': `${100 / longest}%`, '--line-cited': `${(100 / longest) * (totals.cited / (totals.read || 1))}%` } as CSSProperties
+
+  function told(book: Book): Told {
+    const { read, cited } = book.stages
+    const against = (stage: 'read' | 'cited') => (enough[stage] && book.stages[stage].n ? `, ${times(book.stages[stage].ratio!)} sa part` : '')
+    return [
+      count(read.n, 'passage lu', 'passages lus') + against('read'),
+      ...(cites ? [`dont ${count(cited.n, 'cité')}${against('cited')}`] : []),
+      short(book.work),
+      ...(compared ? [`${percent(book.part!)} du corpus`] : []),
+    ] as Told
+  }
   return (
     <figure className="pile on-dark">
-      <Marks label="Passages de chaque livre, comparés à sa part du corpus" className={`pile-grid ${used ? '' : 'is-resting'}`} style={{ '--line': line } as CSSProperties}>
+      <Marks label="Passages de chaque livre, comparés à sa part du corpus" className={`${used ? '' : 'is-resting'} ${enough.cited ? 'has-cited-line' : ''}`} style={style}>
         <div className="pile-row pile-heads">
           <p className="pile-key">
-            {thick && measured ? 'L’épaisseur d’un livre est sa part du corpus.' : used && measured ? 'Un carré est un passage.' : ''}
+            {thick && measured ? 'L’épaisseur d’un livre est sa part du corpus.' : used ? 'Un carré est un passage.' : ''}
           </p>
-          {used && STAGES.map((stage) => (
-            <div key={stage} className="pile-head">
-              <h3>{NAMES[stage].title}</h3>
-              <p>{NAMES[stage].says}</p>
-            </div>
-          ))}
+          {used && (
+            <>
+              <h3><i className="pile-book" />Lus</h3>
+              <h3>{cites && <><i className="pile-cited" />Cités</>}</h3>
+              <p className="pile-says">Lu : son texte a été donné à l’agent, par une recherche ou en l’ouvrant. {cites ? 'Cité : il est aussi dans la réponse finale.' : 'Citations non enregistrées pour ces enquêtes.'}</p>
+            </>
+          )}
         </div>
-        {all.map((book) => (
-          <div key={book.work.work_id} className="pile-row" style={{ '--thick': `${thick ? Math.max(24, (book.part ?? 1 / 8) * THICKNESS) : 30}px` } as CSSProperties}>
-            <p className="pile-title">
-              <cite>{short(book.work)}</cite> <span>{book.work.year}</span>
-            </p>
-            {used ? STAGES.map((stage) => {
-              const { n, ratio } = book.stages[stage]
-              if (unrecorded[stage]) return <div key={stage} className="pile-cell is-unrecorded" />
-              return (
-                <Mark key={stage} told={told(book, stage, enough(stage))} className={`pile-cell ${enough(stage) ? '' : 'is-few'}`}>
-                  <span className="pile-n">{number(n)}</span>
-                  {enough(stage) ? (
+        {all.map((book) => {
+          const { read, cited } = book.stages
+          const row = { '--thick': `${thick ? Math.max(24, (book.part ?? 1 / 8) * THICKNESS) : 30}px` } as CSSProperties
+          return (
+            <Mark
+              key={book.work.work_id}
+              className="pile-row"
+              style={row}
+              told={used ? told(book) : [count(book.work.passages ?? 0, 'passage'), short(book.work), ...(book.part ? [`${percent(book.part)} du corpus`] : [])]}
+            >
+              <p className="pile-title"><cite>{short(book.work)}</cite> <span>{book.work.year}</span></p>
+              {used ? (
+                <>
+                  <span className="pile-n">{number(read.n)}</span>
+                  <span className="pile-n is-cited">{cites && number(cited.n)}</span>
+                  {compared ? (
                     <span className="pile-shelf">
                       <span className="pile-lack" />
-                      <span className="pile-book" style={{ width: `${(100 * ratio!) / longest}%` }} />
+                      <span className="pile-book" style={{ width: `${(100 * read.ratio!) / longest}%` }}>
+                        {cited.n > 0 && <span className="pile-cited" style={{ width: `${100 * citedOf(book)}%` }} />}
+                      </span>
                     </span>
                   ) : (
-                    <span className="pile-units">{totals[stage] < ENOUGH && Array.from({ length: n }, (_, i) => <i key={i} />)}</span>
+                    <span className="pile-units">
+                      {totals.read <= 400 && Array.from({ length: read.n }, (_, i) => <i key={i} className={i < cited.n ? 'pile-cited' : 'pile-book'} />)}
+                    </span>
                   )}
-                </Mark>
-              )
-            }) : (
-              <Mark told={[count(book.work.passages ?? 0, 'passage'), short(book.work), ...(book.part ? [`${percent(book.part)} du corpus`] : [])]} className="pile-cell">
-                <span className="pile-n">{measured ? percent(book.part!) : ''}</span>
-                <span className="pile-shelf"><span className="pile-book" style={{ width: '100%' }} /></span>
-              </Mark>
-            )}
-          </div>
-        ))}
+                </>
+              ) : (
+                <>
+                  <span className="pile-n">{measured ? percent(book.part!) : ''}</span>
+                  <span className="pile-shelf"><span className="pile-book" style={{ width: '100%' }} /></span>
+                </>
+              )}
+            </Mark>
+          )
+        })}
         {used && (
           <div className="pile-row pile-feet">
-            <span />
-            {STAGES.map((stage) => (
-              <p key={stage}>
-                {unrecorded[stage] ?? (
-                  <>
-                    <strong>{number(totals[stage])}</strong> en tout.{' '}
-                    {!enough(stage) && measured && (totals[stage] ? `Moins de ${ENOUGH} : trop peu pour comparer au corpus.` : '')}
-                  </>
-                )}
-              </p>
-            ))}
+            <p>En tout</p>
+            <strong className="pile-n">{number(totals.read)}</strong>
+            <strong className="pile-n">{cites && number(totals.cited)}</strong>
           </div>
         )}
       </Marks>
       {compared && (
         <figcaption className="pile-legend">
-          <span><i className="pile-line" /> le trait : le livre occupe la même place ici que dans le corpus</span>
-          <span><i className="pile-lack" /> en deçà : ce qui manque pour l’atteindre</span>
-          <span><i className="pile-book" /> au-delà : le livre sert plus que sa part</span>
+          <span><i className="pile-line" /> trait plein : le livre est lu autant que sa part du corpus</span>
+          {enough.cited && <span><i className="pile-line is-cited" /> pointillé : il est cité autant que sa part</span>}
+          <span><i className="pile-lack" /> ce qui manque pour atteindre le trait plein</span>
         </figcaption>
       )}
       {!measured && <figcaption className="pile-legend">Le texte préparé des livres est introuvable : leur part du corpus n’est pas connue, seuls les nombres sont donnés.</figcaption>}
+      {used && measured && !compared && (
+        <figcaption className="pile-legend">Les livres seront comparés à leur part du corpus à partir de {ENOUGH.inquiries} enquêtes et de {ENOUGH.passages} passages lus.</figcaption>
+      )}
       {used && (
         <Numbers
-          heads={['Livre', 'Passages dans le corpus', ...STAGES.flatMap((s) => (enough(s) ? [NAMES[s].title, `${NAMES[s].title}, fois sa part`] : [NAMES[s].title]))]}
-          rows={all.map((b) => [
-            <><cite>{short(b.work)}</cite> <small>{b.work.year}</small></>,
-            b.part === null ? 'non mesuré' : <>{number(b.work.passages!)} <small>{percent(b.part)}</small></>,
-            ...STAGES.flatMap((s): ReactNode[] => {
-              const { n, share, ratio } = b.stages[s]
-              if (unrecorded[s]) return ['non enregistré']
-              return enough(s) ? [<>{number(n)} <small>{percent(share)}</small></>, times(ratio!)] : [n]
-            }),
+          heads={[
+            'Livre', 'Passages dans le corpus',
+            'Lus', ...(enough.read ? ['Lus, fois sa part'] : []),
+            'dont rouverts un à un',
+            'dont cités', ...(enough.cited ? ['Cités, fois sa part'] : []),
+          ]}
+          rows={all.map(({ work, part, stages: { read, cited } }) => [
+            <><cite>{short(work)}</cite> <small>{work.year}</small></>,
+            part === null ? 'non mesuré' : <>{number(work.passages!)} <small>{percent(part)}</small></>,
+            ...(enough.read ? [<>{number(read.n)} <small>{percent(read.share)}</small></>, times(read.ratio!)] : [read.n]),
+            work.opened,
+            ...(!cites ? ['non enregistré'] : enough.cited ? [<>{number(cited.n)} <small>{percent(cited.share)}</small></>, times(cited.ratio!)] : [cited.n]),
           ])}
         />
       )}

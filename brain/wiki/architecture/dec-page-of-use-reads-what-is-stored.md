@@ -3,7 +3,7 @@ id: dec-page-of-use-reads-what-is-stored
 type: decision
 title: The page of use reads what is already stored
 summary: 'Page /suivi: one read-only route counts conversations and traces; what was not recorded is said
-  so; shares only from 50 passages.'
+  so; books compared from 10 inquiries and 50 passages.'
 status: proposed
 created: &id001 2026-12-28
 updated: *id001
@@ -26,8 +26,9 @@ The user asked on 2026-12-28 for a local page showing how the tool is used (task
 - Only the inquiries of a conversation kept are counted (user, 2026-12-28): 22 of the 27 traces were made outside the chat, mostly trials, and weighed on every figure. Replays are left out too. Deleting a conversation takes its inquiries off the page.
 - The word « enquête » stays (user, 2026-12-28), defined once in frontend/src/inquiry/model.ts (`INQUIRY`) and shown on the page and in the guide.
 - Tools, works and trees come from the traces, so from the inquiries alone. Cost and time come from the messages.
-- A passage counts once per inquiry and per stage (found by `search`, read by `read_span`, cited in the final answer). The part of a work in the corpus is its share of the passages, not of the words.
-- Books drawn as a pile: thickness is the part of the corpus, length is how many times that part, so the area is the share of the passages. Under 50 passages: one square per passage, no share.
+- A passage counts once per inquiry, as read (its text was given to the agent, by `search` or `read_span`) and as cited. Cited passages are not a subset of those opened by `read_span` (23 of 147 on the 27 traces), but all are among those read in this sense. The part of a work in the corpus is its share of the passages, not of the words.
+- Books drawn as one pile (user, 2026-12-28): thickness is the part of the corpus, length is how many times that part, so the area is the share of the passages read, and its blue part the passages cited. Under 10 inquiries (user, 2026-12-28) or 50 passages: one square per passage, no share; a few inquiries tell what was asked, not what the agent does.
+- The reader chooses the period of every figure (user, 2026-12-28), kept in the address of the page.
 - Time of a tool: median, and P95 (nearest rank) from 20 timed calls, asked by the user on 2026-12-28; under 20 it would only be the slowest call.
 - What was not recorded (citations and verdicts of the first traces, cost of a stopped agent) is counted apart, never as zero.
 - A message keeps the id of the last inquiry of its thread: it tells an inquiry only while that one has no answer.

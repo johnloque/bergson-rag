@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -11,13 +11,13 @@ import { WORKS } from '../lib/works'
 afterEach(() => vi.restoreAllMocks())
 
 const PASSAGES = [172, 286, 216, 436, 230, 276, 237, 311]
-const works = (use: Partial<Record<'found' | 'read' | 'cited', number[]>> = {}): Monitoring['works'] =>
+const works = (use: Partial<Record<'read' | 'opened' | 'cited', number[]>> = {}): Monitoring['works'] =>
   WORKS.map((w, i) => ({
     work_id: w.id, title: w.title, year: w.year, passages: PASSAGES[i],
-    found: use.found?.[i] ?? 0, read: use.read?.[i] ?? 0, cited: use.cited?.[i] ?? 0,
+    read: use.read?.[i] ?? 0, opened: use.opened?.[i] ?? 0, cited: use.cited?.[i] ?? 0,
   }))
 const EMPTY: Monitoring = {
-  today: '2026-03-10', activity: [], inquiries: 0, inquiries_with_citations: 0, unreadable_traces: 0,
+  today: '2026-03-10', first_day: null, activity: [], inquiries: 0, inquiries_with_citations: 0, unreadable_traces: 0,
   works: works(), tools: [],
   trees: { shapes: [], types: {}, untyped: 0, counter_checks: 0, trees_with_counter_check: 0, starts: {}, starts_unrecorded: 0, verdicts: {}, verdicts_unrecorded: 0 },
   answers: [], replays: 0,
@@ -27,10 +27,10 @@ const answer = (more: Partial<AnswerUse> = {}): AnswerUse => ({
   conversation_id: 3, at: '2026-03-09T10:00:00Z', inquiry: true, status: 'complete', problem: null, cost: 1.2, seconds: 130, ...more,
 })
 const FULL: Monitoring = {
-  ...EMPTY,
+  ...EMPTY, first_day: '2026-03-08',
   activity: [{ day: '2026-03-08', conversations: 1, messages: 2, inquiries: 0 }, { day: '2026-03-09', conversations: 1, messages: 1, inquiries: 3 }],
-  inquiries: 3, inquiries_with_citations: 2,
-  works: works({ found: [40, 40, 2, 50, 30, 60, 30, 40], read: [1, 0, 0, 2, 0, 0, 0, 0], cited: [10, 10, 0, 12, 8, 20, 8, 10] }),
+  inquiries: 12, inquiries_with_citations: 11,
+  works: works({ read: [40, 40, 2, 50, 30, 60, 30, 40], opened: [1, 0, 0, 2, 0, 0, 0, 0], cited: [10, 10, 0, 12, 8, 20, 8, 10] }),
   tools: [{ tool: 'search', calls: 20, failed: 2, timed: 18, median_ms: 3200, p95_ms: null }, { tool: 'read_span', calls: 3, failed: 0, timed: 0, median_ms: null, p95_ms: null }, { tool: 'cooccurrence', calls: 40, failed: 0, timed: 40, median_ms: 11, p95_ms: 4100 }],
   trees: {
     shapes: [{ questions: 4, depth: 1 }, { questions: 6, depth: 2 }], types: { 2: 5, 5: 3 }, untyped: 0, counter_checks: 2, trees_with_counter_check: 1,
@@ -40,9 +40,9 @@ const FULL: Monitoring = {
   outcomes: { finished: 2, interrupted: 0, failed: 0, running: 0, unfinished: 1 },
 }
 
-function open(figures: Monitoring | (() => Response)) {
+function open(figures: Monitoring | ((url: string) => Response)) {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
-    !String(url).endsWith('/monitoring') ? Response.json({ conversations: [] }) : typeof figures === 'function' ? figures() : Response.json(figures),
+    !String(url).includes('/monitoring') ? Response.json({ conversations: [] }) : typeof figures === 'function' ? figures(String(url)) : Response.json(figures),
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retryDelay: 1 } } })}>
@@ -72,21 +72,49 @@ describe('the page of use', () => {
     const page = await text('L’agent néglige-t-il des livres ?')
     expect(page).toContain('Le plus en retrait est Le rire : aucun passage cité sur 78, alors qu’il fait 10 % du corpus.')
     expect(page).toContain('Le plus sollicité est Durée et simultanéité : 26 % des passages cités, pour 13 % du corpus.')
-    expect(page).toContain('Les citations viennent de 2 enquêtes ; une autre, ancienne ou sans réponse finale, n’en a pas enregistré.')
+    expect(page).toContain('Les citations viennent de 11 enquêtes ; une autre, ancienne ou sans réponse finale, n’en a pas enregistré.')
   })
 
-  it('gives numbers and no share when the passages are few', async () => {
+  it('draws the passages cited among those read', async () => {
     open(FULL)
-    expect(await text('L’agent néglige-t-il des livres ?')).toContain('3 en tout. Moins de 50 : trop peu pour comparer au corpus.')
-    const read = screen.getByRole('img', { name: /2 passages lus/ })
-    expect(read).toHaveAccessibleName('2 passages lus, L\'Évolution créatrice')
-    expect(read.querySelectorAll('.pile-units i')).toHaveLength(2)
+    await text('L’agent néglige-t-il des livres ?')
+    const book = screen.getByRole('img', { name: /Durée et simultanéité/ })
+    expect(book.getAttribute('aria-label')!.replace(/\s/g, ' ')).toBe('60 passages lus, 1,6 fois sa part, dont 20 cités, 2,0 fois sa part, Durée et simultanéité, 13 % du corpus')
+    expect(book.querySelector<HTMLElement>('.pile-book > .pile-cited')!.style.width).toMatch(/^33\.3/)
+  })
+
+  it('gives numbers and no share under ten inquiries, whatever the passages', async () => {
+    open({ ...FULL, inquiries: 9, inquiries_with_citations: 9 })
+    const page = await text('L’agent néglige-t-il des livres ?')
+    expect(page).toContain('Trop peu d’enquêtes pour le dire sur cette période')
+    expect(page).toContain('à partir de 10 enquêtes et de 50 passages lus')
+    const book = screen.getByRole('img', { name: /Durée et simultanéité/ })
+    expect(book).toHaveAccessibleName('60 passages lus, dont 20 cités, Durée et simultanéité')
+    expect([book.querySelectorAll('.pile-units i').length, book.querySelectorAll('.pile-units .pile-cited').length]).toEqual([60, 20])
   })
 
   it('says that citations were not recorded, and never shows them as zeros', async () => {
-    open({ ...FULL, inquiries_with_citations: 0, works: works({ found: [9, 9, 9, 9, 9, 9, 9, 9] }) })
-    expect(await text('L’agent néglige-t-il des livres ?')).toContain('Non enregistré : ces enquêtes n’ont pas gardé leurs citations.')
-    expect(screen.queryByRole('img', { name: /passages? cité/ })).not.toBeInTheDocument()
+    open({ ...FULL, inquiries_with_citations: 0, works: works({ read: [9, 9, 9, 9, 9, 9, 9, 9] }) })
+    expect(await text('L’agent néglige-t-il des livres ?')).toContain('Citations non enregistrées pour ces enquêtes.')
+    expect(screen.queryByRole('img', { name: /cité/ })).not.toBeInTheDocument()
+  })
+
+  it('asks for the figures of a period, and keeps the way back when it is empty', async () => {
+    const asked: string[] = []
+    open((url) => {
+      asked.push(url.split('/monitoring')[1])
+      return Response.json(url.includes('since') ? { ...EMPTY, first_day: '2026-03-08' } : FULL)
+    })
+    await text('Au fil du temps')
+    expect(screen.getByLabelText('du')).toHaveValue('2026-03-08')
+    expect(screen.getByRole('button', { name: 'Depuis le début' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: '7 derniers jours' }))
+    expect(await screen.findByText(/Rien sur cette période/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('au'), { target: { value: '2026-03-09' } })
+    await waitFor(() => expect(asked.at(-1)).toBe('?since=2026-03-04&until=2026-03-09'))
+    await userEvent.click(screen.getByRole('button', { name: 'Depuis le début' }))
+    expect(await screen.findByText('Au fil du temps')).toBeInTheDocument()
+    expect(asked[0]).toBe('')
   })
 
   it('tells apart what was not recorded in the tools, the trees and the costs', async () => {
@@ -131,7 +159,7 @@ describe('the page of use', () => {
     marks[0].focus()
     await user.keyboard('{ArrowRight}')
     expect(marks[1]).toHaveFocus()
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('1 passage lu')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('40 passages lus')
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })

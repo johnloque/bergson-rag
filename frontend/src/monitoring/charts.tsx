@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import type { AnswerUse, DayActivity } from '../api/types'
+import type { AnswerUse, Bounds, DayActivity } from '../api/types'
 import { count, longDate, median, number, periods, sum, ticks } from './figures'
 import { Mark, Marks, Numbers } from './Marks'
 
@@ -14,8 +14,8 @@ const STEPS = { day: 'jour', week: 'semaine', month: 'mois' }
 const NOTHING = { day: 'rien ce jour-là', week: 'rien cette semaine-là', month: 'rien ce mois-là' }
 
 /** Three rows of columns on one line of time, each at its own scale: its highest column is labelled. */
-export function Activity({ activity, today }: { activity: DayActivity[]; today: string }) {
-  const { step, periods: all } = periods(activity, today)
+export function Activity({ activity, today, bounds }: { activity: DayActivity[]; today: string; bounds: Bounds }) {
+  const { step, periods: all } = periods(activity, today, bounds)
   const highest = Object.fromEntries(LANES.map(({ key }) => [key, Math.max(1, ...all.map((p) => p[key]))]))
   const every = Math.ceil(all.length / 6)
   return (

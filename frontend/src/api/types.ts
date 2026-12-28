@@ -19,8 +19,9 @@ export interface WorkUse {
   year: number
   /** Null when the prepared corpus is not there to be counted. */
   passages: number | null
-  found: number
+  /** Given to the agent to read, by a search or on their own. The two others are among them. */
   read: number
+  opened: number
   cited: number
 }
 export interface ToolUse { tool: string; calls: number; failed: number; timed: number; median_ms: number | null; p95_ms: number | null }
@@ -37,9 +38,14 @@ export interface AnswerUse {
   seconds: number | null
 }
 
+/** The first and the last day asked for, both included. */
+export interface Bounds { since?: string; until?: string }
+
 /** The use of the tool on this computer; what was not recorded is counted apart. */
 export interface Monitoring {
   today: string
+  /** Of all that is kept, whatever the period asked. */
+  first_day: string | null
   activity: DayActivity[]
   inquiries: number
   inquiries_with_citations: number

@@ -1,12 +1,15 @@
 // The arithmetic and the wording of the figures of /suivi. Pure functions.
 
-import type { DayActivity, Monitoring, WorkUse } from '../api/types'
+import type { Bounds, DayActivity, Monitoring, WorkUse } from '../api/types'
 
-/** Under this number of passages a share says little: the smallest book would be expected four times. */
-export const ENOUGH = 50
+/** Under these numbers the books are not compared. A share of a few passages says little, and a few
+ * inquiries tell what was asked, not what the agent does. */
+export const ENOUGH = { passages: 50, inquiries: 10 }
 
-export const STAGES = ['found', 'read', 'cited'] as const
+export const STAGES = ['read', 'cited'] as const
 export type Stage = (typeof STAGES)[number]
+/** The inquiries that recorded each stage. */
+export type Led = Record<Stage, number>
 
 export const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 
@@ -45,31 +48,33 @@ export interface Book {
   stages: Record<Stage, { n: number; share: number; ratio: number | null }>
 }
 
-/** Each book against its part of the corpus, and the passages of each stage. */
-export function books(works: WorkUse[]): { books: Book[]; totals: Record<Stage, number> } {
+/** Each book against its part of the corpus, the passages of each stage, and whether they are enough
+ * to compare. */
+export function books(works: WorkUse[], led: Led): { books: Book[]; totals: Record<Stage, number>; enough: Record<Stage, boolean> } {
   const measured = works.every((w) => w.passages !== null)
   const corpus = sum(works.map((w) => w.passages ?? 0))
-  const totals = { found: 0, read: 0, cited: 0 }
-  for (const stage of STAGES) totals[stage] = sum(works.map((w) => w[stage]))
+  const totals = { read: sum(works.map((w) => w.read)), cited: sum(works.map((w) => w.cited)) }
+  const enough = (stage: Stage) => measured && totals[stage] >= ENOUGH.passages && led[stage] >= ENOUGH.inquiries
   return {
     totals,
+    enough: { read: enough('read'), cited: enough('cited') },
     books: works.map((work) => {
       const part = measured && corpus ? work.passages! / corpus : null
       const at = (stage: Stage) => {
         const share = totals[stage] ? work[stage] / totals[stage] : 0
         return { n: work[stage], share, ratio: part && totals[stage] ? share / part : null }
       }
-      return { work, part, stages: { found: at('found'), read: at('read'), cited: at('cited') } }
+      return { work, part, stages: { read: at('read'), cited: at('cited') } }
     }),
   }
 }
 
-/** The books most behind and most ahead of their part, at the latest stage with enough passages. A
- * book within a third of its part is not worth a remark. */
-export function gaps(works: WorkUse[]): { stage: Stage; total: number; behind: Book | null; ahead: Book | null } | null {
-  const { books: all, totals } = books(works)
-  const stage = (['cited', 'found'] as const).find((s) => totals[s] >= ENOUGH)
-  if (!stage || all.some((b) => b.part === null)) return null
+/** The books most behind and most ahead of their part, among the passages cited if they are enough,
+ * else among those read. A book within a third of its part is not worth a remark. */
+export function gaps(works: WorkUse[], led: Led): { stage: Stage; total: number; behind: Book | null; ahead: Book | null } | null {
+  const { books: all, totals, enough } = books(works, led)
+  const stage = (['cited', 'read'] as const).find((s) => enough[s])
+  if (!stage) return null
   const ranked = [...all].sort((a, b) => a.stages[stage].ratio! - b.stages[stage].ratio!)
   const [last, first] = [ranked[0], ranked[ranked.length - 1]]
   return {
@@ -106,13 +111,14 @@ function next(date: Date, step: Step): Date {
   return after
 }
 
-/** One column a day, up to today; weeks, then months, when the days would be too many to read. */
-export function periods(activity: DayActivity[], today: string): { step: Step; periods: Period[] } {
-  const end = dayOf(today)
+/** One column a day, from the first day asked to the last, or up to today; weeks, then months, when
+ * the days would be too many to read. */
+export function periods(activity: DayActivity[], today: string, { since, until }: Bounds = {}): { step: Step; periods: Period[] } {
+  const end = dayOf(until && until < today ? until : today)
   const earliest = new Date(end)
   earliest.setDate(earliest.getDate() - SHORTEST + 1)
   const first = activity.length ? dayOf(activity[0].day) : end
-  const from = first < earliest ? first : earliest
+  const from = since ? dayOf(since) : first < earliest ? first : earliest
   const days = Math.round((end.getTime() - from.getTime()) / 86_400_000) + 1
   const step: Step = days <= LONGEST ? 'day' : days <= LONGEST * 7 ? 'week' : 'month'
   const out: Period[] = []
@@ -137,4 +143,17 @@ export function ticks(max: number, steps: number[]): number[] {
   return Array.from({ length: Math.max(1, Math.ceil(max / step)) + 1 }, (_, i) => i * step)
 }
 
-export const isEmpty = (m: Monitoring) => !m.activity.length && !m.inquiries && !m.unreadable_traces
+/** Nothing kept at all, whatever the period. */
+export const isEmpty = (m: Monitoring) => m.first_day === null
+
+const written = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+/** The first of the `days` days that end today. */
+export function daysBefore(today: string, days: number): string {
+  const date = dayOf(today)
+  date.setDate(date.getDate() - days + 1)
+  return written(date)
+}
+/** A day written in an address, if it is one. */
+export function dayIn(text: string | null): string | undefined {
+  return text && /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(dayOf(text).getTime()) && written(dayOf(text)) === text ? text : undefined
+}

@@ -79,14 +79,15 @@ class DayActivity(BaseModel):
 
 class WorkUse(BaseModel):
     """Passages of one work, each counted once per inquiry. `passages` is what the work holds, null
-    when the prepared corpus is not there to be counted."""
+    when the prepared corpus is not there to be counted. `read`: the text was given to the agent, by
+    a search or on its own; `opened` (`read_span`) and `cited` are among them."""
 
     work_id: str
     title: str
     year: int
     passages: int | None
-    found: int = 0
     read: int = 0
+    opened: int = 0
     cited: int = 0
 
 
@@ -145,6 +146,7 @@ class MonitoringResponse(BaseModel):
     """The use of the tool on this computer, read from the conversations and the traces."""
 
     today: date
+    first_day: date | None = Field(description="Of all that is kept, whatever the period asked")
     activity: list[DayActivity] = Field(description="Only the days when something happened")
     inquiries: int = Field(description="Those of the conversations kept, replays left out")
     inquiries_with_citations: int = Field(description="Whose trace keeps the citations")

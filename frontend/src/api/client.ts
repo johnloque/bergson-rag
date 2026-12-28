@@ -1,5 +1,5 @@
 import type { Analysed, Analysis, Inquiry, PassageText } from '../inquiry'
-import type { ConversationListResponse, ConversationSummaryOut, Monitoring } from './types'
+import type { Bounds, ConversationListResponse, ConversationSummaryOut, Monitoring } from './types'
 
 // Same origin the backend's CORS middleware allows (src/api/main.py,
 // FRONTEND_DEV_ORIGIN's counterpart) — overridable for a non-default API host.
@@ -47,7 +47,10 @@ export const api = {
   analyseTerm: (analysis: Analysis, term: string) =>
     request<Analysed>(`/lexicon/${analysis}?term=${encodeURIComponent(term)}`),
 
-  getMonitoring: () => request<Monitoring>('/monitoring'),
+  getMonitoring: ({ since, until }: Bounds) => {
+    const asked = new URLSearchParams({ ...(since && { since }), ...(until && { until }) }).toString()
+    return request<Monitoring>(`/monitoring${asked && `?${asked}`}`)
+  },
 
   listConversations: () => request<ConversationListResponse>('/conversations'),
 

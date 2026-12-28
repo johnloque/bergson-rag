@@ -1,14 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
-import type { AnswerUse, Monitoring as Figures } from '../api/types'
+import type { AnswerUse, Bounds, Monitoring as Figures } from '../api/types'
 import { LEXICAL_TOOLS, QUESTION_TYPES, VERDICTS, INQUIRY } from '../inquiry/model'
 import { toolName } from '../inquiry/tools'
 import { WORKS } from '../lib/works'
 import { BookPile } from '../monitoring/BookPile'
 import { Activity, DOTS, Split, Spread, TreeShapes } from '../monitoring/charts'
 import {
-  books, count, dayOf, dollars, duration, gaps, isEmpty, longDate, median, milliseconds, number, percent, sum, type Book,
+  books, count, dayIn, dayOf, daysBefore, dollars, duration, gaps, isEmpty, longDate, median, milliseconds, number, percent, sum, type Book,
 } from '../monitoring/figures'
 import { Mark, Marks } from '../monitoring/Marks'
 import '../inquiry/inquiry.css'
@@ -17,32 +17,71 @@ import '../monitoring/monitoring.css'
 /** How the tool is used on this computer. Every figure says what it counts, and what was not recorded
  * is said so. */
 export function Monitoring() {
-  const { data, isPending, refetch, isFetching } = useQuery({ queryKey: ['monitoring'], queryFn: api.getMonitoring, retry: 1 })
+  const [params, setParams] = useSearchParams()
+  const bounds: Bounds = { since: dayIn(params.get('du')), until: dayIn(params.get('au')) }
+  const { data, isError, refetch, isFetching, isPlaceholderData } = useQuery({
+    queryKey: ['monitoring', bounds.since, bounds.until],
+    queryFn: () => api.getMonitoring(bounds),
+    placeholderData: keepPreviousData, // the figures stay in place while those of another period come
+    retry: 1,
+  })
+  const choose = ({ since, until }: Bounds) =>
+    setParams({ ...(since && { du: since }), ...(until && { au: until }) }, { replace: true })
   return (
     <article className="inq suivi">
       <h1>Ce que vous avez demandé, et où l’agent a cherché</h1>
-      {data ? <Loaded data={data} /> : isPending ? (
-        <p role="status" className="suivi-lead">Lecture des conversations et des enquêtes…</p>
-      ) : (
+      {data && !isEmpty(data) && <When data={data} bounds={bounds} choose={choose} />}
+      {isError ? (
         <div role="alert">
           <p className="suivi-lead">Les chiffres n’ont pas pu être lus.</p>
           <p>Vérifiez que l’outil est lancé, puis réessayez. Vos conversations et vos enquêtes ne sont pas touchées.</p>
           <button type="button" className="inq-action" disabled={isFetching} onClick={() => void refetch()}>Réessayer</button>
         </div>
+      ) : data ? (
+        <div className="suivi-figures" aria-busy={isPlaceholderData}><Loaded data={data} bounds={bounds} /></div>
+      ) : (
+        <p role="status" className="suivi-lead">Lecture des conversations et des enquêtes…</p>
       )}
     </article>
   )
 }
 
-function Loaded({ data }: { data: Figures }) {
+const SPANS = [
+  { name: 'Depuis le début', days: 0 },
+  { name: '7 derniers jours', days: 7 },
+  { name: '30 derniers jours', days: 30 },
+  { name: '12 derniers mois', days: 365 },
+]
+
+/** The period of every figure of the page, kept in its address. */
+function When({ data, bounds: { since, until }, choose }: { data: Figures; bounds: Bounds; choose: (bounds: Bounds) => void }) {
+  return (
+    <fieldset className="when">
+      <legend className="sr-only">Période</legend>
+      <div className="when-spans">
+        {SPANS.map(({ name, days }) => {
+          const from = days ? daysBefore(data.today, days) : undefined
+          return <button key={name} type="button" aria-pressed={since === from && !until} onClick={() => choose({ since: from })}>{name}</button>
+        })}
+      </div>
+      <label>du <input type="date" value={since ?? data.first_day ?? ''} max={until ?? data.today} onChange={(e) => choose({ since: dayIn(e.target.value), until })} /></label>
+      <label>au <input type="date" value={until ?? data.today} min={since ?? data.first_day ?? undefined} max={data.today} onChange={(e) => choose({ since, until: dayIn(e.target.value) })} /></label>
+    </fieldset>
+  )
+}
+
+const ledOf = (data: Figures) => ({ read: data.inquiries, cited: data.inquiries_with_citations })
+
+function Loaded({ data, bounds }: { data: Figures; bounds: Bounds }) {
   if (isEmpty(data)) return <Nothing data={data} />
+  if (!data.activity.length && !data.unreadable_traces) return <p className="suivi-lead">Rien sur cette période. Choisissez-en une autre pour retrouver vos conversations.</p>
   return (
     <>
-      <Lead data={data} />
+      <Lead data={data} bounds={bounds} />
       <Works data={data} />
       <section>
         <h2>Au fil du temps</h2>
-        <Activity activity={data.activity} today={data.today} />
+        <Activity activity={data.activity} today={data.today} bounds={bounds} />
         <p className="inq-small">Une conversation supprimée n’est plus comptée, ni ses enquêtes.</p>
       </section>
       <Tools data={data} />
@@ -65,20 +104,21 @@ function Nothing({ data }: { data: Figures }) {
       <p className="suivi-lead">Rien encore. Après votre première enquête, cette page montrera dans quels livres l’agent a cherché, lesquels il a cités et lesquels il a laissés de côté.</p>
       <p><Link to="/new" className="inq-link">Poser une première question</Link></p>
       <h2>Les huit livres où il cherchera</h2>
-      <BookPile works={data.works} unrecorded={{}} />
+      <BookPile works={data.works} led={ledOf(data)} />
       <Private />
     </>
   )
 }
 
-function Lead({ data }: { data: Figures }) {
-  const { totals } = books(data.works)
+function Lead({ data, bounds: { since, until } }: { data: Figures; bounds: Bounds }) {
+  const { totals } = books(data.works, ledOf(data))
+  const from = longDate(dayOf(since ?? data.first_day!))
   const conversations = sum(data.activity.map((d) => d.conversations))
   const messages = sum(data.activity.map((d) => d.messages))
   return (
     <>
       <p className="suivi-lead">
-        {data.activity.length > 0 && <>Depuis le {longDate(dayOf(data.activity[0].day))}, </>}
+        {until ? <>Du {from} au {longDate(dayOf(until))}, </> : <>Depuis le {from}, </>}
         {conversations > 0 && <>vous avez ouvert {count(conversations, 'conversation')} et envoyé {count(messages, 'message')}, et </>}
         {data.inquiries
           ? <>l’agent a mené {count(data.inquiries, 'enquête')}{data.inquiries_with_citations > 0 && totals.cited > 0 && <> et cité {count(totals.cited, 'passage')}</>}.</>
@@ -96,14 +136,14 @@ function Lead({ data }: { data: Figures }) {
 const title = (book: Book) => <cite>{WORKS.find((w) => w.id === book.work.work_id)?.short ?? book.work.title}</cite>
 
 function Works({ data }: { data: Figures }) {
-  const found = gaps(data.works)
+  const found = gaps(data.works, ledOf(data))
   const missing = data.inquiries - data.inquiries_with_citations
-  const word = found?.stage === 'cited' ? 'cité' : 'trouvé'
+  const word = found?.stage === 'cited' ? 'cité' : 'lu'
   return (
     <section>
       <h2>L’agent néglige-t-il des livres ?</h2>
       {!data.inquiries && <p>Aucune enquête encore : voici seulement les huit livres. Les réponses directes n’enregistrent pas les passages lus.</p>}
-      {data.inquiries > 0 && !found && <p>Trop tôt pour le dire : voici le nombre de passages de chaque livre.</p>}
+      {data.inquiries > 0 && !found && <p>Trop peu d’enquêtes pour le dire sur cette période : voici le nombre de passages de chaque livre.</p>}
       {found && (
         <p>
           {found.behind && (
@@ -119,10 +159,10 @@ function Works({ data }: { data: Figures }) {
           {!found.behind && !found.ahead && <>Aucun livre ne s’écarte nettement de sa part du corpus parmi les passages {word}s.</>}
         </p>
       )}
-      <BookPile works={data.works} unrecorded={data.inquiries && !data.inquiries_with_citations ? { cited: 'Non enregistré : ces enquêtes n’ont pas gardé leurs citations.' } : {}} />
+      <BookPile works={data.works} led={ledOf(data)} />
       {data.inquiries > 0 && (
         <p className="inq-small">
-          Dans les enquêtes seulement ; un passage compte une fois par enquête. Une recherche rend déjà des passages entiers : l’agent peut en citer sans les rouvrir.{' '}
+          Dans les enquêtes seulement ; un passage compte une fois par enquête.{' '}
           {missing > 0 && data.inquiries_with_citations > 0 && <>Les citations viennent de {count(data.inquiries_with_citations, 'enquête')} ; {missing > 1 ? `les ${number(missing)} autres, anciennes ou sans réponse finale, n’en ont` : 'une autre, ancienne ou sans réponse finale, n’en a'} pas enregistré.{' '}</>}
           Un écart n’est pas toujours un défaut : une question sur un seul livre suffit à le creuser.
         </p>

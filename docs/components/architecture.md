@@ -176,13 +176,15 @@ is known. The sources repeat titles, dates, editions, facsimiles and lengths in 
 request from the conversations and the traces; nothing is written, no model, no Qdrant.
 
 - **From the traces of the conversations kept**, so from their inquiries alone (a trace made outside the chat, or replayed, is not
-  counted, nor one whose conversation was deleted): calls, median and 95th percentile of the time by tool (from 20 calls); passages found, read and cited by work,
-  each once per inquiry, against the share of the work in the passages of the corpus; shape, types, starting points and
+  counted, nor one whose conversation was deleted): calls, median and 95th percentile of the time by tool (from 20 calls); passages read and cited by work,
+  each once per inquiry (read: the text was given to the agent, by `search` or `read_span`; every passage cited is among them), against the share of the work in the passages of the corpus; shape, types, starting points and
   verdicts of the question trees.
 - **From the messages**, so from the chat alone: cost and time of each answer (an answer split by remarks is one), and how
   it ended. A message keeps the id of the last inquiry of its thread, and tells it only while it has no answer.
 - **Not recorded is not zero**: citations and verdicts of the first traces, cost of a stopped agent, traces that cannot be
-  read are counted apart. Under 50 passages the page gives numbers and no share.
+  read are counted apart. The page compares the books from 10 inquiries and 50 passages; before, numbers and no share.
+- **Period**: `since` and `until`, both days included, narrow every figure; an inquiry is dated by its answer. The page keeps
+  them in its address (`?du=…&au=…`).
 - The charts are plain HTML, with no library: one stop of the Tab key per chart, then the arrows; the figures the charts do
   not print also stand in a table.
 

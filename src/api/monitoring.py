@@ -79,7 +79,6 @@ class TraceFacts:
     """What is counted of one trace."""
 
     trace_id: str
-    day: date
     finished: bool
     answered: bool
     passages: dict[str, set[str]]  # by stage
@@ -110,6 +109,11 @@ def facts_of(trace: dict) -> TraceFacts:
     calls = trace["calls"]
     answered = [c for c in calls if not c.get("failed")]
     citations = (trace.get("answer") or {}).get("citations")
+    found, opened = (
+        {p for c in answered if c["tool"] == tool for p in c["returned"] or ()}
+        for tool in ("search", "read_span")
+    )
+    cited = {c["passage"] for c in citations or ()}
     below = [q for q in trace["questions"] if q.get("parent")]
     asked = [q for q in below if q.get("kind") != "counter_check"]
     typed = [q["type"] for q in asked if q.get("type")]
@@ -118,14 +122,9 @@ def facts_of(trace: dict) -> TraceFacts:
     verdicts = [v["verdict"] for id, v in view.verdicts(trace).items() if id in supposed]
     return TraceFacts(
         trace_id=trace["trace_id"],
-        day=local_day(datetime.fromisoformat(trace["created"])),
         finished=bool(trace.get("stop")),
         answered=bool(trace.get("answer")),
-        passages={
-            "found": {p for c in answered if c["tool"] == "search" for p in c["returned"] or ()},
-            "read": {p for c in answered if c["tool"] == "read_span" for p in c["returned"] or ()},
-            "cited": {c["passage"] for c in citations or ()},
-        },
+        passages={"read": found | opened | cited, "opened": opened, "cited": cited},
         cites=citations is not None,
         calls=[(c["tool"], bool(c.get("failed")), c.get("ms")) for c in calls],
         shape=TreeShape(questions=len(below), depth=_depth(trace["questions"])),
@@ -221,7 +220,7 @@ def _activity(
 def _works(traces: list[TraceFacts], corpus: dict[str, int]) -> list[WorkUse]:
     met = {
         stage: Counter(parse_passage_id(p).work_id for t in traces for p in t.passages[stage])
-        for stage in ("found", "read", "cited")
+        for stage in ("read", "opened", "cited")
     }
     return [
         WorkUse(
@@ -286,6 +285,8 @@ def _trees(traces: list[TraceFacts]) -> Trees:
 
 @router.get("", response_model=MonitoringResponse)
 def read_monitoring(
+    since: date | None = None,
+    until: date | None = None,
     session: Session = Depends(get_session),
     store: JsonTraceStore = Depends(get_trace_store),
     corpus: dict[str, int] = Depends(get_corpus),
@@ -299,6 +300,14 @@ def read_monitoring(
     opened = [c.created_at for c in session.exec(select(Conversation)) if c.id in threads]
     sent = [r.created_at for rows in threads.values() for r in rows if r.role == "user"]
     answers = [a for id, rows in threads.items() for a in answers_of(rows, id in active)]
+    days = [local_day(at) for at in (*opened, *sent, *(a.at for a in answers))]
+
+    def within(at: datetime) -> bool:
+        day = local_day(at)
+        return (since is None or since <= day) and (until is None or day <= until)
+
+    opened, sent = [at for at in opened if within(at)], [at for at in sent if within(at)]
+    answers = [a for a in answers if within(a.at)]
     live = [a for a in answers if not a.replayed]
     # The other traces were made outside the chat: trials, or an agent the reader runs elsewhere
     told = {id: answer for answer in live for id in answer.trace_ids}
@@ -306,7 +315,8 @@ def read_monitoring(
     ends = Counter(outcome(t, told[t.trace_id]) for t in traces)
     return MonitoringResponse(
         today=datetime.now().date(),
-        activity=_activity(opened, sent, (t.day for t in traces)),
+        first_day=min(days, default=None),
+        activity=_activity(opened, sent, (local_day(told[t.trace_id].at) for t in traces)),
         inquiries=len(traces),
         inquiries_with_citations=sum(t.cites for t in traces),
         unreadable_traces=unreadable,

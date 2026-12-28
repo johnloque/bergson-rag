@@ -4,7 +4,7 @@ temporary folders: no corpus, no Qdrant, no model."""
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -77,18 +77,18 @@ def use(tmp_path):
             for t in traces:
                 (tmp_path / f"{t['trace_id']}.json").write_text(json.dumps(t), encoding="utf-8")
 
-        def thread(self, id, *messages, running=False):
+        def thread(self, id, *messages, running=False, at=AT):
             """Each message: None for one of the user, else (run, status, trace number or None)."""
             if running:
                 active.add(id)
             with Session(engine) as session:
-                session.add(Conversation(id=id, created_at=AT))
+                session.add(Conversation(id=id, created_at=at))
                 for rank, m in enumerate(messages):
                     about, status, n = m or (None, None, None)
                     parts = [{"type": "data", "name": "run", "data": about}] if m else []
                     session.add(ChatMessageRow(
                         conversation_id=id, rank=rank, id=f"{id}-{rank}", status=status,
-                        role="assistant" if m else "user", parts=parts, created_at=AT,
+                        role="assistant" if m else "user", parts=parts, created_at=at,
                         trace_id=n and trace(n)["trace_id"]))  # fmt: skip
                 session.commit()
 
@@ -124,7 +124,7 @@ def ran(**more) -> dict:
 def test_a_first_installation_is_empty(use):
     read = use.read()
     assert (read["activity"], read["inquiries"], read["answers"], read["tools"]) == ([], 0, [], [])
-    assert len(read["works"]) == 8
+    assert (len(read["works"]), read["first_day"]) == (8, None)
 
 
 def test_a_missing_folder_of_traces_is_no_error(use):
@@ -138,10 +138,10 @@ def test_works_count_a_passage_once_per_inquiry(use):
     use.traces(trace(1), trace(2, **OLD))
     use.led(1, 2)
     read = use.read()
-    works = {w["work_id"]: [w[k] for k in ("passages", "found", "read", "cited")]
+    works = {w["work_id"]: [w[k] for k in ("passages", "read", "opened", "cited")]
              for w in read["works"]}  # fmt: skip
     assert works["1896_MM"] == [3, 2, 2, 0]  # found twice in each inquiry
-    assert works["1907_EC"] == [1, 2, 0, 1]
+    assert works["1907_EC"] == [1, 2, 0, 1]  # read in the answer of a search
     assert works["1900_R"] == [None, 0, 0, 0]
     assert (read["inquiries"], read["inquiries_with_citations"]) == (2, 1)
 
@@ -258,6 +258,27 @@ def test_activity_by_day_leaves_out_a_conversation_without_a_message(use):
     assert use.read()["activity"] == [
         {"day": day, "conversations": 1, "messages": 1, "inquiries": 1}
     ]
+
+
+def test_a_period_holds_both_its_days_and_every_figure(use):
+    use.traces(trace(1), trace(2), trace(3))
+    for n in (1, 2, 3):
+        use.thread(n, None, (ran(answered=True), "complete", n), at=AT + timedelta(days=n))
+    first = AT.replace(tzinfo=UTC).astimezone().date()
+    day = [(first + timedelta(days=n)).isoformat() for n in range(6)]
+
+    def read(**asked):
+        got = TestClient(app).get("/monitoring", params=asked).json()
+        assert got["first_day"] == day[1]
+        assert got["inquiries"] == len(got["answers"]) == len(got["activity"])
+        assert got["inquiries"] == got["outcomes"]["finished"]
+        assert sum(t["calls"] for t in got["tools"]) == 4 * got["inquiries"]
+        return [d["day"] for d in got["activity"]]
+
+    assert read() == day[1:4]
+    assert read(since=day[2]) == day[2:4]
+    assert read(since=day[1], until=day[2]) == day[1:3]
+    assert read(since=day[5]) == []
 
 
 def test_reading_writes_nothing(use):

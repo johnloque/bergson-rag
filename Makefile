@@ -1,4 +1,6 @@
-.PHONY: fetch-data build-index build-vectors setup-ml-service mcp mcp-stop run quickstart test-connectivity test-frontend-arg smoke-test
+# For whoever works on the project (docs/README.md); a reader installs with outil.py.
+
+.PHONY: fetch-data build-index build-vectors mcp mcp-stop
 
 # Fetches the paragraph-level XML corpus (scripts/fetch_corpus.sh). First
 # step, no other dependency.
@@ -8,8 +10,7 @@ fetch-data:
 # Sprint 1 ingestion + Sprint 2 indexing, run on the HOST via uv (not
 # inside a container: these scripts need the dev venv's spaCy model, and
 # talk to Qdrant over its published host port, not the internal Docker
-# network). Starts qdrant if it isn't already running; does not touch
-# api/frontend.
+# network). Starts qdrant if it isn't already running.
 build-index:
 	docker compose up -d qdrant
 	uv run python scripts/run_ingestion.py
@@ -26,16 +27,6 @@ build-vectors:
 		&& mv $(FASTTEXT).part $(FASTTEXT); }
 	uv run python scripts/build_vectors.py
 
-# Native ml_service setup (docs/legacy/dockerization.md, feat/native-ml-service) --
-# the fast, default path for dense/sparse embedding and cross-encoder
-# reranking: installs no new software (deps already declared in
-# pyproject.toml), just starts `uvicorn` directly on the host (Metal-
-# accelerated on Apple Silicon) and verifies all three endpoints with real
-# requests. NOT Docker-based -- no service block for this exists in
-# docker-compose.yml. See scripts/setup_ml_service.sh.
-setup-ml-service:
-	./scripts/setup_ml_service.sh
-
 # One MCP server in the background for every Claude Code session (.mcp.json points to it):
 # 6.3 GB once instead of per session. Run it again after a code change or build-index.
 mcp:
@@ -44,40 +35,3 @@ mcp:
 
 mcp-stop:
 	uv run --group mcp python -m scripts.serve_mcp stop
-
-# Brings up qdrant, api, and frontend, building any image that's missing
-# or stale. api talks to native ml_service via ML_SERVICE_URL, which
-# defaults to http://host.docker.internal:8100 (see `make
-# setup-ml-service`, above). api
-# won't actually start serving until qdrant reports healthy, and frontend
-# won't start until api is healthy in turn -- no manual wait needed here.
-run:
-	docker compose up -d --build
-
-# Dependency order actually implemented: fetch-data -> build-index ->
-# setup-ml-service -> run.
-#   - build-index must follow fetch-data: it ingests data/raw/corpus,
-#     which doesn't exist until fetch-data runs.
-#   - build-index must precede a *useful* run: an api container against an
-#     empty Qdrant collection starts and reports healthy fine, it just has
-#     nothing to retrieve.
-#   - setup-ml-service only needs to finish before a real search
-#     -- api's own healthcheck (GET /docs, no model call involved)
-#     starts and reports healthy either way -- but it is ordered before
-#     `run` here so `make quickstart` leaves a
-#     fully working stack with no follow-up step required.
-quickstart: fetch-data build-index setup-ml-service run
-	@echo ""
-	@echo "Stack is up: frontend http://localhost:3000, api http://localhost:8000"
-	@echo "Run 'make smoke-test' to verify the search end to end."
-
-# Sprint 9 test targets (docs/legacy/ROADMAP.md), run against an already-running
-# stack (`make run` or `make quickstart`).
-test-connectivity:
-	./scripts/test_container_connectivity.sh
-
-test-frontend-arg:
-	./scripts/test_frontend_arg.sh
-
-smoke-test:
-	uv run --group mcp python -m scripts.smoke_test

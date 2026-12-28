@@ -10,6 +10,7 @@ collection, the work table (``src/works.py``) and the ingestion are still Bergso
 
 from __future__ import annotations
 
+import os
 import tomllib
 from dataclasses import dataclass
 from functools import cache
@@ -18,6 +19,11 @@ from pathlib import Path
 from src.ids import CORPUS_ID
 
 CORPORA_DIR = Path(__file__).resolve().parent / "corpora"
+# What the ingestion and the lexical index leave; an installation has its own (outil.py)
+PROCESSED = Path(
+    os.environ.get("BERGSON_PROCESSED")
+    or Path(__file__).resolve().parents[1] / "data" / "processed"
+)
 
 
 @dataclass(frozen=True)

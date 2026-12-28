@@ -7,13 +7,17 @@ the conversations, kept in SQLite (`src/api/models.py`, `src/api/db.py`) through
 
 from __future__ import annotations
 
+import mimetypes
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from sqlmodel import Session
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from src.api import persistence
 from src.api.agent import ClaudeCode
@@ -30,19 +34,12 @@ from src.api.schemas import (
 )
 from src.api.traces import router as traces_router
 
-# Sprint 8's frontend (a separate, later branch, docs/legacy/ROADMAP.md) is a Vite
-# dev server on this default port. Always allowed, regardless of
-# CORS_ORIGINS below, so a locally-run `npm run dev` keeps working against
-# either a host-native or a dockerized api.
+# The page is served from here (BERGSON_PAGE), so from the same origin. These are for the page
+# under development, `npm run dev`, on its usual port or on those of CORS_ORIGINS, comma-separated.
 FRONTEND_DEV_ORIGIN = "http://localhost:5173"
-
-# Sprint 9 (docs/legacy/ROADMAP.md): the dockerized frontend is a separate origin
-# (nginx on its own mapped port, e.g. http://localhost:3000) the browser
-# actually loads the app from -- not a container-to-container address, and
-# not knowable at import time the way FRONTEND_DEV_ORIGIN is, since the
-# host port is a docker-compose.yml choice. Comma-separated, additive to
-# FRONTEND_DEV_ORIGIN.
 _EXTRA_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
+# The page already built, set by outil.py
+PAGE_VARIABLE = "BERGSON_PAGE"
 
 
 @asynccontextmanager
@@ -94,3 +91,31 @@ def delete_conversation(conversation_id: int, session: Session = Depends(get_ses
     """With its messages. 404 if `conversation_id` is unknown. An inquiry in progress in it is
     stopped first; its trace stays."""
     persistence.delete_conversation(session, conversation_id)
+
+
+def serve_page(app: FastAPI, folder: Path) -> None:
+    """The built page, on the address of the API. A path that is neither a route above nor a file is
+    one of the page's own (/c/3): it gets the page, which finds its way. Only a browser that asked
+    for this computer by name is answered: a site that would point its own name here is not, and an
+    inquiry costs."""
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    root = folder.resolve()
+    # Windows takes the types from its registry, where a script may be plain text: not run then
+    mimetypes.add_type("text/javascript", ".js")
+    mimetypes.add_type("text/css", ".css")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def page(path: str) -> FileResponse:
+        file = (root / path).resolve()
+        if not file.is_relative_to(root):
+            raise HTTPException(404)
+        if file.is_file():
+            return FileResponse(file)
+        if path.startswith("assets/"):
+            raise HTTPException(404)
+        # Never kept by the browser: after an update it would ask for files that are gone
+        return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+if os.environ.get(PAGE_VARIABLE):
+    serve_page(app, Path(os.environ[PAGE_VARIABLE]))

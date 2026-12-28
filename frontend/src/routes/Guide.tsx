@@ -12,7 +12,7 @@ export function Guide() {
         <Marked text="Vous posez une question sur Bergson. Un agent, Claude, cherche dans huit de ses livres, lit des passages et rédige une réponse qui les cite. Il peut se tromper. Tout ici est fait pour que vous puissiez refaire son chemin." />
       </p>
       <p>
-        <Marked text="Pour une question de fond, il ouvre une enquête : il divise la question, écrit pour chaque partie ce qu’il s’attend à trouver, cherche, lit, puis dit ce que les textes ont confirmé ou démenti. Cela prend deux à quatre minutes. À une remarque ou à une question brève, il répond directement, sans enquête ni arbre." />
+        <Marked text="Pour une question de fond, il ouvre une enquête : il divise la question, écrit pour chaque partie ce qu’il s’attend à trouver, cherche, lit, puis dit ce que les textes ont confirmé ou démenti. Cela prend de deux à dix minutes environ, selon votre ordinateur. À une remarque ou à une question brève, il répond directement, sans enquête ni arbre." />
       </p>
 
       <h2>Lire une réponse</h2>

@@ -46,7 +46,7 @@ from src.api.dependencies import (
     get_reranker,
     get_sparse_embedder,
 )
-from src.corpus import load_corpus
+from src.corpus import PROCESSED, load_corpus
 from src.lexicon.cooccurrence import MAX_PARTNERS, MAX_TERMS, Cooccurrences
 from src.lexicon.cooccurrence import cooccurrence as find_cooccurrence
 from src.lexicon.field import MAX_WORDS as MAX_FIELD
@@ -102,7 +102,6 @@ SEARCH_DESCRIPTION = (
     "takes a few seconds and counts as one search."
 )
 TRACES = Path("data/traces")
-PROCESSED = Path(__file__).resolve().parents[2] / "data" / "processed"
 
 # One model call at a time, and no double loading between warm-up and a first call.
 _engine_lock = threading.Lock()
@@ -252,13 +251,7 @@ def get_fields() -> Fields:
 def encode_tokens(contexts: list[tuple[str, int, int]]) -> np.ndarray:
     """Token vectors from the dense model that search already holds in memory."""
     with _engine_lock:
-        embedder = get_dense_embedder()
-        if not hasattr(embedder, "token_vectors"):
-            raise LexiconError(
-                "sort_uses needs the dense model in this process, and ML_SERVICE_URL sends it to a "
-                "remote service that gives no token vectors: start the server without it"
-            )
-        return embedder.token_vectors(contexts)
+        return get_dense_embedder().token_vectors(contexts)
 
 
 term_vectors = TermVectors(encode_tokens)

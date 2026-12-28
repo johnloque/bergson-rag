@@ -405,13 +405,10 @@ def test_sort_uses_is_compact_and_traced(lexicon, monkeypatch):
     assert not logged["counted"]
 
 
-def test_token_vectors_hold_the_engine_lock_and_refuse_a_remote_model(monkeypatch):
+def test_token_vectors_hold_the_engine_lock(monkeypatch):
     held = SimpleNamespace(token_vectors=lambda _: main._engine_lock.locked())
     monkeypatch.setattr(main, "get_dense_embedder", lambda: held)
     assert main.encode_tokens([]) and not main._engine_lock.locked()
-    monkeypatch.setattr(main, "get_dense_embedder", lambda: SimpleNamespace(embed=None))
-    with pytest.raises(LexiconError, match="ML_SERVICE_URL"):
-        main.encode_tokens([])
 
 
 def test_lexical_errors_reach_the_agent(monkeypatch):

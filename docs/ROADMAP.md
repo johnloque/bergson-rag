@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-27). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-28). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -16,7 +16,7 @@ Dissect v8 is the project's skill: v5, slightly preferred to v4 in a blind test,
 it, then given a complete trace, then made to say what each sub-question starts from (answers slightly preferred in a blind test, questions hardly changed). Setting two readings against each other in a hypothesis, then announcing what each answer decides, were tried and not kept: some questions still follow loosely, which is accepted for now. The chat, with the user's Claude Code behind it, was tried on real conversations on
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
-1. First publication (p1): the code, for each person to install at home with their own Claude Code. Terms to read again, installation tried from a fresh copy, README rewritten, two or three first readers.
+1. First publication (p1): the code, for each person to install at home with their own Claude Code. One path from a frozen index passes on Windows, Linux and a Mac with a stand-in for Claude. To do: a real inquiry through it, two or three first readers.
 2. Charts of the lexical tools (p2).
 3. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
 4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
@@ -46,7 +46,6 @@ Outside the phases (p2): one configuration per corpus (language, linguistic tool
 
 - Reference edition for page citations: text and page numbers come from different editions.
 - Which machine, and which local model runs the tool loop acceptably; providers offered through OpenCode.
-- May a distributed app run each user's own Claude Code? In place for the owner's use; Anthropic's approval to ask for.
 - Value of an independent judge next to the agent.
 - Scope of the media library.
 

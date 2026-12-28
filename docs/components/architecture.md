@@ -22,8 +22,8 @@ Two kinds of client:
 - **Web interface.** React 19, Vite, Tailwind 4, TanStack Query (`frontend/`): the chat and its conversations, the display of an
   inquiry, a guide (`/guide`) and the sources (`/guide/sources`), described below.
   Fonts served by the app (Bricolage Grotesque, Literata); colours are tokens in `src/index.css`.
-- **Native ML service** for the embedders and the reranker (`src/ml_service/`).
-- **Docker Compose stack**: Qdrant, API, frontend.
+- **Models in the process that searches** (the MCP server); no separate model service.
+- **Docker** only for the Qdrant of a development setup.
 - **CI**: ruff, fast pytest, oxlint, vitest, build.
 - **Trial MCP server** (`src/mcp_server/`, spike S5), with the trace tool, described below.
 
@@ -176,7 +176,7 @@ is known. The sources repeat titles, dates, editions, facsimiles and lengths in 
 choice the page says so. One engine never takes over from the other.
 
 - **`claude`**: the API runs the user's installed and signed-in Claude Code, and never reads a credential. Start the MCP
-  server first (`make mcp`), then the API, natively and not in Docker:
+  server first (`make mcp`), then the API, where Claude Code is installed:
   `BERGSON_CHAT_ENGINE=claude uvicorn src.api.main:app --timeout-graceful-shutdown 3`. Each message uses the user's Claude plan or credit.
 - **`replay`**: a recorded session at its own pace, free (`?vitesse=4` in the address goes four times faster):
   `BERGSON_CHAT_ENGINE=replay BERGSON_REPLAY_SESSION=<file written by eval/scripts/run_harness.py> uvicorn ...`.
@@ -295,8 +295,8 @@ model `search` already holds). Then k-means, 2 to 6 groups, the best silhouette 
 - The family is left out by default, unlike the other tools: the groups would follow the lemma (26 of the 27
   *virtualité(s)* together).
 - Over 500 occurrences, 500 spread evenly over the text are compared, and the answer says so.
-- The call holds the engine lock: a `search` waits for it. With `ML_SERVICE_URL` set, the remote model gives no token
-  vectors and the tool says so; it never loads a second model.
+- The call holds the engine lock: a `search` waits for it. It never
+  loads a second model.
 
 | Term | Occurrences | Groups | Silhouette / without groups | Time | Characters |
 |---|---|---|---|---|---|
@@ -335,6 +335,30 @@ with direct engine calls over both transports.
 
 OpenCode, the second client, is not tested yet. It will run a local model, once suitable hardware is
 available (spike S8).
+
+## Installation by a reader
+
+`uv run outil.py installer`, `lancer`, `arreter`: the same on Windows, macOS (Apple chip) and Linux, without Docker, git,
+make or Node. Everything is in `installation/`.
+
+- **`outil.py`** uses the standard library only and has its own header for `uv`: the checks (system, disk, memory, Claude
+  Code present and signed in, Visual C++ on Windows) come before any download. It then installs the libraries in
+  `installation/env` and hands over to `scripts/prepare_installation.py`.
+- **`scripts/prepare_installation.py`** downloads the archive of the texts, Qdrant and the two models, checks the SHA-256 of
+  the first two, pinned in `pyproject.toml`, restores the index, and times real searches. Steps already done are skipped.
+- **The archive** (128 MB) holds the Qdrant snapshot, the chunks, the lexicon, the word vectors with their license
+  (CC BY-SA 3.0) and the built page. `uv run --group mcp python -m scripts.make_archive` makes it from the development index,
+  which it only reads: the points are copied to a Qdrant of its own and compared one by one. Make it again when the texts,
+  the ingestion, a model or the page changes, then paste the lines it prints in `pyproject.toml`.
+- **`lancer`** starts three programs that outlive the terminal, on 127.0.0.1 only: Qdrant and the MCP server on free ports,
+  the API on 8765, or on a free port if that one is taken. The API serves the page (`BERGSON_PAGE`), so there is one address
+  and no CORS; it answers only to the names `127.0.0.1` and `localhost`. `arreter` ends only what `lancer` started: a process
+  is known by its pid and its start time.
+- **An inquiry never outlives the tool** (`src/api/guard.py`). The guard holds one end of a pipe and ends Claude Code when the
+  API is gone. If the guard itself is killed, Windows ends everything (a job object); on macOS and Linux the next start
+  of the API does.
+- **`scripts/try_installation.py`** plays a whole inquiry with the real search and `tests/fake_claude.py`, kills the page in the
+  middle of another, takes the port. `.github/workflows/installation.yml` runs it on Windows and Linux.
 
 ## Known limitations
 

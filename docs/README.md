@@ -11,6 +11,20 @@
   - [`evaluation.md`](components/evaluation.md): question set, metrics, judges, monitoring.
   - [`ontology.md`](components/ontology.md): schema, extraction, validation, graph channel.
 
+## Working on the project
+
+The [README](../README.md) is for a reader who installs the tool; `uv run outil.py` keeps all it needs in
+`installation/` and shares nothing with what follows. To work on the code, with `uv`, `git`, Docker, `make` and Node:
+
+1. `make fetch-data`, `make build-index`, `make build-vectors`: corpus, index in Docker (port 6333), word vectors.
+2. `make mcp`: the search server, on port 8200, shared by every Claude Code session (`make mcp-stop` ends it).
+3. `BERGSON_CHAT_ENGINE=claude uv run --group mcp uvicorn src.api.main:app --port 8000`: the API and the chat.
+4. `npm ci`, then `npm run dev` in `frontend/`: the page, on port 5173.
+
+Tests: `uv run --group mcp pytest -m "not slow"`. `tests/test_indexing.py` writes in the real index: never run it on one
+that serves. The archive the readers download is made by `scripts/make_archive.py`; see
+[`architecture.md`](components/architecture.md#installation-by-a-reader).
+
 ## Not versioned
 
 Two folders stay on disk but are ignored by git; their last versions remain in git history.

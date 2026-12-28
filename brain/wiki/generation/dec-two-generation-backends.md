@@ -28,6 +28,6 @@ justified_by:
 - src-anthropic-agent-sdk-plan
 ---
 
-Claude Code backend: the app runs the user's installed, self-logged-in Claude Code (`claude -p`, streamed JSON output), with tools limited to the Bergson MCP server, and never handles credentials. Usable now for the owner's personal use; enabled in a distributed release only once Anthropic approves (q-claude-code-local-invocation).
+Claude Code backend: the app runs the user's installed, self-logged-in Claude Code (`claude -p`, streamed JSON output), with tools limited to the Bergson MCP server, and never handles credentials. Usable now for the owner's personal use; the condition of approval by Anthropic before a distributed release was lifted for v1 on 2026-12-27 (dec-v1-calls-each-reader-s-own-claude-code).
 
 OpenCode backend: every other provider (dec-opencode-providers). Both backends share the conditions of dec-opencode-generation-harness: explicit provider choice shown in the UI, no silent fallback, judge-free citation checks.

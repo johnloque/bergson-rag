@@ -18,6 +18,11 @@ import threading
 import time
 from datetime import datetime
 
+if sys.argv[1:] == ["auth", "status"]:
+    sys.exit(0)
+# As the real one does; Windows would otherwise read and write in its own old encoding
+for stream in (sys.stdin, sys.stdout):
+    stream.reconfigure(encoding="utf-8")
 PIECES = 20
 play = json.load(open(os.environ["FAKE_CLAUDE"], encoding="utf-8"))
 speed = float(os.environ.get("FAKE_CLAUDE_SPEED") or play.get("speed", 1))

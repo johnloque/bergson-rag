@@ -31,4 +31,4 @@ What must be said to the readers:
 - One frank sentence: « certaines questions s'enchaînent lâchement ».
 - The answer comes first, the tree below it.
 
-Not settled: whether Anthropic's terms allow it in this form. q-claude-code-local-invocation was written for a distributed app; read the terms again for code that each person installs. The judgment on v8 rests on few questions and one reader: try the tool on two or three people, with their own questions, before opening it widely.
+Terms: read again on 2026-12-27, dec-v1-calls-each-reader-s-own-claude-code. The judgment on v8 rests on few questions and one reader: try the tool on two or three people, with their own questions, before opening it widely.

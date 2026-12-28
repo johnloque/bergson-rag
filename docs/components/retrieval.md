@@ -16,7 +16,7 @@ Status as of 2026-12-17. Derived from `brain/wiki/retrieval/`; the memory is the
 - **Query** used as typed: no reformulation, no expansion.
 - **One atomic tool** (decided on 2026-12-17). The agent searches only through this hybrid, reranked search;
   there is no BM25-only tool. Other agent tools give words or sentences, not a second search engine.
-- **Models** run in a native ML service (`src/ml_service/`, MPS) or in process. Hugging Face
+- **Models** run in the process of the MCP server. Hugging Face
   revisions are pinned in `pyproject.toml`.
 - **Measured (exploratory, n = 10).**
   - The dense and sparse channels complement each other.

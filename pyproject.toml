@@ -10,11 +10,7 @@ dependencies = [
     "fastapi==0.141.1",
     "fastembed==0.8.0",
     "fr-core-news-lg==3.8.0",
-    # Already resolved transitively (qdrant-client, ...) but now
-    # imported directly by src/api/ml_client.py (feat/native-ml-service) --
-    # promoted to a direct dependency for the same reason torch was, below:
-    # a name only ever pulled in transitively isn't a dependency this
-    # project's own pyproject.toml can rely on staying resolved.
+    # Imported by scripts/prepare_installation.py: a direct dependency, not only a transitive one.
     "httpx==0.28.1",
     # Imported by src/lexicon/; same reason as httpx.
     "numpy==2.5.2",
@@ -82,7 +78,7 @@ markers = [
 
 [tool.uv.sources]
 fr-core-news-lg = { url = "https://github.com/explosion/spacy-models/releases/download/fr_core_news_lg-3.8.0/fr_core_news_lg-3.8.0-py3-none-any.whl" }
-# CPU-only torch on Linux (the Dockerfile's target platform): this project
+# CPU-only torch on Linux (a reader's computer, or CI): this project
 # never does GPU inference (the dense embedder / cross-encoder reranker run
 # in-process via sentence-transformers, src/indexing/embeddings.py,
 # src/retrieval/reranking.py). Without this, PyPI's default linux/amd64
@@ -105,3 +101,19 @@ bge_m3_revision = "5617a9f61b028005a4858fdac845db406aefb181"
 # BAAI/bge-reranker-v2-m3 cross-encoder reranker — HF commit, same rationale
 # (src/retrieval/reranking.py).
 bge_reranker_v2_m3_revision = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+
+# The frozen index that a reader downloads (outil.py). Made by scripts/make_archive.py, which
+# prints these lines; to make again when the texts, the ingestion, a model or the page changes.
+[tool.bergson.archive]
+url = "https://github.com/johnloque/bergson-rag/releases/download/textes-2/bergson-textes-2.tar.gz"
+sha256 = "5036eae2ac71521c3dd91a94ac382c50a02b95e9dead165eae61f21fae33ebc6"
+passages = 2164
+
+# The index program, run without Docker. Same version as the client above.
+[tool.bergson.qdrant]
+version = "1.19.0"
+[tool.bergson.qdrant.files]
+win32-amd64 = { file = "qdrant-x86_64-pc-windows-msvc.zip", sha256 = "980cb2e1ae771155cf211da8c0a8a9206b6482bd4effdc4db994d3adb707b087" }
+darwin-arm64 = { file = "qdrant-aarch64-apple-darwin.tar.gz", sha256 = "4e279a80cc1ebe73e859318ff86375af54c123887dd7ae46605c0eb6cb7c44e8" }
+linux-x86_64 = { file = "qdrant-x86_64-unknown-linux-musl.tar.gz", sha256 = "9ec667456443463eee390e43cd36988af6b730c6db807b4e39f57c303d0264a3" }
+linux-aarch64 = { file = "qdrant-aarch64-unknown-linux-musl.tar.gz", sha256 = "8986afbbff9ac32d6e2dbe5cabec80565f613f777126096a461ba066573d3245" }

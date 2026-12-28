@@ -1,21 +1,22 @@
 ---
 type: hot
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Hot context
-
 ## Done
 - Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/journal-of-the-calls, from main)
-- Journal of the calls: folded at the bottom of the page of an inquiry, in the order of the calls, each line leading to its
-  question. Accepted by the user on C09, all local traces readable. task-display-the-inquiry is done.
-- Merged on 2026-12-26 and 27, PR #108 to #112: tools around a word; starting point of every sub-question
-  (dec-every-sub-question-says-what-it-starts-from), trace format 3; short answers off the texts (exp-sorting-text-of-the-chat);
-  dissect v10 tried and not kept (exp-dissect-v10-against-v8), v8 stays in use.
+## In progress (branch feat/install-at-home, from main)
+- One path for a reader: `uv run outil.py installer | lancer | arreter` (exp-one-path-without-a-graphics-card). Passes on a Mac,
+  Windows and Linux with the fake Claude; old configuration removed. Archive textes-2 published as a trial.
+  Left: a real inquiry through this path (paid, ask first), two or three readers.
+- Trial copy kept, stopped: `~/essai-installation-bergson` (12 GB) and its containers essai-bergson-*; ask before deleting.
+
+## Merged on 2026-12-26 and 27 (PR #108 to #113)
+- Journal of the calls, tools around a word, trace format 3, sorting text of the chat; dissect v10 not kept, v8 in use.
 - The user stops the changes to the questions: lim-some-questions-of-the-tree-follow-loosely, accepted.
 - Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); guide accepted as a first version.
@@ -41,7 +42,7 @@ updated: 2026-12-27
 
 ## Next step
 - Publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
-  task-make-the-tool-installable-by-someone-else); terms to read again, q-claude-code-local-invocation.
+  task-make-the-tool-installable-by-someone-else).
 - Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
@@ -53,8 +54,7 @@ updated: 2026-12-27
 - tests/test_indexing.py writes to the real Qdrant collection: always pass --ignore. One model-loading pytest at a time. One flaky frontend test, not identified (failed once in 11 runs on 2026-12-24).
 
 ## Open questions
-- dec-opencode-providers to validate; q-claude-code-local-invocation; q-judge-value-with-agent;
-  q-mcp-apps-python-host; q-local-model-tool-loop; q-lexical-resource-license.
+- dec-opencode-providers to validate; q-judge-value-with-agent; q-mcp-apps-python-host; q-local-model-tool-loop.
 
 ## Read first
 - PROJECT.md, ROADMAP.md, dec-llm-free-retrieval-service, dec-two-generation-backends, dec-retrieval-first-eval, dec-ontology-v2-terms-and-affinity, dec-stable-passage-ids, dec-vector-roles, dec-query-time-reasoning-graph, dec-trace-format.

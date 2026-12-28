@@ -6,7 +6,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import signal
 import socket
 import subprocess
 import sys
@@ -35,6 +34,7 @@ from tests.test_chat import (
 
 __all__ = ["engine"]
 FAKE = Path(__file__).with_name("fake_claude.py")
+SLEEP = "import time; time.sleep(60)"
 SAID = [event("assistant", 0, {"type": "text", "text": "Je veux dire que la mer luit."})]
 
 
@@ -50,13 +50,13 @@ def claude(tmp_path, monkeypatch):
 
         def play(self, first=SESSION, resumed=SAID, speed=40, minutes="1", **more) -> ClaudeCode:
             played = {"first": first, "resumed": resumed, "speed": speed, "log": str(log)}
-            file.write_text(json.dumps(played | more))
+            file.write_text(json.dumps(played | more), encoding="utf-8")
             url = f"http://127.0.0.1:{server.getsockname()[1]}/mcp"
             folder = str(tmp_path / "chat")
             return ClaudeCode(program=str(FAKE), mcp_url=url, folder=folder, minutes=minutes)
 
         def told(self) -> list:
-            return [json.loads(line) for line in log.read_text().splitlines()]
+            return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
 
         def said(self) -> list[str]:
             told = [m for m in self.told() if isinstance(m, dict) and m["type"] == "user"]
@@ -315,9 +315,8 @@ def launch(folder: Path, *command: str) -> tuple[subprocess.Popen, int, dict]:
     read_end, lifeline = os.pipe()
     record = folder / "a.process.json"
     guarded = subprocess.Popen(
-        [sys.executable, guard.__file__, str(read_end), str(record), *command],
-        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, pass_fds=(read_end,),
-        start_new_session=True,
+        guard.command(read_end, record, *command),
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, **guard.launch_options(read_end),
     )  # fmt: skip
     os.close(read_end)
     while not record.exists() or not record.read_text():
@@ -336,15 +335,61 @@ def test_the_command_ends_with_the_api_even_when_it_refuses_to(tmp_path):
     assert not list(tmp_path.iterdir())
 
 
-def test_what_a_killed_guard_left_is_ended_by_the_next_api(tmp_path):
-    guarded, lifeline, names = launch(tmp_path, "sleep", "60")
-    guarded.send_signal(signal.SIGKILL)
+def ended(pid: int) -> bool:
+    for _ in range(100):
+        if not guard.started_at(pid):
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def test_what_a_killed_guard_left_is_ended(tmp_path):
+    """By Windows itself; elsewhere by the next API."""
+    guarded, lifeline, names = launch(tmp_path, sys.executable, "-c", SLEEP)
+    guarded.kill()
     guarded.wait()
-    assert guard.started_at(names["pid"])
-    assert guard.sweep(tmp_path) == [names["pid"]]
-    for _ in range(50):
-        if not guard.started_at(names["pid"]):
+    if guard.WINDOWS:
+        assert ended(names["pid"])
+        assert guard.sweep(tmp_path) == []
+    else:
+        assert guard.started_at(names["pid"])
+        assert guard.sweep(tmp_path) == [names["pid"]]
+        assert ended(names["pid"])
+    assert not list(tmp_path.glob("*.process.json"))
+    os.close(lifeline)
+
+
+@pytest.mark.parametrize("by_force", [False, True])
+def test_the_command_and_what_it_started_end_when_the_api_is_killed(tmp_path, by_force):
+    """The API here is a process of its own, ended without a word: nothing but the pipe tells."""
+    child = tmp_path / "child"
+    parent = (
+        "import subprocess, sys, pathlib, time; "
+        f"p = subprocess.Popen([sys.executable, '-c', {SLEEP!r}]); "
+        "pathlib.Path(sys.argv[1]).write_text(str(p.pid)); time.sleep(60)"
+    )
+    api = tmp_path / "api.py"
+    api.write_text(
+        "import os, pathlib, subprocess, sys, time\n"
+        f"sys.path.insert(0, {str(Path(guard.__file__).parents[2])!r})\n"
+        "from src.api import guard\n"
+        "read_end, lifeline = os.pipe()\n"
+        "command = guard.command(read_end, pathlib.Path(sys.argv[1]), sys.executable, '-c',"
+        " sys.argv[2], sys.argv[3])\n"
+        "subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,"
+        " **guard.launch_options(read_end))\n"
+        "os.close(read_end)\n"
+        "time.sleep(60)\n",
+        encoding="utf-8",
+    )
+    record = tmp_path / "a.process.json"
+    running = subprocess.Popen([sys.executable, str(api), str(record), parent, str(child)])
+    for _ in range(200):
+        if child.exists() and child.read_text() and record.exists() and record.read_text():
             break
         time.sleep(0.05)
-    assert guard.started_at(names["pid"]) == ""
-    os.close(lifeline)
+    names, grandchild = json.loads(record.read_text()), int(child.read_text())
+    assert guard.started_at(names["pid"]) and guard.started_at(grandchild)
+    guard.end(running.pid, by_force=by_force)
+    running.wait(10)
+    assert ended(names["pid"]) and ended(grandchild) and ended(names["guard"])

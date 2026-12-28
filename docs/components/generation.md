@@ -145,8 +145,8 @@ plan, and its headless mode (`claude -p`) and the Agent SDK draw from the plan's
 - **Personal use**: the app may call Claude Code with its owner's own plan login.
 - **App distributed to others**: Anthropic does not allow third-party products to offer claude.ai
   login unless approved; other users need an API key, or use Claude Code directly. An app that only
-  invokes each user's own Claude Code install is not addressed by Anthropic's text. This is the chosen
-  setup: the Claude Code backend is enabled in a distributed release only once Anthropic approves.
+  invokes each user's own Claude Code install is neither named nor barred by Anthropic's text (read again on
+  2026-12-27). This is the setup kept for v1.
 
 Claude models stay reachable through OpenCode with an Anthropic API key, a GitHub Copilot plan (which
 includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login is excluded.
@@ -237,9 +237,11 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
     passages found improved on 2 more questions than worsened, with at most 1 question lost on recall@10.
 - Phase 8 (low priority): the OpenCode adapter next to the Claude Code one, behind one backend interface, and the
   choice of the provider in the interface.
-- Ask Anthropic for written approval of the Claude Code backend before any distribution.
+- Installation by someone else: tried from a fresh copy on 2026-12-28, the README alone gives a working search but a
+  chat without agent. To build: one path for Windows, macOS and Linux, from a frozen index to download, without
+  Docker if confirmed by trying. Speed and memory without a graphics card are to be measured first.
 
 ## Open questions
 
 Which local model runs the tool loop acceptably on the available hardware? Validation of the provider
-list above. Will Anthropic approve the Claude Code backend for a distributed app?
+list above.

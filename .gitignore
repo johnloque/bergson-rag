@@ -68,3 +68,7 @@ data/traces/
 
 # Harness comparison runs (local working data)
 data/harness/
+
+# What outil.py installs, conversations and inquiries included; archives made for a release
+installation/
+dist/

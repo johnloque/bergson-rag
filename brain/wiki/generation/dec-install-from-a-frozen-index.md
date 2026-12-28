@@ -33,9 +33,9 @@ is the means proposed by the agent, to confirm by trying.
 - No make nor bash: one Python command run by `uv`, with install, start and stop. The API serves the page: one address, no CORS.
 - Prerequisites left: `uv`, and Claude Code signed in. The repository can be downloaded as a ZIP, without git.
 
-To rewrite for Windows: `src/api/guard.py` (ps, killpg, select on a pipe), `src/api/agent.py` (pass_fds),
-`scripts/serve_mcp.py` (ps, signals). The guard is what stops an inquiry, which costs, when the API dies: keep that guarantee.
-The locked libraries looked at (torch, spaCy, onnxruntime, scipy) have Windows files; Intel Macs have none for torch 2.13.
+Built on 2026-12-28 after the user accepted the plan: `uv run outil.py installer | lancer | arreter`, see
+exp-one-path-without-a-graphics-card. Accepted with it: 15 minutes for a first inquiry with the README alone, downloads not
+counted; 16 GB advised, a warning below; Intel Macs left out (no torch 2.13 for them).
 
-Not known: speed and memory without a graphics card. If a search takes too long, an inquiry may pass its limit of
-20 minutes: measure before the rest. A change of model or of the number of passages reranked is the user's decision.
+On Windows a job object ends the inquiry with its guard; written, to be tried on GitHub's machines. Windows may also need
+Microsoft's Visual C++ Redistributable, which the installation checks.

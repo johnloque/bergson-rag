@@ -1,95 +1,152 @@
-# Bergson-RAG
+# Interroger Bergson
 
-Bergson-RAG is a retrieval engine over the complete works of the philosopher Henri Bergson (8 works,
-1888–1934, in French). It is being redesigned into a **local, LLM-free retrieval service exposed to an
-agent through MCP**. The agent reads the passages, generates the answers and cites them: Claude Code
-directly, or the web interface, which drives OpenCode (local model or cloud provider) or the user's own
-Claude Code. The project is also the test bench for the retrieval engine of a future personal media
-library.
+Vous posez une question sur Bergson. Un agent, Claude, cherche dans huit de ses livres, lit des passages et
+rédige une réponse qui les cite. Vous pouvez ouvrir chaque passage cité et suivre le chemin de l'agent, question
+par question.
 
-## Status
+Les huit livres : *Essai sur les données immédiates de la conscience*, *Matière et mémoire*, *Le Rire*,
+*L'Évolution créatrice*, *L'Énergie spirituelle*, *Durée et simultanéité*, *Les Deux Sources de la morale et de la
+religion*, *La Pensée et le mouvant*.
 
-🚧 **Redesign starting (T = 0, 2026-12-02).** The code is the v0 retrieval stack, without its local
-LLM pipeline (removed on 2026-12-04):
+L'outil s'installe sur votre ordinateur et se sert de votre propre abonnement à Claude. Aucune connaissance en
+informatique n'est nécessaire : il faut seulement copier quelques lignes.
 
-- hybrid retrieval and reranking;
-- a React interface where an agent answers in a chat, its inquiry open to the reader.
+## À savoir avant de commencer
 
-The new direction is set:
+- **L'agent peut se tromper.** Ses citations sont comparées mot pour mot au texte ; son interprétation ne l'est pas.
+- **L'arbre des questions est le chemin suivi par l'agent**, et non le plan d'une démonstration. Certaines questions
+  s'enchaînent lâchement.
+- **Une enquête est décomptée de votre abonnement**, comme toute conversation avec Claude Code. Elle s'arrête si
+  vous arrêtez l'outil, et au plus tard au bout de 20 minutes.
+- **Vos questions partent chez Anthropic**, l'entreprise qui fait Claude, avec les passages lus. Elles peuvent servir
+  à entraîner ses modèles, sauf si vous le refusez dans
+  [les réglages de votre compte](https://claude.ai/settings/data-privacy-controls). Le reste demeure chez vous :
+  l'outil n'est ouvert à aucun autre ordinateur.
+- **Il faut avoir 18 ans**, comme le demande Anthropic.
 
-- generation and interpretation move to the agent (Claude Code, or OpenCode for app users);
-- the repository holds no LLM code; local models remain an option through OpenCode;
-- the service becomes retrieval-only and gets an MCP server;
-- the agent builds, for each question, a passage-anchored graph that traces its reasoning.
+## Ce qu'il faut
 
-The phases are in [`docs/ROADMAP.md`](docs/ROADMAP.md). A trial MCP server is
-the first piece of the new architecture.
+- **Un ordinateur** sous Windows 10 ou 11 (processeur Intel ou AMD), un Mac à puce Apple (M1 ou plus récent), ou
+  Linux. Les Mac à puce Intel ne conviennent pas.
+- **16 Go de mémoire** conseillés, et **10 Go libres** sur le disque. L'outil en occupe environ 7 une fois installé.
+- **Un abonnement payant à Claude** (Pro ou supérieur). Le compte gratuit ne donne pas accès à Claude Code.
+- **Deux programmes gratuits**, uv et Claude Code, dont voici l'installation.
 
-## What works today
+## Installer
 
-- **Hybrid retrieval.**
-  - BM25 on French Snowball stems plus BGE-M3 dense vectors, fused by RRF in Qdrant.
-  - Reranking by `bge-reranker-v2-m3`.
-  - Filters by work and by date.
-- **Page-accurate passages.** One passage per paragraph, with page references (including unnumbered
-  pages) resolved from the TEI encoding.
-- **Interface.** A chat where the user's own Claude Code answers from the works (local use only), its
-  reflection shown as it goes; the tree of its questions, the path of each passage cited and the
-  analyses of a word; a guide to the agent and its tools; the sources and what they lack.
-- **Citation checks.** Deterministic checks of cited ids, fabricated titles and title/year mismatches
-  (`src/generation/guardrail.py`), kept to check an agent's answers.
+### 1. Ouvrir la fenêtre où l'on tape les commandes
 
-- **Trial MCP server.** Claude Code can search the works, read passages and cite them; see
-  [`docs/components/architecture.md`](docs/components/architecture.md#mcp-trial-server).
+- **Windows** : menu Démarrer, tapez « PowerShell », ouvrez « Windows PowerShell ».
+- **Mac** : Cmd + Espace, tapez « Terminal », validez.
+- **Linux** : ouvrez « Terminal ».
 
-## Known limitations
+Chaque ligne ci-dessous se colle dans cette fenêtre, puis se valide par Entrée.
 
-- **Unstable ids.** Paragraph and chunk ids are sequential, so any corpus correction shifts them.
-  Stable ids come first in the plan.
-- **Small question set.** 40 typed questions, 3 to 9 per type; most grades are an agent's, checked by the
-  user on samples.
-- **No search over HTTP.** Only the MCP server searches.
-- **Editions.** The text comes from UQAC reprints while page numbers follow Gallica facsimiles; not yet
-  checked against the facsimiles.
-- **Unsupported questions.** Questions that span several works or concern relations between concepts
-  are not well served yet; the agent harness of phase 7 targets them.
+### 2. Installer uv
 
-Details per component: [`docs/components/`](docs/components/).
+Windows :
 
-## Running the current v0
+```
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
-Requires Docker, `uv` and `git`. `make quickstart` does the following:
+Mac et Linux :
 
-1. fetches the corpus;
-2. builds the index;
-3. sets up the native ML service;
-4. starts the stack: frontend at `http://localhost:3000`, API at `http://localhost:8000`.
+```
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
-## Stack
+### 3. Installer Claude Code et se connecter
 
-| Layer | Today | Target |
-|---|---|---|
-| Store | Qdrant (dense + sparse) | Qdrant behind a `Store` interface (LadybugDB evaluated in spike S1, not adopted) |
-| Embeddings, reranking | BGE-M3, bge-reranker-v2-m3 (sentence-transformers), FastEmbed BM25, Snowball | Same, revisited by measured spikes |
-| Service | FastAPI + SQLite (SQLModel), trial MCP server | Retrieval package, `/v1` HTTP API, MCP server, SQLite traces |
-| Generation | None in the repository | The connected agent: Claude Code via MCP, or the UI driving OpenCode (local or cloud) or the user's Claude Code |
-| Evaluation | 40 typed questions, recall@k, nDCG, MRR with intervals (ranx, scipy) | Pooled judgments, citation checks without a judge |
-| Interface | React 19, Vite, Tailwind 4, TanStack Query | Same, plus OpenCode generation, graph, review and monitoring screens (low priority) |
+Windows :
 
-## Documentation
+```
+irm https://claude.ai/install.ps1 | iex
+```
 
-- [`docs/README.md`](docs/README.md): map of the documentation.
-- [`brain/`](brain/): the project memory (decisions, experiments, limitations, open questions). Start
-  with `brain/HOT.md` and `brain/PROJECT.md`.
+Mac et Linux :
 
-## License
+```
+curl -fsSL https://claude.ai/install.sh | bash
+```
 
-The code is under the MIT license (see [`LICENSE`](LICENSE)).
+**Fermez la fenêtre, ouvrez-en une autre**, puis tapez `claude`. Suivez les indications pour vous connecter à votre
+compte, puis tapez `/exit` pour sortir.
 
-Bergson died in January 1941, so his works have been in the public domain in France since 2012. The
-digital text comes from the UQAC "Classiques des sciences sociales", and the project treats
-the derived corpus as public domain. This is not legal advice.
+### 4. Télécharger l'outil
 
-## Contributing
+[Téléchargez-le ici](https://github.com/johnloque/bergson-rag/archive/refs/heads/main.zip), puis décompressez le
+fichier à l'endroit où l'outil restera, par exemple dans vos Documents. Vous obtenez un dossier `bergson-rag-main`.
+Évitez un dossier synchronisé (iCloud, OneDrive, Dropbox) : il y copierait plusieurs gigaoctets.
 
-PR workflow even in solo development: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Dites ensuite à la fenêtre d'aller dans ce dossier : tapez `cd` suivi d'une espace, faites glisser le dossier dans la
+fenêtre, puis validez. Sous Windows, si le dossier en contient un autre du même nom, prenez celui de l'intérieur.
+
+### 5. Installer l'outil
+
+```
+uv run outil.py installer
+```
+
+La commande vérifie d'abord votre ordinateur et dit ce qui manque. Puis elle télécharge environ 6 Go : une vingtaine
+de minutes avec une bonne connexion, davantage sinon. Si elle s'interrompt, relancez-la : ce qui est déjà là est
+gardé. À la fin, elle fait quelques recherches et annonce la durée d'une enquête sur votre ordinateur.
+
+## Lancer
+
+Depuis le dossier de l'outil (voir l'étape 4) :
+
+```
+uv run outil.py lancer
+```
+
+La page s'ouvre dans votre navigateur. Cliquez sur « Commencer » et posez votre question. Vous pouvez
+fermer la fenêtre des commandes, mais pas éteindre l'ordinateur pendant une enquête. Le guide, dans la page, explique
+comment lire une réponse et la vérifier.
+
+**Durée.** Une enquête prend de deux à quatre minutes sur un Mac récent. Sans carte graphique, comptez environ six
+minutes. À une question brève, l'agent répond directement, plus vite. Le « coût estimé » affiché sous une réponse est
+une indication : avec un abonnement, il ne vous est pas facturé.
+
+## Arrêter
+
+```
+uv run outil.py arreter
+```
+
+L'outil occupe jusqu'à 7 Go de mémoire tant qu'il est lancé, même si la page est fermée. Vos conversations sont gardées.
+
+## En cas de difficulté
+
+- **« uv » ou « claude » n'est pas reconnu.** Fermez la fenêtre et ouvrez-en une autre.
+- **« outil.py » est introuvable.** La fenêtre n'est pas dans le bon dossier : refaites la fin de l'étape 4.
+- **Windows réclame « Visual C++ Redistributable ».** L'installation donne le lien de Microsoft : téléchargez,
+  installez, recommencez.
+- **Claude Code n'est pas connecté.** Tapez `claude`, connectez-vous, puis relancez l'outil.
+- **La limite d'utilisation est atteinte.** C'est celle de votre abonnement : attendez qu'elle se renouvelle.
+- **Les recherches sont très lentes.** La mémoire est sans doute pleine : fermez les autres programmes.
+- **La page ne répond plus**, par exemple après une mise en veille. Arrêtez l'outil, puis relancez-le.
+- **Rien de cela.** Décrivez ce que vous voyez [sur cette page](https://github.com/johnloque/bergson-rag/issues) ; elle
+  est publique. Les fichiers du dossier `installation/journaux` aident à comprendre.
+
+## Désinstaller
+
+1. Arrêtez l'outil.
+2. Supprimez son dossier. **Vos conversations et vos enquêtes sont dedans**, dans `installation` : elles partent avec lui.
+3. Supprimez le dossier `.bergson-rag` de votre dossier personnel.
+4. Pour récupérer aussi la place prise par les bibliothèques téléchargées : `uv cache clean`.
+
+uv et Claude Code sont des programmes à part, que vous pouvez garder. Claude Code conserve de son côté une copie de
+vos échanges sur votre ordinateur, 30 jours par défaut.
+
+## Pour aller plus loin
+
+- [`docs/`](docs/README.md) : comment l'outil est fait, ce qui reste à faire, comment y travailler (en anglais).
+- [`brain/`](brain/) : la mémoire du projet, ses décisions et ses essais.
+
+## Droits
+
+Le code est sous licence MIT ([`LICENSE`](LICENSE)). Bergson est mort en janvier 1941 ; ses œuvres sont dans le domaine
+public en France. Le texte numérique vient des « Classiques des sciences sociales » (UQAC). Les vecteurs de mots
+téléchargés avec l'outil sont tirés de [fastText](https://fasttext.cc/docs/en/crawl-vectors.html), sous licence
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

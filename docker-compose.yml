@@ -1,3 +1,4 @@
+# The index of a development setup. A reader who installs the tool needs no Docker: outil.py.
 services:
   qdrant:
     image: qdrant/qdrant:latest
@@ -24,82 +25,5 @@ services:
       retries: 10
       start_period: 10s
 
-  api:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "8000:8000"
-    environment:
-      # Internal Docker service names: correct here because this is
-      # container-to-container traffic -- unlike the frontend's
-      # VITE_API_BASE below, which the *browser* has to reach and must
-      # never be an internal service name.
-      QDRANT_URL: http://qdrant:6333
-      # feat/native-ml-service (docs/legacy/dockerization.md): native by
-      # default for dense/sparse embedding and cross-encoder reranking (the
-      # ~31x CPU-in-container slowdown measured for reranking alone). No
-      # `ml_service` service block exists in this file -- it's started
-      # natively (`make setup-ml-service` / scripts/setup_ml_service.sh),
-      # never containerized by default. Set here (host.docker.internal --
-      # same host.docker.internal:host-gateway extra_hosts entry below
-      # already makes this resolve) so `api` reaches it by default; a
-      # fully-containerized stack is still possible by simply not running
-      # that script and overriding this to an empty string, which falls
-      # back to src/api/dependencies.py's pre-existing in-process model
-      # loading.
-      ML_SERVICE_URL: ${ML_SERVICE_URL:-http://host.docker.internal:8100}
-      # Only used when the reranker runs in this container (empty
-      # ML_SERVICE_URL); the native ml_service reads its own environment.
-      RERANK_BATCH_SIZE: ${RERANK_BATCH_SIZE:-1}
-      # Additive to FRONTEND_DEV_ORIGIN (src/api/main.py), which stays
-      # hardcoded for the non-Docker `npm run dev` workflow. Must match
-      # the frontend service's host-mapped port below.
-      CORS_ORIGINS: http://localhost:3000
-    env_file:
-      - .env   # HF_TOKEN -- passed
-               # through from the host's .env, never baked into the image
-    volumes:
-      - ./data:/app/data   # data/app.db (SQLite persistence, BERGSON_DB_
-                            # PATH default) lives here, same relative path
-                            # as the non-Docker dev flow -- survives
-                            # `docker compose down`
-      - hf_cache:/root/.cache/huggingface   # BGE-M3 + cross-encoder
-                            # reranker weights (sentence-transformers,
-                            # src/indexing/embeddings.py, src/retrieval/
-                            # reranking.py). Without this, every container
-                            # recreation re-downloads several GB from
-                            # Hugging Face on the first search.
-    depends_on:
-      qdrant:
-        condition: service_healthy
-    extra_hosts:
-      # host.docker.internal is automatic on Docker Desktop (Mac/
-      # Windows) but not on native Linux Docker Engine -- this makes the
-      # native ml_service default (ML_SERVICE_URL above) resolve there too.
-      - "host.docker.internal:host-gateway"
-    restart: unless-stopped
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        # CRITICAL (docs/legacy/ROADMAP.md, Sprint 9): baked into the JS bundle
-        # at build time (Vite/the browser has no access to a runtime
-        # `environment:` entry) and must be a URL the user's BROWSER can
-        # reach -- the api service's host-mapped port above, never the
-        # internal service name (http://api:8000), which only resolves
-        # container-to-container. scripts/test_frontend_arg.sh guards
-        # against getting this backwards.
-        VITE_API_BASE: http://localhost:8000
-    ports:
-      - "3000:80"
-    depends_on:
-      api:
-        condition: service_healthy
-    restart: unless-stopped
-
 volumes:
   qdrant_data:
-  hf_cache:

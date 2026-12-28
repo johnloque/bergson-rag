@@ -29,6 +29,9 @@ SKILL = ROOT / ".claude" / "skills" / "dissect" / "SKILL.md"
 # A line of the stream holds a whole tool answer: 67 kB seen, the default limit is 64.
 LINE_LIMIT = 64 * 1024 * 1024
 CLOSE_SECONDS = 3
+# Claude Code gives up on a call after five minutes without an answer, unless the server's entry
+# says otherwise: four searches at once may come near it on a slow computer without a graphics card.
+TOOL_MS = 600_000
 # Marks of a session of Claude Code this API may have been started from. The rest is the user's.
 NOT_OURS = ("CLAUDECODE", "CLAUDE_PID", "CLAUDE_EFFORT")
 NOT_OURS_PREFIXES = (
@@ -65,6 +68,13 @@ class ClaudeCode:
     def home(self) -> Path:
         return Path(self.folder).expanduser()
 
+    def launcher(self) -> list[str] | None:
+        """How to start it, None if it is not here."""
+        if self.program.endswith(".py"):  # the stand-in of the tests: Windows only runs an .exe
+            return [sys.executable, self.program]
+        found = shutil.which(self.program)
+        return [found] if found else None
+
     def mcp_answers(self) -> bool:
         url = urlsplit(self.mcp_url)
         try:
@@ -75,7 +85,7 @@ class ClaudeCode:
 
     def problem(self) -> str | None:
         """What would keep an inquiry from starting, before anything is spent."""
-        if shutil.which(self.program) is None:
+        if self.launcher() is None:
             return "claude_missing"
         return None if self.mcp_answers() else "mcp_down"
 
@@ -89,15 +99,15 @@ class Agent:
         self.lifeline: int | None = None
 
     def _command(self, resumed: bool) -> list[str]:
-        servers = {"bergson": {"type": "http", "url": self.settings.mcp_url}}
+        server = {"type": "http", "url": self.settings.mcp_url, "timeout": TOOL_MS}
         return [
-            self.settings.program, "-p",
+            *(self.settings.launcher() or [self.settings.program]), "-p",
             "--model", self.settings.model, "--effort", self.settings.effort,
             "--input-format", "stream-json", "--replay-user-messages",
             "--output-format", "stream-json", "--verbose", "--include-partial-messages",
             "--tools", "Skill",
             "--append-system-prompt", SORTING.read_text(encoding="utf-8"),
-            "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": servers}),
+            "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": {"bergson": server}}),
             "--allowedTools", "mcp__bergson", "Skill(dissect)",
             "--setting-sources", "project",
             "--max-budget-usd", self.settings.budget_usd,
@@ -119,11 +129,9 @@ class Agent:
         try:
             with (home / "stderr.log").open("a", encoding="utf-8") as errors:
                 self.process = await asyncio.create_subprocess_exec(
-                    sys.executable, guard.__file__, str(watched), str(record),
-                    *self._command(resumed),
+                    *guard.command(watched, record, *self._command(resumed)),
                     stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=errors,
-                    cwd=home, env=ours, pass_fds=(watched,), start_new_session=True,
-                    limit=LINE_LIMIT,
+                    cwd=home, env=ours, limit=LINE_LIMIT, **guard.launch_options(watched),
                 )  # fmt: skip
         except BaseException:
             self.kill()

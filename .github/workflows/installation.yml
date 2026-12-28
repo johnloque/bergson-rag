@@ -1,0 +1,46 @@
+# The installation of a reader, from one end to the other, on the three systems: real downloads,
+# real searches, tests/fake_claude.py in place of Claude Code. Heavy (some 6 GB each), so only by hand
+# or when what it tries changes. macOS machines of GitHub have 7 GB of memory: that system is tried
+# on a real Mac.
+name: Installation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - outil.py
+      - scripts/prepare_installation.py
+      - scripts/try_installation.py
+      - src/api/agent.py
+      - src/api/guard.py
+      - .github/workflows/installation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      BERGSON_CLAUDE: tests/fake_claude.py
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.2.0
+      - name: Processes that end together, stop and start (fast tests)
+        run: uv run --group mcp pytest -q tests/test_outil.py tests/test_live_chat.py tests/test_serve_mcp.py
+      - name: Install
+        run: uv run outil.py installer
+      - name: Install again, nothing to download
+        run: uv run outil.py installer
+      - name: A whole inquiry, stops, a port taken (Windows)
+        if: runner.os == 'Windows'
+        run: installation/env/Scripts/python -m scripts.try_installation
+      - name: A whole inquiry, stops, a port taken (Linux)
+        if: runner.os == 'Linux'
+        run: installation/env/bin/python -m scripts.try_installation

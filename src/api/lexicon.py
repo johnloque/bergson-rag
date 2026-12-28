@@ -8,7 +8,6 @@ from __future__ import annotations
 import logging
 import threading
 from functools import cache
-from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -18,6 +17,7 @@ from qdrant_client.http.exceptions import ApiException
 from src.api.dependencies import get_qdrant_client
 from src.api.references import payloads_of, reference_of
 from src.api.schemas import LexicalAnalysis, TracePassage
+from src.corpus import PROCESSED
 from src.lexicon.cooccurrence import cooccurrence
 from src.lexicon.field import Fields, lexical_field
 from src.lexicon.index import Lexicon, LexiconError
@@ -25,7 +25,6 @@ from src.lexicon.uses import uses_by_work
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/lexicon", tags=["lexicon"])
-PROCESSED = Path(__file__).resolve().parents[2] / "data" / "processed"
 _lock = threading.RLock()  # two requests at once must not load the index twice
 
 

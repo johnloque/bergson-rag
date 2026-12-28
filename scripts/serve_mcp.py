@@ -12,13 +12,13 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
-import signal
 import socket
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+from src.api.guard import background_options, end, started_at
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_DIR = ROOT / "data" / "mcp"
@@ -26,18 +26,6 @@ PORT = 8200
 COMMAND = [sys.executable, "-m", "src.mcp_server.main", "--http", "--port"]
 READY_SECONDS = 300  # the first run may download the models
 STOP_SECONDS = 10
-
-
-def started_at(pid: int) -> str:
-    """Start time of a process, empty if it has ended: tells a reused pid from ours."""
-    ps = subprocess.run(
-        ["ps", "-o", "stat=,lstart=", "-p", str(pid)],
-        capture_output=True,
-        text=True,
-        env={**os.environ, "LC_ALL": "C"},
-    )
-    state, _, began = ps.stdout.strip().partition(" ")
-    return "" if state.startswith("Z") else began.strip()  # Z: ended, not yet reaped
 
 
 def running() -> int | None:
@@ -54,11 +42,11 @@ def stop() -> bool:
     """Stop the server started by this script; False if there was none."""
     pid = running()
     if pid is not None:
-        os.kill(pid, signal.SIGTERM)
+        end(pid)
         deadline = time.monotonic() + STOP_SECONDS
         while running() is not None:
             if time.monotonic() > deadline:  # a client holding its connection open
-                os.kill(pid, signal.SIGKILL)
+                end(pid, by_force=True)
                 deadline = float("inf")
             time.sleep(0.1)
     (RUN_DIR / "server.json").unlink(missing_ok=True)
@@ -79,7 +67,7 @@ def launch(port: int) -> subprocess.Popen:
             stdin=subprocess.DEVNULL,
             stdout=log,
             stderr=subprocess.STDOUT,
-            start_new_session=True,  # outlives the terminal
+            **background_options(),
         )
     record = {"pid": process.pid, "started": started_at(process.pid), "port": port}
     (RUN_DIR / "server.json").write_text(json.dumps(record), encoding="utf-8")

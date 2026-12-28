@@ -4,17 +4,17 @@ updated: 2026-12-28
 ---
 
 # Hot context
-
 ## Done
 - Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/install-at-home, from main)
-- Can another person install the tool at home? Terms read, current setup kept for v1
-  (dec-v1-calls-each-reader-s-own-claude-code). Tried from a fresh copy: the README leaves a chat without agent
-  (exp-installation-from-a-fresh-copy). Next, in a new conversation: dec-install-from-a-frozen-index, Windows included.
-- Trial copy kept, stopped: `~/essai-installation-bergson` (12 GB) and its containers essai-bergson-*.
+- One path for a reader: `uv run outil.py installer | lancer | arreter` (exp-one-path-without-a-graphics-card). Passes on a Mac
+  from a fresh copy. Model service, chat in Docker and .env requirement removed. Left: Windows and Linux, tried by
+  .github/workflows/installation.yml with the archive published as a trial; then times on a PC in the README and the guide.
+- Trial copy kept, stopped: `~/essai-installation-bergson` (12 GB) and its containers essai-bergson-*; ask before deleting.
+
 ## Merged on 2026-12-26 and 27 (PR #108 to #113)
 - Journal of the calls, tools around a word, trace format 3, sorting text of the chat; dissect v10 not kept, v8 in use.
 - The user stops the changes to the questions: lim-some-questions-of-the-tree-follow-loosely, accepted.

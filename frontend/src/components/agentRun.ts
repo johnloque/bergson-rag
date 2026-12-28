@@ -35,8 +35,8 @@ export interface Engine {
 }
 
 const PROBLEMS: Record<string, string> = {
-  mcp_down: 'Le serveur MCP, qui donne accès aux textes, est éteint. Lancez « make mcp » dans le dossier du projet.',
-  claude_missing: 'Claude Code est introuvable sur cette machine. L’API doit tourner hors de Docker, là où Claude Code est installé.',
+  mcp_down: 'La recherche dans les textes est éteinte. Arrêtez l’outil puis relancez-le : « uv run outil.py arreter », puis « uv run outil.py lancer » (« make mcp » pour qui développe).',
+  claude_missing: 'Claude Code est introuvable sur cette machine. Installez-le, connectez-vous, puis relancez l’outil.',
   signed_out: 'Claude Code n’est pas connecté. Lancez « claude » dans un terminal, puis « /login ».',
   quota: 'La limite d’utilisation de votre compte Claude est atteinte.',
   overloaded: 'Le service de Claude est surchargé. Réessayez un peu plus tard.',

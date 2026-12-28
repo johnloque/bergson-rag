@@ -33,8 +33,11 @@ The user asked on 2026-12-28 for a local page showing how the tool is used (task
 - What was not recorded (citations and verdicts of the first traces, cost of a stopped agent) is counted apart, never as zero.
 - A message keeps the id of the last inquiry of its thread: it tells an inquiry only while that one has no answer.
 
+- Comments of Claude by a button (user, 2026-12-28), one call for all sections, not one at each visit: it costs the reader and sends the figures to Anthropic. Only the figures are sent. The figures and sentences computed by the page stay, so that it works without Claude. No new table: a file beside the sessions of the chat.
+
 ## Consequences
 
+- One real trial of the comment (Opus 5.6, low effort, 3 inquiries): 0.05 $, 10 s, prudent, no wrong number seen. It took two replays for messages left without an answer; replays are now told to it, not tried again. Quality with many figures not tried.
 - The first reading, on all 27 traces, showed Le rire left aside (1 cited passage of 147); it rested mostly on trials, and says nothing of the use.
 - A message written again now keeps its first date (src/api/persistence.py): a thread found interrupted used to be dated anew.
 - The archive of the texts holds the built page: readers get this one only from a new archive.

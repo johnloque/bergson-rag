@@ -173,7 +173,7 @@ is known. The sources repeat titles, dates, editions, facsimiles and lengths in 
 `tests/test_works_ts.py` checks against `src/works.py`, the XML and the chunks.
 
 **Use of the tool** (`GET /monitoring`, `src/api/monitoring.py`; page `/suivi`, `frontend/src/monitoring/`). Counted at each
-request from the conversations and the traces; nothing is written, no model, no Qdrant.
+request from the conversations and the traces; nothing is written there, no model, no Qdrant.
 
 - **From the traces of the conversations kept**, so from their inquiries alone (a trace made outside the chat, or replayed, is not
   counted, nor one whose conversation was deleted): calls, median and 95th percentile of the time by tool (from 20 calls); passages read and cited by work,
@@ -185,6 +185,12 @@ request from the conversations and the traces; nothing is written, no model, no 
   read are counted apart. The page compares the books from 10 inquiries and 50 passages; before, numbers and no share.
 - **Period**: `since` and `until`, both days included, narrow every figure; an inquiry is dated by its answer. The page keeps
   them in its address (`?du=…&au=…`).
+- **Comment by Claude** (`src/api/commentary.py`, instructions in `commentary.md`): a button, never the page by itself, has the
+  user's Claude Code write a few sentences per section. `GET /monitoring/comment` gives the one kept for these figures,
+  `POST` asks for it. Claude gets the figures alone (no question, no answer), has no tool, and the share of a book only when
+  the page shows one. The comment is kept in `commentaires.json`, in `BERGSON_CHAT_FOLDER`, with a digest of the figures: it no
+  longer shows once they change. At most 0.50 $ and 3 minutes; 0.05 $ and 10 s on the one real trial (2026-12-28). Needs
+  `BERGSON_CHAT_ENGINE=claude`; without it there is no button.
 - The charts are plain HTML, with no library: one stop of the Tab key per chart, then the arrows; the figures the charts do
   not print also stand in a table.
 

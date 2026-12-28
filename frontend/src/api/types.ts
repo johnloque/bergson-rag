@@ -41,6 +41,11 @@ export interface AnswerUse {
 /** The first and the last day asked for, both included. */
 export interface Bounds { since?: string; until?: string }
 
+/** What Claude wrote of the figures, by section; null where it had nothing to say. */
+export type Section = 'books' | 'time' | 'tools' | 'trees' | 'cost' | 'endings'
+export interface FiguresComment { sections: Record<Section, string | null>; at: string; model: string; cost: number | null }
+export interface CommentState { comment: FiguresComment | null; problem: string | null }
+
 /** The use of the tool on this computer; what was not recorded is counted apart. */
 export interface Monitoring {
   today: string

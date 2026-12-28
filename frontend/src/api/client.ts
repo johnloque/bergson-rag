@@ -1,5 +1,5 @@
 import type { Analysed, Analysis, Inquiry, PassageText } from '../inquiry'
-import type { Bounds, ConversationListResponse, ConversationSummaryOut, Monitoring } from './types'
+import type { Bounds, CommentState, ConversationListResponse, ConversationSummaryOut, Monitoring } from './types'
 
 // Same origin the backend's CORS middleware allows (src/api/main.py,
 // FRONTEND_DEV_ORIGIN's counterpart) — overridable for a non-default API host.
@@ -32,6 +32,11 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 
+function within({ since, until }: Bounds): string {
+  const asked = new URLSearchParams({ ...(since && { since }), ...(until && { until }) }).toString()
+  return asked && `?${asked}`
+}
+
 export const api = {
   getTrace: (traceId: string) => request<Inquiry>(`/traces/${encodeURIComponent(traceId)}`),
 
@@ -47,10 +52,12 @@ export const api = {
   analyseTerm: (analysis: Analysis, term: string) =>
     request<Analysed>(`/lexicon/${analysis}?term=${encodeURIComponent(term)}`),
 
-  getMonitoring: ({ since, until }: Bounds) => {
-    const asked = new URLSearchParams({ ...(since && { since }), ...(until && { until }) }).toString()
-    return request<Monitoring>(`/monitoring${asked && `?${asked}`}`)
-  },
+  getMonitoring: (bounds: Bounds) => request<Monitoring>(`/monitoring${within(bounds)}`),
+
+  /** The comment kept for the figures of this period, if any: asks nothing of Claude. */
+  getComment: (bounds: Bounds) => request<CommentState>(`/monitoring/comment${within(bounds)}`),
+  /** Has Claude write it, on the account of the user. */
+  askComment: (bounds: Bounds) => request<CommentState>(`/monitoring/comment${within(bounds)}`, { method: 'POST' }),
 
   listConversations: () => request<ConversationListResponse>('/conversations'),
 

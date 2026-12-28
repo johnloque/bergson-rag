@@ -54,6 +54,14 @@
 .suivi-figures { transition: opacity .15s; }
 .suivi-figures[aria-busy="true"] { opacity: .55; }
 
+/* what Claude says of the figures: the blue of the agent, as in an inquiry */
+.ask-comment { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 18px; }
+.ask-comment button.inq-action { margin: 0; }
+.suivi .ask-comment p { flex: 1 1 320px; margin: 0; }
+.suivi .ask-comment .suivi-warn { flex: 1 0 100%; margin-top: 6px; }
+.suivi .said { width: fit-content; margin: 4px 0 18px; padding: 11px 16px; border-radius: 10px; background: var(--agent-bg); color: var(--ink); }
+.said b { margin-right: 6px; color: var(--agent); font-weight: 600; }
+
 /* the pile of books */
 .suivi .pile { --cited: #6f9bf5; background: #103d38; border-radius: 20px; padding: 28px 32px 20px; margin: 24px 0 18px; }
 .suivi .pile p { margin: 0; }

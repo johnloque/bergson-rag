@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AnswerUse, Monitoring } from '../api/types'
+import type { AnswerUse, CommentState, Monitoring } from '../api/types'
 import { AppRoutes } from '../App'
 import { INQUIRY } from '../inquiry/model'
 import { WORKS } from '../lib/works'
@@ -40,8 +40,10 @@ const FULL: Monitoring = {
   outcomes: { finished: 2, interrupted: 0, failed: 0, running: 0, unfinished: 1 },
 }
 
-function open(figures: Monitoring | ((url: string) => Response)) {
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+const SILENT: CommentState = { comment: null, problem: 'no_engine' }
+function open(figures: Monitoring | ((url: string) => Response), comment: (asked: boolean) => Response = () => Response.json(SILENT)) {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) =>
+    String(url).includes('/monitoring/comment') ? comment(init?.method === 'POST') :
     !String(url).includes('/monitoring') ? Response.json({ conversations: [] }) : typeof figures === 'function' ? figures(String(url)) : Response.json(figures),
   )
   render(
@@ -177,5 +179,35 @@ describe('the page of use', () => {
     up = true
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     expect(await screen.findByText('Au fil du temps')).toBeInTheDocument()
+  })
+
+  it('has Claude comment only when asked, and says who wrote what', async () => {
+    const sections = { books: 'Le rire sert peu.', time: null, tools: 'La recherche domine.', trees: null, cost: null, endings: null }
+    const asked: boolean[] = []
+    open(FULL, (posted) => {
+      asked.push(posted)
+      return Response.json({ comment: posted ? { sections, at: '2026-03-10T10:00:00Z', model: 'claude-opus-5-6', cost: 0.04 } : null, problem: null })
+    })
+    const button = await screen.findByRole('button', { name: 'Commenter ces chiffres' })
+    expect(asked).toEqual([false])
+    await userEvent.click(button)
+    expect(await screen.findByText('Le rire sert peu.')).toBeInTheDocument()
+    expect(document.querySelectorAll('.said')).toHaveLength(2)
+    expect(document.querySelector('.suivi')!.textContent!.replace(/\s/g, ' ')).toContain('sont de Claude (Opus 5.6)')
+    expect(screen.queryByRole('button', { name: 'Commenter ces chiffres' })).not.toBeInTheDocument()
+    expect(asked).toEqual([false, true])
+  })
+
+  it('says why Claude could not comment, and lets ask again', async () => {
+    open(FULL, (posted) => (posted ? Response.json({ detail: 'quota' }, { status: 502 }) : Response.json({ comment: null, problem: null })))
+    await userEvent.click(await screen.findByRole('button', { name: 'Commenter ces chiffres' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('La limite d’utilisation de votre compte Claude est atteinte.')
+    expect(screen.getByRole('button', { name: 'Commenter ces chiffres' })).toBeEnabled()
+  })
+
+  it('has no button where no agent answers', async () => {
+    open(FULL)
+    await text('Au fil du temps')
+    expect(screen.queryByRole('button', { name: 'Commenter ces chiffres' })).not.toBeInTheDocument()
   })
 })

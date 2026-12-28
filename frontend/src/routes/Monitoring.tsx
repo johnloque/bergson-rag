@@ -10,6 +10,7 @@ import { Activity, DOTS, Split, Spread, TreeShapes } from '../monitoring/charts'
 import {
   books, count, dayIn, dayOf, daysBefore, dollars, duration, gaps, isEmpty, longDate, median, milliseconds, number, percent, sum, type Book,
 } from '../monitoring/figures'
+import { Commented, Said } from '../monitoring/Comment'
 import { Mark, Marks } from '../monitoring/Marks'
 import '../inquiry/inquiry.css'
 import '../monitoring/monitoring.css'
@@ -19,7 +20,7 @@ import '../monitoring/monitoring.css'
 export function Monitoring() {
   const [params, setParams] = useSearchParams()
   const bounds: Bounds = { since: dayIn(params.get('du')), until: dayIn(params.get('au')) }
-  const { data, isError, refetch, isFetching, isPlaceholderData } = useQuery({
+  const { data, isError, refetch, isFetching, isPlaceholderData, dataUpdatedAt } = useQuery({
     queryKey: ['monitoring', bounds.since, bounds.until],
     queryFn: () => api.getMonitoring(bounds),
     placeholderData: keepPreviousData, // the figures stay in place while those of another period come
@@ -38,7 +39,7 @@ export function Monitoring() {
           <button type="button" className="inq-action" disabled={isFetching} onClick={() => void refetch()}>Réessayer</button>
         </div>
       ) : data ? (
-        <div className="suivi-figures" aria-busy={isPlaceholderData}><Loaded data={data} bounds={bounds} /></div>
+        <div className="suivi-figures" aria-busy={isPlaceholderData}><Loaded data={data} bounds={bounds} at={dataUpdatedAt} /></div>
       ) : (
         <p role="status" className="suivi-lead">Lecture des conversations et des enquêtes…</p>
       )}
@@ -72,29 +73,32 @@ function When({ data, bounds: { since, until }, choose }: { data: Figures; bound
 
 const ledOf = (data: Figures) => ({ read: data.inquiries, cited: data.inquiries_with_citations })
 
-function Loaded({ data, bounds }: { data: Figures; bounds: Bounds }) {
+function Loaded({ data, bounds, at }: { data: Figures; bounds: Bounds; at: number }) {
   if (isEmpty(data)) return <Nothing data={data} />
   if (!data.activity.length && !data.unreadable_traces) return <p className="suivi-lead">Rien sur cette période. Choisissez-en une autre pour retrouver vos conversations.</p>
   return (
     <>
       <Lead data={data} bounds={bounds} />
-      <Works data={data} />
-      <section>
-        <h2>Au fil du temps</h2>
-        <Activity activity={data.activity} today={data.today} bounds={bounds} />
-        <p className="inq-small">Une conversation supprimée n’est plus comptée, ni ses enquêtes.</p>
-      </section>
-      <Tools data={data} />
-      <Trees data={data} />
-      <Spending data={data} />
-      <Endings data={data} />
+      <Commented bounds={bounds} figures={at}>
+        <Works data={data} />
+        <section>
+          <h2>Au fil du temps</h2>
+          <Said of="time" />
+          <Activity activity={data.activity} today={data.today} bounds={bounds} />
+          <p className="inq-small">Une conversation supprimée n’est plus comptée, ni ses enquêtes.</p>
+        </section>
+        <Tools data={data} />
+        <Trees data={data} />
+        <Spending data={data} />
+        <Endings data={data} />
+      </Commented>
     </>
   )
 }
 
 const Private = () => (
   <p className="inq-small">
-    Ces chiffres viennent des conversations gardées sur cet ordinateur et de leurs enquêtes. Rien n’est envoyé ailleurs.
+    Ces chiffres viennent des conversations gardées sur cet ordinateur et de leurs enquêtes. Rien n’est envoyé ailleurs sans que vous le demandiez.
   </p>
 )
 
@@ -142,6 +146,7 @@ function Works({ data }: { data: Figures }) {
   return (
     <section>
       <h2>L’agent néglige-t-il des livres ?</h2>
+      <Said of="books" />
       {!data.inquiries && <p>Aucune enquête encore : voici seulement les huit livres. Les réponses directes n’enregistrent pas les passages lus.</p>}
       {data.inquiries > 0 && !found && <p>Trop peu d’enquêtes pour le dire sur cette période : voici le nombre de passages de chaque livre.</p>}
       {found && (
@@ -179,6 +184,7 @@ function Tools({ data }: { data: Figures }) {
   return (
     <section>
       <h2>Les outils de l’agent</h2>
+      <Said of="tools" />
       <p>{count(sum(data.tools.map((t) => t.calls)), 'appel')} en {count(data.inquiries, 'enquête')}. La durée est celle de l’outil sur votre ordinateur. La médiane partage les appels en deux moitiés ; le P95 est la durée que 95 appels sur 100 ne dépassent pas.</p>
       <Marks label="Appels de chaque outil">
         <table className="tools">
@@ -229,6 +235,7 @@ function Trees({ data }: { data: Figures }) {
   return (
     <section>
       <h2>Les arbres de questions</h2>
+      <Said of="trees" />
       <p>
         {shapes.length > 1
           ? <>{number(shapes.length)} enquêtes ont divisé votre question, en {number(questions)} sous-questions. L’arbre du milieu en compte {number(Math.round(median(shapes.map((s) => s.questions))!))}, sur {count(Math.round(median(shapes.map((s) => s.depth))!), 'niveau', 'niveaux')}.</>
@@ -288,6 +295,7 @@ function Spending({ data }: { data: Figures }) {
   return (
     <section>
       <h2>Coût et durée des réponses</h2>
+      <Said of="cost" />
       {over.length ? (
         <p>
           {costs.length > 0 ? <>En tout, <strong>{dollars(sum(costs.map((a) => a.cost!)))}</strong> pour {count(costs.length, 'réponse')}{timed.length > 0 && ', et '}</> : 'Coût non enregistré. '}
@@ -339,6 +347,7 @@ function Endings({ data }: { data: Figures }) {
   return (
     <section>
       <h2>L’agent va-t-il au bout ?</h2>
+      <Said of="endings" />
       <div className="suivi-pair">
         <div>
           <h3>Enquêtes</h3>

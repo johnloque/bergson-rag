@@ -26,6 +26,7 @@ PORT = 8200
 COMMAND = [sys.executable, "-m", "src.mcp_server.main", "--http", "--port"]
 READY_SECONDS = 300  # the first run may download the models
 STOP_SECONDS = 10
+PORT_SECONDS = 10
 
 
 def running() -> int | None:
@@ -38,10 +39,19 @@ def running() -> int | None:
     return record["pid"] if alive else None
 
 
+def wait_until_free(port: int) -> None:
+    """On Windows the python of a virtual environment only starts the real one, which ends just
+    after it: the port is freed a moment later."""
+    deadline = time.monotonic() + PORT_SECONDS
+    while port_taken(port) and time.monotonic() < deadline:
+        time.sleep(0.1)
+
+
 def stop() -> bool:
     """Stop the server started by this script; False if there was none."""
     pid = running()
     if pid is not None:
+        port = json.loads((RUN_DIR / "server.json").read_text(encoding="utf-8"))["port"]
         end(pid)
         deadline = time.monotonic() + STOP_SECONDS
         while running() is not None:
@@ -49,6 +59,7 @@ def stop() -> bool:
                 end(pid, by_force=True)
                 deadline = float("inf")
             time.sleep(0.1)
+        wait_until_free(port)
     (RUN_DIR / "server.json").unlink(missing_ok=True)
     return pid is not None
 

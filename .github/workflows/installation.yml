@@ -35,12 +35,15 @@ jobs:
       - name: Processes that end together, stop and start (fast tests)
         run: uv run --group mcp pytest -q tests/test_outil.py tests/test_live_chat.py tests/test_serve_mcp.py
       - name: Install
+        if: "!cancelled()"  # a failure above does not hide what follows
+        id: install
         run: uv run outil.py installer
       - name: Install again, nothing to download
+        if: "!cancelled() && steps.install.conclusion == 'success'"
         run: uv run outil.py installer
       - name: A whole inquiry, stops, a port taken (Windows)
-        if: runner.os == 'Windows'
+        if: "!cancelled() && steps.install.conclusion == 'success' && runner.os == 'Windows'"
         run: installation/env/Scripts/python -m scripts.try_installation
       - name: A whole inquiry, stops, a port taken (Linux)
-        if: runner.os == 'Linux'
+        if: "!cancelled() && steps.install.conclusion == 'success' && runner.os == 'Linux'"
         run: installation/env/bin/python -m scripts.try_installation

@@ -35,7 +35,7 @@ def home(monkeypatch, tmp_path):
 
 def serve(name: str) -> int:
     (port,) = outil.free_ports(1)
-    outil.start(name, [sys.executable, "-c", SERVER, str(port)], {})
+    outil.start(name, [sys.executable, "-c", SERVER, str(port)], {}, port)
     outil.wait_for(name, f"http://127.0.0.1:{port}/")
     return port
 
@@ -53,7 +53,7 @@ def test_what_is_started_is_stopped_and_nothing_else():
 
 
 def test_a_program_that_does_not_start_shows_its_last_words():
-    outil.start("page", [sys.executable, "-c", "raise SystemExit('pas de texte')"], {})
+    outil.start("page", [sys.executable, "-c", "raise SystemExit('pas de texte')"], {}, 9)
     with pytest.raises(RuntimeError, match="pas de texte"):
         outil.wait_for("page", "http://127.0.0.1:9/")
 

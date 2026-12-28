@@ -188,7 +188,9 @@ def alive(program: dict | None) -> bool:
     return bool(program) and started_at(program["pid"]) == program["started"] != ""
 
 
-def start(name: str, command: list[str], env: dict[str, str], folder: Path = ROOT) -> None:
+def start(
+    name: str, command: list[str], env: dict[str, str], port: int, folder: Path = ROOT
+) -> None:
     """Starts a program apart from the terminal and keeps its name, to stop that one only."""
     LOGS.mkdir(parents=True, exist_ok=True)
     with (LOGS / f"{name}.log").open("w", encoding="utf-8") as log:
@@ -200,6 +202,7 @@ def start(name: str, command: list[str], env: dict[str, str], folder: Path = ROO
     kept.setdefault("programs", {})[name] = {
         "pid": process.pid,
         "started": started_at(process.pid),
+        "port": port,
     }
     STATE.write_text(json.dumps(kept), encoding="utf-8")
 
@@ -234,7 +237,7 @@ def start_qdrant() -> str:
         "QDRANT__STORAGE__SNAPSHOTS_PATH": str(folder / "copies"),
         "QDRANT__TELEMETRY_DISABLED": "true",
     }
-    start("qdrant", [str(QDRANT)], env, folder)
+    start("qdrant", [str(QDRANT)], env, http, folder)
     url = f"http://127.0.0.1:{http}"
     wait_for("qdrant", f"{url}/healthz")
     return url
@@ -265,6 +268,7 @@ def start_search(env: dict[str, str]) -> str:
         [str(PYTHON), "-m", "src.mcp_server.main", "--http", "--port", str(port)]
         + ["--traces", env["BERGSON_TRACES"]],
         env,
+        port,
     )
     url = f"http://127.0.0.1:{port}/mcp"
     wait_for("recherche", url)
@@ -284,7 +288,7 @@ def start_page(env: dict[str, str], mcp_url: str) -> str:
     }
     # Three seconds for the streams still open, then the page goes, and an inquiry with it
     options = ["--host", "127.0.0.1", "--port", str(port), "--timeout-graceful-shutdown", "3"]
-    start("page", [str(PYTHON), "-m", "uvicorn", "src.api.main:app", *options], env)
+    start("page", [str(PYTHON), "-m", "uvicorn", "src.api.main:app", *options], env, port)
     url = f"http://127.0.0.1:{port}"
     wait_for("page", f"{url}/conversations")
     return url
@@ -302,6 +306,11 @@ def stop_all() -> bool:
             if time.monotonic() > deadline:
                 end(program["pid"], by_force=True)
                 deadline = float("inf")
+            time.sleep(0.1)
+        # On Windows the python of a virtual environment only starts the real one, which ends just
+        # after it: the port is freed a moment later
+        deadline = time.monotonic() + STOP_SECONDS
+        while taken(program["port"]) and time.monotonic() < deadline:
             time.sleep(0.1)
     STATE.unlink(missing_ok=True)
     return bool(running)

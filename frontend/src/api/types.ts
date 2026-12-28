@@ -43,7 +43,6 @@ export interface Monitoring {
   activity: DayActivity[]
   inquiries: number
   inquiries_with_citations: number
-  inquiries_outside: number
   unreadable_traces: number
   works: WorkUse[]
   tools: ToolUse[]

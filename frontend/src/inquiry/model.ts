@@ -518,3 +518,7 @@ export function connected(row: FlowRow, id: string): { nodes: Set<string>; edges
   walk(id, false)
   return { nodes, edges }
 }
+
+/** What the interface calls an inquiry, said in the same words in the guide and on the page of use. */
+export const INQUIRY =
+  'Une enquête est la recherche que l’agent mène dans les livres pour répondre à une question de fond\u00a0: il divise la question, écrit pour chaque partie ce qu’il s’attend à trouver, cherche, lit, puis dit ce que les textes ont confirmé ou démenti.'

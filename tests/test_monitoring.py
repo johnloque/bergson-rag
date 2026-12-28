@@ -92,6 +92,11 @@ def use(tmp_path):
                         trace_id=n and trace(n)["trace_id"]))  # fmt: skip
                 session.commit()
 
+        def led(self, *numbers):
+            """One conversation that led these inquiries to their end."""
+            sent = [m for n in numbers for m in (None, (ran(answered=True), "complete", n))]
+            self.thread(100, *sent)
+
         def read(self) -> dict:
             response = TestClient(app).get("/monitoring")
             assert response.status_code == 200, response.text
@@ -124,11 +129,14 @@ def test_a_first_installation_is_empty(use):
 
 def test_a_missing_folder_of_traces_is_no_error(use):
     app.dependency_overrides[get_trace_store] = lambda: JsonTraceStore(use.folder / "none")
-    assert use.read()["inquiries"] == 0
+    use.led(1)
+    read = use.read()
+    assert (read["inquiries"], read["unreadable_traces"]) == (0, 1)
 
 
 def test_works_count_a_passage_once_per_inquiry(use):
     use.traces(trace(1), trace(2, **OLD))
+    use.led(1, 2)
     read = use.read()
     works = {w["work_id"]: [w[k] for k in ("passages", "found", "read", "cited")]
              for w in read["works"]}  # fmt: skip
@@ -138,9 +146,21 @@ def test_works_count_a_passage_once_per_inquiry(use):
     assert (read["inquiries"], read["inquiries_with_citations"]) == (2, 1)
 
 
+def test_an_inquiry_led_outside_the_conversations_is_not_counted(use):
+    use.traces(trace(1), trace(2), trace(3))
+    (use.folder / "t-20260101-0000000a.json").write_text("{", encoding="utf-8")
+    use.led(1)
+    use.thread(2, None, ({"engine": "replay", "answered": True}, "complete", 2))
+    read = use.read()
+    assert (read["inquiries"], read["outcomes"]["finished"]) == (1, 1)
+    assert (read["unreadable_traces"], sum(w["cited"] for w in read["works"])) == (0, 1)
+    assert sum(d["inquiries"] for d in read["activity"]) == 1
+
+
 def test_tools_leave_failed_and_untimed_calls_out_of_the_median(use):
     calls = [call("uses_by_work", ms=None)]
     use.traces(trace(1), trace(2, calls=calls))
+    use.led(1, 2)
     search, read_span, uses = use.read()["tools"]
     assert search == {
         "tool": "search", "calls": 3, "failed": 1, "timed": 2, "median_ms": 2000, "p95_ms": None
@@ -152,12 +172,14 @@ def test_tools_leave_failed_and_untimed_calls_out_of_the_median(use):
 @pytest.mark.parametrize(("n", "p95"), [(19, None), (20, 19), (21, 20), (100, 95)])
 def test_the_95th_percentile_is_a_time_measured_and_needs_twenty(use, n, p95):
     use.traces(trace(1, calls=[call("search", ms=ms) for ms in range(n, 0, -1)]))
+    use.led(1)
     assert use.read()["tools"][0]["p95_ms"] == p95
 
 
 def test_trees(use):
     alone = trace(2, questions=trace(1)["questions"][:1], moves=[])
     use.traces(trace(1), alone)
+    use.led(1, 2)
     trees = use.read()["trees"]
     assert trees["shapes"] == [{"questions": 2, "depth": 2}]
     assert (trees["types"], trees["untyped"]) == ({"2": 1}, 0)
@@ -171,6 +193,7 @@ def test_an_unreadable_trace_is_counted_apart(use):
     use.traces(trace(1))
     (use.folder / "t-20260101-0000000a.json").write_text("{", encoding="utf-8")
     (use.folder / "t-20260101-0000000b.json").write_text("{}", encoding="utf-8")
+    use.led(1, 10, 11)
     read = use.read()
     assert (read["inquiries"], read["unreadable_traces"]) == (1, 2)
 
@@ -212,12 +235,14 @@ def test_outcomes(use):
     use.thread(2, None, (ran(problem="quota"), "failed", 4))
     use.thread(3, None, ({"engine": "claude"}, "running", 5), running=True)
     use.thread(4, None, ({"engine": "claude"}, "running", 6))  # the tool was stopped since
+    use.led(1)
+    use.thread(5, None, (ran(), "complete", 2))
+    use.thread(6, None, (ran(), "complete", 7))
     read = use.read()
     assert read["outcomes"] == {
         "finished": 2, "interrupted": 2, "failed": 1, "running": 1, "unfinished": 1
     }  # fmt: skip
-    assert read["inquiries_outside"] == 3
-    assert [a["problem"] for a in read["answers"]] == [None, "quota", None, None]
+    assert [a["problem"] for a in read["answers"]] == [None, "quota", *[None] * 5]
 
 
 def test_a_message_never_answered_is_interrupted(use):
@@ -227,7 +252,7 @@ def test_a_message_never_answered_is_interrupted(use):
 
 def test_activity_by_day_leaves_out_a_conversation_without_a_message(use):
     use.traces(trace(1))
-    use.thread(1, None, (ran(), "complete", None))
+    use.thread(1, None, (ran(), "complete", 1))
     use.thread(2)
     day = datetime(2026, 1, 1, 12, tzinfo=UTC).astimezone().date().isoformat()
     assert use.read()["activity"] == [

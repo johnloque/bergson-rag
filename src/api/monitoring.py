@@ -139,10 +139,10 @@ def facts_of(trace: dict) -> TraceFacts:
     )
 
 
-def read_traces(store: JsonTraceStore) -> tuple[list[TraceFacts], int]:
-    """The facts of each trace, and how many could not be read."""
+def read_traces(store: JsonTraceStore, ids: Iterable[str]) -> tuple[list[TraceFacts], int]:
+    """The facts of these traces, and how many could not be read."""
     facts, unreadable = [], 0
-    for trace_id in store.ids():
+    for trace_id in ids:
         try:
             facts.append(facts_of(store.load(trace_id)))
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
@@ -193,15 +193,15 @@ def answers_of(rows: list[ChatMessageRow], active: bool) -> list[Answer]:
     return found
 
 
-def outcome(trace: TraceFacts, told: Answer | None) -> str:
+def outcome(trace: TraceFacts, told: Answer) -> str:
     """The trace says whether the inquiry was brought to its end, the chat why it was not."""
-    if told and told.status == "running":
+    if told.status == "running":
         return "running"
-    if trace.answered or (told and (told.last or {}).get("answered")):
+    if trace.answered or (told.last or {}).get("answered"):
         return "finished"
-    if told and told.status == "failed":
+    if told.status == "failed":
         return "failed"
-    if told and told.status in ("stopped", "interrupted"):
+    if told.status in ("stopped", "interrupted"):
         return "interrupted"
     return "finished" if trace.finished else "unfinished"  # the first traces kept no answer
 
@@ -299,16 +299,16 @@ def read_monitoring(
     opened = [c.created_at for c in session.exec(select(Conversation)) if c.id in threads]
     sent = [r.created_at for rows in threads.values() for r in rows if r.role == "user"]
     answers = [a for id, rows in threads.items() for a in answers_of(rows, id in active)]
-    traces, unreadable = read_traces(store)
-    told = {id: answer for answer in answers for id in answer.trace_ids}
     live = [a for a in answers if not a.replayed]
-    ends = Counter(outcome(t, told.get(t.trace_id)) for t in traces)
+    # The other traces were made outside the chat: trials, or an agent the reader runs elsewhere
+    told = {id: answer for answer in live for id in answer.trace_ids}
+    traces, unreadable = read_traces(store, told)
+    ends = Counter(outcome(t, told[t.trace_id]) for t in traces)
     return MonitoringResponse(
         today=datetime.now().date(),
         activity=_activity(opened, sent, (t.day for t in traces)),
         inquiries=len(traces),
         inquiries_with_citations=sum(t.cites for t in traces),
-        inquiries_outside=sum(t.trace_id not in told for t in traces),
         unreadable_traces=unreadable,
         works=_works(traces, corpus),
         tools=_tools(traces),

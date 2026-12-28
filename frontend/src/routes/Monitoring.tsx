@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import type { AnswerUse, Monitoring as Figures } from '../api/types'
-import { LEXICAL_TOOLS, QUESTION_TYPES, VERDICTS } from '../inquiry/model'
+import { LEXICAL_TOOLS, QUESTION_TYPES, VERDICTS, INQUIRY } from '../inquiry/model'
 import { toolName } from '../inquiry/tools'
 import { WORKS } from '../lib/works'
 import { BookPile } from '../monitoring/BookPile'
@@ -43,7 +43,7 @@ function Loaded({ data }: { data: Figures }) {
       <section>
         <h2>Au fil du temps</h2>
         <Activity activity={data.activity} today={data.today} />
-        <p className="inq-small">Une conversation supprimée n’est plus comptée ; ses enquêtes le restent.</p>
+        <p className="inq-small">Une conversation supprimée n’est plus comptée, ni ses enquêtes.</p>
       </section>
       <Tools data={data} />
       <Trees data={data} />
@@ -55,7 +55,7 @@ function Loaded({ data }: { data: Figures }) {
 
 const Private = () => (
   <p className="inq-small">
-    Ces chiffres viennent des conversations et des enquêtes gardées sur cet ordinateur. Rien n’est envoyé ailleurs.
+    Ces chiffres viennent des conversations gardées sur cet ordinateur et de leurs enquêtes. Rien n’est envoyé ailleurs.
   </p>
 )
 
@@ -84,6 +84,7 @@ function Lead({ data }: { data: Figures }) {
           ? <>l’agent a mené {count(data.inquiries, 'enquête')}{data.inquiries_with_citations > 0 && totals.cited > 0 && <> et cité {count(totals.cited, 'passage')}</>}.</>
           : <>l’agent a toujours répondu directement, sans ouvrir d’enquête.</>}
       </p>
+      <p>{INQUIRY} À une remarque ou à une question brève, il répond directement. <Link to="/guide" className="inq-link">Voir un exemple dans le guide</Link></p>
       <Private />
       {data.unreadable_traces > 0 && (
         <p className="suivi-warn">{count(data.unreadable_traces, 'enquête n’a pas pu être lue et n’est comptée', 'enquêtes n’ont pas pu être lues et ne sont comptées')} nulle part ici.</p>
@@ -266,7 +267,6 @@ function Spending({ data }: { data: Figures }) {
           ? 'La hauteur d’une colonne est le nombre de réponses. '
           : 'Un rond est une réponse ; il ouvre sa conversation. ')}
         {missing.length > 0 && `Non enregistré : ${missing.join(' et ')}, souvent parce que l’agent a été arrêté. Le total est donc un minimum. `}
-        {data.inquiries_outside > 0 && `${count(data.inquiries_outside, 'enquête n’est liée', 'enquêtes ne sont liées')} à aucune conversation gardée ici (menée hors de cette interface, ou conversation supprimée) : ni coût ni durée enregistrés. `}
         {data.replays > 0 && `${count(data.replays, 'rejeu d’une enquête enregistrée n’est pas compté', 'rejeux d’enquêtes enregistrées ne sont pas comptés')}.`}
       </p>
     </section>

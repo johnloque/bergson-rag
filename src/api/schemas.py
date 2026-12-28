@@ -146,9 +146,8 @@ class MonitoringResponse(BaseModel):
 
     today: date
     activity: list[DayActivity] = Field(description="Only the days when something happened")
-    inquiries: int
+    inquiries: int = Field(description="Those of the conversations kept, replays left out")
     inquiries_with_citations: int = Field(description="Whose trace keeps the citations")
-    inquiries_outside: int = Field(description="That no conversation kept here tells")
     unreadable_traces: int
     works: list[WorkUse]
     tools: list[ToolUse]

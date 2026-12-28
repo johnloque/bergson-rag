@@ -175,7 +175,8 @@ is known. The sources repeat titles, dates, editions, facsimiles and lengths in 
 **Use of the tool** (`GET /monitoring`, `src/api/monitoring.py`; page `/suivi`, `frontend/src/monitoring/`). Counted at each
 request from the conversations and the traces; nothing is written, no model, no Qdrant.
 
-- **From the traces**, so from the inquiries alone: calls, median and 95th percentile of the time by tool (from 20 calls); passages found, read and cited by work,
+- **From the traces of the conversations kept**, so from their inquiries alone (a trace made outside the chat, or replayed, is not
+  counted, nor one whose conversation was deleted): calls, median and 95th percentile of the time by tool (from 20 calls); passages found, read and cited by work,
   each once per inquiry, against the share of the work in the passages of the corpus; shape, types, starting points and
   verdicts of the question trees.
 - **From the messages**, so from the chat alone: cost and time of each answer (an answer split by remarks is one), and how

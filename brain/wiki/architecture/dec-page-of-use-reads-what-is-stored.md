@@ -23,15 +23,17 @@ The user asked on 2026-12-28 for a local page showing how the tool is used (task
 ## Choice
 
 - `GET /monitoring` counts data/app.db and the JSON traces at each request (src/api/monitoring.py); 0.1 s for 300 inquiries and 420 conversations. The page `/suivi` is linked at the foot of the sidebar.
+- Only the inquiries of a conversation kept are counted (user, 2026-12-28): 22 of the 27 traces were made outside the chat, mostly trials, and weighed on every figure. Replays are left out too. Deleting a conversation takes its inquiries off the page.
+- The word « enquête » stays (user, 2026-12-28), defined once in frontend/src/inquiry/model.ts (`INQUIRY`) and shown on the page and in the guide.
 - Tools, works and trees come from the traces, so from the inquiries alone. Cost and time come from the messages.
 - A passage counts once per inquiry and per stage (found by `search`, read by `read_span`, cited in the final answer). The part of a work in the corpus is its share of the passages, not of the words.
 - Books drawn as a pile: thickness is the part of the corpus, length is how many times that part, so the area is the share of the passages. Under 50 passages: one square per passage, no share.
 - Time of a tool: median, and P95 (nearest rank) from 20 timed calls, asked by the user on 2026-12-28; under 20 it would only be the slowest call.
-- What was not recorded (citations and verdicts of the first traces, cost of a stopped agent) is counted apart, never as zero. Replays are left out of cost and endings.
+- What was not recorded (citations and verdicts of the first traces, cost of a stopped agent) is counted apart, never as zero.
 - A message keeps the id of the last inquiry of its thread: it tells an inquiry only while that one has no answer.
 
 ## Consequences
 
-- First reading, on the 27 traces of 2026-12-28: Le rire has 1 cited passage of 147 and 2 % of those found, for 10 % of the corpus. Most of these are trials that repeat a few questions, several on Durée et simultanéité: it proves no bias.
+- The first reading, on all 27 traces, showed Le rire left aside (1 cited passage of 147); it rested mostly on trials, and says nothing of the use.
 - A message written again now keeps its first date (src/api/persistence.py): a thread found interrupted used to be dated anew.
 - The archive of the texts holds the built page: readers get this one only from a new archive.

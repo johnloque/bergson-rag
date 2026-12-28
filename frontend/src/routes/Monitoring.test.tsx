@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AnswerUse, Monitoring } from '../api/types'
 import { AppRoutes } from '../App'
+import { INQUIRY } from '../inquiry/model'
 import { WORKS } from '../lib/works'
 
 afterEach(() => vi.restoreAllMocks())
@@ -16,7 +17,7 @@ const works = (use: Partial<Record<'found' | 'read' | 'cited', number[]>> = {}):
     found: use.found?.[i] ?? 0, read: use.read?.[i] ?? 0, cited: use.cited?.[i] ?? 0,
   }))
 const EMPTY: Monitoring = {
-  today: '2026-03-10', activity: [], inquiries: 0, inquiries_with_citations: 0, inquiries_outside: 0, unreadable_traces: 0,
+  today: '2026-03-10', activity: [], inquiries: 0, inquiries_with_citations: 0, unreadable_traces: 0,
   works: works(), tools: [],
   trees: { shapes: [], types: {}, untyped: 0, counter_checks: 0, trees_with_counter_check: 0, starts: {}, starts_unrecorded: 0, verdicts: {}, verdicts_unrecorded: 0 },
   answers: [], replays: 0,
@@ -102,6 +103,16 @@ describe('the page of use', () => {
     expect(page).toContain('1la limite d’utilisation du compte Claude était atteinte')
     expect(page).toContain('inachevées, raison non enregistrée')
     expect(page).not.toMatch(/undefined|NaN|Infinity|null/)
+  })
+
+  it('says what an inquiry is, in the words of the guide', async () => {
+    open(FULL)
+    await text('Au fil du temps')
+    const said = INQUIRY.replace(/\s/g, ' ')
+    expect(screen.getByText(said, { exact: false })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Voir un exemple dans le guide' }))
+    expect(await screen.findByRole('heading', { name: 'Ce qu’est une enquête' })).toBeInTheDocument()
+    expect(screen.getByText(said, { exact: false })).toBeInTheDocument()
   })
 
   it('leaves the trees out when no question was divided', async () => {

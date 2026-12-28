@@ -113,7 +113,8 @@ def hybrid_search(
     query_filter: models.Filter | None = None,
 ) -> list[RetrievedChunk]:
     """Dense + sparse prefetch on `query`, fused via Qdrant-native RRF
-    (k=`rrf_k`, defaults to the Cormack et al. 2009 standard value).
+    (k=`rrf_k`, 1 by default: chosen on an exploratory sweep over 10 questions,
+    not the 60 of Cormack et al. 2009).
     Deterministic given a fixed query and an unchanged index — both
     embedders and the fusion itself are non-random.
 

@@ -11,8 +11,8 @@ Variants, on the questions of eval/questions.yaml:
      named, at most 5 searches; non-regression against D.
   F  v2 without the answer: ends with the passage list (does writing the answer
      change the ranking?).
-  G  the current skill (.claude/skills/dissect/SKILL.md): v2 with passages ranked
-     by relevance alone, listed before the answer.
+  G  dissect v3 (eval/harness/dissect_v3.md): v2 with passages ranked by relevance
+     alone, listed before the answer. One rule on images was added after the run.
 
 B, C and D run as fresh `claude -p` sessions started from an empty folder
 outside the repo, with no built-in tools and only the bergson MCP server: the
@@ -59,7 +59,7 @@ SKILLS = {
     "D": REPO_ROOT / "eval" / "s11" / "dissect_v1.md",
     "E": REPO_ROOT / "eval" / "s11" / "dissect_v2.md",
     "F": REPO_ROOT / "eval" / "s11" / "dissect_v2_no_answer.md",
-    "G": REPO_ROOT / ".claude" / "skills" / "dissect" / "SKILL.md",
+    "G": REPO_ROOT / "eval" / "harness" / "dissect_v3.md",
 }
 PORT = 8200
 URL = f"http://127.0.0.1:{PORT}/mcp"

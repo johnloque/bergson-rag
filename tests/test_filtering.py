@@ -9,7 +9,7 @@ Two tiers, same discipline as tests/test_retrieval.py and tests/test_works.py:
   models — these run unconditionally.
 - `filtered_hybrid_search` end-to-end needs the live `bergson_chunks`
   collection (real corpus, real embedders) — skipped if unreachable, same
-  `_qdrant_skip` pattern as tests/test_retrieval.py and tests/test_api.py.
+  `_qdrant_skip` pattern as tests/test_retrieval.py.
 
 The "L'effort intellectuel" (1902, `bergson_1919_ES_s6_p1`-`bergson_1919_ES_s6_p51`) fixture
 query below is a real chunk's own text (`data/processed/chunks/1919_ES.json`,

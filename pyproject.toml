@@ -58,10 +58,8 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/generate_xml_audit_report.py" = ["E501"]
-# Vendored engramm skill: its scripts are overwritten on upgrade, so don't
-# hand-wrap its long lines.
-".claude/skills/engramm/**" = ["E501"]
-# Same scripts, copied into the memory by init_brain.py --upgrade-hooks.
+# Copies of the scripts of the engramm skill (not versioned): overwritten on
+# upgrade, so don't hand-wrap their long lines.
 "brain/.hooks/**" = ["E501"]
 
 # fastapi.Depends()-in-default-argument is the standard, idiomatic FastAPI

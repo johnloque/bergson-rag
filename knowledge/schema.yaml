@@ -10,7 +10,7 @@
 # "The author" is the author of the text the passage belongs to.
 
 version: 2
-status: draft
+status: validated  # by the user, 2026-12-28
 
 # Guiding principle: what is fixed beforehand is the few operations a text performs, never its vocabulary.
 # The graph finds passages; the reader and the agent interpret them. When two types or relations are hard to

@@ -17,10 +17,11 @@ it, then given a complete trace, then made to say what each sub-question starts 
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
 1. First publication (p1): the code, for each person to install at home with their own Claude Code. One path from a frozen index passes on Windows, Linux and a Mac with a stand-in for Claude. To do: a real inquiry through it, two or three first readers.
-2. Charts of the lexical tools (p2).
-3. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
-4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
-5. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
+2. Monitoring page (p1): conversations, messages, tool calls, works of the passages read, time and cost, from the data already stored.
+3. Charts of the lexical tools (p2).
+4. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
+5. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+6. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
 
 ## Next
 
@@ -30,7 +31,7 @@ it, then given a complete trace, then made to say what each sub-question starts 
 | 4. MCP server and tracing | Metrics computed on the traces, without a judge (p1); server moved onto the service of phase 3 | 3 for the move | MCP replay matches direct ranking; 100 % of calls traced |
 | 3. Retrieval service | `Store` protocol, Qdrant first; search package without side effects; HTTP `/v1`; MCP server delegating to it; one configuration file | none | Replay Δ = 0 ± 1 item; interface unchanged; tests green; `search` p95 under 1.5 s with reranker (4.1 s measured) |
 | 5. Text retrieval | Span indexing; BM25 variant and exact phrase inside the hybrid search; embedder; reranker length cut; diversification by work; calibrated abstention; filters by section type and anthology text | 4, S2, S3 | +2 items recall@10 or +0.05 nDCG@10 on the targeted types, at most 1 item lost elsewhere; p95 in target |
-| 8. Interface (low priority) | Chat on assistant-ui: sorting of the remarks on an inquiry, new versions of an inquiry; works, spans and channels; monitoring; generation through OpenCode next to the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
+| 8. Interface (low priority) | Chat on assistant-ui: sorting of the remarks on an inquiry, new versions of an inquiry; works, spans and channels; generation through OpenCode next to the user's own Claude Code, with an explicit provider choice | 4, 7, S8 | The user finds, on C09 and unaided, why a passage is there, where a query comes from and what stays uncertain; existing tests green |
 
 Outside the phases (p2): one configuration per corpus (language, linguistic tools, segmentation, references).
 

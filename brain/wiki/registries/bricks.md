@@ -105,17 +105,12 @@ entities:
   - brick-http-api
 - id: brick-ml-service
   name: Native ML service
-  summary: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
-  status: operational
-  code_paths:
-  - src/ml_service/
+  summary: Standalone native process serving embedders and reranker. Code removed 2026-12-28 (017a3cf); models run in the MCP server.
+  status: retired
 - id: brick-prompt-versioning
   name: Prompt versioning
-  summary: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
-  status: operational
-  code_paths:
-  - src/prompts/
-  - prompts/
+  summary: Jinja2 prompts with YAML headers, hashed. Code removed 2026-12-04 with local generation (3fc3ea4), kept in git history.
+  status: retired
 - id: brick-retrieval-metrics
   name: Retrieval metrics
   summary: 'Offline replay of 40 typed questions: recall@k and MRR on central passages, graded nDCG@10, work coverage, abstention, paired tests; no LLM judge.'
@@ -214,8 +209,8 @@ entities:
   - brick-retrieval-service
 - id: brick-generation-harness
   name: Generation harness
-  summary: App backends for generation, OpenCode (any allowed provider) or the user's own Claude Code; tools limited to the MCP server.
-  status: planned
+  summary: 'App backends for generation, tools limited to the MCP server. In place: the user''s own Claude Code. To build: OpenCode.'
+  status: in_progress
   depends_on:
   - brick-mcp-server
 ---

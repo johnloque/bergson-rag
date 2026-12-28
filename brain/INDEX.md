@@ -17,16 +17,16 @@ generated: true
 - `brick-dense-retrieval` Dense channel [operational]: BGE-M3 dense embeddings searched in Qdrant.
 - `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Code removed 2026-12-04.
 - `brick-frontend` Web interface [operational]: React UI: chat with the agent, display of an inquiry, guide to the tools, sources.
-- `brick-generation-harness` Generation harness [planned]: App backends for generation, OpenCode (any allowed provider) or the user's own Claude Code; tools limited to the MCP server.
+- `brick-generation-harness` Generation harness [in_progress]: App backends for generation, tools limited to the MCP server. In place: the user's own Claude Code. To build: OpenCode.
 - `brick-graph-channel` Graph channel (associate) [retired]: PPR over validated relations returning evidence passages, optionally fused with search. Retired 2026-12-17 (dec-query-time-reasoning-graph).
 - `brick-http-api` HTTP API [operational]: FastAPI app: chat, list of conversations, traces of the inquiries and lexical analyses, read only. No search.
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
 - `brick-mcp-server` MCP server [in_progress]: MCP tools over the retrieval engine; search, read_span, uses_by_work, cooccurrence, lexical_field, sort_uses and write_trace served.
-- `brick-ml-service` Native ML service [operational]: Standalone native process serving embedders and reranker (MPS); the API calls it over HTTP.
+- `brick-ml-service` Native ML service [retired]: Standalone native process serving embedders and reranker. Code removed 2026-12-28 (017a3cf); models run in the MCP server.
 - `brick-ontology-graph` Ontology graph [operational]: Closed list of relations in knowledge/schema.yaml, which write_trace checks. No graph of the whole corpus.
-- `brick-prompt-versioning` Prompt versioning [operational]: Jinja2 prompts with YAML headers, hashed; prompts_used persisted per generation.
+- `brick-prompt-versioning` Prompt versioning [retired]: Jinja2 prompts with YAML headers, hashed. Code removed 2026-12-04 with local generation (3fc3ea4), kept in git history.
 - `brick-reranking` Cross-encoder reranking [operational]: bge-reranker-v2-m3 rescoring of 15 candidates after fusion.
 - `brick-retrieval-filters` Retrieval filters [operational]: Filters by work and by date (publication mode native in Qdrant, text mode post-filtered).
 - `brick-retrieval-metrics` Retrieval metrics [operational]: Offline replay of 40 typed questions: recall@k and MRR on central passages, graded nDCG@10, work coverage, abstention, paired tests; no LLM judge.
@@ -85,12 +85,12 @@ generated: true
 ### milestones (11)
 - `ms-phase0-spikes` Phase 0: feasibility spikes [in_progress]: Spikes on exp/ branches, each with a verdict note and numbers. Left: S2, S3, and S8 (OpenCode, waits for q-hardware).
 - `ms-phase1-eval-baseline` Phase 1: evaluation baseline [reached]: Question set in YAML, graded judgments on a pooled top 10, replay script and baseline of 4 configs.
-- `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [reached]: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
+- `ms-phase2-stable-corpus` Phase 2: corpus as source of truth [reached]: Pinned corpus, stable passage ids with id history, rebuildable index. Markdown export dropped on 2026-12-28.
 - `ms-phase3-retrieval-service` Phase 3: retrieval service and Store [upcoming]: Pure search package behind a Store protocol; HTTP /v1; the MCP server delegates to it; config centralised.
 - `ms-phase4-mcp-server` Phase 4: MCP server and tracing [in_progress]: MCP tools, every call traced. Served: search, read_span, the four harness tools, write_trace. Left: trace metrics, server over the phase 3 service.
 - `ms-phase5-text-retrieval` Phase 5: text retrieval improvements [upcoming]: Spans, BM25 variant and exact phrase, embedder, reranker cut, diversification, abstention, filters.
 - `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: Schema v2 (relations of a trace) and expressions in place. Left, not a priority: Termes from salient nouns, matching both at query time.
-- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7. Left: tool docs, beta data.
+- `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace, four harness tools, dissect v8 in use (v9, v10 tried, not kept). Left: tool docs, beta data.
 - `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
 - `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
 - `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
@@ -111,13 +111,13 @@ generated: true
 - [dec-corpus-to-hosted-agent](wiki/architecture/dec-corpus-to-hosted-agent.md) The service stays local, but excerpts go to the connected agent, including for relation extraction. `decision/active`
 - [dec-interface-around-the-chat](wiki/architecture/dec-interface-around-the-chat.md) The search without an agent goes, screens and routes; a guide and the sources stay beside the chat; an inquiry opens from its conversation or by its address. `decision/active`
 - [dec-keep-frontend-low-priority](wiki/architecture/dec-keep-frontend-low-priority.md) The React UI stays and is enriched as phase 8 plans, generating through the agent if feasible; not a priority. `decision/active`
-- [dec-llm-free-retrieval-service](wiki/architecture/dec-llm-free-retrieval-service.md) Proposed: a local service that alone writes the index, exposes MCP and HTTP, and needs no LLM to run. `decision/proposed`
+- [dec-llm-free-retrieval-service](wiki/architecture/dec-llm-free-retrieval-service.md) A local service that alone writes the index, exposes MCP and HTTP, and needs no LLM to run. `decision/active`
 - [dec-mcp-exposure](wiki/architecture/dec-mcp-exposure.md) MCP tools search, read_span, neighbors, list_works; stdio first, bounded results with citation strings. `decision/active`
 - [dec-mcp-lowest-priority](wiki/architecture/dec-mcp-lowest-priority.md) Legacy: MCP exposure of search and lookup, first item to cut if time ran short. `decision/superseded`
 - [dec-neighbors-two-step](wiki/architecture/dec-neighbors-two-step.md) neighbors first returns relation types with counts, then quotes only for the types the agent picks (types parameter). `decision/active`
-- [dec-retrieval-engine-reusable-for-the-whole-media-libr](wiki/architecture/dec-retrieval-engine-reusable-for-the-whole-media-libr.md) Proposed: the engine becomes generic (future kb-core), Bergson one corpus among others; extraction into its own repo only when a second consumer comes. `decision/proposed`
+- [dec-retrieval-engine-reusable-for-the-whole-media-libr](wiki/architecture/dec-retrieval-engine-reusable-for-the-whole-media-libr.md) Long term, a generic engine with Bergson one corpus among others. V1 ships its own engine; the code stays in this repo. `decision/active`
 - [dec-separate-harness-tools](wiki/architecture/dec-separate-harness-tools.md) uses_by_work, lexical_field, cooccurrence and sort_uses, one question each; what they return are leads, quotable only once read. `decision/active`
-- [dec-sqlite-tracing](wiki/architecture/dec-sqlite-tracing.md) Proposed: tool_calls and review_events tables in service.db; OTel spans with no exporter by default. `decision/proposed`
+- [dec-sqlite-tracing](wiki/architecture/dec-sqlite-tracing.md) Abandoned: tool_calls and review_events tables, OTel spans. The JSON traces hold the calls; a monitoring page reads them. `decision/abandoned`
 - [dec-standalone-graph-component](wiki/architecture/dec-standalone-graph-component.md) The views of an inquiry take its data as props and emit clicks; no router, request or state shared with the app. `decision/active`
 - [dec-the-path-of-a-term-reads-as-rows](wiki/architecture/dec-the-path-of-a-term-reads-as-rows.md) One row per later call, headings that make a sentence, the word asked apart from the words returned; a hover dims the other branches of its row. `decision/active`
 - [dec-whole-passages](wiki/architecture/dec-whole-passages.md) search returns a passage whole up to 800 words (97% of the corpus), then its beginning marked truncated; read_span gives the rest. `decision/active`
@@ -197,7 +197,7 @@ generated: true
 - [exp-harness-against-dissect-v3](wiki/generation/exp-harness-against-dissect-v3.md) Dissect v4 with the harness tools against v3 on C04, C03 and C08, judged blind by the user under a rule written before the runs. `experiment/done`
 - [exp-installation-from-a-fresh-copy](wiki/generation/exp-installation-from-a-fresh-copy.md) README alone: the search works, the chat has no agent. Five blockers; the index takes 45 min to build and 1 s to restore from a 33 MB snapshot. `experiment/done`
 - [exp-one-path-without-a-graphics-card](wiki/generation/exp-one-path-without-a-graphics-card.md) 14 searches of a past inquiry take 163 s on the processor alone, same passages; one path installs and plays an inquiry on Windows, Linux and a Mac. `experiment/done`
-- [exp-s11-agent-query-strategy](wiki/generation/exp-s11-agent-query-strategy.md) Passed: dissect lifts nDCG@10 0.752 to about 0.85, recall 36/36; one pass of sub-questions with the list ranked before the answer (G) matches C. `experiment/done`
+- [exp-s11-agent-query-strategy](wiki/generation/exp-s11-agent-query-strategy.md) Threshold met on the judgments of 2026-12-11 (nDCG@10 0.752 to about 0.85); not established on those of 2026-12-14. `experiment/done`
 - [exp-sorting-text-of-the-chat](wiki/generation/exp-sorting-text-of-the-chat.md) Text in front of the chat agent: off-topic answers under 50 words instead of up to 384, full inquiry kept for real questions; criterion met. `experiment/done`
 - [lim-claude-subscription-not-in-opencode](wiki/generation/lim-claude-subscription-not-in-opencode.md) Pro/Max login works only in Claude Code and Claude.ai; Claude subscribers use Claude Code with the MCP server, or an API key. `limitation/accepted`
 - [lim-some-questions-of-the-tree-follow-loosely](wiki/generation/lim-some-questions-of-the-tree-follow-loosely.md) Some sub-questions seem loosely tied to the one above them; three wordings of the skill did not clearly change it. The answers stay very good. `limitation/accepted`
@@ -210,7 +210,7 @@ generated: true
 - [dec-extraction-only-at-query-time](wiki/ontology/dec-extraction-only-at-query-time.md) No extraction over the whole corpus: relations are extracted only on the passages a question needs; phase 6 keeps the terms and the schema. `decision/active`
 - [dec-extraction-recall-capture-recapture](wiki/ontology/dec-extraction-recall-capture-recapture.md) Recall estimated without human annotation: 3-4 independent heterogeneous extractors, Chao or log-linear estimate, plus an accumulation curve. `decision/active`
 - [dec-form-analysis-out-of-scope](wiki/ontology/dec-form-analysis-out-of-scope.md) No comparison with other philosophers and no encoding of punctuation or sentence length at this stage. `decision/active`
-- [dec-graduated-validation](wiki/ontology/dec-graduated-validation.md) Proposed: auto status only with verbatim quote, typed ends, unique entities, explicit cue, self-consistency. `decision/proposed`
+- [dec-graduated-validation](wiki/ontology/dec-graduated-validation.md) Abandoned with the graph of the whole corpus: auto status only with verbatim quote, typed ends, unique entities, explicit cue, self-consistency. `decision/abandoned`
 - [dec-graph-out-of-scope](wiki/ontology/dec-graph-out-of-scope.md) Legacy: transversal, comparative and recurring-image questions left to a separate graph-based project. `decision/superseded`
 - [dec-no-more-line-by-line-review-by-the-user](wiki/ontology/dec-no-more-line-by-line-review-by-the-user.md) The user's verdicts of 2026-12-16 are the last: validation rests on mechanical checks and agreement between runs, with no review queue. `decision/active`
 - [dec-ontology-v1](wiki/ontology/dec-ontology-v1.md) Proposed: 8 types (work, person, concept, term, distinction, doctrine, thesis, image), 9 relations, evidence required. `decision/abandoned`
@@ -232,7 +232,7 @@ generated: true
 - [exp-gliner-term-spotting](wiki/ontology/exp-gliner-term-spotting.md) Run multilingual GLiNER over the corpus with free-text types; compare candidate terms with agent extraction; check licence and speed. `experiment/done`
 - [exp-s10-lexical-kinship](wiki/ontology/exp-s10-lexical-kinship.md) Do the fastText neighbours of a lemma give usable semantic fields, from an image and from a concept? `experiment/done`
 - [exp-s4-extraction](wiki/ontology/exp-s4-extraction.md) Auto-acceptance rate and precision of extraction by the agent (and optionally a larger local model). `experiment/done`
-- [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/done`
+- [exp-s6-ppr](wiki/ontology/exp-s6-ppr.md) Closed without being run. Question: does propagation over a co-occurrence and mention graph help relational and multi-work questions? `experiment/done`
 - [exp-s9-graph-queries](wiki/ontology/exp-s9-graph-queries.md) Done: on C02 and C10, three repeats, neither the v2 graph nor co-occurrence beat search alone on the features looked at. `experiment/done`
 - [exp-token-vectors-senses-of-a-word](wiki/ontology/exp-token-vectors-senses-of-a-word.md) Computed on demand for one word (possible) in MM, EC and PM: do the groups of occurrences match senses the user recognises? `experiment/done`
 - [q-diachronic-graph](wiki/ontology/q-diachronic-graph.md) How should traversal take into account that Bergson's terms shift meaning between 1888 and 1934 (intuition before/after 1903, image, durée)? `question/resolved`
@@ -443,6 +443,7 @@ generated: true
 - [task-make-the-reports-of-astonishment-change-the-tree](wiki/tasks/task-make-the-reports-of-astonishment-change-the-tree.md) In both v5 traces the last report comes after all the reading, and no question was opened or reshaped; how: to agree with the user. `p1/done`
 - [task-make-the-tool-installable-by-someone-else](wiki/tasks/task-make-the-tool-installable-by-someone-else.md) From a fresh copy of the repository, another person installs the tool and gets a first inquiry with their own Claude Code, with the README alone. `p1/doing`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
+- [task-monitoring-page](wiki/tasks/task-monitoring-page.md) Local page on the use of the tool: conversations, messages, tool calls, works of the passages read, time, cost; read from the stored data. `p1/todo`
 - [task-multi-word-terms-with-their-head-and-modifier-link](wiki/tasks/task-multi-word-terms-with-their-head-and-modifier-link.md) POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence. `p1/done`
 - [task-open-cited-passages-without-a-trace](wiki/tasks/task-open-cited-passages-without-a-trace.md) A passage cited in any answer opens beside the thread, even when the agent built no question tree. `p1/done`
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/doing`

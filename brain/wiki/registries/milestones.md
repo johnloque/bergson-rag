@@ -19,7 +19,7 @@ entities:
   - brick-retrieval-metrics
 - id: ms-phase2-stable-corpus
   name: 'Phase 2: corpus as source of truth'
-  summary: Pinned corpus, Markdown/YAML export, stable passage ids with id history, rebuildable index.
+  summary: Pinned corpus, stable passage ids with id history, rebuildable index. Markdown export dropped on 2026-12-28.
   status: reached
   success_criterion: Two rebuilds give identical ids and hashes; replay delta recall@10 = 0 +/- 1 item;
     rebuild time measured.
@@ -104,7 +104,7 @@ entities:
   effort_days: 2-3
 - id: ms-phase7-agent-harness
   name: 'Phase 7: agent harness'
-  summary: 'Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7.
+  summary: 'Typology, trace, four harness tools, dissect v8 in use (v9, v10 tried, not kept).
     Left: tool docs, beta data.'
   status: in_progress
   success_criterion: 'Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly.

@@ -25,4 +25,4 @@ justified_by:
 - exp-hyperparam-sweep-n10
 ---
 
-Stems vs spaCy lemmas for BM25 was never measured (q-bm25-stems-vs-lemmas). k=1 rests on a 10-item sweep, so the docstring citing the Cormack k is stale.
+Stems vs spaCy lemmas for BM25 was never measured (q-bm25-stems-vs-lemmas). k=1 rests on a 10-item sweep, not swept again since; docstring corrected on 2026-12-28.

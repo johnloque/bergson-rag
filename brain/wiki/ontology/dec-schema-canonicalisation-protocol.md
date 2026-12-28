@@ -7,7 +7,7 @@ summary: Defined closed schema, open extraction mapped by embedding shortlist pl
 status: active
 decided_on: 2026-12-04
 created: &id001 2026-12-04
-updated: 2026-12-16
+updated: 2026-12-28
 verified: unchecked
 entities:
 - brick-ontology-graph
@@ -36,3 +36,5 @@ Answers the method part of q-ontology-schema-validation. MATTER cycle (src-puste
 2026-12-14: step 1 validated by the user (definitions and Bergson guide, with four changes); next, steps 2-4 inside S4.
 
 2026-12-16: schema v2 (dec-ontology-v2-terms-and-affinity) restarts step 1: its definitions are a draft until the user has read them.
+
+2026-12-28: schema v2 validated by the user as it stands. Steps 2 to 5 served the graph of the whole corpus: no longer planned.

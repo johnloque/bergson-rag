@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-26. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-28. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -394,9 +394,9 @@ FastAPI.
     leads, quotable only once read; no `list_works`. `neighbors` over a
     graph of the whole corpus has no object since 2026-12-17 (relations are extracted only at query time).
   - Stdio first; Claude Code is the primary client.
-  - Every call traced in SQLite (`tool_calls`, latency per stage), with optional OpenTelemetry spans
-    and no external export.
-- **Reuse for other corpora** (long-term goal; Bergson becomes one corpus among others).
+  - Metrics computed on the JSON traces, which hold every call; no SQLite table (decided on 2026-12-28).
+- **Reuse for other corpora** (long-term goal, confirmed on 2026-12-28; Bergson becomes one corpus among others). V1 ships with
+  its own engine; before it, at most a refactoring of some bricks. The code stays in this repository.
   - One configuration per corpus: language, linguistic tools, segmentation rules, reference format,
     retrieval parameters to recalibrate.
   - In place: `src/corpora/<id>.toml`, read by `src/corpus.py`, gives the MCP texts their author, language,
@@ -414,7 +414,7 @@ FastAPI.
     behind it are built (see the chat above); versions of an inquiry remain. One thread without a mode to choose: the agent sorts
     each message, answers directly or opens an inquiry, asks when a message is ambiguous, and takes follow-ups; an
     inquiry that changes is shown as a complete new version, the old one staying as it was.
-  - Screens `/graph` (Cytoscape.js candidate), `/review` and `/monitoring`.
+  - A `/suivi` page: activity, tools and works read (see `evaluation.md`).
   - Generation through a backend interface with two adapters, OpenCode (HTTP API and SDK), to build, and
     Claude Code (`claude -p`, streamed JSON), in place: provider choice, streaming, citations; permissions limited
     to the Bergson MCP tools.

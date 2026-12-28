@@ -15,6 +15,11 @@
 .suivi [data-mark] { outline-offset: 1px; }
 .suivi .pile :focus-visible { outline-color: #f1f7f5; }
 
+/* Each section a sheet of its own, its name on a band that crosses it */
+.suivi section { --paper: var(--sheet); margin-top: 32px; padding: 0 32px 28px; border-radius: 20px; background: var(--sheet); box-shadow: 0 0 0 1px var(--hairline); }
+.suivi section > h2 { margin: 0 -32px 22px; padding: 16px 32px 15px; border-bottom: 1px solid var(--hairline); border-radius: 20px 20px 0 0; background: var(--paper-2); font-size: 23px; }
+.suivi section > :last-child { margin-bottom: 0; }
+
 /* what a mark says */
 .suivi-tip { position: fixed; z-index: 40; transform: translate(-50%, calc(-100% - 8px)); max-width: 300px; width: max-content; padding: 9px 13px; border-radius: 9px; background: var(--sheet, #f8fbfa); color: #12302d; box-shadow: 0 4px 18px rgb(9 40 36 / .28); font-size: 13.5px; line-height: 1.4; pointer-events: none; }
 .suivi-tip.is-under { transform: translate(-50%, 8px); }
@@ -76,6 +81,11 @@
 .pile-title cite { font-size: 16px; }
 .pile-title span { display: none; font-size: 12.5px; color: var(--ink-2); }
 .pile-n { white-space: nowrap; text-align: right; font-size: 15px; font-weight: 550; font-variant-numeric: tabular-nums; }
+.pile-uses { display: block; align-self: stretch; }
+.pile-uses > .pile-shelf { display: block; height: 100%; }
+.is-few .pile-uses { padding: 7px 0; }
+.is-few .pile-uses > .pile-shelf { height: 14px; margin-bottom: 5px; }
+.is-few .pile-shelf::after, .is-few.has-cited-line .pile-shelf::before { inset-block: -4px; }
 .pile-corpus { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px; align-items: center; }
 .pile-corpus .pile-n { font-weight: 400; color: var(--ink-2); }
 .pile-track i { display: block; height: 14px; border-radius: 0 4px 4px 0; }
@@ -203,6 +213,8 @@
   .suivi h1 { font-size: 29px; }
   .suivi .suivi-lead { font-size: 18.5px; }
   .suivi h2 { margin-top: 52px; }
+  .suivi section { margin: 24px -8px 0; padding: 0 16px 20px; }
+  .suivi section > h2 { margin: 0 -16px 18px; padding: 14px 16px 12px; font-size: 20px; }
   .suivi-pair { grid-template-columns: minmax(0, 1fr); }
   /* The title goes over its three books */
   .suivi .pile { padding: 20px 16px 16px; margin-inline: -8px; }
@@ -215,6 +227,7 @@
   .pile-row + .pile-row { margin-top: 9px; }
   .suivi .pile :is(.pile-key, .pile-title, .pile-says), .pile-feet p { grid-column: 1 / -1; }
   .pile-shelf { min-height: var(--thick); }
+  .is-few .pile-shelf { min-height: 0; }
   .suivi .pile-title { display: block; min-height: 0; margin-bottom: 3px; }
   .pile-title span { display: inline; }
   .suivi .pile-says { grid-row: 2; margin: 6px 0 12px; }

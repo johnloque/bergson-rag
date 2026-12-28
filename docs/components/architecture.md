@@ -182,7 +182,8 @@ request from the conversations and the traces; nothing is written there, no mode
 - **From the messages**, so from the chat alone: cost and time of each answer (an answer split by remarks is one), and how
   it ended. A message keeps the id of the last inquiry of its thread, and tells it only while it has no answer.
 - **Not recorded is not zero**: citations and verdicts of the first traces, cost of a stopped agent, traces that cannot be
-  read are counted apart. The page compares the books from 10 inquiries and 50 passages; before, numbers and no share.
+  read are counted apart. The bars set each book against its part of the corpus from the first passage; the page
+  concludes on it, in words and in « fois sa part », from 10 inquiries and 50 passages.
   The part of each book in the corpus stands beside them as a bar in both cases.
 - **Period**: `since` and `until`, both days included, narrow every figure; an inquiry is dated by its answer. The page keeps
   them in its address (`?du=…&au=…`).

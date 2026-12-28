@@ -80,16 +80,16 @@ function Loaded({ data, bounds, at }: { data: Figures; bounds: Bounds; at: numbe
     <>
       <Lead data={data} bounds={bounds} />
       <Commented bounds={bounds} figures={at}>
-        <Works data={data} />
+        <Spending data={data} />
         <section>
-          <h2>Au fil du temps</h2>
+          <h2>Volume d’usage</h2>
           <Said of="time" />
           <Activity activity={data.activity} today={data.today} bounds={bounds} />
           <p className="inq-small">Une conversation supprimée n’est plus comptée, ni ses enquêtes.</p>
         </section>
+        <Works data={data} />
         <Tools data={data} />
         <Trees data={data} />
-        <Spending data={data} />
         <Endings data={data} />
       </Commented>
     </>
@@ -145,10 +145,10 @@ function Works({ data }: { data: Figures }) {
   const word = found?.stage === 'cited' ? 'cité' : 'lu'
   return (
     <section>
-      <h2>L’agent néglige-t-il des livres ?</h2>
+      <h2>Représentation des ouvrages</h2>
       <Said of="books" />
       {!data.inquiries && <p>Aucune enquête encore : voici seulement les huit livres. Les réponses directes n’enregistrent pas les passages lus.</p>}
-      {data.inquiries > 0 && !found && <p>Trop peu d’enquêtes pour le dire sur cette période : voici le nombre de passages de chaque livre.</p>}
+      {data.inquiries > 0 && !found && <p>Trop peu d’enquêtes sur cette période pour dire si l’agent néglige un livre : les écarts tiennent surtout à vos questions.</p>}
       {found && (
         <p>
           {found.behind && (
@@ -183,7 +183,7 @@ function Tools({ data }: { data: Figures }) {
   const most = Math.max(1, ...data.tools.map((t) => t.calls))
   return (
     <section>
-      <h2>Les outils de l’agent</h2>
+      <h2>Outils appelés</h2>
       <Said of="tools" />
       <p>{count(sum(data.tools.map((t) => t.calls)), 'appel')} en {count(data.inquiries, 'enquête')}. La durée est celle de l’outil sur votre ordinateur. La médiane partage les appels en deux moitiés ; le P95 est la durée que 95 appels sur 100 ne dépassent pas.</p>
       <Marks label="Appels de chaque outil">
@@ -234,7 +234,7 @@ function Trees({ data }: { data: Figures }) {
   )
   return (
     <section>
-      <h2>Les arbres de questions</h2>
+      <h2>Arbres de questions</h2>
       <Said of="trees" />
       <p>
         {shapes.length > 1
@@ -346,7 +346,7 @@ function Endings({ data }: { data: Figures }) {
     parts.filter((p) => p.n || p.always).map((p) => ({ ...p, name: status(p.label, p.tone) }))
   return (
     <section>
-      <h2>L’agent va-t-il au bout ?</h2>
+      <h2>Complétion</h2>
       <Said of="endings" />
       <div className="suivi-pair">
         <div>

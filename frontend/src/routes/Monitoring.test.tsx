@@ -69,9 +69,17 @@ describe('the page of use', () => {
     expect(screen.queryByText('Coût et durée des réponses')).not.toBeInTheDocument()
   })
 
+  it('puts its sections in the order asked', async () => {
+    open(FULL)
+    await text('Complétion')
+    expect([...document.querySelectorAll('.suivi h2')].map((h) => h.textContent)).toEqual([
+      'Coût et durée des réponses', 'Volume d’usage', 'Représentation des ouvrages', 'Outils appelés', 'Arbres de questions', 'Complétion',
+    ])
+  })
+
   it('names the book left aside and the one most used, against their part of the corpus', async () => {
     open(FULL)
-    const page = await text('L’agent néglige-t-il des livres ?')
+    const page = await text('Représentation des ouvrages')
     expect(page).toContain('Le plus en retrait est Le rire : aucun passage cité sur 78, alors qu’il fait 10 % du corpus.')
     expect(page).toContain('Le plus sollicité est Durée et simultanéité : 26 % des passages cités, pour 13 % du corpus.')
     expect(page).toContain('Les citations viennent de 11 enquêtes ; une autre, ancienne ou sans réponse finale, n’en a pas enregistré.')
@@ -79,26 +87,28 @@ describe('the page of use', () => {
 
   it('draws the passages cited among those read', async () => {
     open(FULL)
-    await text('L’agent néglige-t-il des livres ?')
+    await text('Représentation des ouvrages')
     const book = screen.getByRole('img', { name: /Durée et simultanéité/ })
-    expect(book.getAttribute('aria-label')!.replace(/\s/g, ' ')).toBe('60 passages lus, 1,6 fois sa part, dont 20 cités, 2,0 fois sa part, Durée et simultanéité, 13 % du corpus')
+    expect(book.getAttribute('aria-label')!.replace(/\s/g, ' ')).toBe('60 passages lus, 1,6 fois sa part, dont 20 cités, 2,0 fois sa part, Durée et simultanéité, 21 % des passages lus, pour 13 % du corpus')
     expect(book.querySelector<HTMLElement>('.pile-book > .pile-cited')!.style.width).toMatch(/^33\.3/)
   })
 
-  it('gives numbers and no share under ten inquiries, whatever the passages', async () => {
+  it('draws the comparison under ten inquiries, and concludes nothing from it', async () => {
     open({ ...FULL, inquiries: 9, inquiries_with_citations: 9 })
-    const page = await text('L’agent néglige-t-il des livres ?')
-    expect(page).toContain('Trop peu d’enquêtes pour le dire sur cette période')
+    const page = await text('Représentation des ouvrages')
+    expect(page).toContain('Trop peu d’enquêtes sur cette période pour dire')
     expect(page).toContain('à partir de 10 enquêtes et de 50 passages lus')
     const book = screen.getByRole('img', { name: /Durée et simultanéité/ })
-    expect(book).toHaveAccessibleName('60 passages lus, dont 20 cités, Durée et simultanéité, 13 % du corpus')
+    expect(book).toHaveAccessibleName('60 passages lus, dont 20 cités, Durée et simultanéité, 21 % des passages lus, pour 13 % du corpus')
     expect(book.querySelector<HTMLElement>('.pile-part')!.style.width).toMatch(/^63\.3/) // of the largest book
+    expect(book.querySelector('.pile-shelf .pile-book')).toBeInTheDocument()
+    expect(page).not.toContain('Le plus en retrait')
     expect([book.querySelectorAll('.pile-units i').length, book.querySelectorAll('.pile-units .pile-cited').length]).toEqual([60, 20])
   })
 
   it('says that citations were not recorded, and never shows them as zeros', async () => {
     open({ ...FULL, inquiries_with_citations: 0, works: works({ read: [9, 9, 9, 9, 9, 9, 9, 9] }) })
-    expect(await text('L’agent néglige-t-il des livres ?')).toContain('Citations non enregistrées pour ces enquêtes.')
+    expect(await text('Représentation des ouvrages')).toContain('Citations non enregistrées pour ces enquêtes.')
     expect(screen.queryByRole('img', { name: /cité/ })).not.toBeInTheDocument()
   })
 
@@ -108,7 +118,7 @@ describe('the page of use', () => {
       asked.push(url.split('/monitoring')[1])
       return Response.json(url.includes('since') ? { ...EMPTY, first_day: '2026-03-08' } : FULL)
     })
-    await text('Au fil du temps')
+    await text('Volume d’usage')
     expect(screen.getByLabelText('du')).toHaveValue('2026-03-08')
     expect(screen.getByRole('button', { name: 'Depuis le début' })).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(screen.getByRole('button', { name: '7 derniers jours' }))
@@ -116,7 +126,7 @@ describe('the page of use', () => {
     fireEvent.change(screen.getByLabelText('au'), { target: { value: '2026-03-09' } })
     await waitFor(() => expect(asked.at(-1)).toBe('?since=2026-03-04&until=2026-03-09'))
     await userEvent.click(screen.getByRole('button', { name: 'Depuis le début' }))
-    expect(await screen.findByText('Au fil du temps')).toBeInTheDocument()
+    expect(await screen.findByText('Volume d’usage')).toBeInTheDocument()
     expect(asked[0]).toBe('')
   })
 
@@ -138,7 +148,7 @@ describe('the page of use', () => {
 
   it('says what an inquiry is, in the words of the guide', async () => {
     open(FULL)
-    await text('Au fil du temps')
+    await text('Volume d’usage')
     const said = INQUIRY.replace(/\s/g, ' ')
     expect(screen.getByText(said, { exact: false })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Voir un exemple dans le guide' }))
@@ -148,14 +158,14 @@ describe('the page of use', () => {
 
   it('leaves the trees out when no question was divided', async () => {
     open({ ...FULL, trees: EMPTY.trees })
-    await text('Les outils de l’agent')
-    expect(screen.queryByText('Les arbres de questions')).not.toBeInTheDocument()
+    await text('Outils appelés')
+    expect(screen.queryByText('Arbres de questions')).not.toBeInTheDocument()
   })
 
   it('is one stop of the Tab key per chart, then the arrows; Escape hides the words', async () => {
     const user = userEvent.setup()
     open(FULL)
-    await text('L’agent néglige-t-il des livres ?')
+    await text('Représentation des ouvrages')
     const pile = screen.getByRole('group', { name: /Passages de chaque livre/ })
     const marks = within(pile).getAllByRole('img')
     expect(marks.filter((m) => m.tabIndex === 0)).toEqual([marks[0]])
@@ -179,7 +189,7 @@ describe('the page of use', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Les chiffres n’ont pas pu être lus.')
     up = true
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
-    expect(await screen.findByText('Au fil du temps')).toBeInTheDocument()
+    expect(await screen.findByText('Volume d’usage')).toBeInTheDocument()
   })
 
   it('has Claude comment only when asked, and says who wrote what', async () => {
@@ -208,7 +218,7 @@ describe('the page of use', () => {
 
   it('has no button where no agent answers', async () => {
     open(FULL)
-    await text('Au fil du temps')
+    await text('Volume d’usage')
     expect(screen.queryByRole('button', { name: 'Commenter ces chiffres' })).not.toBeInTheDocument()
   })
 })

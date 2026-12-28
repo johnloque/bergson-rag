@@ -15,8 +15,9 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
   const measured = all[0]?.part !== null
   const used = totals.read > 0
   const compared = enough.read
+  const drawn = measured && used // the comparison is drawn from the first passage, and concluded on later
   const cites = led.cited > 0
-  const longest = Math.max(1.6, ...(compared ? all.map((b) => b.stages.read.ratio!) : []))
+  const longest = Math.max(1.6, ...(drawn ? all.map((b) => b.stages.read.ratio!) : []))
   const citedOf = (b: Book) => (b.stages.read.n ? b.stages.cited.n / b.stages.read.n : 0)
   const largest = Math.max(...all.map((b) => b.part ?? 0))
   const thick = compared || !used // otherwise nothing is drawn at the thickness of a book
@@ -29,12 +30,12 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
       count(read.n, 'passage lu', 'passages lus') + against('read'),
       ...(cites ? [`dont ${count(cited.n, 'cité')}${against('cited')}`] : []),
       short(book.work),
-      ...(measured ? [`${percent(book.part!)} du corpus`] : []),
+      ...(measured ? [`${percent(read.share)} des passages lus, pour ${percent(book.part!)} du corpus`] : []),
     ] as Told
   }
   return (
     <figure className="pile on-dark">
-      <Marks label="Passages de chaque livre, comparés à sa part du corpus" className={`${used ? '' : 'is-resting'} ${enough.cited ? 'has-cited-line' : ''}`} style={style}>
+      <Marks label="Passages de chaque livre, comparés à sa part du corpus" className={`${used ? '' : 'is-resting'} ${drawn && totals.cited ? 'has-cited-line' : ''} ${compared ? '' : 'is-few'}`} style={style}>
         <div className="pile-row pile-heads">
           <p className="pile-key">
             {thick && measured ? (used ? 'L’épaisseur suit la part du corpus.' : 'L’épaisseur d’un livre est sa part du corpus.') : used ? 'Un carré est un passage.' : ''}
@@ -66,18 +67,17 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
                   </span>
                   <span className="pile-n">{number(read.n)}</span>
                   <span className="pile-n is-cited">{cites && number(cited.n)}</span>
-                  {compared ? (
-                    <span className="pile-shelf">
+                  <span className="pile-uses">
+                    {drawn && <span className="pile-shelf">
                       <span className="pile-lack" />
                       <span className="pile-book" style={{ width: `${(100 * read.ratio!) / longest}%` }}>
                         {cited.n > 0 && <span className="pile-cited" style={{ width: `${100 * citedOf(book)}%` }} />}
                       </span>
-                    </span>
-                  ) : (
-                    <span className="pile-units">
-                      {totals.read <= 400 && Array.from({ length: read.n }, (_, i) => <i key={i} className={i < cited.n ? 'pile-cited' : 'pile-book'} />)}
-                    </span>
-                  )}
+                    </span>}
+                    {!compared && totals.read <= 400 && <span className="pile-units">
+                      {Array.from({ length: read.n }, (_, i) => <i key={i} className={i < cited.n ? 'pile-cited' : 'pile-book'} />)}
+                    </span>}
+                  </span>
                 </>
               ) : (
                 <>
@@ -97,16 +97,16 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
           </div>
         )}
       </Marks>
-      {compared && (
+      {drawn && (
         <figcaption className="pile-legend">
           <span><i className="pile-line" /> trait plein : le livre est lu autant que sa part du corpus</span>
-          {enough.cited && <span><i className="pile-line is-cited" /> pointillé : il est cité autant que sa part</span>}
+          {totals.cited > 0 && <span><i className="pile-line is-cited" /> pointillé : il est cité autant que sa part</span>}
           <span><i className="pile-lack" /> ce qui manque pour atteindre le trait plein</span>
         </figcaption>
       )}
       {!measured && <figcaption className="pile-legend">Le texte préparé des livres est introuvable : leur part du corpus n’est pas connue, seuls les nombres sont donnés.</figcaption>}
       {used && measured && !compared && (
-        <figcaption className="pile-legend">Les livres seront comparés à leur part du corpus à partir de {ENOUGH.inquiries} enquêtes et de {ENOUGH.passages} passages lus.</figcaption>
+        <figcaption className="pile-legend">Un écart ne dit quelque chose de l’agent qu’à partir de {ENOUGH.inquiries} enquêtes et de {ENOUGH.passages} passages lus.</figcaption>
       )}
       {used && (
         <Numbers

@@ -91,7 +91,8 @@ describe('the page of use', () => {
     expect(page).toContain('Trop peu d’enquêtes pour le dire sur cette période')
     expect(page).toContain('à partir de 10 enquêtes et de 50 passages lus')
     const book = screen.getByRole('img', { name: /Durée et simultanéité/ })
-    expect(book).toHaveAccessibleName('60 passages lus, dont 20 cités, Durée et simultanéité')
+    expect(book).toHaveAccessibleName('60 passages lus, dont 20 cités, Durée et simultanéité, 13 % du corpus')
+    expect(book.querySelector<HTMLElement>('.pile-part')!.style.width).toMatch(/^63\.3/) // of the largest book
     expect([book.querySelectorAll('.pile-units i').length, book.querySelectorAll('.pile-units .pile-cited').length]).toEqual([60, 20])
   })
 

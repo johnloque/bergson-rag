@@ -18,6 +18,7 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
   const cites = led.cited > 0
   const longest = Math.max(1.6, ...(compared ? all.map((b) => b.stages.read.ratio!) : []))
   const citedOf = (b: Book) => (b.stages.read.n ? b.stages.cited.n / b.stages.read.n : 0)
+  const largest = Math.max(...all.map((b) => b.part ?? 0))
   const thick = compared || !used // otherwise nothing is drawn at the thickness of a book
   const style = { '--line': `${100 / longest}%`, '--line-cited': `${(100 / longest) * (totals.cited / (totals.read || 1))}%` } as CSSProperties
 
@@ -28,7 +29,7 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
       count(read.n, 'passage lu', 'passages lus') + against('read'),
       ...(cites ? [`dont ${count(cited.n, 'cité')}${against('cited')}`] : []),
       short(book.work),
-      ...(compared ? [`${percent(book.part!)} du corpus`] : []),
+      ...(measured ? [`${percent(book.part!)} du corpus`] : []),
     ] as Told
   }
   return (
@@ -36,10 +37,11 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
       <Marks label="Passages de chaque livre, comparés à sa part du corpus" className={`${used ? '' : 'is-resting'} ${enough.cited ? 'has-cited-line' : ''}`} style={style}>
         <div className="pile-row pile-heads">
           <p className="pile-key">
-            {thick && measured ? 'L’épaisseur d’un livre est sa part du corpus.' : used ? 'Un carré est un passage.' : ''}
+            {thick && measured ? (used ? 'L’épaisseur suit la part du corpus.' : 'L’épaisseur d’un livre est sa part du corpus.') : used ? 'Un carré est un passage.' : ''}
           </p>
           {used && (
             <>
+              <h3 className="pile-corpus-head">{measured && <><i className="pile-part" />Dans le corpus</>}</h3>
               <h3><i className="pile-book" />Lus</h3>
               <h3>{cites && <><i className="pile-cited" />Cités</>}</h3>
               <p className="pile-says">Lu : son texte a été donné à l’agent, par une recherche ou en l’ouvrant. {cites ? 'Cité : il est aussi dans la réponse finale.' : 'Citations non enregistrées pour ces enquêtes.'}</p>
@@ -59,6 +61,9 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
               <p className="pile-title"><cite>{short(book.work)}</cite> <span>{book.work.year}</span></p>
               {used ? (
                 <>
+                  <span className="pile-corpus">
+                    {measured && <><span className="pile-n">{percent(book.part!)}</span><span className="pile-track"><i className="pile-part" style={{ width: `${(100 * book.part!) / largest}%` }} /></span></>}
+                  </span>
                   <span className="pile-n">{number(read.n)}</span>
                   <span className="pile-n is-cited">{cites && number(cited.n)}</span>
                   {compared ? (
@@ -86,6 +91,7 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
         {used && (
           <div className="pile-row pile-feet">
             <p>En tout</p>
+            <span className="pile-corpus" />
             <strong className="pile-n">{number(totals.read)}</strong>
             <strong className="pile-n">{cites && number(totals.cited)}</strong>
           </div>

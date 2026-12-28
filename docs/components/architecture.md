@@ -183,6 +183,7 @@ request from the conversations and the traces; nothing is written there, no mode
   it ended. A message keeps the id of the last inquiry of its thread, and tells it only while it has no answer.
 - **Not recorded is not zero**: citations and verdicts of the first traces, cost of a stopped agent, traces that cannot be
   read are counted apart. The page compares the books from 10 inquiries and 50 passages; before, numbers and no share.
+  The part of each book in the corpus stands beside them as a bar in both cases.
 - **Period**: `since` and `until`, both days included, narrow every figure; an inquiry is dated by its answer. The page keeps
   them in its address (`?du=…&au=…`).
 - **Comment by Claude** (`src/api/commentary.py`, instructions in `commentary.md`): a button, never the page by itself, has the

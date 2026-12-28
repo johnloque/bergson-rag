@@ -37,5 +37,5 @@ Built on 2026-12-28 after the user accepted the plan: `uv run outil.py installer
 exp-one-path-without-a-graphics-card. Accepted with it: 15 minutes for a first inquiry with the README alone, downloads not
 counted; 16 GB advised, a warning below; Intel Macs left out (no torch 2.13 for them).
 
-On Windows a job object ends the inquiry with its guard; written, to be tried on GitHub's machines. Windows may also need
+On Windows a job object ends the inquiry with its guard; tried on GitHub's machines. Windows may also need
 Microsoft's Visual C++ Redistributable, which the installation checks.

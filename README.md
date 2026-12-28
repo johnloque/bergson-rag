@@ -104,8 +104,9 @@ La page s'ouvre dans votre navigateur. Cliquez sur « Commencer » et posez votr
 fermer la fenêtre des commandes, mais pas éteindre l'ordinateur pendant une enquête. Le guide, dans la page, explique
 comment lire une réponse et la vérifier.
 
-**Durée.** Une enquête prend de deux à quatre minutes sur un Mac récent. Sans carte graphique, comptez environ six
-minutes. À une question brève, l'agent répond directement, plus vite. Le « coût estimé » affiché sous une réponse est
+**Durée.** Une enquête prend de deux à quatre minutes sur un Mac récent. Sans carte graphique, comptez de six à
+onze minutes : la recherche dans les textes est alors plus lente, mais trouve les mêmes passages. L'installation
+annonce la durée probable chez vous. À une question brève, l'agent répond directement, plus vite. Le « coût estimé » affiché sous une réponse est
 une indication : avec un abonnement, il ne vous est pas facturé.
 
 ## Arrêter

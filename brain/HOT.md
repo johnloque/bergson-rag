@@ -10,9 +10,9 @@ updated: 2026-12-28
 - S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/install-at-home, from main)
-- One path for a reader: `uv run outil.py installer | lancer | arreter` (exp-one-path-without-a-graphics-card). Passes on a Mac
-  from a fresh copy. Model service, chat in Docker and .env requirement removed. Left: Windows and Linux, tried by
-  .github/workflows/installation.yml with the archive published as a trial; then times on a PC in the README and the guide.
+- One path for a reader: `uv run outil.py installer | lancer | arreter` (exp-one-path-without-a-graphics-card). Passes on a Mac,
+  Windows and Linux with the fake Claude; old configuration removed. Archive textes-2 published as a trial.
+  Left: a real inquiry through this path (paid, ask first), two or three readers.
 - Trial copy kept, stopped: `~/essai-installation-bergson` (12 GB) and its containers essai-bergson-*; ask before deleting.
 
 ## Merged on 2026-12-26 and 27 (PR #108 to #113)

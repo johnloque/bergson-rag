@@ -237,8 +237,9 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
     passages found improved on 2 more questions than worsened, with at most 1 question lost on recall@10.
 - Phase 8 (low priority): the OpenCode adapter next to the Claude Code one, behind one backend interface, and the
   choice of the provider in the interface.
-- Installation by someone else: one path is built and passes on a Mac (`architecture.md`, « Installation by a reader »). To do:
-  Windows and Linux, the archive published, two or three first readers. Without a graphics card a search takes 11 s on an M1 Pro.
+- Installation by someone else: one path passes on Windows, Linux and a Mac with a stand-in for Claude (`architecture.md`,
+  « Installation by a reader »). To do: a real inquiry through it, two or three first readers. Without a graphics card a search takes
+  11 s on an M1 Pro, 20 to 32 s on GitHub's machines.
 
 ## Open questions
 

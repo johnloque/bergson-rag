@@ -1,0 +1,253 @@
+"""The figures of the page /suivi (src/api/monitoring.py). Invented conversations and traces, in
+temporary folders: no corpus, no Qdrant, no model."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, SQLModel, create_engine
+
+from src.api import persistence
+from src.api.db import get_session
+from src.api.main import app
+from src.api.models import ChatMessageRow, Conversation
+from src.api.monitoring import get_active, get_corpus
+from src.api.traces import get_trace_store
+from src.trace.store import JsonTraceStore
+
+MM, EC = "bergson_1896_MM_s2_p6", "bergson_1907_EC_s3_p5"
+AT = datetime(2026, 1, 1, 12)  # noon UTC: the same day on nearly every clock
+
+
+def call(tool, *returned, ms=10, **more):
+    return {"id": "c1", "question": "q0", "tool": tool, "arguments": {}, "returned": list(returned),
+            "time": "2026-01-01T12:00:00+00:00", "ms": ms, **more}  # fmt: skip
+
+
+def trace(n: int, **changes) -> dict:
+    return {
+        "trace_id": f"t-20260101-{n:08x}", "format": 3, "question": "Q", "types": [2],
+        "created": "2026-01-01T12:00:00+00:00", "agent": "essai", "relations": [],
+        "questions": [
+            {"id": "q0", "parent": None, "kind": "question", "text": "Q", "hypothesis": "H"},
+            {"id": "q1", "parent": "q0", "kind": "question", "type": 2, "text": "A",
+             "hypothesis": "H"},
+            {"id": "q2", "parent": "q1", "kind": "counter_check", "text": "B"},
+        ],
+        "calls": [
+            call("search", MM, EC, ms=1000), call("search", MM, ms=3000),
+            call("read_span", MM), call("search", EC, ms=9000, failed=True),
+        ],
+        "moves": [
+            {"id": "m1", "kind": "raises", "creates": "q1", "note": "n",
+             "rests_on": [{"passage": MM, "quote": "x"}]},
+            {"id": "m2", "kind": "answers", "question": "q1", "note": "n",
+             "verdicts": [{"question": "q1", "verdict": "open"}]},
+            {"id": "m3", "kind": "answers", "question": "q1", "note": "n",
+             "verdicts": [{"question": "q1", "verdict": "refuted"}]},
+        ],
+        "stop": {"reason": "natural", "note": "n"},
+        "answer": {"passages": [], "parts": [],
+                   "citations": [{"part": 0, "passage": EC}, {"part": 1, "passage": EC}]},
+        **changes,
+    }  # fmt: skip
+
+
+OLD = {"stop": {"reason": "natural", "note": "n"}, "answer": None}
+CUT = {"stop": None, "answer": None}
+
+
+@pytest.fixture
+def use(tmp_path):
+    """Gives what fills the base and the traces, then what reads the route."""
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    SQLModel.metadata.create_all(engine)
+    active: set[int] = set()
+
+    class Use:
+        folder = tmp_path
+
+        def traces(self, *traces):
+            for t in traces:
+                (tmp_path / f"{t['trace_id']}.json").write_text(json.dumps(t), encoding="utf-8")
+
+        def thread(self, id, *messages, running=False):
+            """Each message: None for one of the user, else (run, status, trace number or None)."""
+            if running:
+                active.add(id)
+            with Session(engine) as session:
+                session.add(Conversation(id=id, created_at=AT))
+                for rank, m in enumerate(messages):
+                    about, status, n = m or (None, None, None)
+                    parts = [{"type": "data", "name": "run", "data": about}] if m else []
+                    session.add(ChatMessageRow(
+                        conversation_id=id, rank=rank, id=f"{id}-{rank}", status=status,
+                        role="assistant" if m else "user", parts=parts, created_at=AT,
+                        trace_id=n and trace(n)["trace_id"]))  # fmt: skip
+                session.commit()
+
+        def read(self) -> dict:
+            response = TestClient(app).get("/monitoring")
+            assert response.status_code == 200, response.text
+            return response.json()
+
+    def session():
+        with Session(engine) as opened:
+            yield opened
+
+    Use.engine = engine
+    app.dependency_overrides |= {
+        get_session: session,
+        get_trace_store: lambda: JsonTraceStore(tmp_path),
+        get_corpus: lambda: {"1896_MM": 3, "1907_EC": 1},
+        get_active: lambda: active,
+    }
+    yield Use()
+    app.dependency_overrides.clear()
+
+
+def ran(**more) -> dict:
+    return {"engine": "claude", "cost": 0.5, "seconds": 60, **more}
+
+
+def test_a_first_installation_is_empty(use):
+    read = use.read()
+    assert (read["activity"], read["inquiries"], read["answers"], read["tools"]) == ([], 0, [], [])
+    assert len(read["works"]) == 8
+
+
+def test_a_missing_folder_of_traces_is_no_error(use):
+    app.dependency_overrides[get_trace_store] = lambda: JsonTraceStore(use.folder / "none")
+    assert use.read()["inquiries"] == 0
+
+
+def test_works_count_a_passage_once_per_inquiry(use):
+    use.traces(trace(1), trace(2, **OLD))
+    read = use.read()
+    works = {w["work_id"]: [w[k] for k in ("passages", "found", "read", "cited")]
+             for w in read["works"]}  # fmt: skip
+    assert works["1896_MM"] == [3, 2, 2, 0]  # found twice in each inquiry
+    assert works["1907_EC"] == [1, 2, 0, 1]
+    assert works["1900_R"] == [None, 0, 0, 0]
+    assert (read["inquiries"], read["inquiries_with_citations"]) == (2, 1)
+
+
+def test_tools_leave_failed_and_untimed_calls_out_of_the_median(use):
+    calls = [call("uses_by_work", ms=None)]
+    use.traces(trace(1), trace(2, calls=calls))
+    search, read_span, uses = use.read()["tools"]
+    assert search == {
+        "tool": "search", "calls": 3, "failed": 1, "timed": 2, "median_ms": 2000, "p95_ms": None
+    }  # fmt: skip
+    assert (read_span["calls"], read_span["median_ms"]) == (1, 10)
+    assert (uses["timed"], uses["median_ms"]) == (0, None)
+
+
+@pytest.mark.parametrize(("n", "p95"), [(19, None), (20, 19), (21, 20), (100, 95)])
+def test_the_95th_percentile_is_a_time_measured_and_needs_twenty(use, n, p95):
+    use.traces(trace(1, calls=[call("search", ms=ms) for ms in range(n, 0, -1)]))
+    assert use.read()["tools"][0]["p95_ms"] == p95
+
+
+def test_trees(use):
+    alone = trace(2, questions=trace(1)["questions"][:1], moves=[])
+    use.traces(trace(1), alone)
+    trees = use.read()["trees"]
+    assert trees["shapes"] == [{"questions": 2, "depth": 2}]
+    assert (trees["types"], trees["untyped"]) == ({"2": 1}, 0)
+    assert (trees["counter_checks"], trees["trees_with_counter_check"]) == (1, 1)
+    assert (trees["starts"], trees["starts_unrecorded"]) == ({"passage": 1}, 1)
+    # The last verdict holds; the two q0 have a hypothesis and no verdict
+    assert (trees["verdicts"], trees["verdicts_unrecorded"]) == ({"refuted": 1}, 2)
+
+
+def test_an_unreadable_trace_is_counted_apart(use):
+    use.traces(trace(1))
+    (use.folder / "t-20260101-0000000a.json").write_text("{", encoding="utf-8")
+    (use.folder / "t-20260101-0000000b.json").write_text("{}", encoding="utf-8")
+    read = use.read()
+    assert (read["inquiries"], read["unreadable_traces"]) == (1, 2)
+
+
+def test_a_message_after_an_inquiry_keeps_its_id_and_is_a_direct_answer(use):
+    use.traces(trace(1))
+    use.thread(1, None, (ran(answered=True), "complete", 1), None, (ran(), "complete", 1))
+    assert [a["inquiry"] for a in use.read()["answers"]] == [True, False]
+
+
+def test_an_inquiry_taken_up_again_is_judged_on_its_last_answer(use):
+    use.traces(trace(1))
+    use.thread(1, None, (ran(), "stopped", 1), None, (ran(answered=True), "complete", 1))
+    read = use.read()
+    assert [a["inquiry"] for a in read["answers"]] == [True, True]
+    assert read["outcomes"]["finished"] == 1
+
+
+def test_messages_split_by_a_remark_are_one_answer(use):
+    first = {"engine": "claude"}  # cost and time stand on the last message
+    use.thread(1, None, (first, "complete", None), None, (ran(remark=True), "complete", None))
+    read = use.read()
+    assert [(a["cost"], a["seconds"]) for a in read["answers"]] == [(0.5, 60)]
+    assert read["activity"][0]["messages"] == 2
+
+
+def test_what_was_not_kept_is_null_and_a_replay_is_left_out(use):
+    use.thread(1, None, ({"engine": "claude", "seconds": 4}, "stopped", None))
+    use.thread(2, None, ({"engine": "replay", "answered": True}, "complete", None))
+    read = use.read()
+    [answer] = read["answers"]
+    assert (answer["cost"], answer["seconds"], answer["status"]) == (None, 4, "stopped")
+    assert read["replays"] == 1
+
+
+def test_outcomes(use):
+    use.traces(trace(1), trace(2, **OLD), *(trace(n, **CUT) for n in range(3, 8)))
+    use.thread(1, None, (ran(), "stopped", 3))
+    use.thread(2, None, (ran(problem="quota"), "failed", 4))
+    use.thread(3, None, ({"engine": "claude"}, "running", 5), running=True)
+    use.thread(4, None, ({"engine": "claude"}, "running", 6))  # the tool was stopped since
+    read = use.read()
+    assert read["outcomes"] == {
+        "finished": 2, "interrupted": 2, "failed": 1, "running": 1, "unfinished": 1
+    }  # fmt: skip
+    assert read["inquiries_outside"] == 3
+    assert [a["problem"] for a in read["answers"]] == [None, "quota", None, None]
+
+
+def test_a_message_never_answered_is_interrupted(use):
+    use.thread(1, None)
+    assert [a["status"] for a in use.read()["answers"]] == ["interrupted"]
+
+
+def test_activity_by_day_leaves_out_a_conversation_without_a_message(use):
+    use.traces(trace(1))
+    use.thread(1, None, (ran(), "complete", None))
+    use.thread(2)
+    day = datetime(2026, 1, 1, 12, tzinfo=UTC).astimezone().date().isoformat()
+    assert use.read()["activity"] == [
+        {"day": day, "conversations": 1, "messages": 1, "inquiries": 1}
+    ]
+
+
+def test_reading_writes_nothing(use):
+    use.traces(trace(1))
+    use.thread(1, None, ({"engine": "claude"}, "running", 1))
+    before = (use.folder / "t-20260101-00000001.json").read_bytes()
+    use.read()
+    assert (use.folder / "t-20260101-00000001.json").read_bytes() == before
+    with Session(use.engine) as session:
+        assert persistence.get_chat_messages(session, 1)[-1]["status"] == "running"
+
+
+def test_a_message_written_again_keeps_its_date(use):
+    use.thread(1, None)
+    with Session(use.engine) as session:
+        messages = persistence.get_chat_messages(session, 1)
+        persistence.save_chat_messages(session, 1, messages)
+        assert session.get(ChatMessageRow, (1, 0)).created_at == AT

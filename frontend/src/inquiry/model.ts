@@ -15,6 +15,19 @@ export const VERDICTS = {
   open: 'ouverte',
 } as const
 
+// The typology of the dissect skill (dec-query-typology-graph)
+export const QUESTION_TYPES: Record<number, string> = {
+  1: 'localiser un passage ou un fait',
+  2: 'définir un terme',
+  3: 'qualifier une notion',
+  4: 'suivre une notion d’une œuvre à l’autre',
+  5: 'mettre deux notions en rapport',
+  6: 'suivre une image',
+  7: 'reconstruire un problème ou un argument',
+  8: 'confronter à un autre auteur',
+  9: 'transposer dans les termes de l’auteur',
+}
+
 const MOVES: Record<Move['kind'], string> = {
   astonishment: 'Compte rendu',
   answers: 'Réponse',

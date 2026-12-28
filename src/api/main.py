@@ -1,8 +1,8 @@
 """HTTP API of the interface: the threads of the chat (`src/api/chat.py`), the traces of the
-inquiries (`src/api/traces.py`), the lexical analyses (`src/api/lexicon.py`), and here the list of
-the conversations, kept in SQLite (`src/api/models.py`, `src/api/db.py`) through
-`src/api/persistence.py`. The search itself is served to the agent by the MCP server
-(`src/mcp_server/main.py`), not here.
+inquiries (`src/api/traces.py`), the lexical analyses (`src/api/lexicon.py`), the figures of the use
+of the tool (`src/api/monitoring.py`), and here the list of the conversations, kept in SQLite
+(`src/api/models.py`, `src/api/db.py`) through `src/api/persistence.py`. The search itself is served
+to the agent by the MCP server (`src/mcp_server/main.py`), not here.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from src.api.db import get_session
 from src.api.guard import sweep
 from src.api.lexicon import router as lexicon_router
 from src.api.models import Conversation
+from src.api.monitoring import router as monitoring_router
 from src.api.schemas import (
     ConversationListResponse,
     ConversationSummaryOut,
@@ -59,6 +60,7 @@ app.add_middleware(
 app.include_router(traces_router)
 app.include_router(lexicon_router)
 app.include_router(chat_router)
+app.include_router(monitoring_router)
 
 
 def _summary(session: Session, conversation: Conversation) -> ConversationSummaryOut:

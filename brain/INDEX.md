@@ -16,10 +16,10 @@ generated: true
 - `brick-conversation-persistence` Conversation persistence [operational]: SQLite conversations and chat messages; the tables of removed features stay on disk, unread.
 - `brick-dense-retrieval` Dense channel [operational]: BGE-M3 dense embeddings searched in Qdrant.
 - `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Code removed 2026-12-04.
-- `brick-frontend` Web interface [operational]: React UI: chat with the agent, display of an inquiry, guide to the tools, sources.
+- `brick-frontend` Web interface [operational]: React UI: chat with the agent, display of an inquiry, guide to the tools, sources, page of use.
 - `brick-generation-harness` Generation harness [planned]: App backends for generation, OpenCode (any allowed provider) or the user's own Claude Code; tools limited to the MCP server.
 - `brick-graph-channel` Graph channel (associate) [retired]: PPR over validated relations returning evidence passages, optionally fused with search. Retired 2026-12-17 (dec-query-time-reasoning-graph).
-- `brick-http-api` HTTP API [operational]: FastAPI app: chat, list of conversations, traces of the inquiries and lexical analyses, read only. No search.
+- `brick-http-api` HTTP API [operational]: FastAPI app: chat, list of conversations, traces of the inquiries, lexical analyses and figures of use, read only. No search.
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
@@ -92,7 +92,7 @@ generated: true
 - `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: Schema v2 (relations of a trace) and expressions in place. Left, not a priority: Termes from salient nouns, matching both at query time.
 - `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7. Left: tool docs, beta data.
 - `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
-- `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
+- `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; generation through OpenCode or the user's Claude Code. Low priority.
 - `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
 
 ## Notes
@@ -115,6 +115,7 @@ generated: true
 - [dec-mcp-exposure](wiki/architecture/dec-mcp-exposure.md) MCP tools search, read_span, neighbors, list_works; stdio first, bounded results with citation strings. `decision/active`
 - [dec-mcp-lowest-priority](wiki/architecture/dec-mcp-lowest-priority.md) Legacy: MCP exposure of search and lookup, first item to cut if time ran short. `decision/superseded`
 - [dec-neighbors-two-step](wiki/architecture/dec-neighbors-two-step.md) neighbors first returns relation types with counts, then quotes only for the types the agent picks (types parameter). `decision/active`
+- [dec-page-of-use-reads-what-is-stored](wiki/architecture/dec-page-of-use-reads-what-is-stored.md) Page /suivi: one read-only route counts conversations and traces; what was not recorded is said so; shares only from 50 passages. `decision/proposed`
 - [dec-retrieval-engine-reusable-for-the-whole-media-libr](wiki/architecture/dec-retrieval-engine-reusable-for-the-whole-media-libr.md) Proposed: the engine becomes generic (future kb-core), Bergson one corpus among others; extraction into its own repo only when a second consumer comes. `decision/proposed`
 - [dec-separate-harness-tools](wiki/architecture/dec-separate-harness-tools.md) uses_by_work, lexical_field, cooccurrence and sort_uses, one question each; what they return are leads, quotable only once read. `decision/active`
 - [dec-sqlite-tracing](wiki/architecture/dec-sqlite-tracing.md) Proposed: tool_calls and review_events tables in service.db; OTel spans with no exporter by default. `decision/proposed`

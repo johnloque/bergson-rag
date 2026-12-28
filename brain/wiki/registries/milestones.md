@@ -84,7 +84,7 @@ entities:
   - brick-graph-channel
 - id: ms-phase8-interface
   name: 'Phase 8: interface enrichment'
-  summary: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's
+  summary: Graphical display of the traces, works, spans and channels; generation through OpenCode or the user's
     Claude Code. Low priority.
   status: upcoming
   success_criterion: The graphical display of the traces succeeds (user, 2026-12-18); existing tests green.

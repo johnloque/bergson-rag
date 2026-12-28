@@ -119,7 +119,8 @@ Details: `rule-read-replay-statistics` and `dec-sampled-blind-review` in `brain/
   those errors by simulation. A new configuration brings new passages to grade.
 - **A small local judge was not reliable** (lesson of the v0): blind to polarity inversions, and the
   RAGAS context metrics were saturated (0.97–1.00).
-- **No monitoring**: no latencies, no per-stage traces, no request id.
+- **Monitoring stops at use**: the page `/suivi` counts calls, median times, works, costs and endings (see
+  `architecture.md`); no latency per stage, no request id, nothing on quality.
 
 ## To implement
 
@@ -128,8 +129,7 @@ Details: `rule-read-replay-statistics` and `dec-sampled-blind-review` in `brain/
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).
 - **Regression gate** (decided on 2026-12-07, checked by hand for now): at most 1 item of recall@10 lost,
   and p95 latency up by 20 % at most. To automate.
-- **Monitoring**: `tool_calls` and `review_events` in SQLite, shown in a `/monitoring` screen or
-  Datasette.
+- **Monitoring of quality**: judge-free metrics on the traces, `tool_calls` and `review_events` in SQLite.
 - **Steps.**
   - Priorities (decided on 2026-12-04): P0 retrieval metrics with intervals (phase 1), P1 judge-free
     trace metrics (phase 4); P2 claim-level citation support and P3 per-question rubrics stay leads.

@@ -6,13 +6,13 @@ updated: 2026-12-28
 # Hot context
 ## Done
 - Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
-- Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware.
-- S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
+- Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware. S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
-## In progress (branch feat/install-at-home, from main)
-- One path for a reader: `uv run outil.py installer | lancer | arreter` (exp-one-path-without-a-graphics-card). Passes on a Mac,
-  Windows and Linux with the fake Claude; old configuration removed. Archive textes-2 published as a trial.
-  Left: a real inquiry through this path (paid, ask first), two or three readers.
+## In progress (branch feat/monitoring-page, from main; PR #115 still open beside it)
+- Page of use, `/suivi` and `GET /monitoring` (dec-page-of-use-reads-what-is-stored). Seen and accepted by the user.
+  After the merge of #115: close task-monitoring-page, written there. Readers get the page only from a new archive
+  (textes-3, to build and publish with the user's yes); the README says nothing of the page until then.
+- Installation merged (PR #114, archive textes-2 on trial). Left: a real inquiry (paid, ask first), two or three readers.
 - Trial copy kept, stopped: `~/essai-installation-bergson` (12 GB) and its containers essai-bergson-*; ask before deleting.
 
 ## Merged on 2026-12-26 and 27 (PR #108 to #113)

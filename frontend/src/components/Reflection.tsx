@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { Cite, Noted } from '../inquiry/bits'
-import { VERDICTS, fr, workOf, type Note } from '../inquiry/model'
+import { QUESTION_TYPES, VERDICTS, fr, workOf, type Note } from '../inquiry/model'
 import { toolName } from '../inquiry/tools'
 import type { References } from '../inquiry/references'
 import { NoStart, StartsFrom } from '../inquiry/Start'
@@ -82,18 +82,6 @@ const Named = ({ passage }: { passage: string }) => {
   return <Cite passages={passages} onOpen={onOpen} passage={passage} />
 }
 
-// The typology of the dissect skill (dec-query-typology-graph)
-const TYPES: Record<number, string> = {
-  1: 'localiser un passage ou un fait',
-  2: 'définir un terme',
-  3: 'qualifier une notion',
-  4: 'suivre une notion d’une œuvre à l’autre',
-  5: 'mettre deux notions en rapport',
-  6: 'suivre une image',
-  7: 'reconstruire un problème ou un argument',
-  8: 'confronter à un autre auteur',
-  9: 'transposer dans les termes de l’auteur',
-}
 const UNITS = {
   passage: ['passage', 'passages'], word: ['mot', 'mots'], work: ['œuvre', 'œuvres'], group: ['groupe d’emplois', 'groupes d’emplois'],
 } as const
@@ -212,7 +200,7 @@ function Question({ question: q, all, running, above }: QuestionProps) {
         <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px]">
           <span className="font-semibold" style={{ color: 'var(--agent)' }}>
             {asks}
-            {q.type && !q.again && q.type !== above && <span className="font-normal" style={quiet}> : {TYPES[q.type]}</span>}
+            {q.type && !q.again && q.type !== above && <span className="font-normal" style={quiet}> : {QUESTION_TYPES[q.type]}</span>}
             {q.draft && <Provisional />}
           </span>
           {q.verdict && q.verdict !== 'open' && <span className={`inq-status is-${q.verdict}`}>hypothèse {VERDICTS[q.verdict]}{q.verdict_draft && <Provisional />}</span>}
@@ -268,7 +256,7 @@ export function Reflection({ data, running = false, passages = data.passages, in
           {types.length > 0 && (
             <div className="flex items-baseline gap-2 rounded px-2 py-1 text-[13.5px]" style={{ background: 'var(--agent-bg)' }} data-testid="types">
               <span className="shrink-0 font-semibold">{types.length > 1 ? 'Types de question' : 'Type de question'}</span>{' '}
-              <span>{types.map((t) => TYPES[t] ?? t).join(' ; ')}</span>
+              <span>{types.map((t) => QUESTION_TYPES[t] ?? t).join(' ; ')}</span>
             </div>
           )}
           {questions.filter((q) => !q.parent || !ids.has(q.parent)).map((q) => <Question key={q.id} question={q} all={questions} running={running} />)}

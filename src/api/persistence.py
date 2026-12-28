@@ -53,9 +53,13 @@ def get_chat_messages(session: Session, conversation_id: int) -> list[dict]:
 def save_chat_messages(
     session: Session, conversation_id: int, messages: list[dict], first: int = 0
 ) -> None:
-    """Writes messages from the rank `first` on, over what they were."""
+    """Writes messages from the rank `first` on, over what they were. Each keeps the date of its
+    first writing: a thread is written again when it is found interrupted."""
     for rank, message in enumerate(messages, first):
-        session.merge(ChatMessageRow(conversation_id=conversation_id, rank=rank, **message))
+        row = ChatMessageRow(conversation_id=conversation_id, rank=rank, **message)
+        if known := session.get(ChatMessageRow, (conversation_id, rank)):
+            row.created_at = known.created_at
+        session.merge(row)
     session.commit()
 
 

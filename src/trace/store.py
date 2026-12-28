@@ -39,6 +39,10 @@ class JsonTraceStore:
             raise KeyError(trace_id)
         return json.loads(path.read_text(encoding="utf-8"))
 
+    def ids(self) -> list[str]:
+        """Every trace kept, oldest day first."""
+        return sorted(p.stem for p in self.directory.glob("t-*.json") if TRACE_ID.fullmatch(p.stem))
+
     def save(self, trace: dict) -> None:
         path = self._path(trace["trace_id"])
         self.directory.mkdir(parents=True, exist_ok=True)

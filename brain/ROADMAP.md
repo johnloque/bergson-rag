@@ -52,7 +52,7 @@ generated: true
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
 
 ## ms-phase8-interface: Phase 8: interface enrichment [upcoming]
-- Scope: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
+- Scope: Graphical display of the traces, works, spans and channels; generation through OpenCode or the user's Claude Code. Low priority.
 - Success criterion: The graphical display of the traces succeeds (user, 2026-12-18); existing tests green.
 - Effort (days): 5-8
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness

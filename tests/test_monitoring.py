@@ -150,11 +150,25 @@ def test_an_inquiry_led_outside_the_conversations_is_not_counted(use):
     use.traces(trace(1), trace(2), trace(3))
     (use.folder / "t-20260101-0000000a.json").write_text("{", encoding="utf-8")
     use.led(1)
-    use.thread(2, None, ({"engine": "replay", "answered": True}, "complete", 2))
     read = use.read()
     assert (read["inquiries"], read["outcomes"]["finished"]) == (1, 1)
     assert (read["unreadable_traces"], sum(w["cited"] for w in read["works"])) == (0, 1)
     assert sum(d["inquiries"] for d in read["activity"]) == 1
+
+
+def test_every_conversation_of_the_sidebar_counts_and_no_other(use):
+    replay = ({"engine": "replay", "answered": True}, "complete")
+    use.traces(trace(1), trace(2), trace(3))
+    use.led(1)
+    use.thread(2, None, (*replay, 2))
+    use.thread(3, None, (*replay, 1))  # the inquiry of the first one, told again
+    use.thread(4, None, (ran(), "complete", None))
+    use.thread(5)  # a search of the former interface
+    shown = TestClient(app).get("/conversations").json()["conversations"]
+    read = use.read()
+    assert {a["conversation_id"] for a in read["answers"]} == {c["conversation_id"] for c in shown}
+    assert sum(d["conversations"] for d in read["activity"]) == len(shown) == 4
+    assert (read["inquiries"], read["outcomes"]["finished"]) == (2, 2)
 
 
 def test_tools_leave_failed_and_untimed_calls_out_of_the_median(use):
@@ -220,13 +234,13 @@ def test_messages_split_by_a_remark_are_one_answer(use):
     assert read["activity"][0]["messages"] == 2
 
 
-def test_what_was_not_kept_is_null_and_a_replay_is_left_out(use):
+def test_what_was_not_kept_is_null(use):
     use.thread(1, None, ({"engine": "claude", "seconds": 4}, "stopped", None))
     use.thread(2, None, ({"engine": "replay", "answered": True}, "complete", None))
     read = use.read()
-    [answer] = read["answers"]
+    answer, replay = read["answers"]
     assert (answer["cost"], answer["seconds"], answer["status"]) == (None, 4, "stopped")
-    assert read["replays"] == 1
+    assert (replay["cost"], replay["seconds"], replay["status"]) == (None, None, "complete")
 
 
 def test_outcomes(use):

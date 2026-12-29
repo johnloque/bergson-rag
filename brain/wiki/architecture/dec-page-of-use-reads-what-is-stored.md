@@ -23,7 +23,7 @@ The user asked on 2026-12-28 for a local page showing how the tool is used (task
 ## Choice
 
 - `GET /monitoring` counts data/app.db and the JSON traces at each request (src/api/monitoring.py); 0.1 s for 300 inquiries and 420 conversations. The page `/suivi` is linked at the foot of the sidebar.
-- Only the inquiries of a conversation kept are counted (user, 2026-12-28): 22 of the 27 traces were made outside the chat, mostly trials, and weighed on every figure. Replays are left out too. Deleting a conversation takes its inquiries off the page.
+- Counted: every conversation of the sidebar, no more and no less (user, 2026-12-29), and the inquiries they tell, each once (user, 2026-12-28): 22 of the 27 traces were made outside the chat, mostly trials, and weighed on every figure. Replays were left out at first; it hid 25 of the 27 passages read of Durée et simultanéité, and the user did not believe the figure. Their cost and time are not recorded. Deleting a conversation takes its inquiries off the page.
 - The word « enquête » stays (user, 2026-12-28), defined once in frontend/src/inquiry/model.ts (`INQUIRY`) and shown on the page and in the guide.
 - Tools, works and trees come from the traces, so from the inquiries alone. Cost and time come from the messages.
 - A passage counts once per inquiry, as read (its text was given to the agent, by `search` or `read_span`) and as cited. Cited passages are not a subset of those opened by `read_span` (23 of 147 on the 27 traces), but all are among those read in this sense. The part of a work in the corpus is its share of the passages, not of the words.
@@ -38,7 +38,7 @@ The user asked on 2026-12-28 for a local page showing how the tool is used (task
 
 ## Consequences
 
-- One real trial of the comment (Opus 5.6, low effort, 3 inquiries): 0.05 $, 10 s, prudent, no wrong number seen. It took two replays for messages left without an answer; replays are now told to it, not tried again. Quality with many figures not tried.
+- One real trial of the comment (Opus 5.6, low effort, 3 inquiries): 0.05 $, 10 s, prudent, no wrong number seen. It took two replays for messages left without an answer; replays now count as answers, not tried again. Quality with many figures not tried.
 - The first reading, on all 27 traces, showed Le rire left aside (1 cited passage of 147); it rested mostly on trials, and says nothing of the use.
 - A message written again now keeps its first date (src/api/persistence.py): a thread found interrupted used to be dated anew.
 - The archive of the texts holds the built page: readers get this one only from a new archive.

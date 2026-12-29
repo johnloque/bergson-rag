@@ -148,12 +148,11 @@ class MonitoringResponse(BaseModel):
     today: date
     first_day: date | None = Field(description="Of all that is kept, whatever the period asked")
     activity: list[DayActivity] = Field(description="Only the days when something happened")
-    inquiries: int = Field(description="Those of the conversations kept, replays left out")
+    inquiries: int = Field(description="Those of the conversations in the sidebar, each once")
     inquiries_with_citations: int = Field(description="Whose trace keeps the citations")
     unreadable_traces: int
     works: list[WorkUse]
     tools: list[ToolUse]
     trees: Trees
     answers: list[AnswerUse]
-    replays: int = Field(description="Recorded sessions played again, left out of `answers`")
     outcomes: Outcomes

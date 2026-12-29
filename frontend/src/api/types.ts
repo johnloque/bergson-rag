@@ -69,6 +69,5 @@ export interface Monitoring {
     verdicts_unrecorded: number
   }
   answers: AnswerUse[]
-  replays: number
   outcomes: Record<'finished' | 'interrupted' | 'failed' | 'running' | 'unfinished', number>
 }

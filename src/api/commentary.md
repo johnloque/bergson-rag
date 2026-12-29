@@ -19,9 +19,9 @@ Tu reçois les chiffres en JSON, et rien d'autre : ni les questions posées, ni 
   7 reconstruire un problème ou un argument, 8 confronter à un autre auteur, 9 transposer dans les termes de l'auteur.
   Une contre-épreuve (`counter_checks`) cherche des textes contraires. `starts` : ce dont part une sous-question.
   `verdicts` : ce que deviennent les hypothèses. `unrecorded` : non enregistré, à ne jamais lire comme un zéro.
-- `replays` : des messages auxquels a répondu le rejeu d'une enquête enregistrée. Ils comptent dans les messages, pas
-  dans les réponses, les coûts ni les issues : l'écart entre messages et réponses peut venir de là.
-- `cost` : une estimation de Claude Code en dollars ; avec un abonnement, elle n'est pas facturée.
+- `cost` : une estimation de Claude Code en dollars ; avec un abonnement, elle n'est pas facturée. `recorded` est le
+  nombre de réponses dont le coût ou la durée est connu : il manque quand l'agent a été arrêté, ou quand la conversation
+  rejoue une enquête déjà faite.
 
 # Ce que tu écris
 Un commentaire par section : `books`, `time`, `tools`, `trees`, `cost`, `endings` (l'agent va-t-il au bout ?).

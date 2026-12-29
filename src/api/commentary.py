@@ -130,7 +130,6 @@ def told(figures: MonitoringResponse, since: date | None, until: date | None) ->
         "period": {"from": str(since or figures.first_day), "to": str(until) if until else "now"},
         "inquiries": figures.inquiries,
         "inquiries_with_citations": figures.inquiries_with_citations,
-        "replays": figures.replays,
         "books": _books(figures),
         "time": [day.model_dump(mode="json") for day in figures.activity[-120:]],
         "tools": [tool.model_dump() for tool in figures.tools],

@@ -32,7 +32,7 @@ def figures(inquiries=12, read=60) -> MonitoringResponse:
     return MonitoringResponse(
         today="2026-01-02", first_day="2026-01-01", activity=[], inquiries=inquiries,
         inquiries_with_citations=inquiries, unreadable_traces=0, works=works, tools=[],
-        trees=trees, answers=[answer], replays=0, outcomes=Outcomes(finished=inquiries),
+        trees=trees, answers=[answer], outcomes=Outcomes(finished=inquiries),
     )  # fmt: skip
 
 

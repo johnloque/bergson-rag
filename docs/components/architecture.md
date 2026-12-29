@@ -175,13 +175,14 @@ is known. The sources repeat titles, dates, editions, facsimiles and lengths in 
 **Use of the tool** (`GET /monitoring`, `src/api/monitoring.py`; page `/suivi`, `frontend/src/monitoring/`). Counted at each
 request from the conversations and the traces; nothing is written there, no model, no Qdrant.
 
-- **From the traces of the conversations kept**, so from their inquiries alone (a trace made outside the chat, or replayed, is not
-  counted, nor one whose conversation was deleted): calls, median and 95th percentile of the time by tool (from 20 calls); passages read and cited by work,
+- **The conversations of the sidebar, no more and no less**: a replayed one counts like the others, its cost and time not
+  recorded; a trace made outside the chat is not counted, nor one whose conversation was deleted.
+- **From the traces of these conversations**, each once: calls, median and 95th percentile of the time by tool (from 20 calls); passages read and cited by work,
   each once per inquiry (read: the text was given to the agent, by `search` or `read_span`; every passage cited is among them), against the share of the work in the passages of the corpus; shape, types, starting points and
   verdicts of the question trees.
 - **From the messages**, so from the chat alone: cost and time of each answer (an answer split by remarks is one), and how
   it ended. A message keeps the id of the last inquiry of its thread, and tells it only while it has no answer.
-- **Not recorded is not zero**: citations and verdicts of the first traces, cost of a stopped agent, traces that cannot be
+- **Not recorded is not zero**: citations and verdicts of the first traces, cost of a stopped agent or of a replay, traces that cannot be
   read are counted apart. A book is drawn as thick as its part of the corpus, its bar as long as its share of
   the passages read, with a line at the share expected; beside it, its passages in squares. The page
   concludes on the gap, in words and in « fois sa part », from 10 inquiries and 50 passages.

@@ -160,10 +160,6 @@ class Answer:
     status: str = "interrupted"
     trace_ids: list[str] = field(default_factory=list)
 
-    @property
-    def replayed(self) -> bool:
-        return (self.last or {}).get("engine") == "replay"
-
 
 def answers_of(rows: list[ChatMessageRow], active: bool) -> list[Answer]:
     """The answers of one thread. A message keeps the id of the last inquiry of its thread: it tells
@@ -308,9 +304,8 @@ def read_monitoring(
 
     opened, sent = [at for at in opened if within(at)], [at for at in sent if within(at)]
     answers = [a for a in answers if within(a.at)]
-    live = [a for a in answers if not a.replayed]
     # The other traces were made outside the chat: trials, or an agent the reader runs elsewhere
-    told = {id: answer for answer in live for id in answer.trace_ids}
+    told = {id: answer for answer in answers for id in answer.trace_ids}
     traces, unreadable = read_traces(store, told)
     ends = Counter(outcome(t, told[t.trace_id]) for t in traces)
     return MonitoringResponse(
@@ -333,8 +328,7 @@ def read_monitoring(
                 cost=(a.last or {}).get("cost"),
                 seconds=(a.last or {}).get("seconds"),
             )
-            for a in live
+            for a in answers
         ],
-        replays=len(answers) - len(live),
         outcomes=Outcomes(**ends),
     )

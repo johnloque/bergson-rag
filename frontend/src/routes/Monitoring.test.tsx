@@ -20,7 +20,7 @@ const EMPTY: Monitoring = {
   today: '2026-03-10', first_day: null, activity: [], inquiries: 0, inquiries_with_citations: 0, unreadable_traces: 0,
   works: works(), tools: [],
   trees: { shapes: [], types: {}, untyped: 0, counter_checks: 0, trees_with_counter_check: 0, starts: {}, starts_unrecorded: 0, verdicts: {}, verdicts_unrecorded: 0 },
-  answers: [], replays: 0,
+  answers: [],
   outcomes: { finished: 0, interrupted: 0, failed: 0, running: 0, unfinished: 0 },
 }
 const answer = (more: Partial<AnswerUse> = {}): AnswerUse => ({

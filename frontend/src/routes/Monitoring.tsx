@@ -98,7 +98,7 @@ function Loaded({ data, bounds, at }: { data: Figures; bounds: Bounds; at: numbe
 
 const Private = () => (
   <p className="inq-small">
-    Ces chiffres viennent des conversations gardées sur cet ordinateur et de leurs enquêtes. Rien n’est envoyé ailleurs sans que vous le demandiez.
+    Ces chiffres viennent de toutes les conversations de la barre latérale, et d’elles seules. Rien n’est envoyé ailleurs sans que vous le demandiez.
   </p>
 )
 
@@ -314,8 +314,7 @@ function Spending({ data }: { data: Figures }) {
         {(costs.length > 0 || timed.length > 0) && ([true, false].every((k) => over.filter((a) => a.inquiry === k).length > DOTS)
           ? 'La hauteur d’une colonne est le nombre de réponses. '
           : 'Un rond est une réponse ; il ouvre sa conversation. ')}
-        {missing.length > 0 && `Non enregistré : ${missing.join(' et ')}, souvent parce que l’agent a été arrêté. Le total est donc un minimum. `}
-        {data.replays > 0 && `${count(data.replays, 'rejeu d’une enquête enregistrée n’est pas compté', 'rejeux d’enquêtes enregistrées ne sont pas comptés')}.`}
+        {missing.length > 0 && `Non enregistré : ${missing.join(' et ')}, parce que l’agent a été arrêté ou que la conversation rejoue une enquête déjà faite. Le total est donc un minimum.`}
       </p>
     </section>
   )

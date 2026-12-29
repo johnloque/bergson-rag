@@ -85,12 +85,16 @@ describe('the page of use', () => {
     expect(page).toContain('Les citations viennent de 11 enquêtes ; une autre, ancienne ou sans réponse finale, n’en a pas enregistré.')
   })
 
-  it('draws the passages cited among those read', async () => {
+  it('sets the share of a book against its part, and its passages cited among those read', async () => {
     open(FULL)
     await text('Représentation des ouvrages')
     const book = screen.getByRole('img', { name: /Durée et simultanéité/ })
     expect(book.getAttribute('aria-label')!.replace(/\s/g, ' ')).toBe('60 passages lus, 1,6 fois sa part, dont 20 cités, 2,0 fois sa part, Durée et simultanéité, 21 % des passages lus, pour 13 % du corpus')
-    expect(book.querySelector<HTMLElement>('.pile-book > .pile-cited')!.style.width).toMatch(/^33\.3/)
+    // 21 % of the passages read, the largest share, and a line at 13 %
+    expect(book.querySelector<HTMLElement>('.pile-shelf .pile-book')!.style.width).toBe('100%')
+    expect(book.querySelector<HTMLElement>('.pile-due')!.style.left).toMatch(/^62\./)
+    expect(book.querySelectorAll('.pile-units i').length).toBe(30) // two passages a square
+    expect(book.querySelectorAll('.pile-units .pile-cited').length).toBe(10)
   })
 
   it('draws the comparison under ten inquiries, and concludes nothing from it', async () => {
@@ -100,10 +104,9 @@ describe('the page of use', () => {
     expect(page).toContain('à partir de 10 enquêtes et de 50 passages lus')
     const book = screen.getByRole('img', { name: /Durée et simultanéité/ })
     expect(book).toHaveAccessibleName('60 passages lus, dont 20 cités, Durée et simultanéité, 21 % des passages lus, pour 13 % du corpus')
-    expect(book.querySelector<HTMLElement>('.pile-part')!.style.width).toMatch(/^63\.3/) // of the largest book
     expect(book.querySelector('.pile-shelf .pile-book')).toBeInTheDocument()
     expect(page).not.toContain('Le plus en retrait')
-    expect([book.querySelectorAll('.pile-units i').length, book.querySelectorAll('.pile-units .pile-cited').length]).toEqual([60, 20])
+    expect([book.querySelectorAll('.pile-units i').length, book.querySelectorAll('.pile-units .pile-cited').length]).toEqual([30, 10])
   })
 
   it('says that citations were not recorded, and never shows them as zeros', async () => {

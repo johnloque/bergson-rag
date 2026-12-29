@@ -70,7 +70,7 @@
 /* the pile of books */
 .suivi .pile { --cited: #6f9bf5; background: #103d38; border-radius: 20px; padding: 28px 32px 20px; margin: 24px 0 18px; }
 .suivi .pile p { margin: 0; }
-.pile-row { display: grid; grid-template-columns: 176px 168px 50px 56px minmax(0, 1fr); gap: 0 16px; align-items: center; border-radius: 4px; }
+.pile-row { display: grid; grid-template-columns: 176px 240px 50px 56px minmax(0, 1fr); gap: 0 16px; align-items: center; border-radius: 4px; }
 .pile-row + .pile-row { margin-top: 3px; }
 .is-resting .pile-row { grid-template-columns: 176px 44px minmax(0, 1fr); }
 .suivi .pile-heads { margin-bottom: 14px; align-items: end; }
@@ -81,31 +81,18 @@
 .pile-title cite { font-size: 16px; }
 .pile-title span { display: none; font-size: 12.5px; color: var(--ink-2); }
 .pile-n { white-space: nowrap; text-align: right; font-size: 15px; font-weight: 550; font-variant-numeric: tabular-nums; }
-.pile-uses { display: block; align-self: stretch; }
-.pile-uses > .pile-shelf { display: block; height: 100%; }
-.is-few .pile-uses { padding: 7px 0; }
-.is-few .pile-uses > .pile-shelf { height: 14px; margin-bottom: 5px; }
-.is-few .pile-shelf::after, .is-few.has-cited-line .pile-shelf::before { inset-block: -4px; }
-.pile-corpus { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px; align-items: center; }
-.pile-corpus .pile-n { font-weight: 400; color: var(--ink-2); }
-.pile-track i { display: block; height: 14px; border-radius: 0 4px 4px 0; }
-.pile-part { background: #a9c6c0; }
-.suivi .pile .pile-corpus-head { padding-left: 0; text-align: left; }
+.pile-share { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; align-self: stretch; }
+.suivi .pile .pile-share-head { padding-left: 50px; text-align: left; }
 .pile-shelf { position: relative; align-self: stretch; }
-.pile-shelf > .pile-lack { position: absolute; inset: 0 auto 0 0; width: var(--line); }
-.pile-lack { background: rgb(245 189 56 / .2); }
 .pile-book { background: var(--corpus); }
 .pile-cited { background: var(--cited); }
 .pile-shelf > .pile-book { position: absolute; inset: 0 auto 0 0; min-width: 2px; overflow: hidden; border-radius: 0 4px 4px 0; transform-origin: left; animation: book-out .7s cubic-bezier(.2, .8, .3, 1) both; transition: background .12s; }
-.pile-shelf .pile-cited { position: absolute; inset: 0 auto 0 0; box-shadow: 2px 0 0 #103d38; }
-/* The lines run through the whole pile, over the gaps between the books */
-.pile-shelf::after, .has-cited-line .pile-shelf::before { content: ""; position: absolute; inset: -3px auto 0 var(--line); border-left: 2px solid #f1f7f5; }
-.has-cited-line .pile-shelf::before { z-index: 1; left: var(--line-cited); border-left-style: dashed; }
+/* Where its part of the corpus would put the book: it stands out of the bar on both sides */
+.pile-due { position: absolute; inset: 1px auto 1px 0; width: 3px; margin-left: -1.5px; background: #f1f7f5; box-shadow: 0 0 0 1.5px #103d38; }
 /* No inquiry yet: the books alone, at rest */
 .suivi .pile:has(.is-resting) { max-width: 720px; }
 .is-resting .pile-key { grid-column: 1 / -1; }
 .is-resting .pile-shelf { max-width: 360px; }
-.is-resting .pile-shelf::after { display: none; }
 .pile-row[data-mark]:hover .pile-book { background: #ffd877; }
 .pile-row[data-mark]:hover .pile-cited { background: #93b5fb; }
 .pile-units { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 0; }
@@ -114,7 +101,6 @@
 .pile-legend { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 13.5px; color: var(--ink-2); }
 .pile-legend i { display: inline-block; width: 18px; height: 11px; margin-right: 6px; border-radius: 0 3px 3px 0; vertical-align: -1px; }
 .pile-legend .pile-line { width: 0; height: 15px; margin: 0 12px 0 4px; border-left: 2px solid #f1f7f5; border-radius: 0; vertical-align: -3px; }
-.pile-legend .pile-line.is-cited { border-left-style: dashed; }
 .pile .suivi-numbers { margin-bottom: 4px; }
 .pile .suivi-numbers summary { color: var(--corpus); }
 @keyframes book-out { from { transform: scaleX(0); } }
@@ -219,24 +205,20 @@
   /* The title goes over its three books */
   .suivi .pile { padding: 20px 16px 16px; margin-inline: -8px; }
   .pile-row { grid-template-columns: 40px 34px minmax(0, 1fr); gap: 0 10px; }
-  .pile-corpus { grid-column: 1 / -1; grid-template-columns: 40px minmax(0, 1fr); margin-bottom: 4px; }
-  .pile-corpus .pile-n { text-align: right; }
-  .pile-track i { height: 8px; }
-  .pile-feet .pile-corpus { display: none; }
+  .pile-share { grid-column: 1 / -1; margin-bottom: 4px; }
+  .pile-feet .pile-share { display: none; }
   .is-resting .pile-row { grid-template-columns: 40px minmax(0, 1fr); }
   .pile-row + .pile-row { margin-top: 9px; }
   .suivi .pile :is(.pile-key, .pile-title, .pile-says), .pile-feet p { grid-column: 1 / -1; }
   .pile-shelf { min-height: var(--thick); }
-  .is-few .pile-shelf { min-height: 0; }
   .suivi .pile-title { display: block; min-height: 0; margin-bottom: 3px; }
   .pile-title span { display: inline; }
   .suivi .pile-says { grid-row: 2; margin: 6px 0 12px; }
   .suivi .pile h3 { grid-row: 4; font-size: 13px; text-align: left; }
-  .suivi .pile .pile-corpus-head { grid-row: 3; grid-column: 1 / -1; }
+  .suivi .pile .pile-share-head { grid-row: 3; grid-column: 1 / -1; padding: 0; }
   .suivi .pile h3:nth-of-type(2) { grid-column: 1; }
   .suivi .pile h3 i { margin-right: 3px; width: 9px; height: 9px; }
   .pile-n { font-size: 13px; }
-  .pile-shelf::after, .has-cited-line .pile-shelf::before { inset-block: -2px; }
   .when-spans { width: 100%; }
   .when button { flex: 1 0 auto; padding-inline: 8px; }
   .days-day time.is-minor { display: none; }
@@ -253,5 +235,5 @@
 }
 @media (prefers-reduced-motion: reduce) { .pile-shelf > .pile-book { animation: none; transition: none; } }
 @media (forced-colors: active) {
-  .pile-book, .pile-cited, .pile-part, .tools-bar, .types-track i, .days-bar, .split-part, .shapes-disc::before, .spread-dot::before, .pile-units i { forced-color-adjust: none; }
+  .pile-book, .pile-cited, .pile-due, .tools-bar, .types-track i, .days-bar, .split-part, .shapes-disc::before, .spread-dot::before, .pile-units i { forced-color-adjust: none; }
 }

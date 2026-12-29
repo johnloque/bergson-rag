@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Hot context
@@ -9,7 +9,7 @@ updated: 2026-12-28
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware. S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
 
 ## In progress (branch feat/monitoring-page, from main; PR #115 still open beside it)
-- Page of use, `/suivi` and `GET /monitoring` (dec-page-of-use-reads-what-is-stored). Seen and accepted by the user.
+- Page of use, `/suivi` and `GET /monitoring` (dec-page-of-use-reads-what-is-stored). In PR #116; the drawing of the books redone on 2026-12-29.
   After the merge of #115: close task-monitoring-page, written there. Readers get the page only from a new archive
   (textes-3, to build and publish with the user's yes); the README says nothing of the page until then.
 - Installation merged (PR #114, archive textes-2 on trial). Left: a real inquiry (paid, ask first), two or three readers.

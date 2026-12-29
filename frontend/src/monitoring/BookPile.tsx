@@ -7,21 +7,22 @@ import { Mark, Marks, Numbers, type Told } from './Marks'
 const THICKNESS = 350 // px for the whole corpus
 const short = (work: WorkUse) => WORKS.find((w) => w.id === work.work_id)?.short ?? work.title
 
-/** The books lying flat. A book is as thick as its part of the corpus, and as long as it is read: at
- * the line, exactly its part. Its area is then its share of the passages read, and the blue of it the
- * passages cited, which are among them. */
+/** What one square stands for, so that no book needs more than 50. */
+const unitFor = (most: number) => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((unit) => most / unit <= 50) ?? Math.ceil(most / 50)
+/** A book read or cited once keeps a square. */
+const squares = (n: number, unit: number) => (n ? Math.max(1, Math.round(n / unit)) : 0)
+
+/** The books lying flat, each as thick as its part of the corpus. On the left, as long as its share of
+ * the passages read, with a line where that part would put it. On the right the passages themselves,
+ * those cited first: they are among those read. */
 export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
   const { books: all, totals, enough } = books(works, led)
   const measured = all[0]?.part !== null
   const used = totals.read > 0
   const compared = enough.read
-  const drawn = measured && used // the comparison is drawn from the first passage, and concluded on later
   const cites = led.cited > 0
-  const longest = Math.max(1.6, ...(drawn ? all.map((b) => b.stages.read.ratio!) : []))
-  const citedOf = (b: Book) => (b.stages.read.n ? b.stages.cited.n / b.stages.read.n : 0)
-  const largest = Math.max(...all.map((b) => b.part ?? 0))
-  const thick = compared || !used // otherwise nothing is drawn at the thickness of a book
-  const style = { '--line': `${100 / longest}%`, '--line-cited': `${(100 / longest) * (totals.cited / (totals.read || 1))}%` } as CSSProperties
+  const longest = Math.max(...all.flatMap((b) => [b.stages.read.share, b.part ?? 0])) || 1
+  const unit = unitFor(Math.max(...all.map((b) => b.stages.read.n)))
 
   function told(book: Book): Told {
     const { read, cited } = book.stages
@@ -35,48 +36,44 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
   }
   return (
     <figure className="pile on-dark">
-      <Marks label="Passages de chaque livre, comparés à sa part du corpus" className={`${used ? '' : 'is-resting'} ${drawn && totals.cited ? 'has-cited-line' : ''} ${compared ? '' : 'is-few'}`} style={style}>
+      <Marks label="Passages de chaque livre, comparés à sa part du corpus" className={used ? '' : 'is-resting'}>
         <div className="pile-row pile-heads">
-          <p className="pile-key">
-            {thick && measured ? (used ? 'L’épaisseur suit la part du corpus.' : 'L’épaisseur d’un livre est sa part du corpus.') : used ? 'Un carré est un passage.' : ''}
-          </p>
+          <p className="pile-key">{measured && 'La hauteur d’un livre est sa part du corpus.'}</p>
           {used && (
             <>
-              <h3 className="pile-corpus-head">{measured && <><i className="pile-part" />Dans le corpus</>}</h3>
+              <h3 className="pile-share-head">Part des lectures</h3>
               <h3><i className="pile-book" />Lus</h3>
               <h3>{cites && <><i className="pile-cited" />Cités</>}</h3>
-              <p className="pile-says">Lu : son texte a été donné à l’agent, par une recherche ou en l’ouvrant. {cites ? 'Cité : il est aussi dans la réponse finale.' : 'Citations non enregistrées pour ces enquêtes.'}</p>
+              <p className="pile-says">
+                Un carré {unit === 1 ? 'est un passage' : `vaut ${number(unit)} passages`}. Lu : son texte a été donné à l’agent. {cites ? 'Cité : il est aussi dans la réponse finale.' : 'Citations non enregistrées pour ces enquêtes.'}
+              </p>
             </>
           )}
         </div>
         {all.map((book) => {
           const { read, cited } = book.stages
-          const row = { '--thick': `${thick ? Math.max(24, (book.part ?? 1 / 8) * THICKNESS) : 30}px` } as CSSProperties
+          const quoted = squares(cited.n, unit)
           return (
             <Mark
               key={book.work.work_id}
               className="pile-row"
-              style={row}
+              style={{ '--thick': `${Math.max(24, (book.part ?? 1 / 8) * THICKNESS)}px` } as CSSProperties}
               told={used ? told(book) : [count(book.work.passages ?? 0, 'passage'), short(book.work), ...(book.part ? [`${percent(book.part)} du corpus`] : [])]}
             >
               <p className="pile-title"><cite>{short(book.work)}</cite> <span>{book.work.year}</span></p>
               {used ? (
                 <>
-                  <span className="pile-corpus">
-                    {measured && <><span className="pile-n">{percent(book.part!)}</span><span className="pile-track"><i className="pile-part" style={{ width: `${(100 * book.part!) / largest}%` }} /></span></>}
+                  <span className="pile-share">
+                    <span className="pile-n">{percent(read.share)}</span>
+                    <span className="pile-shelf">
+                      {read.n > 0 && <span className="pile-book" style={{ width: `${(100 * read.share) / longest}%` }} />}
+                      {measured && <span className="pile-due" style={{ left: `${(100 * book.part!) / longest}%` }} />}
+                    </span>
                   </span>
                   <span className="pile-n">{number(read.n)}</span>
-                  <span className="pile-n is-cited">{cites && number(cited.n)}</span>
-                  <span className="pile-uses">
-                    {drawn && <span className="pile-shelf">
-                      <span className="pile-lack" />
-                      <span className="pile-book" style={{ width: `${(100 * read.ratio!) / longest}%` }}>
-                        {cited.n > 0 && <span className="pile-cited" style={{ width: `${100 * citedOf(book)}%` }} />}
-                      </span>
-                    </span>}
-                    {!compared && totals.read <= 400 && <span className="pile-units">
-                      {Array.from({ length: read.n }, (_, i) => <i key={i} className={i < cited.n ? 'pile-cited' : 'pile-book'} />)}
-                    </span>}
+                  <span className="pile-n">{cites && number(cited.n)}</span>
+                  <span className="pile-units">
+                    {Array.from({ length: Math.max(quoted, squares(read.n, unit)) }, (_, i) => <i key={i} className={i < quoted ? 'pile-cited' : 'pile-book'} />)}
                   </span>
                 </>
               ) : (
@@ -91,23 +88,19 @@ export function BookPile({ works, led }: { works: WorkUse[]; led: Led }) {
         {used && (
           <div className="pile-row pile-feet">
             <p>En tout</p>
-            <span className="pile-corpus" />
+            <span className="pile-share" />
             <strong className="pile-n">{number(totals.read)}</strong>
             <strong className="pile-n">{cites && number(totals.cited)}</strong>
           </div>
         )}
       </Marks>
-      {drawn && (
+      {used && measured && (
         <figcaption className="pile-legend">
-          <span><i className="pile-line" /> trait plein : le livre est lu autant que sa part du corpus</span>
-          {totals.cited > 0 && <span><i className="pile-line is-cited" /> pointillé : il est cité autant que sa part</span>}
-          <span><i className="pile-lack" /> ce qui manque pour atteindre le trait plein</span>
+          <span><i className="pile-line" /> part attendue : celle du livre dans le corpus</span>
+          {!compared && <span>Un écart ne dit quelque chose de l’agent qu’à partir de {ENOUGH.inquiries} enquêtes et de {ENOUGH.passages} passages lus.</span>}
         </figcaption>
       )}
       {!measured && <figcaption className="pile-legend">Le texte préparé des livres est introuvable : leur part du corpus n’est pas connue, seuls les nombres sont donnés.</figcaption>}
-      {used && measured && !compared && (
-        <figcaption className="pile-legend">Un écart ne dit quelque chose de l’agent qu’à partir de {ENOUGH.inquiries} enquêtes et de {ENOUGH.passages} passages lus.</figcaption>
-      )}
       {used && (
         <Numbers
           heads={[

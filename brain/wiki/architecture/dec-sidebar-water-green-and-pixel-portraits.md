@@ -23,14 +23,15 @@ rejected_options:
 
 ## Context
 
-Mock-ups, out of git: data/harness/barre-maquette.html and data/harness/accueil-maquette.html (track A of each). Not coded yet.
+Mock-ups, out of git: data/harness/barre-maquette.html and data/harness/accueil-maquette.html (track A of each). Coded on 2026-12-29.
 
 ## Choice
 
 - Bar: ground #c3e4dc, text #12302d, secondary text #35544e, hover #b0d8ce, focus ring #0b5c53. The current conversation takes the colour of the page (#edf2f1) and joins it on the right edge. Titles on two lines, grouped by period. « Nouvelle conversation » in pine, the colour of the actions; saffron stays with Bergson's texts. Contrasts computed in the mock-up: 5.8 or more. The « Menu » bar of narrow screens takes the same ground.
-- Home: full page in the same water green, text on the left, large portrait at the edge, four tones (#103d38, #0b5c53, #6eafa2, #f8fbfa). Finer pixels than the 44 x 34 of the mock-up, which the user finds too coarse.
-- At rest, the portrait of 1878. On « Commencer » or « Lire le guide » only: it turns fast into the mature portrait, square by square, then the page turns onto the next one.
-- Logo, sidebar and tab icon: the mature portrait alone.
+- Bar, second pass asked by the user (more contrast between kinds of information): a stronger ground (#8fcdbf) for the name and the main action, pages as outlined buttons with an icon, periods in bold pine with a line, a pine mark on the open conversation.
+- Home: full page in the same water green, text on the left, large portrait at the edge, four tones (#103d38, #0b5c53, #6eafa2, #f8fbfa). 120 x 85 squares, chosen by the user among 64, 88 and 120.
+- At rest, the portrait of 1878. On « Commencer » or « Lire le guide » only: it turns into the mature portrait, square by square, in a quake that grows; the mature portrait then goes up to the top left, shrinking into the logo beside the name, and the home page tears along its way, just behind the face; the portrait never goes past the torn edge. 2.5 s in all; the tear starts (1.05 s) before the quake ends (1.75 s). Asked by the user on 2026-12-29, in place of the turned page and of the limit of one second. A second click skips the quake; with prefers-reduced-motion, nothing moves.
+- Logo, sidebar and tab icon: the mature portrait alone, 32 squares wide; the tab icon has a grid of 16 drawn by hand.
 
 ## Portraits and rights
 

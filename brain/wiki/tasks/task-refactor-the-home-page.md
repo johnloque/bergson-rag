@@ -3,7 +3,8 @@ id: task-refactor-the-home-page
 type: task
 title: Refactor the home page
 summary: Home page redone, with a logo that holds a stylised, low-resolution image of Bergson.
-status: doing
+status: done
+done_on: 2026-12-29
 priority: p1
 created: &id001 2026-12-29
 updated: *id001
@@ -23,3 +24,5 @@ Asked by the user on 2026-12-29. Page: frontend/src/routes/Landing.tsx. The name
 - Animation on leaving, not on arriving: square by square in the mock-up takes about 2 s, too long for a click (aim under 1 s in all with the turned page). With prefers-reduced-motion, go straight to the next page. The keyboard must work too, and a second click must not wait.
 - No new dependency without asking. favicon.svg is still the default one of Vite.
 - The page shows once per session (sessionStorage `bergson_seen_landing`): clear it to look again.
+
+2026-12-29, later: coded, seen and approved by the user. frontend/src/home/ (portraits.ts: the grids; leave.ts: quake and tear; home.css), Logo.tsx, favicon.svg. The grids come from data/harness/portraits/fin2.py and fin3.py (out of git).

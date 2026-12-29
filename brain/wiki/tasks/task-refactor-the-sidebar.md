@@ -3,7 +3,8 @@ id: task-refactor-the-sidebar
 type: task
 title: Refactor the sidebar
 summary: Better design of the sidebar and a lighter colour, near a water green, in place of the dark green.
-status: doing
+status: done
+done_on: 2026-12-29
 priority: p1
 created: &id001 2026-12-29
 updated: *id001
@@ -22,6 +23,8 @@ Asked by the user on 2026-12-29 (« plus proche d'un vert d'eau par exemple »: 
 - Keep: new conversation, guide, sources, list, rename, delete, page of use, width by dragging, buttons shown on touch screens. The buttons must no longer take room from the titles when hidden.
 - Periods come from `created_at` of the list.
 - Look at it wide and narrow, with none, few and many conversations, beside /suivi and a conversation, on a copy of the data (BERGSON_DB_PATH). Show the user before any commit.
+
+2026-12-29, later: coded, with a second pass for contrast; seen and approved by the user (Sidebar.tsx, sidebar.css, lib/periods.ts).
 
 Prompt to resume, asked for by the user on 2026-12-29 (in French, to paste as it is):
 

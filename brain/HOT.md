@@ -10,10 +10,10 @@ updated: 2026-12-29
 - Page of use merged (PR #116, 2026-12-29): `/suivi`, `GET /monitoring` (dec-page-of-use-reads-what-is-stored). Readers get it
   only from a new archive (textes-3, to build and publish with the user's yes); the README says nothing of it until then.
 
-## In progress (branch feat/sidebar-and-home, from main at 5bb3a03; paused by the user on 2026-12-29)
-- Sidebar and home page: tracks chosen on mock-ups, nothing coded (dec-sidebar-water-green-and-pixel-portraits). Resume with
-  task-refactor-the-sidebar, then task-refactor-the-home-page: first show finer pixel portraits, then code. Show before commit.
-- Memory notes of this pause are not committed. Untracked .agents/, .claude/skills/* and skills-lock.json were there before.
+## In progress (branch feat/sidebar-and-home, from main at 5bb3a03)
+- Sidebar, « Menu » bar, home page with its animation, logo and tab icon: built, approved by the user
+  (dec-sidebar-water-green-and-pixel-portraits). Readers get them only from a new archive, like the page of use.
+- Untracked .agents/, .claude/skills/* and skills-lock.json: older, left out.
 
 ## Merged on 2026-12-29 (PR #115)
 - Audit of contradictions between memory, docs and code. Reference: hybrid_rerank nDCG@10 0.840, never set against S11 (0.752).
@@ -24,7 +24,6 @@ updated: 2026-12-29
 ## Merged on 2026-12-26 and 27 (PR #108 to #113)
 - Journal of the calls, tools around a word, trace format 3, sorting text of the chat; dissect v10 not kept, v8 in use.
 - The user stops the changes to the questions: lim-some-questions-of-the-tree-follow-loosely, accepted.
-- Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); guide accepted as a first version.
   dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.
 
@@ -41,10 +40,9 @@ updated: 2026-12-29
 - Dissect v7 (now v8) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $); the server now notes `repeated_words`.
 
 ## Next step
-- Code the sidebar and the home page: the prompt to resume is at the end of task-refactor-the-sidebar.
 - Publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
   task-make-the-tool-installable-by-someone-else).
-- Asked: task-monitoring-page. Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
+- Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { IconMessagePlus, IconPencil, IconTrash } from '@tabler/icons-react'
+import { IconBook2, IconBooks, IconChartHistogram, IconPencil, IconPlus, IconTrash, type Icon } from '@tabler/icons-react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api/client'
+import type { ConversationSummaryOut } from '../api/types'
+import { byPeriod } from '../lib/periods'
 import { deriveTitle } from '../lib/title'
 import { Wordmark } from './Wordmark'
+import './sidebar.css'
 
 const WIDTH_KEY = 'bergson_sidebar_width'
 const MIN_WIDTH = 180
 const MAX_WIDTH = 360
-const DEFAULT_WIDTH = 220
+const DEFAULT_WIDTH = 248
 
 function readStoredWidth(): number {
   const raw = Number(localStorage.getItem(WIDTH_KEY))
@@ -18,8 +21,8 @@ function readStoredWidth(): number {
 }
 
 const PAGES = [
-  { path: '/guide', name: 'Guide' },
-  { path: '/guide/sources', name: 'Sources' },
+  { path: '/guide', name: 'Guide', Icon: IconBook2 },
+  { path: '/guide/sources', name: 'Sources', Icon: IconBooks },
 ]
 
 export function Sidebar() {
@@ -73,139 +76,109 @@ export function Sidebar() {
     }
   }, [])
 
-  const rows = (data?.conversations ?? []).map((conv) => {
-      const title =
-        conv.title ?? (conv.first_query ? deriveTitle(conv.first_query) : 'Nouvelle conversation')
-      const isActive = conv.conversation_id === activeConversationId
-      const isRenaming = renamingId === conv.conversation_id
-      return (
-        <div
-          key={conv.conversation_id}
-          className="group flex items-center gap-1 rounded-md px-2 py-1.5"
-          style={{ background: isActive ? 'var(--paper)' : 'transparent' }}
-        >
-          {isRenaming ? (
-            <input
-              autoFocus
-              value={renameValue}
-              onChange={(e) => setRenameValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && renameValue.trim()) {
-                  renameMutation.mutate({ id: conv.conversation_id, title: renameValue.trim() })
-                  setRenamingId(null)
-                }
-                if (e.key === 'Escape') setRenamingId(null)
-              }}
-              onBlur={() => setRenamingId(null)}
-              className="min-w-0 flex-1 rounded border bg-transparent px-1 text-xs"
-              style={{ borderColor: 'var(--hairline)', color: 'var(--ink)' }}
-            />
-          ) : (
+  const row = (conv: ConversationSummaryOut) => {
+    const id = conv.conversation_id
+    const title = conv.title ?? (conv.first_query ? deriveTitle(conv.first_query) : 'Nouvelle conversation')
+    const isActive = id === activeConversationId
+    return (
+      <div key={id} className={`sidebar-row ${isActive ? 'is-open' : ''}`}>
+        {renamingId === id ? (
+          <input
+            autoFocus
+            aria-label="Nouveau titre"
+            value={renameValue}
+            onChange={(e) => setRenameValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && renameValue.trim()) {
+                renameMutation.mutate({ id, title: renameValue.trim() })
+                setRenamingId(null)
+              }
+              if (e.key === 'Escape') setRenamingId(null)
+            }}
+            onBlur={() => setRenamingId(null)}
+          />
+        ) : (
+          <>
             <button
               type="button"
-              onClick={() => navigate(`/c/${conv.conversation_id}`)}
-              className="min-w-0 flex-1 truncate text-left text-xs"
-              style={{ color: 'var(--ink)' }}
+              onClick={() => navigate(`/c/${id}`)}
+              aria-current={isActive ? 'page' : undefined}
+              className="sidebar-title"
               title={title}
             >
-              {title}
+              <span>{title}</span>
             </button>
-          )}
-          <div className="flex shrink-0 gap-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
-            <button
-              type="button"
-              aria-label="Renommer"
-              onClick={() => {
-                setRenamingId(conv.conversation_id)
-                setRenameValue(title)
-              }}
-              className="rounded p-1"
-              style={{ color: 'var(--ink-3)' }}
-            >
-              <IconPencil size={13} />
-            </button>
-            <button
-              type="button"
-              aria-label="Supprimer"
-              onClick={() => deleteMutation.mutate(conv.conversation_id)}
-              className="rounded p-1"
-              style={{ color: 'var(--ink-3)' }}
-            >
-              <IconTrash size={13} />
-            </button>
-          </div>
-        </div>
-      )
-    })
+            <div className="sidebar-acts">
+              <button
+                type="button"
+                aria-label="Renommer"
+                title="Renommer"
+                onClick={() => {
+                  setRenamingId(id)
+                  setRenameValue(title)
+                }}
+              >
+                <IconPencil size={15} />
+              </button>
+              <button type="button" aria-label="Supprimer" title="Supprimer" onClick={() => deleteMutation.mutate(id)}>
+                <IconTrash size={15} />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    )
+  }
+
+  const page = (path: string, name: string, Mark: Icon) => (
+    <button
+      key={path}
+      type="button"
+      onClick={() => navigate(path)}
+      aria-current={location.pathname === path ? 'page' : undefined}
+      className="sidebar-page"
+    >
+      <Mark size={18} aria-hidden />
+      {name}
+    </button>
+  )
+
+  const periods = byPeriod(data?.conversations ?? [])
 
   return (
-    <aside
-      className="on-dark relative flex h-full shrink-0 flex-col gap-3 p-3"
-      style={{ width, background: 'var(--paper-2)' }}
-    >
-      <button
-        type="button"
-        onClick={() => navigate('/guide')}
-        className="w-fit rounded px-1 pt-1 text-left"
-        aria-label="Guide de Bergson-RAG"
-      >
-        <Wordmark size={20} />
-      </button>
+    <aside className="on-water sidebar" style={{ width }}>
+      <div className="sidebar-head">
+        <button type="button" onClick={() => navigate('/guide')} className="sidebar-name" aria-label="Guide de Bergson-RAG">
+          <Wordmark />
+        </button>
+        <button type="button" onClick={() => navigate('/new')} className="sidebar-new">
+          <IconPlus size={18} stroke={2.6} aria-hidden />
+          Nouvelle conversation
+        </button>
+      </div>
 
-      <button
-        type="button"
-        onClick={() => navigate('/new')}
-        className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold"
-        style={{ background: 'var(--corpus)', color: 'var(--on-corpus)' }}
-      >
-        <IconMessagePlus size={16} />
-        Nouvelle conversation
-      </button>
-
-      <nav aria-label="Pages" className="flex flex-col gap-0.5">
-        {PAGES.map(({ path, name }) => {
-          const here = location.pathname === path
-          return (
-            <button
-              key={path}
-              type="button"
-              onClick={() => navigate(path)}
-              aria-current={here ? 'page' : undefined}
-              className="w-full rounded-md px-2 py-1.5 text-left text-[13px] font-medium"
-              style={{ color: here ? 'var(--ink)' : 'var(--ink-2)', background: here ? 'var(--paper)' : 'transparent' }}
-            >
-              {name}
-            </button>
-          )
-        })}
+      <nav aria-label="Pages" className="sidebar-pages">
+        {PAGES.map(({ path, name, Icon }) => page(path, name, Icon))}
       </nav>
 
-      <h2 id="conversations" className="px-2 text-[13px] font-medium" style={{ color: 'var(--ink-2)' }}>
-        Conversations
-      </h2>
-      <nav aria-labelledby="conversations" className="-mt-2 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
-        {rows.length ? rows : (
-          <p className="px-2 py-1.5 text-xs" style={{ color: 'var(--ink-2)' }}>
-            Aucune conversation.
-          </p>
-        )}
+      <nav aria-label="Conversations" className="sidebar-list">
+        {periods.map(({ name, items }) => (
+          <section key={name}>
+            <h2>{name}</h2>
+            {items.map(row)}
+          </section>
+        ))}
+        {data && !periods.length && <p className="px-2.5 py-1.5">Aucune conversation.</p>}
       </nav>
 
-      <button
-        type="button"
-        onClick={() => navigate('/suivi')}
-        aria-current={location.pathname === '/suivi' ? 'page' : undefined}
-        className="w-fit rounded-md px-2 py-1 text-left text-xs underline-offset-4 hover:underline"
-        style={{ color: location.pathname === '/suivi' ? 'var(--ink)' : 'var(--ink-2)' }}
-      >
-        Suivi de l’utilisation
-      </button>
+      <div className="sidebar-foot">{page('/suivi', 'Suivi de l’utilisation', IconChartHistogram)}</div>
 
       <div
-        onMouseDown={() => {
+        onMouseDown={(e) => {
+          e.preventDefault() // no text selected on the way
           resizing.current = true
         }}
-        className="absolute top-0 right-0 hidden h-full w-1 cursor-col-resize lg:block"
+        className="sidebar-handle"
         data-testid="sidebar-resize-handle"
       />
     </aside>

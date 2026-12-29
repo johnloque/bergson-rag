@@ -14,12 +14,16 @@
   --paper: #edf2f1;
   --paper-2: #dfe8e6;
   --sheet: #f8fbfa;
+  --water: #c3e4dc;
+  --water-2: #a9d5ca;
+  --water-3: #8fcdbf;
   --ink: #12302d;
   --ink-2: #4b635f;
   --ink-3: #8ba19d;
   --hairline: #c9d7d4;
 
   --accent: #0b5c53;
+  --accent-2: #084941;
   --tool-bg: #cde5df;
   --corpus: #f5bd38;
   --corpus-bg: #ffe7a6;
@@ -91,7 +95,6 @@ button {
   cursor: pointer;
 }
 
-.font-wordmark,
 .font-display {
   font-family: var(--font-sans);
   letter-spacing: -0.018em;
@@ -109,6 +112,12 @@ button {
 }
 .on-dark :focus-visible {
   outline-color: var(--corpus);
+}
+
+/* The secondary text, dark enough for water green */
+.on-water {
+  --ink-2: #35544e;
+  color: var(--ink);
 }
 
 /* Panel of an inquiry: beside the page for a passage, over it for a term */

@@ -41,3 +41,6 @@ Object.defineProperty(window, 'localStorage', {
   configurable: true,
   writable: true,
 })
+
+// jsdom draws nothing, and says so at each call
+HTMLCanvasElement.prototype.getContext = () => null

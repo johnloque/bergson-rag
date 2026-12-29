@@ -453,8 +453,8 @@ generated: true
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-record-the-whole-inquiry-in-the-trace](wiki/tasks/task-record-the-whole-inquiry-in-the-trace.md) Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need. `p1/done`
-- [task-refactor-the-home-page](wiki/tasks/task-refactor-the-home-page.md) Home page redone, with a logo that holds a stylised, low-resolution image of Bergson. `p1/doing`
-- [task-refactor-the-sidebar](wiki/tasks/task-refactor-the-sidebar.md) Better design of the sidebar and a lighter colour, near a water green, in place of the dark green. `p1/doing`
+- [task-refactor-the-home-page](wiki/tasks/task-refactor-the-home-page.md) Home page redone, with a logo that holds a stylised, low-resolution image of Bergson. `p1/done`
+- [task-refactor-the-sidebar](wiki/tasks/task-refactor-the-sidebar.md) Better design of the sidebar and a lighter colour, near a water green, in place of the dark green. `p1/done`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-render-the-tool-widgets-through-mcp-apps](wiki/tasks/task-render-the-tool-widgets-through-mcp-apps.md) Optional: same widgets in Claude Desktop and in the app, through a restricted host route. `p3/todo`
 - [task-replace-the-chat-shell-with-assistant-ui](wiki/tasks/task-replace-the-chat-shell-with-assistant-ui.md) Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool. `p2/doing`

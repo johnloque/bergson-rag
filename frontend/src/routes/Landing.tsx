@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AbstractGraphic } from '../components/AbstractGraphic'
-import { Wordmark } from '../components/Wordmark'
+import { leaveHome, paint, wantsStillness } from '../home/leave'
+import { COLUMNS, ROWS, YOUNG } from '../home/portraits'
+import '../home/home.css'
 import { lastConversationPath } from '../lib/entry'
 import { hasSeenLanding, markLandingSeen } from '../lib/session'
 
@@ -24,29 +25,57 @@ export function Landing() {
     setShow(true)
   }, [navigate])
 
-  if (!show) return null
+  return show ? <Home /> : null
+}
+
+function Home() {
+  const navigate = useNavigate()
+  const page = useRef<HTMLDivElement>(null)
+  const portrait = useRef<HTMLCanvasElement>(null)
+  const cut = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    if (portrait.current) paint(portrait.current, YOUNG)
+    return () => cut.current?.()
+  }, [])
+
+  function leave(path: string) {
+    // A second click does not wait for the end
+    if (cut.current || wantsStillness() || !page.current) {
+      cut.current?.()
+      navigate(path)
+      return
+    }
+    cut.current = leaveHome(page.current, () => navigate(path))
+  }
+
+  function onGuide(e: MouseEvent) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return // a new tab
+    e.preventDefault()
+    leave('/guide')
+  }
 
   return (
-    <div
-      className="flex h-screen w-screen flex-col items-center justify-center gap-6"
-      style={{ background: 'var(--paper)' }}
-    >
-      <AbstractGraphic />
-      <Wordmark size={34} />
-      <p className="max-w-xs text-center text-sm" style={{ color: 'var(--ink-2)' }}>
-        Posez une question sur Bergson : un agent cherche dans ses livres et répond en citant les pages.
-      </p>
-      <button
-        type="button"
-        onClick={() => navigate('/new')}
-        className="rounded-lg px-6 py-2 text-sm font-medium text-white"
-        style={{ background: 'var(--accent)' }}
-      >
-        Commencer
-      </button>
-      <Link to="/guide" className="text-sm underline underline-offset-4" style={{ color: 'var(--accent)' }}>
-        Lire le guide
-      </Link>
-    </div>
+    <main ref={page} className="home">
+      <canvas
+        ref={portrait}
+        width={COLUMNS}
+        height={ROWS}
+        role="img"
+        aria-label="Portrait d’Henri Bergson en 1878, dessiné en carrés"
+      />
+      <div className="home-text">
+        <h1>Bergson RAG</h1>
+        <p>Posez une question sur Bergson. Un agent cherche dans ses livres et répond en citant les pages.</p>
+        <div className="home-ways">
+          <button type="button" onClick={() => leave('/new')} className="home-start">
+            Commencer
+          </button>
+          <Link to="/guide" onClick={onGuide} className="home-guide">
+            Lire le guide
+          </Link>
+        </div>
+      </div>
+    </main>
   )
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { IconMenu2 } from '@tabler/icons-react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from '../components/Sidebar'
+import { Wordmark } from '../components/Wordmark'
 
 /** The sidebar stands beside the page, or, on a narrow screen, comes over it as a drawer. */
 export function AppShell() {
@@ -27,16 +28,16 @@ export function AppShell() {
   }, [open])
   return (
     <div className="flex h-dvh w-screen flex-col lg:flex-row" style={{ background: 'var(--paper)' }}>
-      <div className="on-dark flex shrink-0 items-center px-2 py-1.5 lg:hidden" style={{ background: 'var(--paper-2)' }}>
+      <div className="on-water menu-bar">
         <button
           ref={button}
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium"
         >
           <IconMenu2 size={18} aria-hidden /> Menu
         </button>
+        <Wordmark size={17} logo={28} />
       </div>
       {open && <div className="panel-scrim fixed inset-0 z-20 lg:hidden" onClick={() => setOpen(false)} data-testid="drawer-scrim" />}
       <div

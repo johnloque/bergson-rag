@@ -1,0 +1,233 @@
+/* The sidebar and the « Menu » bar, on water green. What is open takes the colour of the page. */
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 100%;
+  max-width: 86vw;
+  background: var(--water);
+  font-size: 14px;
+  line-height: 1.35;
+}
+/* On the narrowest bar the names take two lines: from the left, beside an icon of full size */
+.sidebar button {
+  text-align: left;
+}
+.sidebar button svg {
+  flex-shrink: 0;
+}
+/* Three grounds: a strong one for the name and the main action, the pale one for what can be read
+   again, and between them the pages, as buttons */
+.sidebar-head {
+  display: grid;
+  gap: 12px;
+  padding: 14px 12px;
+  background: var(--water-3);
+}
+/* As a drawer it has no width to share with the page, and its buttons are always there */
+@media (max-width: 1023px) {
+  .sidebar {
+    min-width: min(310px, 86vw);
+  }
+}
+.sidebar-name {
+  width: fit-content;
+  padding: 2px 6px 2px 2px;
+  border-radius: 8px;
+}
+.sidebar-new {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.sidebar-new:hover {
+  background: var(--accent-2);
+}
+.sidebar-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 12px 14px;
+}
+/* Side by side as long as both names fit, else one under the other */
+.sidebar-pages .sidebar-page {
+  flex: 1 1 100px;
+}
+.sidebar-page {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sidebar-page:hover {
+  background: var(--water-2);
+}
+.sidebar-page[aria-current] {
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.sidebar-foot {
+  padding: 10px 12px 12px;
+  border-top: 1.5px solid var(--water-3);
+}
+.sidebar-foot .sidebar-page {
+  box-shadow: none;
+}
+.sidebar-list {
+  flex: 1;
+  min-height: 0;
+  /* Room for the focus ring, which the scrolling box would cut */
+  padding: 4px 0 12px 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) transparent;
+}
+.sidebar-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 12px 6px 0;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sidebar-list h2::after {
+  flex: 1;
+  height: 1.5px;
+  background: var(--water-3);
+  content: '';
+}
+.sidebar-list section:first-child h2 {
+  margin-top: 0;
+}
+.sidebar-row {
+  --ground: var(--water);
+  position: relative;
+  margin-right: 12px;
+  border-radius: 8px;
+  background: var(--ground);
+}
+.sidebar-row:hover,
+.sidebar-row:focus-within {
+  --ground: var(--water-2);
+}
+.sidebar-row.is-open {
+  --ground: var(--paper);
+  margin-right: 0;
+  border-radius: 10px 0 0 10px;
+  box-shadow: inset 5px 0 0 var(--accent);
+  font-weight: 650;
+}
+/* The mark of the open one takes the place of the margin */
+.sidebar-row.is-open .sidebar-title {
+  padding-left: 15px;
+}
+.sidebar-title {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.sidebar-title span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.sidebar-row input {
+  width: calc(100% - 12px);
+  margin: 4px 6px;
+  padding: 2px 4px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  background: var(--sheet);
+  font-weight: 400;
+}
+/* Over the end of the title, not beside it: hidden, they take no room */
+.sidebar-acts {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: flex;
+  border-radius: 7px;
+  background: var(--ground);
+  opacity: 0;
+  pointer-events: none;
+}
+.sidebar-row:hover .sidebar-acts,
+.sidebar-row:focus-within .sidebar-acts {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sidebar-acts button {
+  padding: 5px;
+  border-radius: 6px;
+  color: var(--accent);
+}
+.sidebar-acts button:hover {
+  background: var(--water);
+  color: var(--ink);
+}
+@media (pointer: coarse) {
+  .sidebar-title {
+    padding-right: 70px;
+  }
+  .sidebar-acts {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .sidebar-acts button {
+    padding: 8px;
+  }
+}
+.sidebar-handle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: none;
+  width: 4px;
+  cursor: col-resize;
+}
+@media (min-width: 1024px) {
+  .sidebar-handle {
+    display: block;
+  }
+}
+
+.menu-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px 7px 8px;
+  background: var(--water-3);
+}
+.menu-bar button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.menu-bar button:hover {
+  background: var(--water-2);
+}
+@media (min-width: 1024px) {
+  .menu-bar {
+    display: none;
+  }
+}

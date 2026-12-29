@@ -431,6 +431,12 @@ FastAPI.
     the lexical index and its vectors.
   - Every traced call records the corpus it searched.
 - **Phase 8, interface (low priority).**
+  - Sidebar and home page redone: built and approved by the user on 2026-12-29. Sidebar in water green: a stronger ground for the
+    name and « Nouvelle conversation », pages as buttons, titles grouped by period, the current conversation joined to the
+    page. Home page (`frontend/src/home/`) with Bergson in 1878 drawn in 120 x 85 squares on a canvas; on leaving, a quake
+    turns him into the mature portrait, which shrinks into the logo while the page tears over the next one (2.5 s in all, the
+    tear starting before the quake ends; a second click skips the quake, nothing moves with reduced animations). The mature portrait alone in the logo and the tab icon.
+    Only the drawings are in the repository, not the photographs (Pierre Petit, 1878; Henri Manuel, Library of Congress).
   - `GET /works` replaces `lib/works.ts`.
   - Display spans and the channel each result comes from.
   - Display of an inquiry: built, read and approved by the user on C09. Left: map of `sort_uses`, tree of the groups of

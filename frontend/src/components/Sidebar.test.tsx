@@ -96,4 +96,35 @@ describe('Sidebar', () => {
     await user.click(await screen.findByText('Une conversation'))
     expect(await screen.findByText('Conversation ouverte')).toBeInTheDocument()
   })
+
+  it('sorts the titles by period, says which one is open, and renames it', async () => {
+    const conversations = [
+      { conversation_id: 4, created_at: new Date().toISOString(), title: 'Le cône', first_query: 'Q' },
+      { conversation_id: 3, created_at: '2020-01-01T10:00:00', title: 'Le sucre', first_query: 'Q' },
+    ]
+    const fetched = vi.fn(async (..._args: [string, RequestInit?]) => jsonResponse({ conversations }))
+    vi.stubGlobal('fetch', fetched)
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/c/3']}>
+          <Routes>
+            <Route path="/c/:conversationId" element={<Sidebar />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect(await screen.findByRole('button', { name: 'Le sucre' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: 'Le cône' })).not.toHaveAttribute('aria-current')
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Cette semaine', 'Plus anciennes'])
+
+    await user.click(screen.getAllByRole('button', { name: 'Renommer' })[1])
+    const field = screen.getByRole('textbox', { name: 'Nouveau titre' })
+    await user.clear(field)
+    await user.type(field, 'Le morceau de sucre{Enter}')
+    const sent = fetched.mock.calls.find(([, init]) => init?.method === 'PATCH')!
+    expect(sent[0]).toContain('/conversations/3')
+    expect(sent[1]!.body).toBe(JSON.stringify({ title: 'Le morceau de sucre' }))
+  })
 })

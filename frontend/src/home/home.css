@@ -1,0 +1,106 @@
+.home {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--water);
+}
+.home-text {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 6vw;
+  width: 36vw;
+  translate: 0 -50%;
+}
+.home h1 {
+  font-size: clamp(52px, 7.6vw, 124px);
+  font-weight: 680;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+.home p {
+  max-width: 27em;
+  margin: 1.1em 0 1.5em;
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.6vw, 23px);
+  line-height: 1.5;
+}
+.home-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+.home-start {
+  padding: 12px 24px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+.home-start:hover {
+  background: var(--accent-2);
+}
+.home-guide {
+  color: var(--accent);
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-guide:hover {
+  text-decoration-thickness: 2px;
+}
+.home canvas,
+.home-held canvas {
+  image-rendering: pixelated;
+}
+.home canvas {
+  position: absolute;
+  right: -13vw;
+  bottom: 0;
+  width: min(122vh, 72vw);
+  aspect-ratio: 120 / 85;
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .home-text {
+    top: 6dvh;
+    left: 24px;
+    width: calc(100vw - 48px);
+    translate: none;
+  }
+  .home canvas {
+    right: 50%;
+    width: min(125vw, 74dvh);
+    translate: 50% 0;
+  }
+}
+
+/* The page being torn, over the next one, which already answers */
+.home-tear {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+}
+.home-tear > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.home-tear > div:first-child {
+  inset: 0;
+  background: var(--sheet);
+}
+.home-held {
+  inset: 0;
+}
+.home-held canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  background: var(--water);
+}

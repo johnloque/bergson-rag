@@ -10,7 +10,12 @@ updated: 2026-12-29
 - Page of use merged (PR #116, 2026-12-29): `/suivi`, `GET /monitoring` (dec-page-of-use-reads-what-is-stored). Readers get it
   only from a new archive (textes-3, to build and publish with the user's yes); the README says nothing of it until then.
 
-## In progress (branch docs/resolve-contradictions, PR #115, brought up to main on 2026-12-29)
+## In progress (branch feat/sidebar-and-home, from main at 5bb3a03)
+- Sidebar, « Menu » bar, home page with its animation, logo and tab icon: built, approved by the user
+  (dec-sidebar-water-green-and-pixel-portraits). Readers get them only from a new archive, like the page of use.
+- Untracked .agents/, .claude/skills/* and skills-lock.json: older, left out.
+
+## Merged on 2026-12-29 (PR #115)
 - Audit of contradictions between memory, docs and code. Reference: hybrid_rerank nDCG@10 0.840, never set against S11 (0.752).
 - User, 2026-12-28: v1 keeps its own engine in this repo, generation by each reader's Claude only; schema v2 validated. The engramm skill is no longer versioned (copy in ~/.claude/skills; scripts in use: brain/.hooks/).
 - Installation merged (PR #114): `uv run outil.py installer | lancer | arreter`, archive textes-2 on trial. Left: a real inquiry (paid, ask first), readers.
@@ -19,18 +24,12 @@ updated: 2026-12-29
 ## Merged on 2026-12-26 and 27 (PR #108 to #113)
 - Journal of the calls, tools around a word, trace format 3, sorting text of the chat; dissect v10 not kept, v8 in use.
 - The user stops the changes to the questions: lim-some-questions-of-the-tree-follow-loosely, accepted.
-- Ontology: only its list of relations serves, in the traces (dec-the-schema-serves-the-trace-only).
 - The interface is built around the chat (dec-interface-around-the-chat); guide accepted as a first version.
   dec-assistant-ui-chat-shell, dec-one-thread-where-the-agent-sorts-each-message.
 
 ## Judgments (PR #86, merged in main on 2026-12-25)
 - Phase 1 reached: every pooled passage judged, with its origin (dec-sampled-blind-review). Replay 20261214T152929Z:
   hybrid_rerank nDCG@10 0.840, MRR@10 0.940. The user's 20 targeted grades are in.
-
-## The inquiry in the interface
-- task-display-the-inquiry: the inquiry on a page of its own, from the C09 v7 trace (t-20261224-e67b047b), after the
-  third mock-up (data/harness/C09-v6-maquette-3.html, untracked, drawn on the older trace t-20261224-ac11aa02).
-  Built: read-only API routes, page /enquetes/:id (no link leads there), components in frontend/src/inquiry/ (dec-standalone-graph-component).
 
 ## Merged in main (PR #92 to #107; #93 closed, redone in #105)
 - Ontology: schema v2 tested on passages 21-30, agreement 0.81 between two runs, 25 lines right of 29
@@ -41,10 +40,9 @@ updated: 2026-12-29
 - Dissect v7 (now v8) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $); the server now notes `repeated_words`.
 
 ## Next step
-- Asked by the user on 2026-12-29: task-refactor-the-sidebar (lighter, near water green), then task-refactor-the-home-page (logo with a stylised low-resolution Bergson).
 - Publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
   task-make-the-tool-installable-by-someone-else).
-- Asked: task-monitoring-page. Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
+- Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 

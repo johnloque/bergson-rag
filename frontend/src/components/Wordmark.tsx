@@ -1,18 +1,11 @@
-interface WordmarkProps {
-  size?: number
-  color?: string
-}
+import { Logo } from './Logo'
 
-// Georgia serif, uppercase, letter-spaced, weight 500 — reserved
-// exclusively for this wordmark (docs/legacy/ROADMAP.md, Sprint 8 design tokens).
-export function Wordmark({ size = 34, color = 'var(--ink)' }: WordmarkProps) {
+/** The logo and the name of the app. The size is that of the text, in pixels. */
+export function Wordmark({ size = 21, logo = 32 }: { size?: number; logo?: number }) {
   return (
-    <div
-      className="font-wordmark leading-[1.15] font-medium uppercase"
-      style={{ fontSize: size, letterSpacing: size >= 28 ? '4px' : '2.5px', color }}
-    >
-      <div>Bergson</div>
-      <div>RAG</div>
-    </div>
+    <span className="flex items-center gap-2.5 leading-[1.15] font-[680] tracking-[-0.02em]" style={{ fontSize: size }}>
+      <Logo size={logo} />
+      Bergson RAG
+    </span>
   )
 }

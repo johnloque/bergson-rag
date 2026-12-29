@@ -17,12 +17,10 @@ it, then given a complete trace, then made to say what each sub-question starts 
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
 1. First publication (p1): the code, for each person to install at home with their own Claude Code. One path from a frozen index passes on Windows, Linux and a Mac with a stand-in for Claude. To do: a real inquiry through it, a new archive of the texts so that readers get the page of use, two or three first readers.
-2. Sidebar redone (p1): better design, a lighter colour, near a water green.
-3. Home page redone (p1), with a logo that holds a stylised, low-resolution image of Bergson.
-4. Charts of the lexical tools (p2).
-5. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
-6. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
-7. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
+2. Charts of the lexical tools (p2).
+3. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
+4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+5. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
 
 ## Next
 

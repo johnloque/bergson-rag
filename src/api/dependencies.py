@@ -14,7 +14,7 @@ from src.indexing.embeddings import DenseEmbedder, SparseEmbedder
 from src.indexing.qdrant_index import COLLECTION_NAME
 from src.retrieval.reranking import CrossEncoderReranker
 
-# The index of a development setup by default; outil.py gives that of an installation
+# The index of a development setup by default; bergson.py gives that of an installation
 QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
 
 

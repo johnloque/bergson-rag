@@ -1,4 +1,4 @@
-"""Make the archive that `uv run outil.py installer` downloads: index, prepared data, built page.
+"""Make the archive that `uv run bergson.py installer` downloads: index, prepared data, built page.
 
 Usage: uv run --group mcp python -m scripts.make_archive [--number 1]
 Requires Qdrant with the built index (QDRANT_URL, default http://localhost:6333), data/processed
@@ -31,7 +31,17 @@ Contenu de cette archive et licences
 
 index.snapshot, processed/chunks, processed/lexicon
     Tirés des œuvres d'Henri Bergson (1859-1941), dans le domaine public en France, d'après le texte
-    numérique des « Classiques des sciences sociales » (UQAC).
+    numérique des « Classiques des sciences sociales » (UQAC), http://classiques.uqac.ca/, repris
+    par https://classiques.uqam.ca/. Pages d'origine :
+    http://classiques.uqac.ca/classiques/bergson_henri/
+        essai_conscience_immediate/conscience_imm.html
+        matiere_et_memoire/matiere_et_memoire.html
+        le_rire/le_rire.html
+        evolution_creatrice/evolution_creatrice.html
+        energie_spirituelle/energie_spirituelle.html
+        duree_simultaneite/duree.html
+        deux_sources_morale/deux_sources_morale.html
+        pensee_mouvant/pensee_mouvant.html
 
 processed/fasttext
     Vecteurs de mots tirés de cc.fr.300, publié par fastText, réduits aux mots utiles à l'outil et
@@ -43,8 +53,11 @@ processed/fasttext
     Ces deux fichiers restent sous cette licence.
 
 page
-    Construite depuis le code du projet, sous licence MIT ; les bibliothèques et les polices
-    qu'elle contient gardent leurs propres licences.
+    Construite depuis le code du projet, sous licence MIT. Les bibliothèques et les
+    polices qu'elle contient gardent leurs propres licences, dont le texte est dans
+    page/licences.md.
+    Les deux portraits en carrés sont dessinés d'après des photographies du domaine public :
+    Pierre Petit, 1878 ; Henri Manuel, sans date (Library of Congress, ggbain.38388).
 """
 
 
@@ -64,14 +77,14 @@ def copy_index(to: Path) -> int:
     import httpx
     from qdrant_client import QdrantClient, models
 
-    import outil
+    import bergson
     from scripts import prepare_installation
     from src.indexing.qdrant_index import COLLECTION_NAME, ensure_collection
 
     source = points(QdrantClient(url=SOURCE))
     prepare_installation.qdrant()
     try:
-        url = outil.start_qdrant()
+        url = bergson.start_qdrant()
         client = QdrantClient(url=url, timeout=300)
         ensure_collection(client)
         rows = [
@@ -91,7 +104,7 @@ def copy_index(to: Path) -> int:
                 for piece in got.iter_bytes():
                     file.write(piece)
     finally:
-        outil.stop_all()
+        bergson.stop_all()
     return len(source)
 
 
@@ -102,7 +115,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="bergson-archive-") as folder:
         work, content = Path(folder), Path(folder) / "contenu"
         content.mkdir()
-        os.environ["BERGSON_INSTALLATION"] = str(work / "qdrant-seul")  # read by outil
+        os.environ["BERGSON_INSTALLATION"] = str(work / "qdrant-seul")  # read by bergson.py
         count = copy_index(content / "index.snapshot")
         for pattern in KEPT:
             files = sorted(PROCESSED.glob(pattern))
@@ -119,6 +132,8 @@ def main() -> None:
             env={**os.environ, "VITE_API_BASE": ""},
             check=True,
         )
+        if not (content / "page" / "licences.md").exists():
+            sys.exit("FAIL: Vite wrote no report on the licences (frontend/vite.config.ts)")
         (content / "LICENCES.txt").write_text(LICENCES, encoding="utf-8")
         name = f"bergson-textes-{number}.tar.gz"
         archive = ROOT / "dist" / name

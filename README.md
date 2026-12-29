@@ -1,10 +1,26 @@
-# Interroger Bergson
+# Bergson-RAG
 
-Vous posez une question sur Bergson. Un agent, Claude, cherche dans huit de ses livres, lit des passages et
-rédige une réponse qui les cite. Vous pouvez ouvrir chaque passage cité et suivre le chemin de l'agent, question
-par question.
+*[In English](README.en.md)*
 
-Les huit livres : *Essai sur les données immédiates de la conscience*, *Matière et mémoire*, *Le Rire*,
+Interroger huit livres de Bergson, et pouvoir vérifier chaque réponse dans le texte.
+
+## Qu'est-ce que Bergson-RAG ?
+
+Vous posez une question sur Bergson, dans une page qui s'ouvre dans votre navigateur. Un agent, Claude, la divise en
+questions plus petites, cherche dans les livres, lit des passages et rédige une réponse qui les cite.
+
+« RAG » (*retrieval-augmented generation*) désigne cette façon de faire : le modèle de langage ne répond pas seulement de
+mémoire, il cherche d'abord dans un corpus et s'appuie sur ce qu'il y trouve. Bergson-RAG sépare les deux rôles :
+
+- **La recherche se fait sur votre ordinateur, sans modèle de langage.** Elle compare le sens et les mots de la question à
+  2 164 passages, et compte les emplois d'un terme, ses voisinages ou son évolution d'un livre à l'autre.
+- **L'interprétation revient à Claude**, puis à vous. Chaque citation s'ouvre dans son passage, et l'arbre des questions
+  montre le chemin suivi : ce que l'agent supposait, ce qu'il a cherché, lu, retenu ou écarté.
+
+Il s'adresse à qui lit, étudie ou enseigne Bergson : retrouver un passage, suivre une notion ou une image d'une œuvre à
+l'autre, mettre une interprétation à l'épreuve des textes. Il ne remplace pas la lecture ; il aide à y revenir.
+
+**Les huit livres** : *Essai sur les données immédiates de la conscience*, *Matière et mémoire*, *Le Rire*,
 *L'Évolution créatrice*, *L'Énergie spirituelle*, *Durée et simultanéité*, *Les Deux Sources de la morale et de la
 religion*, *La Pensée et le mouvant*.
 
@@ -85,7 +101,7 @@ fenêtre, puis validez. Sous Windows, si le dossier en contient un autre du mêm
 ### 5. Installer l'outil
 
 ```
-uv run outil.py installer
+uv run bergson.py installer
 ```
 
 La commande vérifie d'abord votre ordinateur et dit ce qui manque. Puis elle télécharge environ 6 Go : une vingtaine
@@ -97,7 +113,7 @@ gardé. À la fin, elle fait quelques recherches et annonce la durée d'une enqu
 Depuis le dossier de l'outil (voir l'étape 4) :
 
 ```
-uv run outil.py lancer
+uv run bergson.py lancer
 ```
 
 La page s'ouvre dans votre navigateur. Cliquez sur « Commencer » et posez votre question. Vous pouvez
@@ -109,10 +125,20 @@ onze minutes : la recherche dans les textes est alors plus lente, mais trouve le
 annonce la durée probable chez vous. À une question brève, l'agent répond directement, plus vite. Le « coût estimé » affiché sous une réponse est
 une indication : avec un abonnement, il ne vous est pas facturé.
 
+## Suivre votre utilisation
+
+En bas de la colonne de gauche, « Suivi de l'utilisation » rassemble les chiffres de vos conversations, pour la période
+que vous choisissez : coût estimé et durée des réponses, nombre de conversations et d'enquêtes, part de chacun des huit
+livres dans les passages lus et cités, outils appelés, arbres de questions, enquêtes menées ou non à leur terme.
+
+Ces chiffres sont calculés sur votre ordinateur, sans Claude. Un bouton, « Commenter ces chiffres », lui demande de les
+expliquer en quelques phrases : il reçoit alors les chiffres, jamais vos questions ni ses réponses, et cela est décompté
+de votre abonnement. Si vous supprimez une conversation, elle disparaît aussi de ces chiffres.
+
 ## Arrêter
 
 ```
-uv run outil.py arreter
+uv run bergson.py arreter
 ```
 
 L'outil occupe jusqu'à 7 Go de mémoire tant qu'il est lancé, même si la page est fermée. Vos conversations sont gardées.
@@ -120,7 +146,7 @@ L'outil occupe jusqu'à 7 Go de mémoire tant qu'il est lancé, même si la page
 ## En cas de difficulté
 
 - **« uv » ou « claude » n'est pas reconnu.** Fermez la fenêtre et ouvrez-en une autre.
-- **« outil.py » est introuvable.** La fenêtre n'est pas dans le bon dossier : refaites la fin de l'étape 4.
+- **« bergson.py » est introuvable.** La fenêtre n'est pas dans le bon dossier : refaites la fin de l'étape 4.
 - **Windows réclame « Visual C++ Redistributable ».** L'installation donne le lien de Microsoft : téléchargez,
   installez, recommencez.
 - **Claude Code n'est pas connecté.** Tapez `claude`, connectez-vous, puis relancez l'outil.
@@ -142,12 +168,14 @@ vos échanges sur votre ordinateur, 30 jours par défaut.
 
 ## Pour aller plus loin
 
-- [`docs/`](docs/README.md) : comment l'outil est fait, ce qui reste à faire, comment y travailler (en anglais).
+- [`docs/`](docs/README.md) : comment l'outil est fait, ce qui reste à faire (en anglais).
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) : signaler une erreur, proposer un changement (en anglais).
 - [`brain/`](brain/) : la mémoire du projet, ses décisions et ses essais.
 
 ## Droits
 
 Le code est sous licence MIT ([`LICENSE`](LICENSE)). Bergson est mort en janvier 1941 ; ses œuvres sont dans le domaine
-public en France. Le texte numérique vient des « Classiques des sciences sociales » (UQAC). Les vecteurs de mots
+public en France. Le texte numérique vient des « [Classiques des sciences sociales](https://classiques.uqam.ca/) » (UQAC). Les vecteurs de mots
 téléchargés avec l'outil sont tirés de [fastText](https://fasttext.cc/docs/en/crawl-vectors.html), sous licence
-[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Le détail, avec la page d'origine de chaque livre, est dans
+`installation/textes/LICENCES.txt` une fois l'outil installé.

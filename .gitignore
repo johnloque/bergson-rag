@@ -72,6 +72,6 @@ data/harness/
 # Skill that maintains the project memory: a personal tool. Its scripts in use are the copies in brain/.hooks/.
 .claude/skills/engramm/
 
-# What outil.py installs, conversations and inquiries included; archives made for a release
+# What bergson.py installs, conversations and inquiries included; archives made for a release
 installation/
 dist/

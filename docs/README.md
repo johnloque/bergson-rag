@@ -13,7 +13,7 @@
 
 ## Working on the project
 
-The [README](../README.md) is for a reader who installs the tool; `uv run outil.py` keeps all it needs in
+The [README](../README.md), in French, is for a reader who installs the tool ([short version in English](../README.en.md)); `uv run bergson.py` keeps all it needs in
 `installation/` and shares nothing with what follows. To work on the code, with `uv`, `git`, Docker, `make` and Node:
 
 1. `make fetch-data`, `make build-index`, `make build-vectors`: corpus, index in Docker (port 6333), word vectors.

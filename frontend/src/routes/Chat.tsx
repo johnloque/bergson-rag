@@ -559,6 +559,7 @@ function Composer({ thread }: { thread?: string }) {
       {refused && <p role="alert" className="mb-2 text-sm">La remarque n’a pas été envoyée.</p>}
       <ComposerPrimitive.Root className="flex flex-wrap items-end justify-end gap-2 rounded-xl border p-2" style={{ borderColor: 'var(--hairline)', background: 'var(--sheet)' }}>
         <ComposerPrimitive.Input
+          autoFocus
           className="max-h-40 min-h-10 min-w-0 flex-[1_1_14rem] resize-none bg-transparent px-2 py-2 outline-none"
           placeholder={running ? 'Ajouter une remarque' : 'Poser une question'}
           onKeyDown={onKeyDown}

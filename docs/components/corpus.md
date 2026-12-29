@@ -1,12 +1,14 @@
 # Corpus and identifiers
 
-Status as of 2026-12-28. Derived from `brain/wiki/corpus/`; the memory is the source of truth.
+Status as of 2026-12-29. Derived from `brain/wiki/corpus/`; the memory is the source of truth.
 
 ## In place
 
 - **Source.** 8 TEI P5 files (Bergson's works, 1888–1934) fetched from `johnloque/bergson-synoptique`
   by `scripts/fetch_corpus.sh`. The text comes from the UQAC "Classiques des sciences sociales" (PUF
   reprints, 1948–1970); page breaks point to Gallica facsimiles.
+- **Rights.** In the public domain in France. The library claims nothing on such contents, only the layout of its files; it asks
+  to be contacted before a redistribution and to be named with the page of origin, which the readers' archive does (`LICENCES.txt`).
 - **Ingestion** (`src/ingestion/`). TEI → work / region / section / paragraph. Pages are resolved,
   including unnumbered ones ("entre les p. 86 et 87"). Verse is treated as paragraphs.
 - **Chunking.** One chunk per paragraph, with no overlap, never crossing a section: 2,164 chunks,
@@ -46,3 +48,4 @@ Phase 2 is closed: corpus pinned, stable ids. The Markdown export is dropped (de
 ## Open questions
 
 Reference edition for page citations, date of the *Essai* (1888 or 1889), scope of the future personal media library.
+Rights on the two last books (1932, 1934) outside France, the United States first; the library not known to have been contacted.

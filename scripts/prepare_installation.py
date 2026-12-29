@@ -1,7 +1,7 @@
-"""Second half of `uv run outil.py installer`, run with the libraries of the installation: the
+"""Second half of `uv run bergson.py installer`, run with the libraries of the installation: the
 archive of the texts, Qdrant, the models, then a real search that says how fast this computer is.
 
-Run by outil.py, which tells it by the environment where the models go.
+Run by bergson.py, which tells it by the environment where the models go.
 Each step is skipped when its result is already there, so the installation can be started again.
 BERGSON_ARCHIVE names an archive on the disk to use in place of the published one.
 """
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import httpx
 
-import outil
-from outil import HOME, QDRANT, READY, ROOT, TEXTS, say
+import bergson
+from bergson import HOME, QDRANT, READY, ROOT, TEXTS, say
 from src.indexing.qdrant_index import COLLECTION_NAME
 
 PINNED = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["bergson"]
@@ -176,11 +176,11 @@ def main() -> None:
     models()
     say("\n4/4  Premières recherches, pour vérifier…")
     try:
-        url = outil.start_qdrant()
+        url = bergson.start_qdrant()
         restore(url)
-        times = asyncio.run(try_searches(outil.start_search(outil.settings(url))))
+        times = asyncio.run(try_searches(bergson.start_search(bergson.settings(url))))
     finally:
-        outil.stop_all()
+        bergson.stop_all()
     READY.write_text("", encoding="utf-8")
     usual = statistics.median(times)
     say(f"     Une recherche prend environ {usual:.0f} s ici.")

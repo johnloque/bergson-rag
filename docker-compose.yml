@@ -1,4 +1,4 @@
-# The index of a development setup. A reader who installs the tool needs no Docker: outil.py.
+# The index of a development setup. A reader who installs the tool needs no Docker: bergson.py.
 services:
   qdrant:
     image: qdrant/qdrant:latest

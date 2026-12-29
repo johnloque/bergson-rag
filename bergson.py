@@ -4,7 +4,7 @@
 # ///
 """Install, start and stop the tool at home, on Windows, macOS and Linux.
 
-Usage: uv run outil.py installer | lancer | arreter
+Usage: uv run bergson.py installer | lancer | arreter
 
 Standard library only, and run by uv apart from the project: the checks come before anything is
 downloaded. The rest of the installation needs the libraries: scripts/prepare_installation.py.
@@ -350,12 +350,12 @@ def install() -> None:
         [str(PYTHON), "-m", "scripts.prepare_installation"], cwd=ROOT, env=env
     ).returncode:
         sys.exit(f"\nL'installation n'est pas terminée. {again}")
-    say("\nL'outil est installé. Pour le lancer :\n\n    uv run outil.py lancer\n")
+    say("\nL'outil est installé. Pour le lancer :\n\n    uv run bergson.py lancer\n")
 
 
 def launch(browser: bool) -> None:
     if not READY.exists():
-        sys.exit("L'outil n'est pas encore installé. Tapez : uv run outil.py installer")
+        sys.exit("L'outil n'est pas encore installé. Tapez : uv run bergson.py installer")
     kept = state()
     programs = kept.get("programs", {})
     if len(programs) == 3 and all(alive(p) for p in programs.values()) and "address" in kept:
@@ -381,7 +381,7 @@ def launch(browser: bool) -> None:
         say(
             f"\nL'outil est lancé : {address}\n\n"
             "Vous pouvez fermer cette fenêtre. Pour l'arrêter et libérer la mémoire :\n\n"
-            "    uv run outil.py arreter\n"
+            "    uv run bergson.py arreter\n"
         )
     if browser:
         webbrowser.open(kept["address"])
@@ -391,7 +391,7 @@ def main() -> None:
     for stream in (sys.stdout, sys.stderr):  # Windows would stop at the first accent it lacks
         stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(
-        prog="uv run outil.py", description="Installer, lancer ou arrêter l'outil."
+        prog="uv run bergson.py", description="Installer, lancer ou arrêter l'outil."
     )
     parser.add_argument("commande", choices=["installer", "lancer", "arreter", "arrêter"])
     parser.add_argument("--sans-navigateur", action="store_true", help="lancer sans ouvrir la page")

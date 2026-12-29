@@ -7,19 +7,22 @@ updated: 2026-12-29
 ## Done
 - Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
 - Spikes done: S1, S4, S5, S7, S9 to S11. S6 closed without being run; S8 waits for q-hardware. S9 (exp-s9-graph-queries): no gain over search.
-- Page of use merged (PR #116, 2026-12-29): `/suivi`, `GET /monitoring` (dec-page-of-use-reads-what-is-stored). Readers get it
-  only from a new archive (textes-3, to build and publish with the user's yes); the README says nothing of it until then.
 
-## In progress (branch feat/sidebar-and-home, from main at 5bb3a03)
-- Sidebar, « Menu » bar, home page with its animation, logo and tab icon: built, approved by the user
-  (dec-sidebar-water-green-and-pixel-portraits). Readers get them only from a new archive, like the page of use.
+## In progress (branch feat/first-publication, from main at d74b42d)
+- Archive textes-3 built in dist/ (128 MB) and pinned in pyproject.toml: same texts as textes-2, page of main (`/suivi`, sidebar,
+  home), licences added. Searched for the user's conversations, traces, photographs: none. Tried from a fresh copy with the
+  fake Claude, in Chrome too: passes. The message field takes the focus on arrival.
+- `outil.py` renamed `bergson.py`; README opens with what Bergson-RAG is, short README.en.md, CONTRIBUTING.md rewritten, LICENSE named.
+- Publish the release BEFORE merging the branch: main is what readers download, and it names the archive.
+- User, 2026-12-29: commit, push and PR agreed. Waiting for the user: publishing textes-3; separately, the real inquiry (paid);
+  q-rights-on-the-two-last-books-outside-france.
 - Untracked .agents/, .claude/skills/* and skills-lock.json: older, left out.
 
-## Merged on 2026-12-29 (PR #115)
+## Merged on 2026-12-29 (PR #115 to #117)
+- Page of use (dec-page-of-use-reads-what-is-stored); sidebar, home page, logo (dec-sidebar-water-green-and-pixel-portraits).
 - Audit of contradictions between memory, docs and code. Reference: hybrid_rerank nDCG@10 0.840, never set against S11 (0.752).
 - User, 2026-12-28: v1 keeps its own engine in this repo, generation by each reader's Claude only; schema v2 validated. The engramm skill is no longer versioned (copy in ~/.claude/skills; scripts in use: brain/.hooks/).
-- Installation merged (PR #114): `uv run outil.py installer | lancer | arreter`, archive textes-2 on trial. Left: a real inquiry (paid, ask first), readers.
-- Trial copy kept, stopped: `~/essai-installation-bergson` (12 GB) and its containers essai-bergson-*; ask before deleting.
+- Installation merged (PR #114): `uv run bergson.py installer | lancer | arreter`, archive textes-2 on trial.
 
 ## Merged on 2026-12-26 and 27 (PR #108 to #113)
 - Journal of the calls, tools around a word, trace format 3, sorting text of the chat; dissect v10 not kept, v8 in use.
@@ -42,8 +45,7 @@ updated: 2026-12-29
 ## Next step
 - Publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
   task-make-the-tool-installable-by-someone-else).
-- Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
-- Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
+- Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established. Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
 
 ## To check

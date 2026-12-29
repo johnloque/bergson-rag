@@ -1,4 +1,4 @@
-"""Installing, starting and stopping (outil.py) with stand-ins: no model, no download."""
+"""Installing, starting and stopping (bergson.py) with stand-ins: no model, no download."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import outil
+import bergson
 from scripts import prepare_installation as prepare
 from src.api.main import serve_page
 
@@ -24,55 +24,55 @@ SERVER = (
 
 @pytest.fixture(autouse=True)
 def home(monkeypatch, tmp_path):
-    before = outil.HOME
+    before = bergson.HOME
     for name in ("HOME", "TEXTS", "LOGS", "STATE", "READY"):
-        monkeypatch.setattr(outil, name, tmp_path / getattr(outil, name).relative_to(before))
+        monkeypatch.setattr(bergson, name, tmp_path / getattr(bergson, name).relative_to(before))
     for name in ("HOME", "TEXTS"):
-        monkeypatch.setattr(prepare, name, getattr(outil, name))
+        monkeypatch.setattr(prepare, name, getattr(bergson, name))
     yield tmp_path
-    outil.stop_all()
+    bergson.stop_all()
 
 
 def serve(name: str) -> int:
-    (port,) = outil.free_ports(1)
-    outil.start(name, [sys.executable, "-c", SERVER, str(port)], {}, port)
-    outil.wait_for(name, f"http://127.0.0.1:{port}/")
+    (port,) = bergson.free_ports(1)
+    bergson.start(name, [sys.executable, "-c", SERVER, str(port)], {}, port)
+    bergson.wait_for(name, f"http://127.0.0.1:{port}/")
     return port
 
 
 def test_what_is_started_is_stopped_and_nothing_else():
     ports = [serve(name) for name in ("qdrant", "recherche", "page")]
-    kept = outil.state()["programs"]
+    kept = bergson.state()["programs"]
     other = kept["page"] | {"started": "another time"}  # a reused pid
-    outil.STATE.write_text(outil.json.dumps({"programs": kept | {"page": other}}))
-    assert outil.stop_all()
-    assert [outil.taken(port) for port in ports] == [False, False, True]
-    outil.STATE.write_text(outil.json.dumps({"programs": kept}))
-    assert outil.stop_all() and not outil.taken(ports[2])
-    assert not outil.stop_all()
+    bergson.STATE.write_text(bergson.json.dumps({"programs": kept | {"page": other}}))
+    assert bergson.stop_all()
+    assert [bergson.taken(port) for port in ports] == [False, False, True]
+    bergson.STATE.write_text(bergson.json.dumps({"programs": kept}))
+    assert bergson.stop_all() and not bergson.taken(ports[2])
+    assert not bergson.stop_all()
 
 
 def test_a_program_that_does_not_start_shows_its_last_words():
-    outil.start("page", [sys.executable, "-c", "raise SystemExit('pas de texte')"], {}, 9)
+    bergson.start("page", [sys.executable, "-c", "raise SystemExit('pas de texte')"], {}, 9)
     with pytest.raises(RuntimeError, match="pas de texte"):
-        outil.wait_for("page", "http://127.0.0.1:9/")
+        bergson.wait_for("page", "http://127.0.0.1:9/")
 
 
 def test_a_port_held_by_another_program_is_seen():
     with socket.create_server(("127.0.0.1", 0)) as held:
-        assert outil.taken(held.getsockname()[1])
-    assert len(set(outil.free_ports(4))) == 4
+        assert bergson.taken(held.getsockname()[1])
+    assert len(set(bergson.free_ports(4))) == 4
 
 
 def test_claude_missing_or_signed_out_is_said_in_french(monkeypatch, tmp_path):
     monkeypatch.setenv("BERGSON_CLAUDE", "no-such-program")
-    monkeypatch.setattr(outil.Path, "home", lambda: tmp_path)
-    monkeypatch.setattr(outil.shutil, "which", lambda name: None)
-    assert "introuvable" in outil.claude_problem()
-    monkeypatch.setattr(outil.shutil, "which", lambda name: "C:\\npm\\claude.cmd")
-    assert "native" in outil.claude_problem()
-    monkeypatch.setattr(outil, "find_claude", lambda: sys.executable)  # refuses « auth status »
-    assert "pas connecté" in outil.claude_problem()
+    monkeypatch.setattr(bergson.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(bergson.shutil, "which", lambda name: None)
+    assert "introuvable" in bergson.claude_problem()
+    monkeypatch.setattr(bergson.shutil, "which", lambda name: "C:\\npm\\claude.cmd")
+    assert "native" in bergson.claude_problem()
+    monkeypatch.setattr(bergson, "find_claude", lambda: sys.executable)  # refuses « auth status »
+    assert "pas connecté" in bergson.claude_problem()
 
 
 def archive(folder, monkeypatch, sha256=None) -> None:
@@ -88,7 +88,7 @@ def archive(folder, monkeypatch, sha256=None) -> None:
 def test_the_archive_is_opened_once_and_refused_when_it_is_another(monkeypatch, tmp_path):
     archive(tmp_path, monkeypatch)
     prepare.texts()
-    page = outil.TEXTS / "page.txt"
+    page = bergson.TEXTS / "page.txt"
     assert page.read_text(encoding="utf-8") == "la page"
     page.write_text("kept", encoding="utf-8")
     prepare.texts()
@@ -101,7 +101,7 @@ def test_the_archive_is_opened_once_and_refused_when_it_is_another(monkeypatch, 
 
 def test_every_system_has_its_qdrant():
     files = prepare.PINNED["qdrant"]["files"]
-    assert set(files) == {f"{system}-{kind.lower()}" for system, kind in outil.SYSTEMS}
+    assert set(files) == {f"{system}-{kind.lower()}" for system, kind in bergson.SYSTEMS}
 
 
 def test_the_page_and_its_api_share_one_address(tmp_path):

@@ -81,6 +81,11 @@ it('shows the steps as they come, and stops the run on the server', async () => 
   expect(sent('stop')).toHaveLength(1)
 })
 
+it('takes what is typed at once on a new conversation, without a click', async () => {
+  serve({}, { at: '/new' })
+  await waitFor(() => expect(screen.getByPlaceholderText('Poser une question')).toHaveFocus())
+})
+
 it('follows a run found in progress, and sends a remark without waiting for its end', async () => {
   const sent = serve({ running: true })
   const field = await screen.findByPlaceholderText('Ajouter une remarque')

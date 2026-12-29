@@ -102,7 +102,7 @@ generated: true
 - [rule-component-docs-in-sync](wiki/rule-component-docs-in-sync.md) docs/components/<theme>.md is updated in the same commit as any change to the notes of brain/wiki/<theme>/. `rule/active`
 - [rule-fast-tests-no-processed-data](wiki/rule-fast-tests-no-processed-data.md) data/processed is gitignored, so CI has none of it; fast tests build their own fixtures under tmp_path. `rule/active`
 - [rule-measured-experiments](wiki/rule-measured-experiments.md) A retrieval or prompt change becomes the baseline only after a measured comparison on the question set. `rule/active`
-- [rule-pr-workflow](wiki/rule-pr-workflow.md) Solo PR workflow: feat/fix/exp/docs/chore/refactor branches, conventional commits, squash merge into main. `rule/active`
+- [rule-pr-workflow](wiki/rule-pr-workflow.md) Solo PR workflow: feat/fix/exp/docs/chore/refactor branches, conventional commits, merged with their commits. `rule/active`
 
 ### architecture/
 - [dec-api-and-mcp-fronts](wiki/architecture/dec-api-and-mcp-fronts.md) One LLM-free retrieval service; MCP for agents, HTTP /v1 for the interface; the agent writes its trace through one MCP tool that checks quotes. `decision/active`
@@ -151,6 +151,7 @@ generated: true
 - [q-essai-date](wiki/corpus/q-essai-date.md) 1888 (current metadata) or 1889 (usual Alcan imprint)? `question/open`
 - [q-mediatheque-scope](wiki/corpus/q-mediatheque-scope.md) Which other sources (notes, PDFs, articles, other authors) are planned, and when? `question/open`
 - [q-recover-footnotes](wiki/corpus/q-recover-footnotes.md) Should footnotes be recovered (e.g. from UQAC editions) for mention and cite relations? `question/resolved`
+- [q-rights-on-the-two-last-books-outside-france](wiki/corpus/q-rights-on-the-two-last-books-outside-france.md) Are Les Deux Sources (1932) and La Pensée et le mouvant (1934) still protected in the United States, where GitHub hosts the archive? `question/open`
 
 ### evaluation/
 - [dec-archive-judge-calibration](wiki/evaluation/dec-archive-judge-calibration.md) Proposed: move eval/scripts/judge_* and related tooling to archive/ with a README pointing to results. `decision/superseded`
@@ -288,7 +289,7 @@ generated: true
 - [src-chesnevar2006aif](wiki/sources/src-chesnevar2006aif.md) AIF, a shared ontology for representing arguments. `external/article`
 - [src-chiu-2025-morebench](wiki/sources/src-chiu-2025-morebench.md) 1,000 moral scenarios with 23,018 rubric criteria written by 53 moral philosophers; grades reasoning procedure. `external/article`
 - [src-claude-code-docs-slash-commands](wiki/sources/src-claude-code-docs-slash-commands.md) Claude Code runs skills as /name and exposes MCP prompts as /mcp__server__prompt. `external/tool_doc`
-- [src-contributing](wiki/sources/src-contributing.md) PR workflow in solo development, typed branch names, conventional commits, squash merge. `internal/document`
+- [src-contributing](wiki/sources/src-contributing.md) How to report a problem or propose a change; typed branch names, conventional commits, checks, publishing an archive. `internal/document`
 - [src-deepresearch-bench-2026](wiki/sources/src-deepresearch-bench-2026.md) 100 PhD-level tasks; RACE adaptive reference-based report scoring and FACT citation accuracy. `external/article`
 - [src-deer-2025](wiki/sources/src-deer-2025.md) 7 dimensions, 25 subdimensions, 101 rubric items, plus verification of cited and uncited claims. `external/article`
 - [src-deleuze-1966-bergsonism-rules-of-the-method](wiki/sources/src-deleuze-1966-bergsonism-rules-of-the-method.md) First rule: apply true and false to problems themselves and denounce false problems; from PM, De la position des problemes. `external/article`
@@ -366,6 +367,7 @@ generated: true
 - [src-sun2024tog](wiki/sources/src-sun2024tog.md) LLM agent explores a KG by beam search over relations and entities. `external/article`
 - [src-tahmasebi2021survey](wiki/sources/src-tahmasebi2021survey.md) Edited volume on computational approaches to semantic change. `external/document`
 - [src-tei-p5-guidelines](wiki/sources/src-tei-p5-guidelines.md) TEI Consortium guidelines, chapter on stand-off markup and linking. `external/tool_doc`
+- [src-terms-of-use-of-les-classiques-des-sciences-social](wiki/sources/src-terms-of-use-of-les-classiques-des-sciences-social.md) Contents in the public domain are not claimed, only the layout of the files; contact asked before any reuse, credit with the page of origin, no commercial use. `external/document`
 - [src-thompson2020clusters](wiki/sources/src-thompson2020clusters.md) Clustering token vectors gives topics as good as LDA with BERT, poor ones with RoBERTa. `external/article`
 - [src-tian2024theorymetaphor](wiki/sources/src-tian2024theorymetaphor.md) Metaphor identification framework guided by linguistic theory. `external/article`
 - [src-tozzi-1994-penser-par-soi-meme](wiki/sources/src-tozzi-1994-penser-par-soi-meme.md) French didactics of philosophy: philosophising as conceptualising, problematising and arguing. `external/document`

@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-28. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-29. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -363,16 +363,16 @@ available (spike S8).
 
 ## Installation by a reader
 
-`uv run outil.py installer`, `lancer`, `arreter`: the same on Windows, macOS (Apple chip) and Linux, without Docker, git,
+`uv run bergson.py installer`, `lancer`, `arreter`: the same on Windows, macOS (Apple chip) and Linux, without Docker, git,
 make or Node. Everything is in `installation/`.
 
-- **`outil.py`** uses the standard library only and has its own header for `uv`: the checks (system, disk, memory, Claude
+- **`bergson.py`** uses the standard library only and has its own header for `uv`: the checks (system, disk, memory, Claude
   Code present and signed in, Visual C++ on Windows) come before any download. It then installs the libraries in
   `installation/env` and hands over to `scripts/prepare_installation.py`.
 - **`scripts/prepare_installation.py`** downloads the archive of the texts, Qdrant and the two models, checks the SHA-256 of
   the first two, pinned in `pyproject.toml`, restores the index, and times real searches. Steps already done are skipped.
 - **The archive** (128 MB) holds the Qdrant snapshot, the chunks, the lexicon, the word vectors with their license
-  (CC BY-SA 3.0) and the built page. `uv run --group mcp python -m scripts.make_archive` makes it from the development index,
+  (CC BY-SA 3.0), the built page and the licences of what it bundles (`page/licences.md`, written by Vite). `uv run --group mcp python -m scripts.make_archive` makes it from the development index,
   which it only reads: the points are copied to a Qdrant of its own and compared one by one. Make it again when the texts,
   the ingestion, a model or the page changes, then paste the lines it prints in `pyproject.toml`.
 - **`lancer`** starts three programs that outlive the terminal, on 127.0.0.1 only: Qdrant and the MCP server on free ports,

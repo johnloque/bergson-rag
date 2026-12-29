@@ -100,11 +100,11 @@ bge_m3_revision = "5617a9f61b028005a4858fdac845db406aefb181"
 # (src/retrieval/reranking.py).
 bge_reranker_v2_m3_revision = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
 
-# The frozen index that a reader downloads (outil.py). Made by scripts/make_archive.py, which
+# The frozen index that a reader downloads (bergson.py). Made by scripts/make_archive.py, which
 # prints these lines; to make again when the texts, the ingestion, a model or the page changes.
 [tool.bergson.archive]
-url = "https://github.com/johnloque/bergson-rag/releases/download/textes-2/bergson-textes-2.tar.gz"
-sha256 = "5036eae2ac71521c3dd91a94ac382c50a02b95e9dead165eae61f21fae33ebc6"
+url = "https://github.com/johnloque/bergson-rag/releases/download/textes-3/bergson-textes-3.tar.gz"
+sha256 = "1e0405080c09d7e3b00171faa20c771151579f444132b6cf4384a2f3f4c1e8fd"
 passages = 2164
 
 # The index program, run without Docker. Same version as the client above.

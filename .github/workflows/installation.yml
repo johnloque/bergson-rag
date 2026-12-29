@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - outil.py
+      - bergson.py
       - scripts/prepare_installation.py
       - scripts/try_installation.py
       - src/api/agent.py
@@ -33,14 +33,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.2.0
       - name: Processes that end together, stop and start (fast tests)
-        run: uv run --group mcp pytest -q tests/test_outil.py tests/test_live_chat.py tests/test_serve_mcp.py
+        run: uv run --group mcp pytest -q tests/test_bergson.py tests/test_live_chat.py tests/test_serve_mcp.py
       - name: Install
         if: "!cancelled()"  # a failure above does not hide what follows
         id: install
-        run: uv run outil.py installer
+        run: uv run bergson.py installer
       - name: Install again, nothing to download
         if: "!cancelled() && steps.install.conclusion == 'success'"
-        run: uv run outil.py installer
+        run: uv run bergson.py installer
       - name: A whole inquiry, stops, a port taken (Windows)
         if: "!cancelled() && steps.install.conclusion == 'success' && runner.os == 'Windows'"
         run: installation/env/Scripts/python -m scripts.try_installation

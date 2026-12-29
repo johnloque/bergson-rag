@@ -10,6 +10,13 @@
   font-size: 14px;
   line-height: 1.35;
 }
+/* On the narrowest bar the names take two lines: from the left, beside an icon of full size */
+.sidebar button {
+  text-align: left;
+}
+.sidebar button svg {
+  flex-shrink: 0;
+}
 /* Three grounds: a strong one for the name and the main action, the pale one for what can be read
    again, and between them the pages, as buttons */
 .sidebar-head {
@@ -38,16 +45,19 @@
   background: var(--accent);
   color: #fff;
   font-weight: 600;
-  text-align: left;
 }
 .sidebar-new:hover {
   background: var(--accent-2);
 }
 .sidebar-pages {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 12px 12px 14px;
+}
+/* Side by side as long as both names fit, else one under the other */
+.sidebar-pages .sidebar-page {
+  flex: 1 1 100px;
 }
 .sidebar-page {
   display: flex;
@@ -129,7 +139,6 @@
   width: 100%;
   padding: 7px 10px;
   border-radius: 8px;
-  text-align: left;
 }
 .sidebar-title span {
   display: -webkit-box;

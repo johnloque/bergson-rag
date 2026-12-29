@@ -431,6 +431,10 @@ FastAPI.
     the lexical index and its vectors.
   - Every traced call records the corpus it searched.
 - **Phase 8, interface (low priority).**
+  - Sidebar and home page redone (p1; tracks chosen on mock-ups on 2026-12-29, not coded). Sidebar in pale water green, the
+    current conversation joined to the page, titles grouped by period. Home page with a portrait of Bergson in 1878 drawn in
+    squares; on a click it turns into the mature portrait, then the page turns. The mature portrait alone in the logo and the
+    tab icon. Only the drawings enter the repository, not the photographs (Pierre Petit; Henri Manuel).
   - `GET /works` replaces `lib/works.ts`.
   - Display spans and the channel each result comes from.
   - Display of an inquiry: built, read and approved by the user on C09. Left: map of `sort_uses`, tree of the groups of

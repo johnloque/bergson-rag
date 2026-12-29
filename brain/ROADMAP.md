@@ -58,8 +58,8 @@ generated: true
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
   - `task-make-the-tool-installable-by-someone-else` (p1, doing): From a fresh copy of the repository, another person installs the tool and gets a first inquiry with their own Claude Code, with the README alone.
-  - `task-refactor-the-home-page` (p1, todo): Home page redone, with a logo that holds a stylised, low-resolution image of Bergson.
-  - `task-refactor-the-sidebar` (p1, todo): Better design of the sidebar and a lighter colour, near a water green, in place of the dark green.
+  - `task-refactor-the-home-page` (p1, doing): Home page redone, with a logo that holds a stylised, low-resolution image of Bergson.
+  - `task-refactor-the-sidebar` (p1, doing): Better design of the sidebar and a lighter colour, near a water green, in place of the dark green.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
   - `task-replace-the-chat-shell-with-assistant-ui` (p2, doing): Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool.
   - `task-render-the-tool-widgets-through-mcp-apps` (p3, todo): Optional: same widgets in Claude Desktop and in the app, through a restricted host route.

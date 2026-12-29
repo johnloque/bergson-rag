@@ -5,7 +5,7 @@ title: Dense/sparse/RRF sweep on 10 questions
 summary: Dense and sparse are complementary; RRF k=1 chosen. Exploratory, n=10.
 status: done
 created: &id001 2026-12-02
-updated: *id001
+updated: 2026-12-28
 verified: partial
 verified_on: *id001
 entities:
@@ -24,3 +24,5 @@ decides:
 ---
 
 Report eval_hyperparam_sweep_n10_20260816T084507Z.md (2026-08-16).
+
+2026-12-28, checked: 10 questions, not 12 (report header; `eval/gold_dataset.csv` at cd5f088 has 10 rows, two more came on 2026-08-28). Only RRF k was swept. The 50 candidates were the engine's default; graph weights and PageRank alpha were never calibrated (dec-ppr-propagation).

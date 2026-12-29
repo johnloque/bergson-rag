@@ -1,6 +1,6 @@
 # Ontology and graph
 
-Status as of 2026-12-26. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
+Status as of 2026-12-28. Derived from `brain/wiki/ontology/`; the memory is the source of truth.
 
 ## In place
 
@@ -9,9 +9,18 @@ inquiry. The server refuses any other, and any quote that is not in the passage;
 of the whole corpus exists or is planned. That these relations improve the answers is not established: they make an
 inquiry checkable. `knowledge/bergson/annotation_guide.yaml` is kept as an archive of the trials.
 
+| Part | Real status |
+|---|---|
+| Schema v2 (`knowledge/schema.yaml`) | Built and in use, validated by the user on 2026-12-28; tested on ten passages |
+| Check of the relations (`src/trace/`, `tests/test_schema.py`) | Built: closed list of relations, quote checked word for word |
+| Expressions of several words | Built (901), served by `lexical_field` |
+| Computed Termes, matching in the query and the passages | Not built, not a priority |
+| Graph over the whole corpus, its extraction and its automatic validation | **Abandoned** (graph on 2026-12-17, validation rules on 2026-12-28) |
+| Personalized PageRank, the `associate` tool, spike S6 | **Abandoned** on 2026-12-17, S6 never run |
+
 The design below is mostly history: it comes from the audit of 2026-11-30 and the trials that followed.
 
-## Proposed design
+## Design (history, except the graph built at query time)
 
 - **Graph built at query time** (decided on 2026-12-17, after S9). No graph over the whole corpus and no
   PageRank. The agent builds a graph for each question, from the passages it reads, as the trace of its reasoning:
@@ -29,7 +38,7 @@ The design below is mostly history: it comes from the audit of 2026-11-30 and th
   quote. *Attested* relations can serve as evidence; *suggested* ones only guide exploration.
 - **No interpretation** (decided on 2026-12-15). Only what the text makes indisputable is extracted: no
   arguments, no theses of the author, abstention when in doubt. The agent interprets the passages found.
-- **Schema v2** (decided on 2026-12-16, replaces v1 of 2026-12-14; definitions in draft). The operations are
+- **Schema v2** (decided on 2026-12-16, replaces v1 of 2026-12-14; validated on 2026-12-28). The operations are
   fixed beforehand, the vocabulary never is.
   - Extracted entities: Terme, Personne, Doctrine. Œuvre, Version and Édition come from the metadata.
   - A Terme is a word the corpus defines at least once, absolutely (`mentionne` in mode definition) or relatively to another
@@ -113,7 +122,7 @@ The design below is mostly history: it comes from the audit of 2026-11-30 and th
   - S4, closed on 2026-12-18: precision 0.86 (25 of 29 lines, Wilson 0.69 to 0.95), under the 0.90 target, on a
     sample too small to settle it. Passages 31-40 were not run: the user gives no more verdicts and the corpus is no
     longer extracted as a whole. Details below.
-  - S6 (PageRank over a minimal graph): not run, PageRank dropped on 2026-12-17.
+  - S6 (PageRank over a minimal graph): closed without being run, PageRank dropped on 2026-12-17.
   - S9, before any larger extraction (revised on 2026-12-16; search alone, with co-occurrence plus contrast
     cues, with the v2 graph; ten complex questions,
     `eval/s9/questions.yaml`): structured graph queries written by the agent (conditions on relations, works and counts), which
@@ -154,19 +163,17 @@ The design below is mostly history: it comes from the audit of 2026-11-30 and th
     0.95), 18 of 20 among those found by both runs (`eval/s4/score.py`). Rules corrected since: shortest phrase as
     label, no phrase without an identified referent, one line per image.
 - **Phase 6, terms and schema.** No extraction over the whole corpus (removed on 2026-12-17): relations are
-  extracted only at query time. The schema v2 definitions are in place. The multi-word terms are computed at ingestion
+  extracted only at query time. The schema v2 definitions are in use, validated on 2026-12-28. The multi-word terms are computed at ingestion
   since 2026-12-18 (901 expressions, see `architecture.md`), each linked to its head word and its modifier by a
   computed relation, never evidence. Remaining, no longer a priority (2026-12-26): the computed Termes, and the matching
   of this vocabulary in the query and in the passages returned. The rule for attested lines (two agreeing runs) is
   dropped: the agent reads once, for one question. Target: no relation without a verbatim quote.
 - **Phase 7, agent harness** (replaces the `associate` tool; started on 2026-12-17): the typology of queries, the
   trace (question tree and graph built at query time) and the reasoning loop with its counter-check and stopping rule
-  are in place (see `generation.md`). Remaining first: serve the tools beyond search, which alone missed three useful
-  passages on C01. Lexical fields both ways (S10) become agent tools, and so do BGE-M3 token vectors, which sort a term's
-  uses in context on demand (decided on 2026-12-17; prototype `eval/token_senses/run.py`). Success criterion to set
-  with the user.
+  are in place (see `generation.md`). The four tools beyond search are served since
+  2026-12-18. What remains is in `docs/ROADMAP.md`.
 - **Prerequisites.**
-  - Written definitions (step 1 of the MATTER cycle): v2 drafted and tested on ten passages. Generic in
+  - Written definitions (step 1 of the MATTER cycle): v2 tested on ten passages and validated on 2026-12-28. Generic in
     `knowledge/schema.yaml`, cues and examples in `knowledge/bergson/annotation_guide.yaml`.
 
 **Out of scope for now** (decided on 2026-12-08): comparing the prose with other philosophers, and encoding
@@ -187,6 +194,6 @@ punctuation or sentence length.
 
 ## Open questions
 
-- The typology of queries, the stopping rule of the loop, and how to judge a trace rather than a page.
+- How to judge a trace rather than a page.
 - Whether token vectors hold on a second term, and whether to precompute an occurrence collection.
 - Whether a link tool helps in a dialogue, or to discover passages over the whole corpus: not tested by S9.

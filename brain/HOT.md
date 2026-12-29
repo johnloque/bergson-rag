@@ -6,13 +6,14 @@ updated: 2026-12-29
 # Hot context
 ## Done
 - Corpus pinned at bergson-synoptique 039143d (2,164 chunks). Replay: exp-s7-eval-tool, 40 questions.
-- Spikes done: S1, S4, S5, S7, S9 to S11. S6 not run; S8 waits for q-hardware. S9 (exp-s9-graph-queries): no gain over search; dec-cooccurrence-candidate-tool, dec-query-time-reasoning-graph.
+- Spikes done: S1, S4, S5, S7, S9 to S11. S6 closed without being run; S8 waits for q-hardware. S9 (exp-s9-graph-queries): no gain over search.
+- Page of use merged (PR #116, 2026-12-29): `/suivi`, `GET /monitoring` (dec-page-of-use-reads-what-is-stored). Readers get it
+  only from a new archive (textes-3, to build and publish with the user's yes); the README says nothing of it until then.
 
-## In progress (branch feat/monitoring-page, from main; PR #115 still open beside it)
-- Page of use, `/suivi` and `GET /monitoring` (dec-page-of-use-reads-what-is-stored). In PR #116; the drawing of the books redone on 2026-12-29.
-  After the merge of #115: close task-monitoring-page, written there. Readers get the page only from a new archive
-  (textes-3, to build and publish with the user's yes); the README says nothing of the page until then.
-- Installation merged (PR #114, archive textes-2 on trial). Left: a real inquiry (paid, ask first), two or three readers.
+## In progress (branch docs/resolve-contradictions, PR #115, brought up to main on 2026-12-29)
+- Audit of contradictions between memory, docs and code. Reference: hybrid_rerank nDCG@10 0.840, never set against S11 (0.752).
+- User, 2026-12-28: v1 keeps its own engine in this repo, generation by each reader's Claude only; schema v2 validated. The engramm skill is no longer versioned (copy in ~/.claude/skills; scripts in use: brain/.hooks/).
+- Installation merged (PR #114): `uv run outil.py installer | lancer | arreter`, archive textes-2 on trial. Left: a real inquiry (paid, ask first), readers.
 - Trial copy kept, stopped: `~/essai-installation-bergson` (12 GB) and its containers essai-bergson-*; ask before deleting.
 
 ## Merged on 2026-12-26 and 27 (PR #108 to #113)
@@ -37,16 +38,15 @@ updated: 2026-12-29
 - Query typology and tree building (dec-query-typology-graph, dec-tree-building-beta-then-planned); token vectors
   (dec-token-vectors-sort-the-uses-of-a-term); terms matched at query time (dec-term-inventory-matched-at-query-time).
 - Four lexical tools served (dec-separate-harness-tools). lexical_field: grouping threshold not validated.
-- Dissect v7 (now v8) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $): all recorded but the links, which the
-  agent did not declare; since then the server notes words said again (`repeated_words`, absent from that trace).
+- Dissect v7 (now v8) and trace format 2 (now 3) (dec-trace-format). C09 run in full (1.36 $); the server now notes `repeated_words`.
 
 ## Next step
+- Asked by the user on 2026-12-29: task-refactor-the-sidebar (lighter, near water green), then task-refactor-the-home-page (logo with a stylised low-resolution Bergson).
 - Publication, with v8: the code, for each to install at home (dec-publish-the-code-for-each-to-install,
   task-make-the-tool-installable-by-someone-else).
-- Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
+- Asked: task-monitoring-page. Later: feat/lexical-charts, task-trace-metrics. To watch: what lexical_field brings is not established.
 - Prototypes: eval/s9/links.py, eval/token_senses/run.py. Served: search,
   read_span, uses_by_work, cooccurrence, lexical_field, sort_uses, write_trace. API and MCP: two thin fronts over one retrieval service.
-- Whole passages may be committed (dec-corpus-in-the-public-domain).
 
 ## To check
 - exp-s3-dense: success criterion already met (dense finds 10 of 12); raise it before running the spike.

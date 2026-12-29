@@ -2,11 +2,10 @@
 id: exp-s11-agent-query-strategy
 type: experiment
 title: 'Spike S11: how the agent restates and decomposes questions'
-summary: 'Passed: dissect lifts nDCG@10 0.752 to about 0.85, recall 36/36; one pass of sub-questions with the
-  list ranked before the answer (G) matches C.'
+summary: 'Threshold met on the judgments of 2026-12-11 (nDCG@10 0.752 to about 0.85); not established on those of 2026-12-14.'
 status: done
 created: &id001 2026-12-09
-updated: 2026-12-11
+updated: 2026-12-28
 verified: unchecked
 entities:
 - brick-generation-harness
@@ -88,3 +87,5 @@ Report s11_agent_query_20261211T084604Z.md, 36 answerable questions, permutation
 - D already averaged 3.0 searches, E 3.2: the iteration was seldom used. E costs 7.82 $ against about 6 $, same median time (38 s); one run only.
 - F and G (report s11_agent_query_20261211T182212Z.md, one run each): nDCG@10 0.870 and 0.867, against E 0.844 and C 0.852/0.883; recall 36/36, work coverage 1.00. Over E: +0.025 (p = 0.23) and +0.023 (p = 0.07); over C: within C's own spread.
 - Writing the answer pulled E's ranking toward the order of its argument: without the answer (F), or with the list ranked by relevance and written first (G), the skill reaches C. Same order with the agent's provisional grades added (E 0.776, F 0.799, G 0.803, C 0.793/0.821). G keeps the answer: it is the skill.
+
+2026-12-28, stored answers rescored with the judgments of 2026-12-14: A 0.840, B to G 0.73 to 0.80, but 32 to 50 % of the passages the agent cites were never judged and count as irrelevant. On judged passages alone, C to G reach 0.83 to 0.84, level with A. The gain is neither established nor refuted.

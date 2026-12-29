@@ -2,11 +2,9 @@
 (docs/legacy/ROADMAP.md scope decision) — canonical title, alternate titles, and
 publication year, keyed by `work_id`.
 
-First built on `fix/title-year-grounding` for two consumers on that branch:
-`src/generation/prompt.py` (title+year shown alongside `work_id` in the
-generation prompt, so the model no longer has to recall them from its own
-background knowledge) and `src/generation/guardrail.py` (Layer 1's
-title+year pairing check, `check_title_year_mismatch`). It is also the
+First built on `fix/title-year-grounding` for the generation prompt (removed
+on 2026-12-04 with local generation) and for `src/generation/guardrail.py`
+(Layer 1's title+year pairing check, `check_title_year_mismatch`). It is also the
 "static work_id -> year table" `docs/legacy/ROADMAP.md`'s Sprint 11 entry
 anticipated for date-range retrieval filtering — this module is that table
 (extended with title, which Sprint 11 didn't need but this branch does),
@@ -83,8 +81,7 @@ WORKS: dict[str, WorkMetadata] = {
 
 
 def work_label(work_id: str) -> str:
-    """`"{title} ({year})"` for display alongside `work_id` — the exact
-    format `src/generation/prompt.py` shows in the generation prompt. Falls
+    """`"{title} ({year})"` for display alongside `work_id`. Falls
     back to `work_id` alone for a work_id outside the known 8 (should not
     happen against this project's real corpus, but keeps hand-built test
     fixtures using an out-of-corpus id, e.g. tests exercising Layer 1's
@@ -153,11 +150,10 @@ class ParagraphMetadata:
 
 def resolve_paragraph_metadata(work_id: str, paragraph_id: str) -> ParagraphMetadata:
     """`{work_title, work_year, text_title, text_year}` for `paragraph_id`
-    within `work_id` — the finer-grained resolution `src/generation/prompt.py`
-    and Layer 1's title+year check (`src/generation/guardrail.py`) use going
-    forward. `text_title`/`text_year` stay None for a paragraph in front/back
-    matter, in one of the 6 non-anthology works (no `TEXTS` entry at all), or
-    outside every recorded range for its work (should not happen against the
+    within `work_id` — the finer-grained resolution Layer 1's title+year
+    check (`src/generation/guardrail.py`) uses. `text_title`/`text_year` stay None for a
+    paragraph in front/back matter, in one of the 6 non-anthology works (no `TEXTS` entry at all),
+    or outside every recorded range for its work (should not happen against the
     real corpus, but not asserted against — falling back to work-level-only
     is always a safe, non-raising answer)."""
     metadata = WORKS.get(work_id)

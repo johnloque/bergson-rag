@@ -17,7 +17,7 @@ repos:
         args: [--maxkb=1000]
       - id: check-merge-conflict
 
-  # Project memory (brain/, engramm skill): full consistency check whenever a
+  # Project memory (brain/): full consistency check whenever a
   # memory file changes.
   - repo: local
     hooks:

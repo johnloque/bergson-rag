@@ -1,6 +1,6 @@
 # Corpus and identifiers
 
-Status as of 2026-12-13. Derived from `brain/wiki/corpus/`; the memory is the source of truth.
+Status as of 2026-12-28. Derived from `brain/wiki/corpus/`; the memory is the source of truth.
 
 ## In place
 
@@ -36,14 +36,12 @@ Status as of 2026-12-13. Derived from `brain/wiki/corpus/`; the memory is the so
   lemmas feed the lexical index (`scripts/build_lexicon.py`), not search; some are wrong, so `uses_by_work`
   shows the forms it counted. One error is corrected when that index is built: *vivant* read as a verb (181 times).
 
-## To implement (phase 2, proposed)
+## To implement
 
-1. Corpus commit pinned (done). Store each source file by hash, with a `sources.yaml` manifest (URL, commit,
-   license, edition, facsimile).
-2. Export to Markdown + YAML: one file per work or text, with a paragraph anchor and its page.
-3. Stable ids: done on 2026-12-13 (see Identifiers above).
-4. Fix the edition metadata; filter out heading-only paragraphs.
-5. Build the index from these files only (`make index`), and measure the rebuild time.
+Phase 2 is closed: corpus pinned, stable ids. The Markdown export is dropped (decided on 2026-12-28). Left, without urgency:
+
+- a `sources.yaml` manifest (URL, commit, license, edition, facsimile), when a second author is added;
+- fix the edition metadata; filter out heading-only paragraphs.
 
 ## Open questions
 

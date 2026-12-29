@@ -1,6 +1,6 @@
 # Generation
 
-Status as of 2026-12-27. Derived from `brain/wiki/generation/`; the memory is the source of truth.
+Status as of 2026-12-28. Derived from `brain/wiki/generation/`; the memory is the source of truth.
 
 ## Direction
 
@@ -46,7 +46,7 @@ Kept from the v0 code:
   exist, no fabricated title, no title/year mismatch. They form the basis of judge-free citation
   checks (see `evaluation.md`).
 
-Answer method, as of v4 (2026-12-17; v5 to v7 below): `.claude/skills/dissect/SKILL.md`; v3, measured by S11, is frozen in
+Answer method, as of v4 (2026-12-17; v5 to v7 below): `.claude/skills/dissect/SKILL.md`; v3, measured by S11 (one rule on images was added after the run), is frozen in
 `eval/harness/dissect_v3.md` as the point of comparison. It names no author and calls only the corpus tools the
 agent has. Beside `search`, four tools are served (decided on 2026-12-18, see `architecture.md`): the type
 of each question tells the agent which of `uses_by_work`, `cooccurrence`, `lexical_field` and `sort_uses` helps.
@@ -195,8 +195,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
   user's question, the relations the passages state (each quote checked against a passage a traced call
   returned) and the findings drawn from them, signed as interpretation; the server logs the calls itself. Dissect runs
   this loop (above).
-- Provenance of the sub-questions (decided on 2026-12-26, not coded): each one shows what it starts from, a passage, a tool
-  result without passage, or a partial conclusion of the agent. Changes the skill, the trace format and the display. The
+- Provenance of the sub-questions (decided on 2026-12-26, in place since v8 and trace format 3): each one shows what it starts from, a passage, a tool
+  result without passage, or a partial conclusion of the agent. The
   server can check that the source exists and is older than the question, not that it gave rise to it.
 - The display of the inquiry is built (`/enquetes/:id`, see `architecture.md`): the user's unaided reading of C09
   remains. Then charts of the lexical tools.
@@ -216,8 +216,13 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - Spike S11 (done 2026-12-11, see the experiment note for figures): the skill passes (nDCG@10 0.752 to
   about 0.84, recall 36/36), but one decomposition step does as well as iterating; the skill was cut to one
   pass of sub-questions (variant E, same scores as D; D now runs the first skill, eval/s11/dissect_v1.md).
+  These figures rest on the judgments of that time, where about three passages in four of A were unjudged. With the
+  judgments of 2026-12-14, A gets 0.840 and the agent's variants 0.73 to 0.80, but 32 to 50 % of the passages they
+  cite were never judged and count as irrelevant (rescored on 2026-12-28). On judged passages alone the agent's
+  variants with sub-questions (C to G) reach 0.83 to 0.84, level with A. The gain is therefore not established, nor
+  refuted: that needs grades for the passages only the agent cites.
   Writing the answer pulled E's ranking toward the order of its argument; ranking by relevance before the
-  answer (variant G, the current skill) brings it back to C's level.
+  answer (variant G, the skill at that time) brings it back to C's level.
   Original plan (2026-12-09): on the 40 questions, the raw question against one restatement, one
   decomposition, and the skill iterating up to 8 searches. Recall@10 and work coverage on the 10 passages the
   agent would cite, so that searching more does not win by itself; the union of what it saw is reported too.

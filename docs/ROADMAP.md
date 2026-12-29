@@ -1,6 +1,6 @@
 # Roadmap
 
-T = 0 is now: this page holds only what remains to do (last updated 2026-12-28). What is done is in
+T = 0 is now: this page holds only what remains to do (last updated 2026-12-29). What is done is in
 `docs/components/`, the decisions and results are in `brain/`, and `brain/ROADMAP.md`, generated from the
 same notes, lists every open task. Phase numbers are kept from the plan of 2026-11-30, so some are missing.
 
@@ -16,11 +16,13 @@ Dissect v8 is the project's skill: v5, slightly preferred to v4 in a blind test,
 it, then given a complete trace, then made to say what each sub-question starts from (answers slightly preferred in a blind test, questions hardly changed). Setting two readings against each other in a hypothesis, then announcing what each answer decides, were tried and not kept: some questions still follow loosely, which is accepted for now. The chat, with the user's Claude Code behind it, was tried on real conversations on
 2026-12-26 and accepted. What remains, in the order agreed with the user:
 
-1. First publication (p1): the code, for each person to install at home with their own Claude Code. One path from a frozen index passes on Windows, Linux and a Mac with a stand-in for Claude. To do: a real inquiry through it, two or three first readers.
-2. Charts of the lexical tools (p2).
-3. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
-4. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
-5. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
+1. First publication (p1): the code, for each person to install at home with their own Claude Code. One path from a frozen index passes on Windows, Linux and a Mac with a stand-in for Claude. To do: a real inquiry through it, a new archive of the texts so that readers get the page of use, two or three first readers.
+2. Sidebar redone (p1): better design, a lighter colour, near a water green.
+3. Home page redone (p1), with a logo that holds a stylised, low-resolution image of Bergson.
+4. Charts of the lexical tools (p2).
+5. Discussing an answer with the agent: an inquiry that changes gets a complete new version, the old one staying as it was (p2, method settled).
+6. Tool docs that keep the path to each passage and show a term's affinities across works (p2).
+7. Beta data on trees, calls and satisfaction, to plan production under about 20 calls (p2).
 
 ## Next
 

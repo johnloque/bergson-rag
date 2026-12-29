@@ -2,7 +2,7 @@
 id: exp-s6-ppr
 type: experiment
 title: 'Spike S6: PPR on a minimal LLM-free graph'
-summary: Does propagation over a co-occurrence and mention graph help relational and multi-work questions?
+summary: 'Closed without being run. Question: does propagation over a co-occurrence and mention graph help relational and multi-work questions?'
 status: done
 created: &id001 2026-12-02
 updated: 2026-12-17

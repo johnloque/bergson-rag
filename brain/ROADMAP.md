@@ -44,7 +44,7 @@ generated: true
   - `task-compute-the-termes-from-salient-nouns` (p2, todo): Nouns with G2 >= 50 and a rate at least 3 times the rest become Termes, as agreed on 2026-12-16; script outside eval.
 
 ## ms-phase7-agent-harness: Phase 7: agent harness [in_progress]
-- Scope: Typology, trace, four harness tools, dissect v5 adopted after a blind test, reworded as v6, trace completed as v7. Left: tool docs, beta data.
+- Scope: Typology, trace, four harness tools, dissect v8 in use (v9, v10 tried, not kept). Left: tool docs, beta data.
 - Success criterion: Set on 2026-12-21 (eval/harness/comparison_plan.md): v4 preferred blind on 2 questions of 3, one clearly. Not met: undecided.
 - Open tasks:
   - `task-collect-beta-data-on-trees-calls-and-satisfaction` (p2, todo): Keep tree structures, the call log and a one-click rating per answer, an optional comment and the branches dug into, to plan production.
@@ -58,6 +58,8 @@ generated: true
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
   - `task-make-the-tool-installable-by-someone-else` (p1, doing): From a fresh copy of the repository, another person installs the tool and gets a first inquiry with their own Claude Code, with the README alone.
+  - `task-refactor-the-home-page` (p1, todo): Home page redone, with a logo that holds a stylised, low-resolution image of Bergson.
+  - `task-refactor-the-sidebar` (p1, todo): Better design of the sidebar and a lighter colour, near a water green, in place of the dark green.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
   - `task-replace-the-chat-shell-with-assistant-ui` (p2, doing): Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool.
   - `task-render-the-tool-widgets-through-mcp-apps` (p3, todo): Optional: same widgets in Claude Desktop and in the app, through a restricted host route.

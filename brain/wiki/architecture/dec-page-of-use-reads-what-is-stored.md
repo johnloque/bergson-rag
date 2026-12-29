@@ -3,8 +3,9 @@ id: dec-page-of-use-reads-what-is-stored
 type: decision
 title: The page of use reads what is already stored
 summary: 'Page /suivi: one read-only route counts conversations and traces; what was not recorded is said
-  so; books compared from 10 inquiries and 50 passages.'
-status: proposed
+  so; conclusions on the books from 10 inquiries and 50 passages.'
+status: active
+decided_on: 2026-12-29
 created: &id001 2026-12-28
 updated: *id001
 verified: unchecked

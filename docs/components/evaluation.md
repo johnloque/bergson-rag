@@ -1,6 +1,6 @@
 # Evaluation and monitoring
 
-Status as of 2026-12-14. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
+Status as of 2026-12-28. Derived from `brain/wiki/evaluation/`; the memory is the source of truth.
 
 ## In place
 
@@ -37,6 +37,15 @@ Status as of 2026-12-14. Derived from `brain/wiki/evaluation/`; the memory is th
   | hybrid | 0.694 | 0.972 | 0.819 | 0.728 |
   | hybrid + rerank | 0.917 | 0.972 | 0.940 | 0.840 |
 
+  - **Reference figure: nDCG@10 = 0.840** [0.803, 0.874] for hybrid + rerank (configuration `b19c79c94338`,
+    chunks `28ee7a90d9f5`, question set `1da381681887`). Cite it with these conditions: 36 answerable questions, every
+    passage of the pooled top 10 judged, most grades given by the agent and checked on a sample.
+  - The 0.752 of earlier reports (2026-12-07 and 13) is the same configuration with the same rankings, question by
+    question. Only the judgments differ: 275 of the 360 passages returned had never been judged and counted as
+    irrelevant. With the first judged batch the score is 0.777 (239 unjudged), with all of them 0.840 (none).
+    Rescored on 2026-12-28 from the rankings kept in `data/eval.db`.
+  - Never compare 0.840 with a figure computed on older judgments, those of spike S11 included
+    (see [`generation.md`](generation.md)).
   - Paired differences, uncorrected: hybrid to rerank nDCG@10 +0.113 (p = 0.0002), MRR@10 +0.120
     (p = 0.008), both robust to the agent's grading errors; sparse to hybrid nDCG@10 +0.119 (p = 0.0002);
     dense to hybrid: no significant difference. recall@10 does not separate hybrid from rerank (0/36/0).
@@ -129,7 +138,8 @@ Details: `rule-read-replay-statistics` and `dec-sampled-blind-review` in `brain/
   model behind OpenCode or Claude Code, and serve to compare them (spike S8).
 - **Regression gate** (decided on 2026-12-07, checked by hand for now): at most 1 item of recall@10 lost,
   and p95 latency up by 20 % at most. To automate.
-- **Monitoring of quality**: judge-free metrics on the traces, `tool_calls` and `review_events` in SQLite.
+- **Monitoring of quality**: judge-free metrics on the JSON traces, which already hold the calls. No new table. The use of the
+  tool has its page, `/suivi` (see `architecture.md`).
 - **Steps.**
   - Priorities (decided on 2026-12-04): P0 retrieval metrics with intervals (phase 1), P1 judge-free
     trace metrics (phase 4); P2 claim-level citation support and P3 per-question rubrics stay leads.

@@ -1,6 +1,6 @@
 # Retrieval
 
-Status as of 2026-12-17. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
+Status as of 2026-12-28. Derived from `brain/wiki/retrieval/`; the memory is the source of truth.
 
 ## In place
 
@@ -18,7 +18,8 @@ Status as of 2026-12-17. Derived from `brain/wiki/retrieval/`; the memory is the
   there is no BM25-only tool. Other agent tools give words or sentences, not a second search engine.
 - **Models** run in the process of the MCP server. Hugging Face
   revisions are pinned in `pyproject.toml`.
-- **Measured (exploratory, n = 10).**
+- **Measured first (August 2026, exploratory, n = 10; reference figures on 40 questions in
+  [`evaluation.md`](evaluation.md)).** k = 1 was chosen on these 10 questions and not swept again since.
   - The dense and sparse channels complement each other.
   - Reranking lifts recall@1 from 0.40 to 0.90 and MRR from 0.61 to 0.90.
   - Q009 is still not found.
@@ -38,7 +39,6 @@ Status as of 2026-12-17. Derived from `brain/wiki/retrieval/`; the memory is the
 - **Hand-set confidence thresholds.** Read as abstention, the lowest tier (best rerank score under 0.28)
   flags the 4 unanswerable questions but also 5 of 36 answerable ones.
 - **No exact phrase search, no lemma search, no diversification by work, no abstention.**
-- **Stale docstrings.** The RRF k is labelled "standard"; the chunk count is given as "~900 chunks".
 
 ## To implement
 

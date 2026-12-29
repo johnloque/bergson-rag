@@ -3,10 +3,7 @@
 
 A single local SQLite file (`data/app.db` by default), gitignored like
 every other generated data artifact in this project (`.gitignore`) —
-runtime state, not source. `BERGSON_DB_PATH` overrides the path; tests
-point it at an isolated in-memory or tmp-file engine via
-`app.dependency_overrides[get_session]` (see tests/test_persistence.py)
-rather than touching the real dev database.
+runtime state, not source. `BERGSON_DB_PATH` overrides the path.
 
 `get_engine` is process-wide, lazily built on first use — same
 `lru_cache`-singleton convention as `src/api/dependencies.py`'s Qdrant

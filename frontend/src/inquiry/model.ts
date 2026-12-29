@@ -15,6 +15,19 @@ export const VERDICTS = {
   open: 'ouverte',
 } as const
 
+// The typology of the dissect skill (dec-query-typology-graph)
+export const QUESTION_TYPES: Record<number, string> = {
+  1: 'localiser un passage ou un fait',
+  2: 'définir un terme',
+  3: 'qualifier une notion',
+  4: 'suivre une notion d’une œuvre à l’autre',
+  5: 'mettre deux notions en rapport',
+  6: 'suivre une image',
+  7: 'reconstruire un problème ou un argument',
+  8: 'confronter à un autre auteur',
+  9: 'transposer dans les termes de l’auteur',
+}
+
 const MOVES: Record<Move['kind'], string> = {
   astonishment: 'Compte rendu',
   answers: 'Réponse',
@@ -505,3 +518,7 @@ export function connected(row: FlowRow, id: string): { nodes: Set<string>; edges
   walk(id, false)
   return { nodes, edges }
 }
+
+/** What the interface calls an inquiry, said in the same words in the guide and on the page of use. */
+export const INQUIRY =
+  'Une enquête est la recherche que l’agent mène dans les livres pour répondre à une question de fond\u00a0: il divise la question, écrit pour chaque partie ce qu’il s’attend à trouver, cherche, lit, puis dit ce que les textes ont confirmé ou démenti.'

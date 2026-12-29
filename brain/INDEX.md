@@ -16,10 +16,10 @@ generated: true
 - `brick-conversation-persistence` Conversation persistence [operational]: SQLite conversations and chat messages; the tables of removed features stay on disk, unread.
 - `brick-dense-retrieval` Dense channel [operational]: BGE-M3 dense embeddings searched in Qdrant.
 - `brick-faithfulness-judge` Local faithfulness judge [retired]: Claim segmentation plus per-claim NLI by local Mistral through RAGAS. Code removed 2026-12-04.
-- `brick-frontend` Web interface [operational]: React UI: chat with the agent, display of an inquiry, guide to the tools, sources.
+- `brick-frontend` Web interface [operational]: React UI: chat with the agent, display of an inquiry, guide to the tools, sources, page of use.
 - `brick-generation-harness` Generation harness [in_progress]: App backends for generation, tools limited to the MCP server. In place: the user's own Claude Code. To build: OpenCode.
 - `brick-graph-channel` Graph channel (associate) [retired]: PPR over validated relations returning evidence passages, optionally fused with search. Retired 2026-12-17 (dec-query-time-reasoning-graph).
-- `brick-http-api` HTTP API [operational]: FastAPI app: chat, list of conversations, traces of the inquiries and lexical analyses, read only. No search.
+- `brick-http-api` HTTP API [operational]: FastAPI app: chat, list of conversations, traces of the inquiries, lexical analyses and figures of use, read only. No search.
 - `brick-hybrid-fusion` Hybrid RRF fusion [operational]: RRF (k=1) fusion of dense and sparse prefetches in Qdrant with a deterministic chunk_id tie-break.
 - `brick-judge-calibration` Judge calibration tooling [retired]: Calibration set, judge baselines, freezing and prompt-variant comparison; removed 2026-12-04, kept in git history.
 - `brick-local-generation` Local generation [retired]: Cited synthesis by a local Mistral via Ollama with hosted fallback. Dropped 2026-12-02; code removed 2026-12-04.
@@ -92,7 +92,7 @@ generated: true
 - `ms-phase6-ontology` Phase 6: terms and schema [in_progress]: Schema v2 (relations of a trace) and expressions in place. Left, not a priority: Termes from salient nouns, matching both at query time.
 - `ms-phase7-agent-harness` Phase 7: agent harness [in_progress]: Typology, trace, four harness tools, dissect v8 in use (v9, v10 tried, not kept). Left: tool docs, beta data.
 - `ms-phase7-graph-channel` Phase 7: graph channel [dropped]: associate tool: PPR over auto and validated relations, returns evidence passages. Dropped 2026-12-17 (dec-query-time-reasoning-graph).
-- `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
+- `ms-phase8-interface` Phase 8: interface enrichment [upcoming]: Graphical display of the traces, works, spans and channels; generation through OpenCode or the user's Claude Code. Low priority.
 - `ms-phase9-local-llm-cleanup` Phase 9: local LLM removal and cleanup [reached]: Remove the in-repo local generation pipeline and judge calibration, drop RAGAS/LangChain/LiteLLM, update docs.
 
 ## Notes
@@ -115,6 +115,7 @@ generated: true
 - [dec-mcp-exposure](wiki/architecture/dec-mcp-exposure.md) MCP tools search, read_span, neighbors, list_works; stdio first, bounded results with citation strings. `decision/active`
 - [dec-mcp-lowest-priority](wiki/architecture/dec-mcp-lowest-priority.md) Legacy: MCP exposure of search and lookup, first item to cut if time ran short. `decision/superseded`
 - [dec-neighbors-two-step](wiki/architecture/dec-neighbors-two-step.md) neighbors first returns relation types with counts, then quotes only for the types the agent picks (types parameter). `decision/active`
+- [dec-page-of-use-reads-what-is-stored](wiki/architecture/dec-page-of-use-reads-what-is-stored.md) Page /suivi: one read-only route counts conversations and traces; what was not recorded is said so; conclusions on the books from 10 inquiries and 50 passages. `decision/active`
 - [dec-retrieval-engine-reusable-for-the-whole-media-libr](wiki/architecture/dec-retrieval-engine-reusable-for-the-whole-media-libr.md) Long term, a generic engine with Bergson one corpus among others. V1 ships its own engine; the code stays in this repo. `decision/active`
 - [dec-separate-harness-tools](wiki/architecture/dec-separate-harness-tools.md) uses_by_work, lexical_field, cooccurrence and sort_uses, one question each; what they return are leads, quotable only once read. `decision/active`
 - [dec-sqlite-tracing](wiki/architecture/dec-sqlite-tracing.md) Abandoned: tool_calls and review_events tables, OTel spans. The JSON traces hold the calls; a monitoring page reads them. `decision/abandoned`
@@ -443,13 +444,15 @@ generated: true
 - [task-make-the-reports-of-astonishment-change-the-tree](wiki/tasks/task-make-the-reports-of-astonishment-change-the-tree.md) In both v5 traces the last report comes after all the reading, and no question was opened or reshaped; how: to agree with the user. `p1/done`
 - [task-make-the-tool-installable-by-someone-else](wiki/tasks/task-make-the-tool-installable-by-someone-else.md) From a fresh copy of the repository, another person installs the tool and gets a first inquiry with their own Claude Code, with the README alone. `p1/doing`
 - [task-mark-legacy-docs](wiki/tasks/task-mark-legacy-docs.md) Point README and docs/ROADMAP.md to the agent-based direction and flag their stale sections. `p2/done`
-- [task-monitoring-page](wiki/tasks/task-monitoring-page.md) Local page on the use of the tool: conversations, messages, tool calls, works of the passages read, time, cost; read from the stored data. `p1/todo`
+- [task-monitoring-page](wiki/tasks/task-monitoring-page.md) Local page on the use of the tool: conversations, messages, tool calls, works of the passages read, time, cost; read from the stored data. `p1/done`
 - [task-multi-word-terms-with-their-head-and-modifier-link](wiki/tasks/task-multi-word-terms-with-their-head-and-modifier-link.md) POS patterns on lemmas, G2 and C-value; each expression linked to its head word and its modifier by a computed relation, never evidence. `p1/done`
 - [task-open-cited-passages-without-a-trace](wiki/tasks/task-open-cited-passages-without-a-trace.md) A passage cited in any answer opens beside the thread, even when the agent built no question tree. `p1/done`
 - [task-per-corpus-configuration-layer](wiki/tasks/task-per-corpus-configuration-layer.md) One configuration per corpus: language, linguistic tools, segmentation rules, reference format. `p2/doing`
 - [task-prefix-passage-ids-with-the-corpus-id](wiki/tasks/task-prefix-passage-ids-with-the-corpus-id.md) Passage ids start with the corpus id (bergson_) so that no id assumes a single corpus; question set, judgments and index migrated. `p2/done`
 - [task-propose-the-ontology-schema-with-a-problem-type](wiki/tasks/task-propose-the-ontology-schema-with-a-problem-type.md) Revise the schema of audit 02 with Problem as a type and submit it to the user before S4. `p1/dropped`
 - [task-record-the-whole-inquiry-in-the-trace](wiki/tasks/task-record-the-whole-inquiry-in-the-trace.md) Words returned by the lexical tools, the word that led to a query, the verdict on each hypothesis and the final answer: what the displays need. `p1/done`
+- [task-refactor-the-home-page](wiki/tasks/task-refactor-the-home-page.md) Home page redone, with a logo that holds a stylised, low-resolution image of Bergson. `p1/todo`
+- [task-refactor-the-sidebar](wiki/tasks/task-refactor-the-sidebar.md) Better design of the sidebar and a lighter colour, near a water green, in place of the dark green. `p1/todo`
 - [task-remove-local-generation](wiki/tasks/task-remove-local-generation.md) Delete in-repo Ollama generation, judge_chunk and the Mistral API fallback from code, Makefile, compose and UI calls (local models return only via OpenCode). `p1/done`
 - [task-render-the-tool-widgets-through-mcp-apps](wiki/tasks/task-render-the-tool-widgets-through-mcp-apps.md) Optional: same widgets in Claude Desktop and in the app, through a restricted host route. `p3/todo`
 - [task-replace-the-chat-shell-with-assistant-ui](wiki/tasks/task-replace-the-chat-shell-with-assistant-ui.md) Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool. `p2/doing`

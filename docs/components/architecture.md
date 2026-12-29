@@ -17,10 +17,10 @@ Two kinds of client:
 
 ## In place
 
-- **HTTP API.** FastAPI (`src/api/`): the chat (the user's own Claude Code, or a replay), the list of conversations, the traces of inquiries and the lexical analyses, read only. It does not search: the agent does, through the MCP server.
+- **HTTP API.** FastAPI (`src/api/`): the chat (the user's own Claude Code, or a replay), the list of conversations, the traces of inquiries, the lexical analyses and the figures of use, read only. It does not search: the agent does, through the MCP server.
 - **Persistence.** SQLite (SQLModel): conversations and chat messages (`src/api/models.py`).
 - **Web interface.** React 19, Vite, Tailwind 4, TanStack Query (`frontend/`): the chat and its conversations, the display of an
-  inquiry, a guide (`/guide`) and the sources (`/guide/sources`), described below.
+  inquiry, a guide (`/guide`), the sources (`/guide/sources`) and the use of the tool (`/suivi`), described below.
   Fonts served by the app (Bricolage Grotesque, Literata); colours are tokens in `src/index.css`.
 - **Models in the process that searches** (the MCP server); no separate model service.
 - **Docker** only for the Qdrant of a development setup.
@@ -171,6 +171,31 @@ what it does not prove, what no trial has established, and an example computed o
 again when the corpus or a tool changes). `ToolGuide.tsx` shows them, whole in the guide, without the example around a word. No text of the guide supposes that a conversation
 is known. The sources repeat titles, dates, editions, facsimiles and lengths in `frontend/src/lib/works.ts`, which
 `tests/test_works_ts.py` checks against `src/works.py`, the XML and the chunks.
+
+**Use of the tool** (`GET /monitoring`, `src/api/monitoring.py`; page `/suivi`, `frontend/src/monitoring/`). Counted at each
+request from the conversations and the traces; nothing is written there, no model, no Qdrant.
+
+- **The conversations of the sidebar, no more and no less**: a replayed one counts like the others, its cost and time not
+  recorded; a trace made outside the chat is not counted, nor one whose conversation was deleted.
+- **From the traces of these conversations**, each once: calls, median and 95th percentile of the time by tool (from 20 calls); passages read and cited by work,
+  each once per inquiry (read: the text was given to the agent, by `search` or `read_span`; every passage cited is among them), against the share of the work in the passages of the corpus; shape, types, starting points and
+  verdicts of the question trees.
+- **From the messages**, so from the chat alone: cost and time of each answer (an answer split by remarks is one), and how
+  it ended. A message keeps the id of the last inquiry of its thread, and tells it only while it has no answer.
+- **Not recorded is not zero**: citations and verdicts of the first traces, cost of a stopped agent or of a replay, traces that cannot be
+  read are counted apart. A book is drawn as thick as its part of the corpus, its bar as long as its share of
+  the passages read, with a line at the share expected; beside it, its passages in squares. The page
+  concludes on the gap, in words and in « fois sa part », from 10 inquiries and 50 passages.
+- **Period**: `since` and `until`, both days included, narrow every figure; an inquiry is dated by its answer. The page keeps
+  them in its address (`?du=…&au=…`).
+- **Comment by Claude** (`src/api/commentary.py`, instructions in `commentary.md`): a button, never the page by itself, has the
+  user's Claude Code write a few sentences per section. `GET /monitoring/comment` gives the one kept for these figures,
+  `POST` asks for it. Claude gets the figures alone (no question, no answer), has no tool, and the share of a book only when
+  the page shows one. The comment is kept in `commentaires.json`, in `BERGSON_CHAT_FOLDER`, with a digest of the figures: it no
+  longer shows once they change. At most 0.50 $ and 3 minutes; 0.05 $ and 10 s on the one real trial (2026-12-28). Needs
+  `BERGSON_CHAT_ENGINE=claude`; without it there is no button.
+- The charts are plain HTML, with no library: one stop of the Tab key per chart, then the arrows; the figures the charts do
+  not print also stand in a table.
 
 **Chat** (`src/api/chat.py`, pages `/new` and `/c/:id`). The engine is chosen by hand and shown on the page; without a
 choice the page says so. One engine never takes over from the other.
@@ -414,7 +439,6 @@ FastAPI.
     behind it are built (see the chat above); versions of an inquiry remain. One thread without a mode to choose: the agent sorts
     each message, answers directly or opens an inquiry, asks when a message is ambiguous, and takes follow-ups; an
     inquiry that changes is shown as a complete new version, the old one staying as it was.
-  - A `/suivi` page: activity, tools and works read (see `evaluation.md`).
   - Generation through a backend interface with two adapters, OpenCode (HTTP API and SDK), to build, and
     Claude Code (`claude -p`, streamed JSON), in place: provider choice, streaming, citations; permissions limited
     to the Bergson MCP tools.

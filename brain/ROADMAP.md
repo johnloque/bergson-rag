@@ -52,13 +52,14 @@ generated: true
   - `task-retrieval-tool-docs-path-to-each-passage-and-seman` (p2, todo): Tool docs must make the agent keep how it reached each passage and show, as text and chart, a term's semantic affinities across works.
 
 ## ms-phase8-interface: Phase 8: interface enrichment [upcoming]
-- Scope: Graphical display of the traces, works, spans and channels; monitoring; generation through OpenCode or the user's Claude Code. Low priority.
+- Scope: Graphical display of the traces, works, spans and channels; generation through OpenCode or the user's Claude Code. Low priority.
 - Success criterion: The graphical display of the traces succeeds (user, 2026-12-18); existing tests green.
 - Effort (days): 5-8
 - Waits for: ms-phase4-mcp-server, ms-phase7-agent-harness
 - Open tasks:
   - `task-make-the-tool-installable-by-someone-else` (p1, doing): From a fresh copy of the repository, another person installs the tool and gets a first inquiry with their own Claude Code, with the README alone.
-  - `task-monitoring-page` (p1, todo): Local page on the use of the tool: conversations, messages, tool calls, works of the passages read, time, cost; read from the stored data.
+  - `task-refactor-the-home-page` (p1, todo): Home page redone, with a logo that holds a stylised, low-resolution image of Bergson.
+  - `task-refactor-the-sidebar` (p1, todo): Better design of the sidebar and a lighter colour, near a water green, in place of the dark green.
   - `task-charts-of-the-lexical-tools` (p2, todo): Specificities of a concept, tree of its groups, map of the occurrences sorted by sort_uses; clusterings shown with their limits.
   - `task-replace-the-chat-shell-with-assistant-ui` (p2, doing): Threads, composer and streaming on assistant-ui, fed by FastAPI over Assistant Transport; one component per retrieval tool.
   - `task-render-the-tool-widgets-through-mcp-apps` (p3, todo): Optional: same widgets in Claude Desktop and in the app, through a restricted host route.

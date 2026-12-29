@@ -76,7 +76,7 @@ entities:
   - src/generation/guardrail.py
 - id: brick-http-api
   name: HTTP API
-  summary: 'FastAPI app: chat, list of conversations, traces of the inquiries and lexical analyses, read only. No search.'
+  summary: 'FastAPI app: chat, list of conversations, traces of the inquiries, lexical analyses and figures of use, read only. No search.'
   status: operational
   code_paths:
   - src/api/
@@ -92,7 +92,7 @@ entities:
   - stack-sqlmodel
 - id: brick-frontend
   name: Web interface
-  summary: 'React UI: chat with the agent, display of an inquiry, guide to the tools, sources.'
+  summary: 'React UI: chat with the agent, display of an inquiry, guide to the tools, sources, page of use.'
   status: operational
   code_paths:
   - frontend/

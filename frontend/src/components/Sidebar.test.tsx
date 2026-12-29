@@ -66,10 +66,10 @@ describe('Sidebar', () => {
     expect(aside.style.width).toBe('300px')
   })
 
-  it('leads to the guide, to the sources and to a new conversation, and nowhere else', () => {
+  it('leads to the guide, to the sources, to a new conversation and to the figures of use, and nowhere else', () => {
     renderSidebar()
     const buttons = screen.getAllByRole('button').map((b) => b.textContent || b.getAttribute('aria-label'))
-    expect(buttons.slice(1)).toEqual(['Nouvelle conversation', 'Guide', 'Sources'])
+    expect(buttons.slice(1)).toEqual(['Nouvelle conversation', 'Guide', 'Sources', 'Suivi de l’utilisation'])
   })
 
   it('conversation list behavior is unchanged: navigates to a conversation on click', async () => {

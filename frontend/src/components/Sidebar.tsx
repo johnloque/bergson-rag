@@ -191,6 +191,16 @@ export function Sidebar() {
         )}
       </nav>
 
+      <button
+        type="button"
+        onClick={() => navigate('/suivi')}
+        aria-current={location.pathname === '/suivi' ? 'page' : undefined}
+        className="w-fit rounded-md px-2 py-1 text-left text-xs underline-offset-4 hover:underline"
+        style={{ color: location.pathname === '/suivi' ? 'var(--ink)' : 'var(--ink-2)' }}
+      >
+        Suivi de l’utilisation
+      </button>
+
       <div
         onMouseDown={() => {
           resizing.current = true

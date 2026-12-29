@@ -10,6 +10,7 @@ import { Sources } from './routes/Sources'
 // Loaded apart: assistant-ui weighs more than the rest of the app.
 const Chat = lazy(() => import('./routes/Chat').then((m) => ({ default: m.Chat })))
 const NewChat = lazy(() => import('./routes/Chat').then((m) => ({ default: m.NewChat })))
+const Monitoring = lazy(() => import('./routes/Monitoring').then((m) => ({ default: m.Monitoring })))
 
 const queryClient = new QueryClient()
 
@@ -26,6 +27,7 @@ export function AppRoutes() {
         <Route path="/enquetes/:traceId" element={<InquiryPage />} />
         <Route path="/guide" element={<Guide />} />
         <Route path="/guide/sources" element={<Sources />} />
+        <Route path="/suivi" element={<Suspense><Monitoring /></Suspense>} />
         <Route path="/guide/utilisation" element={<Navigate to="/guide" replace />} />
         <Route path="/presentation" element={<Navigate to="/guide" replace />} />
       </Route>

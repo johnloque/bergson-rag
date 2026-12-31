@@ -51,6 +51,12 @@ export function ToolGuide({ text, open }: { text: ToolText; open?: boolean }) {
         <span className="guide-sign" aria-hidden />
       </summary>
       <div className="guide-more">
+        {text.when && (
+          <>
+            <h4>Quand s’en servir</h4>
+            <p><Marked text={text.when} /></p>
+          </>
+        )}
         <h4>{text.plain ? 'Ce qu’il fait' : 'Ce qu’il calcule'}</h4>
         <p><Marked text={text.does} /></p>
         <h4>Comment le lire</h4>
@@ -79,6 +85,12 @@ export function ToolNote({ text }: { text: Explanation | ToolText }) {
         {fr(text.short)} <span className="inq-more" />
       </summary>
       <dl>
+        {text.when && (
+          <>
+            <dt>Quand s’en servir</dt>
+            <dd><Marked text={text.when} /></dd>
+          </>
+        )}
         <dt>{text.plain ? 'Ce qu’il fait' : 'Ce qu’il calcule'}</dt>
         <dd><Marked text={text.does} /></dd>
         <dt>Comment le lire</dt>

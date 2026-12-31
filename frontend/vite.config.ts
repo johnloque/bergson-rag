@@ -9,6 +9,10 @@ export default defineConfig({
   server: {
     port: 5173,
   },
+  // Published with the page (scripts/make_archive.py): most licences ask for their text
+  build: {
+    license: { fileName: 'licences.md' },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

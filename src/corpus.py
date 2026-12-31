@@ -19,7 +19,7 @@ from pathlib import Path
 from src.ids import CORPUS_ID
 
 CORPORA_DIR = Path(__file__).resolve().parent / "corpora"
-# What the ingestion and the lexical index leave; an installation has its own (outil.py)
+# What the ingestion and the lexical index leave; an installation has its own (bergson.py)
 PROCESSED = Path(
     os.environ.get("BERGSON_PROCESSED")
     or Path(__file__).resolve().parents[1] / "data" / "processed"

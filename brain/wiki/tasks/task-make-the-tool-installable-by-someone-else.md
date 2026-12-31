@@ -33,7 +33,8 @@ To do:
 4. One path from a frozen index (dec-install-from-a-frozen-index): built, passes on a Mac, Windows and Linux with
    the fake Claude. Old configuration removed. Left: a real inquiry through this path.
 5. README rewritten in French for someone who is not a developer.
-6. Tried again from a fresh copy, and on Windows; then two or three people install it and ask their own questions.
+6. Archive textes-3 built on 2026-12-29, for the page of use and the new interface; tried from a fresh copy on a Mac with the fake Claude, models cloned from this Mac. Left: publish it, then merge.
+7. Tried again from a fresh copy, and on Windows; then two or three people install it and ask their own questions.
 
 Criterion proposed, to agree with the user: a person who does not know the project gets a first complete inquiry with the README alone.
 Accepted with the plan on 2026-12-28: in less than 15 minutes, downloads not counted.

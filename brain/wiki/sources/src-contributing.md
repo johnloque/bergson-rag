@@ -2,10 +2,10 @@
 id: src-contributing
 type: source
 title: Contributing conventions
-summary: PR workflow in solo development, typed branch names, conventional commits, squash merge.
+summary: How to report a problem or propose a change; typed branch names, conventional commits, checks, publishing an archive.
 origin: internal
 kind: document
 access: CONTRIBUTING.md
-consulted_on: 2026-12-02
+consulted_on: 2026-12-29
 entities: []
 ---

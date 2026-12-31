@@ -33,7 +33,9 @@ is the means proposed by the agent, to confirm by trying.
 - No make nor bash: one Python command run by `uv`, with install, start and stop. The API serves the page: one address, no CORS.
 - Prerequisites left: `uv`, and Claude Code signed in. The repository can be downloaded as a ZIP, without git.
 
-Built on 2026-12-28 after the user accepted the plan: `uv run outil.py installer | lancer | arreter`, see
+The command was named `outil.py` until 2026-12-29; renamed `bergson.py` by the user, too vague a name for a public tool; commands kept in French.
+
+Built on 2026-12-28 after the user accepted the plan: `uv run bergson.py installer | lancer | arreter`, see
 exp-one-path-without-a-graphics-card. Accepted with it: 15 minutes for a first inquiry with the README alone, downloads not
 counted; 16 GB advised, a warning below; Intel Macs left out (no torch 2.13 for them).
 

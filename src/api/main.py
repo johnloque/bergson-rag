@@ -41,7 +41,7 @@ from src.api.traces import router as traces_router
 # under development, `npm run dev`, on its usual port or on those of CORS_ORIGINS, comma-separated.
 FRONTEND_DEV_ORIGIN = "http://localhost:5173"
 _EXTRA_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
-# The page already built, set by outil.py
+# The page already built, set by bergson.py
 PAGE_VARIABLE = "BERGSON_PAGE"
 
 

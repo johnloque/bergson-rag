@@ -32,12 +32,20 @@ describe('the guide', () => {
 
   it('unfolds a tool: what it does, what it does not prove, what is not established', async () => {
     open('/guide')
-    const tool = [...document.querySelectorAll<HTMLElement>('.guide-tool')].find((d) => d.textContent!.includes('spécificités'))!
+    const tool = [...document.querySelectorAll<HTMLElement>('.guide-tool')].find((d) => d.querySelector('.guide-chip')!.textContent!.includes('spécificités'))!
     expect(tool).not.toHaveAttribute('open')
     await userEvent.click(within(tool).getByText('Champ lexical'))
     expect(tool).toHaveAttribute('open')
     expect(within(tool).getByText('Ce qu’il ne prouve pas')).toBeInTheDocument()
     expect(tool.querySelector('.guide-open')).toHaveTextContent('jamais validée')
+  })
+
+  it('says when to take the specificities and when the associations', () => {
+    open('/guide')
+    const told = [...document.querySelectorAll('.guide-tool')].filter((d) => d.textContent!.includes('Quand s’en servir'))
+    expect(told.map((d) => d.querySelector('.guide-chip')!.textContent)).toEqual(['Associationsdans la phrase', 'Champ lexicalspécificités'])
+    expect(told[0]).toHaveTextContent('Pour examiner un lien entre deux mots')
+    expect(told[1]).toHaveTextContent('Pour explorer le champ d’une notion')
   })
 
   it('leaves no markup and no technical name on the page', () => {

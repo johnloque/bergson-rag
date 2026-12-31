@@ -193,6 +193,7 @@ describe('TermWindow', () => {
   it('sorts the specificities either way', async () => {
     render(<TermWindow inquiry={inquiry()} term="phare" onOpen={() => {}} />)
     await userEvent.click(screen.getByRole('tab', { name: 'Spécificités' }))
+    expect(screen.getByText('Quand s’en servir')).toBeInTheDocument()
     const words = () => screen.getAllByText(/^(lampe|navire)$/).map((e) => e.textContent)
     expect(words()).toEqual(['lampe', 'navire'])
     await userEvent.click(screen.getByRole('button', { name: 'fréquence absolue' }))

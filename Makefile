@@ -1,4 +1,4 @@
-# For whoever works on the project (docs/README.md); a reader installs with outil.py.
+# For whoever works on the project (docs/README.md); a reader installs with bergson.py.
 
 .PHONY: fetch-data build-index build-vectors mcp mcp-stop
 

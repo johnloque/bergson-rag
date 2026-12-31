@@ -1,6 +1,6 @@
 # Architecture: service, MCP, API, interface
 
-Status as of 2026-12-28. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
+Status as of 2026-12-29. Derived from `brain/wiki/architecture/`; the memory is the source of truth.
 
 ## Direction
 
@@ -280,6 +280,10 @@ consecutive lemmas with nothing between. Its passages are **leads**: logged apar
 until `read_span` or `search` returns them, with nothing to account for. Lexical calls have their own limit of
 40. The agent stays critical of every output: it uses what serves the question and leaves the noise. On *virtuel*: 6 ms, 4,500 characters, 1,500 without leads (the first call takes 0.2 s).
 
+**Which of the two**: the specificities (`lexical_field`, mode `concept`) to explore the field of a notion, since they compare
+whole paragraphs; the associations (`cooccurrence`) to examine a link between two words and find the sentences to read. The
+interface says so under « Quand s'en servir », in the guide and in the window of a term (`frontend/src/inquiry/tools.ts`).
+
 `cooccurrence` counts by sentence (21,584 hold a word). G2 is computed over the works searched and again within
 each work. Nothing is ranked or scored for a term under 10 sentences; a partner (noun, adjective, verb or proper
 noun) needs 3 shared sentences and G2 >= 10.8, and is marked fragile under 5. Only the terms asked for are grouped
@@ -363,16 +367,16 @@ available (spike S8).
 
 ## Installation by a reader
 
-`uv run outil.py installer`, `lancer`, `arreter`: the same on Windows, macOS (Apple chip) and Linux, without Docker, git,
+`uv run bergson.py installer`, `lancer`, `arreter`: the same on Windows, macOS (Apple chip) and Linux, without Docker, git,
 make or Node. Everything is in `installation/`.
 
-- **`outil.py`** uses the standard library only and has its own header for `uv`: the checks (system, disk, memory, Claude
+- **`bergson.py`** uses the standard library only and has its own header for `uv`: the checks (system, disk, memory, Claude
   Code present and signed in, Visual C++ on Windows) come before any download. It then installs the libraries in
   `installation/env` and hands over to `scripts/prepare_installation.py`.
 - **`scripts/prepare_installation.py`** downloads the archive of the texts, Qdrant and the two models, checks the SHA-256 of
   the first two, pinned in `pyproject.toml`, restores the index, and times real searches. Steps already done are skipped.
 - **The archive** (128 MB) holds the Qdrant snapshot, the chunks, the lexicon, the word vectors with their license
-  (CC BY-SA 3.0) and the built page. `uv run --group mcp python -m scripts.make_archive` makes it from the development index,
+  (CC BY-SA 3.0), the built page and the licences of what it bundles (`page/licences.md`, written by Vite). `uv run --group mcp python -m scripts.make_archive` makes it from the development index,
   which it only reads: the points are copied to a Qdrant of its own and compared one by one. Make it again when the texts,
   the ingestion, a model or the page changes, then paste the lines it prints in `pyproject.toml`.
 - **`lancer`** starts three programs that outlive the terminal, on 127.0.0.1 only: Qdrant and the MCP server on free ports,

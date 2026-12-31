@@ -243,7 +243,8 @@ includes Claude models) or OpenCode Zen credits; only the Claude Pro/Max login i
 - Phase 8 (low priority): the OpenCode adapter next to the Claude Code one, behind one backend interface, and the
   choice of the provider in the interface.
 - Installation by someone else: one path passes on Windows, Linux and a Mac with a stand-in for Claude (`architecture.md`,
-  « Installation by a reader »). To do: a real inquiry through it, two or three first readers. Without a graphics card a search takes
+  « Installation by a reader »), with `bergson.py` (named `outil.py` until 2026-12-29). To do: publish
+  the archive textes-3, tried on a Mac only; a real inquiry through it, two or three first readers. Without a graphics card a search takes
   11 s on an M1 Pro, 20 to 32 s on GitHub's machines.
 
 ## Open questions

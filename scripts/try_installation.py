@@ -1,6 +1,6 @@
 """Try an installation from one end to the other, without calling Claude: nothing is spent.
 
-Usage, in a fresh copy, after `uv run outil.py installer`:
+Usage, in a fresh copy, after `uv run bergson.py installer`:
   installation/env/bin/python -m scripts.try_installation
   (on Windows: installation/env/Scripts/python)
 
@@ -26,12 +26,12 @@ from pathlib import Path
 import httpx
 from mcp import Client
 
-import outil
+import bergson
 from src.api import guard
 
 ROOT = Path(__file__).resolve().parents[1]
 FAKE = ROOT / "tests" / "fake_claude.py"
-PLAY = outil.HOME / "essai.json"
+PLAY = bergson.HOME / "essai.json"
 QUESTION = "Que montre l'image du morceau de sucre ?"
 QUERIES = [
     "il faut que j'attende que le sucre fonde",
@@ -146,10 +146,10 @@ async def inquiry(url: str) -> tuple[list[dict], str, str, float]:
 
 def launch() -> httpx.Client:
     """As the reader does, but for the browser."""
-    command = ["uv", "run", "outil.py", "lancer", "--sans-navigateur"]
+    command = ["uv", "run", "bergson.py", "lancer", "--sans-navigateur"]
     if subprocess.run(command, cwd=ROOT).returncode:
         raise SystemExit("ÉCHEC : l'outil ne se lance pas")
-    return httpx.Client(base_url=outil.state()["address"], timeout=60, trust_env=False)
+    return httpx.Client(base_url=bergson.state()["address"], timeout=60, trust_env=False)
 
 
 def message(text: str) -> dict:
@@ -192,12 +192,12 @@ def main() -> None:
     os.environ |= {"BERGSON_CLAUDE": str(FAKE), "FAKE_CLAUDE": str(PLAY)}
 
     api = launch()
-    ask(api.base_url.port == outil.PAGE_PORT, "l'outil a son adresse habituelle")
+    ask(api.base_url.port == bergson.PAGE_PORT, "l'outil a son adresse habituelle")
     ask('<div id="root">' in api.get("/").text, "la page est servie à cette adresse")
     if api.get("/conversations").json()["conversations"]:
         raise SystemExit("Cette installation contient des conversations : rien n'a été fait.")
     ask(api.get("/chat").json()["problem"] is None, "l'outil est prêt à répondre")
-    events, trace, passage, took = asyncio.run(inquiry(outil.state()["search"]))
+    events, trace, passage, took = asyncio.run(inquiry(bergson.state()["search"]))
     done(f"quatre recherches groupées : {took:.0f} s")
 
     play(events, speed=20)
@@ -222,17 +222,17 @@ def main() -> None:
         return not guard.started_at(names["pid"]) and not guard.started_at(names["guard"])
 
     names = begin()
-    guard.end(outil.state()["programs"]["page"]["pid"], by_force=True)
+    guard.end(bergson.state()["programs"]["page"]["pid"], by_force=True)
     ask(waited(lambda: over(names)), "elle s'arrête quand la page est tuée")
     api = launch()
     names = begin()
-    subprocess.run(["uv", "run", "outil.py", "arreter"], cwd=ROOT, check=True)
+    subprocess.run(["uv", "run", "bergson.py", "arreter"], cwd=ROOT, check=True)
     ask(waited(lambda: over(names)), "elle s'arrête quand on arrête l'outil")
-    ask(not outil.state(), "rien ne reste lancé")
+    ask(not bergson.state(), "rien ne reste lancé")
 
-    with socket.create_server(("127.0.0.1", outil.PAGE_PORT)):
+    with socket.create_server(("127.0.0.1", bergson.PAGE_PORT)):
         api = launch()
-        ask(api.base_url.port != outil.PAGE_PORT, "un port déjà pris ne bloque pas")
+        ask(api.base_url.port != bergson.PAGE_PORT, "un port déjà pris ne bloque pas")
         ask(len(api.get("/conversations").json()["conversations"]) == 3, "tout est retrouvé")
         outside = own_address()
         open_ports = [int(u.rsplit(":", 1)[1].split("/")[0]) for u in addresses(api)]
@@ -241,12 +241,12 @@ def main() -> None:
                 probe.settimeout(2)
                 closed = probe.connect_ex((outside, port)) != 0
             ask(closed, f"le port {port} est fermé au réseau")
-    outil.stop_all()
+    bergson.stop_all()
     print("\nTout est en ordre.")
 
 
 def addresses(api: httpx.Client) -> list[str]:
-    return [str(api.base_url).rstrip("/"), outil.state()["search"], outil.state()["index"]]
+    return [str(api.base_url).rstrip("/"), bergson.state()["search"], bergson.state()["index"]]
 
 
 def own_address() -> str:
@@ -260,9 +260,9 @@ if __name__ == "__main__":
     try:
         main()
     except BaseException:
-        for log in sorted(outil.LOGS.glob("*.log")):
+        for log in sorted(bergson.LOGS.glob("*.log")):
             print(f"--- {log.name}\n" + log.read_text(encoding="utf-8", errors="replace")[-2500:])
         raise
     finally:
-        outil.stop_all()
+        bergson.stop_all()
         sys.stdout.flush()

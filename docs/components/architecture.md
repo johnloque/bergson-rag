@@ -280,6 +280,10 @@ consecutive lemmas with nothing between. Its passages are **leads**: logged apar
 until `read_span` or `search` returns them, with nothing to account for. Lexical calls have their own limit of
 40. The agent stays critical of every output: it uses what serves the question and leaves the noise. On *virtuel*: 6 ms, 4,500 characters, 1,500 without leads (the first call takes 0.2 s).
 
+**Which of the two**: the specificities (`lexical_field`, mode `concept`) to explore the field of a notion, since they compare
+whole paragraphs; the associations (`cooccurrence`) to examine a link between two words and find the sentences to read. The
+interface says so under « Quand s'en servir », in the guide and in the window of a term (`frontend/src/inquiry/tools.ts`).
+
 `cooccurrence` counts by sentence (21,584 hold a word). G2 is computed over the works searched and again within
 each work. Nothing is ranked or scored for a term under 10 sentences; a partner (noun, adjective, verb or proper
 noun) needs 3 shared sentences and G2 >= 10.8, and is marked fragile under 5. Only the terms asked for are grouped

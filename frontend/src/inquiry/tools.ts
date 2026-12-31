@@ -13,6 +13,8 @@ export interface Explanation {
   short: string
   /** It computes nothing: it gives or keeps a text. */
   plain?: boolean
+  /** When to take it rather than a tool close to it. */
+  when?: string
   does: string
   reading: string
   limits: string
@@ -78,6 +80,7 @@ export const TOOL_TEXTS: ToolText[] = [
     tool: 'cooccurrence', name: 'Associations', detail: 'dans la phrase', hue: 'term',
     question: 'Avec quels mots celui-ci va-t-il plus souvent que par hasard ?',
     short: 'Compte les phrases où deux mots se rencontrent. Il ne dit pas si Bergson les unit ou les oppose.',
+    when: 'Pour examiner un lien entre deux mots et trouver les phrases à lire. Pour explorer le champ d’une notion, prenez plutôt les **spécificités**, qui comparent des paragraphes entiers.',
     does: 'L’outil compte les phrases qui contiennent les deux mots, puis le nombre qu’on attendrait si les mots étaient répartis au hasard. Il ne retient que les écarts très improbables (moins d’une chance sur mille) et au moins trois phrases communes. Il refait le calcul dans chaque œuvre.',
     reading: '« 24 pour 2,6 » : vingt-quatre phrases communes, là où le hasard en donnerait deux ou trois. Un lien fort dans l’ensemble et faible dans chaque livre dit seulement que les deux mots appartiennent au sujet d’un même livre.',
     limits: 'La nature du lien. Et comme beaucoup de mots sont essayés à la fois, quelques-uns passent par chance.',
@@ -112,6 +115,7 @@ export const TOOL_TEXTS: ToolText[] = [
     tool: 'lexical_field', name: 'Champ lexical', detail: 'spécificités', hue: 'term',
     question: 'De quoi Bergson parle-t-il quand il emploie ce mot ?',
     short: 'Montre les mots plus fréquents autour d’un terme qu’ailleurs dans les mêmes œuvres. Il ne dit pas quel rapport ils ont avec lui.',
+    when: 'Pour explorer le champ d’une notion. Pour examiner un lien entre deux mots et trouver les phrases à lire, prenez plutôt les **associations**, qui comptent phrase par phrase.',
     does: 'Les paragraphes qui contiennent le terme sont comparés aux autres paragraphes des mêmes œuvres. L’outil retient les mots qui y reviennent nettement plus que prévu.',
     reading: '« 98 pour 25,1 » : le mot figure 98 fois dans ces paragraphes, contre 25 attendues. Une barre hachurée signale un mot présent dans moins de trois paragraphes : une seule page peut l’expliquer.',
     limits: 'Que le mot éclaire le terme. Il peut le définir, s’y opposer ou se trouver là par le sujet du chapitre.',

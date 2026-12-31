@@ -1,6 +1,6 @@
 ---
 type: hot
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # Hot context
@@ -13,10 +13,10 @@ updated: 2026-12-29
   home), licences added. Searched for the user's conversations, traces, photographs: none. Tried from a fresh copy with the
   fake Claude, in Chrome too: passes. The message field takes the focus on arrival.
 - `outil.py` renamed `bergson.py`; README opens with what Bergson-RAG is, short README.en.md, CONTRIBUTING.md rewritten, LICENSE named.
+- 2026-12-31: the page now says when to take specificities or associations: rebuild, pin and try textes-3 again before publishing.
 - Publish the release BEFORE merging the branch: main is what readers download, and it names the archive.
 - User, 2026-12-29: commit, push and PR agreed. Waiting for the user: publishing textes-3; separately, the real inquiry (paid);
   q-rights-on-the-two-last-books-outside-france.
-- Untracked .agents/, .claude/skills/* and skills-lock.json: older, left out.
 
 ## Merged on 2026-12-29 (PR #115 to #117)
 - Page of use (dec-page-of-use-reads-what-is-stored); sidebar, home page, logo (dec-sidebar-water-green-and-pixel-portraits).
